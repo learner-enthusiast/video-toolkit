@@ -5,6 +5,19 @@ import {C, R, BORDER, SHADOW, inter, mono, accent2A} from '../theme';
 import {ease, sp} from '../anim';
 import {Logo} from '../glyphs';
 
+/** where a `//` comment starts: not one inside a string ("https://…") */
+const commentAt = (s: string) => {
+  let quote = '';
+  for (let i = 0; i < s.length; i++) {
+    if (quote) {
+      if (s[i] === '\\') i++;
+      else if (s[i] === quote) quote = '';
+    } else if (s[i] === '"' || s[i] === '`' || (s[i] === "'" && s.indexOf("'", i + 1) > i)) quote = s[i];
+    else if (s[i] === '/' && s[i + 1] === '/') return i;
+  }
+  return -1;
+};
+
 export type CodeHl = {line: number; at: number; off?: number; from?: number; to?: number};
 
 const HeaderPill: React.FC<{children: React.ReactNode; dot?: boolean}> = ({children, dot}) => (
@@ -42,7 +55,7 @@ export const CodeCard: React.FC<{lines: string[]; at: number; width: number; siz
             open = sp(f, add.at, {damping: 18, stiffness: 160});
             shown = ln.slice(0, Math.max(0, Math.floor((f - add.at - 2) * cps * 2.5)));
           } else {
-            const n = Math.min(ln.length, Math.floor(budget));
+            const n = Math.max(0, Math.min(ln.length, Math.floor(budget)));
             budget -= ln.length + 4;
             shown = ln.slice(0, n);
           }
@@ -53,7 +66,7 @@ export const CodeCard: React.FC<{lines: string[]; at: number; width: number; siz
           }
           const h = [...hl].reverse().find((x) => x.line === i && f >= x.at - 1);
           const hv = h ? ease(f, h.at, h.at + 6) * (h.off ? ease(f, h.off, h.off + 8, 1, 0) : 1) : 0;
-          const ci = shown.indexOf('//');
+          const ci = commentAt(shown);
           const body = ci >= 0 ? shown.slice(0, ci) : shown;
           const cmt = ci >= 0 ? shown.slice(ci) : '';
           let content: React.ReactNode;
