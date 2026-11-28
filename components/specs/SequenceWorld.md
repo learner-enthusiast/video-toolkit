@@ -19,6 +19,7 @@ last_used: world-kits-demo
 Default `followShots`: each message as it leaves; `overviewAt` pulls back. Pass `shots` to take over. Keep labels short (about 20 characters): two columns apart, 31 px text renders near 23 px.
 
 ## Rules
+- An older label, chip or actor header fades out before the frame or card edge would cut it.
 - Flows must be technically right (who sends what to whom, which hop is a redirect). Example tokens and claims are marked "example".
 
 **Supersedes:** SequenceFlow (its spec stays).

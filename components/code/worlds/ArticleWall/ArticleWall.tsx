@@ -63,7 +63,10 @@ export const wallBoxes = (data: ArticleData): Record<string, Box> => {
     const p = data.pages.find((x) => x.id === m.page);
     if (!p) throw new Error(`ArticleWall: mark "${m.id}" is on unknown page "${m.page}"`);
     const k = scaleOf(p);
-    boxes[m.id] = union(m.rects.map(([x, y, w, h]) => ({x: p.x + x * k, y: p.y + y * k, w: w * k, h: h * k})));
+    const mark = union(m.rects.map(([x, y, w, h]) => ({x: p.x + x * k, y: p.y + y * k, w: w * k, h: h * k})));
+    boxes[m.id] = mark;
+    // the mark's lines across the page's full width, so no other line of the page is cut at the sides
+    boxes[`${m.id}:column`] = {x: p.x, y: mark.y, w: p.w, h: mark.h};
   }
   return boxes;
 };
@@ -88,11 +91,14 @@ const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean}> = ({
 
 export type ArticleWallProps = WorldProps & {data: ArticleData; hud?: React.ReactNode};
 
+const splitShots = (shots: ArticleWallProps['shots'], data: ArticleData) =>
+  shots.map((s) => (!s.split && typeof s.focus === 'string' && (data.marks ?? []).some((m) => m.id === s.focus) ? {...s, split: {focus: `${s.focus}:column`, pad: 16}} : s));
+
 export const ArticleWall: React.FC<ArticleWallProps> = ({data, hud, ...world}) => {
   const f = useCurrentFrame();
   const boxes = wallBoxes(data);
   return (
-    <WorldStage {...world} frames={world.frames ?? FRAMES_9x16_TEXT} boxes={boxes} bounds={union(data.pages.map(pageBox))} fitDefaults={{pad: 40, maxZoom: 2}}
+    <WorldStage {...world} shots={splitShots(world.shots, data)} frames={world.frames ?? FRAMES_9x16_TEXT} boxes={boxes} bounds={union(data.pages.map(pageBox))} fitDefaults={{pad: 40, maxZoom: 2}}
       hud={(view) => (
         <>
           {(data.quotes ?? []).map((q, i) => (f < q.at || f > q.out ? null : (

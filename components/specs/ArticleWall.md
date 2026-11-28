@@ -13,7 +13,8 @@ last_used: world-kits-demo
 `node tools/worlds/capture_article.mjs <manifest.json> <outDir>` with `{id, url, sentence}` per page: a mobile screenshot from just above the headline, the DOM box of **each line** of the sentence (`<id>.boxes.json`) and a check copy in `check/` (look at it). Copy the PNGs into `public/`. A bot wall ("Attention Required") is a stop, never a workaround: use another source or ask me.
 
 ## Data
-- **Pages** `{id, src, imgW, imgH, x, y, w, cropH?, tilt?, source, date, logo?}`: `cropH` ends the page a little below the marked sentence. Source and date chip (`SourceChip`) on each.
+- **Pages** `{id, src, imgW, imgH, x, y, w, cropH?, tilt?, source, date, logo?}`: `cropH` ends the page in a blank line below the marked sentence (never through a line of text). Source and date chip (`SourceChip`) on each.
+- In SPLIT a shot on a mark frames the page's whole column around it (`<mark>:column`), so no line is cut at the sides.
 - **Marks** `{id, page, rects, at, dur?}`: the marker (brand `accent2`) sweeps line by line, blended by the page's own colours so its letters stay on top; set `dark` on a page captured in dark mode.
 - **Quotes** `{at, out, text, by}`: a pull-out over a dimmed wall. `text` is verbatim from the page.
 
