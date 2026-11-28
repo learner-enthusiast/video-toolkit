@@ -2,7 +2,7 @@
 code: components/code/vendor/remotion-ui/ZoomPanFrame.tsx
 props: "src, imgW, imgH, w, h, stops [{at, x, y, scale, dur}], children"
 variants: "none"
-last_used: none
+last_used: nearest-drivers
 ---
 # ZoomPanFrame
 

@@ -2,7 +2,7 @@
 code: components/code/vendor/remocn/venetianBlinds.tsx
 props: "slats, stagger, direction, shadeColor"
 variants: "none"
-last_used: none
+last_used: nearest-drivers
 ---
 # VenetianBlinds
 

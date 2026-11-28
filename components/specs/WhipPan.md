@@ -2,7 +2,7 @@
 code: components/code/vendor/remocn/whipPan.tsx
 props: "direction, blur"
 variants: "none"
-last_used: none
+last_used: nearest-drivers
 ---
 # WhipPan
 
