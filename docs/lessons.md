@@ -168,3 +168,17 @@ No stage reads this file. Each pipeline doc keeps the one-line rule in its Gotch
 - End a replayed segment 2 frames after its last word when the main's next line starts right after it: the default 8-frame tail caught the next scene's fade and the first caption word (`rag-pipeline`). Start a segment exactly on its first word for the same reason.
 - Replaying Main per segment opens each segment on the last frames of the PREVIOUS main scene's fade-out when that scene isn't in the trailer (`vectorless-rag`: the R1 segment began with a ghost of T2's "WON'T FIT" for ~6 frames). Give scenes a trailer flag (a React context set by `Main`'s `trailer` prop) that cuts them 3 frames before their `out` instead of cross-fading, and end a segment at `min(last word + 4, next scene start − 10)` so it never runs into that cut (an empty card showed for the last frames of K2).
 - A dark trailer `EndCard` that fades in from black reads as a black flash after a bright HEAD beat (video-inspect `black_flash` 0.13 s). Cut it in; fade only its exit.
+
+## 2026-11-27 · nearest-drivers
+- Caption timing: `clamp_ctc` + `retime_onsets` + `fix_starts` all ran cleanly, yet the first 13 words (the whole hook) were ~0.4 s early. Only a word-by-word comparison with the cut voice's CTC decode showed it; the symptom that surfaced it was the music gap check lowering the bed because one word span covered a pause.
+- Music clarity: two failures were real SFX-over-word cases (pops on "cell" and "square kilometres"); one stayed after the pop was removed and was Whisper writing the reference as "3-6 km2" and the mix as "three to six square kilometers".
+- Shared map motif: crossed 12x7 car rects read as broken shapes in 4:5 stills; round dots read as cars.
+
+## 2026-11-27 · Reel covers use the full 9:16 (`nearest-drivers`)
+The spec kept everything inside a 3:4 centre crop, so the covers' top ~250 px was flat background. The rule is gone: badge from y 110, headline from y 190, scene beside the headline and above the mic.
+
+## nearest-drivers-hi: a twin in a different brand (2026-11-27)
+- Brand 1 scenes did not re-theme by themselves: hard-coded serif headlines, `C.white` as caption text (near-black in Brand 2), a black logo and accent-coloured "wrong" marks only showed in twin stills. Fix with brand-conditional code and prove Brand 1 stills pixel-identical.
+- On the first real Hindi recording the caption tool doubled split words and moved an extra word into the next beat (`absorb`, `place_adlibs`).
+- The twin's end card froze on the lean to stop the camera: check the last source frames at the rough cut.
+- Long-file Whisper skips Hindi stretches, so the music clarity test flags words that short windows of the mix do transcribe.

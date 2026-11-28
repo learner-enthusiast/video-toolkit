@@ -79,6 +79,10 @@ def show(number: float, words: list[str], t: dict) -> str:
     if number != int(number):
         return f"{number:g}"
     n = int(number)
+    said = {t["multipliers"].get(w) for w in words}
+    crore, rest = divmod(n, 10_000_000)
+    if crore and rest and rest % 100_000 == 0 and {10_000_000, 100_000} <= said:
+        return f"{crore} crore {rest // 100_000} lakh"  # "teen crore sattar lakh", not "370 lakh"
     for name, size in (("crore", 10_000_000), ("lakh", 100_000)):
         if n >= size and n % size == 0 and any(t["multipliers"].get(w) == size for w in words):
             return f"{n // size} {name}"

@@ -11,7 +11,7 @@ Three brands; each video uses one for every output. Read this file plus **only t
 | 3 | Slate | mild dark, cyan only | `brands/brand-3.md` | when the prompt or script picks 3 |
 
 - **Brand 1 is the default.**
-- **Picking it:** a `**Brand:** 1 | 2 | 3` line in the editing prompt and in the project's `script.md`; `work/remotion/.env` holds `REMOTION_BRAND=<n>` (change it only there). Main video, trailer, thumbnail, carousel and LinkedIn photo all use it; a Hindi twin reuses the English graphics, so it matches.
+- **Picking it:** a `**Brand:** 1 | 2 | 3` line in the editing prompt and in the project's `script.md`; `work/remotion/.env` holds `REMOTION_BRAND=<n>` (change it only there). Main video, trailer, thumbnail, carousel and LinkedIn photo all use it. A Hindi twin uses it too, unless a `Hindi brand:` line picks another for the whole Hindi video (`pipeline/hindi-twin.md`).
 - In older specs, "orange" means the brand's accent and "off-white/white card" means the brand's background/card fill.
 
 **Components**

@@ -39,3 +39,4 @@
 - After the retime, count words starting < 2 frames after the previous one (collapsed onsets).
 - `timeline.json` times are fractional frames: round them for cues (`resolve_cues.py` does) and `renderStill`.
 - Whisper drops short Hindi phrases: check each `MISSING`/`FILLED` line from `build_timeline`, decode the window with `ctc_window.py` and pin the words (`pins`).
+- After `fix_starts.py`, compare every caption word with a CTC decode of the cut voice: a whole opening hook once sat 0.4 s early; move words > 0.2 s off.

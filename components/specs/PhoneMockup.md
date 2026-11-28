@@ -1,9 +1,9 @@
 ---
 code: components/code/PhoneMockup/PhoneMockup.tsx
 preview: components/code/PhoneMockup/preview.png
-props: "w, h, app, variant ('plan' | 'home'), days [{title,text}], typeFrom, typeTo, prefilled, blinkFrom, emptyDays, subtitle, tagline, cta, heroA, heroB, placeholder, dark, at, out"
+props: "w, h, app, variant ('plan' | 'home'), days [{title,text}], typeFrom, typeTo, prefilled, blinkFrom, emptyDays, subtitle, tagline, cta, heroA, heroB, placeholder, dark, at, out, screen"
 variants: "plan (types, freezes mid-sentence, empty day slots) · home; shopping variant spec-only"
-last_used: system-design-of-ai/11-max-tokens-and-truncation
+last_used: nearest-drivers
 ---
 # PhoneMockup
 
@@ -38,5 +38,6 @@ last_used: system-design-of-ai/11-max-tokens-and-truncation
 
 Saved: `components/code/PhoneMockup/PhoneMockup.tsx` (preview: `preview.png`). Import it, set props; extend with a new prop rather than copying. Brand values come from `components/code/theme.ts`.
 
-- Code props: w, h, app, variant ('plan' | 'home'), days [{title,text}], typeFrom, typeTo, prefilled, blinkFrom, emptyDays, subtitle, tagline, cta, heroA, heroB, placeholder, dark, at, out.
+- Code props: w, h, app, variant ('plan' | 'home'), days [{title,text}], typeFrom, typeTo, prefilled, blinkFrom, emptyDays, subtitle, tagline, cta, heroA, heroB, placeholder, dark, at, out, screen.
+- `screen` (ReactNode): any screen below the app bar, replacing the variant body (first used for a ride app on a map in `nearest-drivers`).
 - First built and rendered in `system-design-of-ai/11-max-tokens-and-truncation`.

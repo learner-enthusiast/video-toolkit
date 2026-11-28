@@ -99,6 +99,7 @@ def plan(script_text: str, heard: list[dict], dictionary: dict, glossary: dict, 
     script_units = ht.number_units([[tok] for _, tok in script], tables)
     heard_units = ht.number_units([candidates(w["text"]) for w in heard], tables)
     merged = ht.diff(script_units, heard_units, settings.get("similarity", 0.6), tables)
+    merged = ht.absorb(merged, script_units, heard_units, tables)
 
     captions, flags, pairs = [], [], []
     counts = dict(script_words=len(script), heard_words=len(heard), matched=0, adlib=0, dropped=0, unknown=0,
@@ -145,10 +146,62 @@ def plan(script_text: str, heard: list[dict], dictionary: dict, glossary: dict, 
                     shown += "." if punct[0] == "।" else punct[0]
                 shown = ht.apply_glossary(shown, glossary)
                 counts["adlib"] += 1
-                captions.append({"beat": last_beat, "text": shown, "kind": "adlib", "heard_at": word["s"]})
+                captions.append({"beat": last_beat, "text": shown, "kind": "adlib", "heard_at": word["s"],
+                                 "flag": len(flags)})
                 flags.append({"beat": last_beat, "time": word["s"], "kind": "adlib", "text": shown,
                               "detail": f"not in the script; heard {word['text']!r}, from {info['source']}"})
     return {"captions": captions, "flags": flags, "counts": counts, "pairs": pairs}
+
+
+def quiet_middle(wav: str, t0: float, t1: float) -> float | None:
+    """The middle of the longest quiet run (>= 100 ms, 25 dB under the loud level) inside [t0, t1]."""
+    import numpy as np
+    import soundfile as sf
+    samples, rate = sf.read(wav)
+    if samples.ndim > 1:
+        samples = samples.mean(1)
+    hop = rate // 100
+    count = len(samples) // hop
+    level = 20 * np.log10(np.sqrt((samples[: count * hop].reshape(count, hop) ** 2).mean(1)) + 1e-9)
+    quiet = level < np.percentile(level, 90) - 25
+    best, run = (0, 0), 0
+    for i in range(max(0, int(t0 * 100)), min(count, int(t1 * 100))):
+        run = run + 1 if quiet[i] else 0
+        if run > best[0]:
+            best = (run, i)
+    return (best[1] - best[0] / 2) / 100 if best[0] >= 10 else None
+
+
+def place_adlibs(captions: list[dict], flags: list[dict], order: list[str], words: list[list],
+                 wav: str | None = None) -> None:
+    """Ad-libs between two beats belong to the side of the longest pause in the aligned `words`
+    (Whisper's word times run back to back). Without this, a skipped first word of the next beat
+    pulls the previous beat's last extra word across the pause."""
+    i = 0
+    while i < len(captions):
+        if captions[i]["kind"] != "adlib":
+            i += 1
+            continue
+        j = i
+        while j < len(captions) and captions[j]["kind"] == "adlib":
+            j += 1
+        if i and j < len(captions):
+            before, after = captions[i - 1]["beat"], captions[j]["beat"]
+            run = captions[i - 1:j + 1]
+            if before != after and order.index(before) < order.index(after):
+                times = words[i - 1:j + 1]
+                middles = [(a + b) / 2 for a, b, _ in times]
+                # the aligner can stretch a word across a pause, so the audio's own quiet comes first
+                pause = quiet_middle(wav, middles[0], middles[-1]) if wav else None
+                if pause is None:
+                    gaps = [b[0] - a[1] for a, b in zip(times, times[1:])]
+                    cut = max(range(len(gaps)), key=gaps.__getitem__)
+                else:
+                    cut = min(len(times) - 2, max(0, sum(m < pause for m in middles[1:-1])))
+                for n, caption in enumerate(run[1:-1]):
+                    caption["beat"] = before if n < cut else after
+                    flags[caption["flag"]]["beat"] = caption["beat"]
+        i = j
 
 
 def timed(captions: list[dict], aligned: list) -> list[list]:
@@ -315,6 +368,8 @@ def main(argv=None) -> int:
     if len(aligned) != len(captions):
         sys.exit(f"aligner returned {len(aligned)} times for {len(captions)} words")
     words = timed(captions, aligned)
+    place_adlibs(captions, p["flags"], [beat for beat, _ in ht.script_beats(script_text)], words,
+                 args.wav)
     for beat in dict.fromkeys(c["beat"] for c in captions):
         scores = [a[2] for a, c in zip(aligned, captions) if c["beat"] == beat and a is not None]
         report["beats"][beat] = {"words": sum(c["beat"] == beat for c in captions),

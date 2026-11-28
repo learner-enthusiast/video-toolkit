@@ -3,7 +3,7 @@ code: components/code/Stamp/Stamp.tsx
 preview: components/code/Stamp/preview.png
 props: "x, y, at, out, text, tone (orange|dim), rotate, size"
 variants: "tone x2"
-last_used: system-design-of-ai/09-prompt-caching
+last_used: nearest-drivers
 ---
 # Stamp
 
@@ -30,3 +30,5 @@ Saved: `components/code/Stamp/Stamp.tsx` (preview: `preview.png`). Import it, se
 
 - Code props: x, y, at, out, text, tone (orange|dim), rotate, size.
 - Positioned by its centre (x, y).
+
+`tone="alert"` uses the brand alert colour (Brand 2 failure punch stamps only; used by `nearest-drivers-hi`).

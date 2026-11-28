@@ -51,3 +51,4 @@ It writes `work/qa/voice_over_music_<which>.json` and one `**Music QA:**` log li
 - One Whisper pass can't be compared with one other: 0.5 dB alone changed 9 of 87 words of a cut voice. Never drop the control passes.
 - Raising the voice is never the fix for a failed gap; lower the bed or change the track.
 - A rebuilt voice stem or re-mix after the bed makes the stem stale: rerun `export_sfx.sh`, render the audio again, recheck.
+- A clarity FAIL on a number or unit ("km2." vs "square kilometers") can be Whisper spelling it two ways: read the mix transcripts, and check SFX over the word first.

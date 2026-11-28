@@ -51,7 +51,7 @@ type Size = {w: number; h: number};
 const layoutFor = ({w, h}: Size) =>
   w > h
     ? {badgeTop: 44, head: {top: 140, left: 64, width: w * 0.58, align: 'flex-start' as const}, font: [72, 96], faceAt: w * 0.78, headY: 150, scale: 0.42}
-    : {badgeTop: 262, head: {top: 366, left: 0, width: w, align: 'center' as const}, font: [104, 124], faceAt: w / 2, headY: 1040, scale: 0.65};
+    : {badgeTop: 110, head: {top: 194, left: 0, width: w, align: 'center' as const}, font: [104, 124], faceAt: w / 2, headY: 1000, scale: 0.65};
 
 /** spread into the one focal element of the scene: the brand's ring and glow */
 export const focal: React.CSSProperties = {border: `4px solid ${C.accent2}`, borderColor: C.accent2, boxShadow: `0 0 0 8px ${accent2A(0.18)}, 0 0 56px 10px ${accent2A(0.45)}`};
@@ -61,22 +61,23 @@ const range = (n: number) => Array.from({length: n}, (_, i) => i);
 const TextureArt: React.FC<{texture: Texture; size: Size}> = ({texture, size: {w, h}}) => {
   if (texture === 'none') return null;
   const cx = w / 2;
-  const cy = h * 0.56;
+  const cy = h * 0.44;
+  const r = Math.max(w, h * 0.46);
   const art: Record<Exclude<Texture, 'none'>, React.ReactNode> = {
     globe: (
       <>
-        <circle cx={cx} cy={cy} r={w * 0.56} />
-        {[0.14, 0.3, 0.44].map((k) => <ellipse key={k} cx={cx} cy={cy} rx={w * k} ry={w * 0.56} />)}
-        {[-0.36, -0.18, 0, 0.18, 0.36].map((k) => {
-          const half = Math.sqrt(0.56 ** 2 - k ** 2) * w;
-          return <ellipse key={k} cx={cx} cy={cy + k * w} rx={half} ry={half * 0.12} />;
+        <circle cx={cx} cy={cy} r={r} />
+        {[0.25, 0.54, 0.79].map((k) => <ellipse key={k} cx={cx} cy={cy} rx={r * k} ry={r} />)}
+        {[-0.82, -0.62, -0.32, 0, 0.32, 0.62, 0.82].map((k) => {
+          const half = Math.sqrt(1 - k ** 2) * r;
+          return <ellipse key={k} cx={cx} cy={cy + k * r} rx={half} ry={half * 0.12} />;
         })}
       </>
     ),
     circuit: (
       <>
-        {range(14).map((i) => {
-          const y = h * 0.1 + i * h * 0.062;
+        {range(16).map((i) => {
+          const y = h * 0.012 + i * h * 0.062;
           const left = i % 2 === 0;
           const x0 = left ? 0 : w;
           const x1 = left ? w * (0.14 + (i % 5) * 0.05) : w * (0.86 - (i % 4) * 0.06);
@@ -92,22 +93,22 @@ const TextureArt: React.FC<{texture: Texture; size: Size}> = ({texture, size: {w
     ),
     document: (
       <>
-        {range(34).map((i) => (
-          <path key={i} strokeWidth={i % 9 === 0 ? 16 : 8} d={`M${w * 0.08} ${h * 0.08 + i * h * 0.026} h${w * (i % 9 === 0 ? 0.4 : 0.84 - ((i * 7) % 5) * 0.07)}`} />
+        {range(38).map((i) => (
+          <path key={i} strokeWidth={i % 9 === 0 ? 16 : 8} d={`M${w * 0.08} ${h * 0.012 + i * h * 0.026} h${w * (i % 9 === 0 ? 0.4 : 0.84 - ((i * 7) % 5) * 0.07)}`} />
         ))}
       </>
     ),
     map: (
       <>
-        {range(9).map((i) => <path key={`a${i}`} d={`M0 ${h * 0.12 + i * h * 0.1} L${w} ${h * 0.05 + i * h * 0.1 + ((i * 5) % 4) * 40}`} />)}
+        {range(11).map((i) => <path key={`a${i}`} d={`M0 ${h * 0.02 + i * h * 0.1} L${w} ${h * -0.05 + i * h * 0.1 + ((i * 5) % 4) * 40}`} />)}
         {range(7).map((i) => <path key={`b${i}`} d={`M${i * w * 0.17} 0 L${i * w * 0.17 + ((i * 3) % 5) * 70 - 140} ${h}`} />)}
         <path strokeWidth={18} d={`M0 ${h * 0.7} C${w * 0.3} ${h * 0.52} ${w * 0.6} ${h * 0.82} ${w} ${h * 0.6}`} />
       </>
     ),
     planes: (
       <>
-        {range(5).map((i) => {
-          const y = h * 0.3 + i * h * 0.13;
+        {range(8).map((i) => {
+          const y = h * 0.015 + i * h * 0.13;
           return <path key={i} d={`M${w * 0.2} ${y} H${w * 0.96} L${w * 0.8} ${y + h * 0.075} H${w * 0.04} Z`} />;
         })}
       </>
@@ -120,10 +121,11 @@ const TextureArt: React.FC<{texture: Texture; size: Size}> = ({texture, size: {w
   );
 };
 
-/** never flat: the brand's page pattern, the texture at low contrast and a vignette */
+/** never flat, full-bleed from y 0: the brand's page pattern, the texture at low contrast, a soft accent glow from the top and a vignette */
 export const Background: React.FC<{texture?: Texture; size?: Size}> = ({texture = 'none', size = CANVAS}) => (
   <AbsoluteFill style={gridBg()}>
     <TextureArt texture={texture} size={size} />
+    <AbsoluteFill style={{background: `radial-gradient(ellipse 90% 40% at 50% 0%, ${accentA(0.2)}, transparent 100%)`}} />
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, transparent 58%, ${blackA(0.16)} 100%)`}} />
   </AbsoluteFill>
 );
