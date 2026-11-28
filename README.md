@@ -133,6 +133,7 @@ Skills live under `.claude/skills/`. They route work; they do **not** override `
 | `/clipify` | Find clips in a long recording → per-clip `/reel` |
 | `/carousel` | Build carousel from `script.md` |
 | `/text-posts` | LinkedIn hook image + posts, X article |
+| `/motion-refs` | Process the swipe file (`motion-refs/`): fetch pending shots, write technique cards (only I start it) |
 | Remotion `/*` skills | Compose, render, captions, upgrade, etc. (`remotion-best-practices` router) |
 
 | `motion-design`, `remotion-bits`, `remocn` | Motion principles; camera and Scene3D worlds; transitions, backgrounds, text reveals (vendored, repo-level) |
@@ -244,14 +245,16 @@ Manifest corruption quarantines to `*.corrupt` when recovery succeeds; failed qu
 
 ### Components (`components/`)
 
+**World kits** (`components/worlds.md`): one reusable stage per kind of topic, which the camera moves through for a whole act: SystemCanvas, CodeMorph, DataStructureCanvas, SequenceWorld, ArticleWall, MapWorld. Content is a data file; existing components sit inside as nodes or close-ups. `pipeline/visual-grammar.md` decides which one fits a line. Shots you like from pro videos go in `motion-refs/inbox.md` (`/motion-refs`).
+
 **Read order (token-efficient):**
 
-1. Repo `brand.md`
+1. Repo `brand.md`, then `components/worlds.md`
 2. `components/index.md` — intent groups; **✓** means saved code exists
 3. `grep -i '^| \[<Name>\]' components/index-full.md` — one row at a time
 4. `components/specs/<Name>.md` only for scenes you are building
 
-**Motion** (`pipeline/motion.md`): acts share one world and the camera moves between beats. Helpers: `camera()` / `draw()` (`code/anim.ts`), `morph()` / `FastMove` (`code/animMotion.tsx`), `MapWorld`, and adapted MIT pieces in `code/vendor/` (Scene3D, whip pan, push-through, venetian blinds, mask reveal, ZoomPanFrame). The scaffold adds the Remotion motion packages; `--maps` adds the map libraries.
+**Motion** (`pipeline/motion.md`): acts share one world and the camera moves between beats. Helpers: `camera()` / `draw()` (`code/anim.ts`), `morph()` / `FastMove` (`code/animMotion.tsx`), `MapWorld`, and adapted MIT pieces in `code/vendor/` (Scene3D, whip pan, push-through, venetian blinds, mask reveal, ZoomPanFrame). The scaffold adds the Remotion motion packages; `--maps` adds the map libraries, `--code` adds Code Hike (CodeMorph, DataStructureCanvas).
 
 **Compose rule:** if `index.md` marks a component ✓, import from `shared/<Name>/<Name>` inside the project (`src/shared` → symlink to `components/code/`). Extend via props before writing new components. After a successful final render, promote cleaned code back to `components/code/` with `preview.png` and update index rows in the **same commit**.
 
@@ -274,6 +277,9 @@ Manifest corruption quarantines to `*.corrupt` when recovery succeeds; failed qu
 | Take selection & cut | `pipeline/take-selection.md`, skill `/cut-video` |
 | Composition | `pipeline/composition.md` |
 | Motion: acts, camera, transitions, motion tests | `pipeline/motion.md`, `tools/motion/` |
+| Which visual fits a line | `pipeline/visual-grammar.md` |
+| World kits and their prep tools | `components/worlds.md`, `tools/worlds/` |
+| Swipe file | `motion-refs/README.md`, `tools/motion_refs/` |
 | Sound & SFX | `pipeline/sound.md` |
 | Background music (library, audition, mix, voice checks) | `pipeline/music.md`, `music/index.md` |
 | Subtitles | `pipeline/subtitles.md` |
@@ -397,6 +403,7 @@ Priority: `brand.md` → hard rules → script cue intent → agent creative tak
 - Isolated DeepFilterNet 3 venv and `~/bin/deep-filter`
 - FFmpeg, Whisper (faster-whisper, CUDA), inspect stack (PySceneDetect, PaddleOCR venv, MediaPipe, Ollama VLM)
 - Playwright + Chromium in `~/.cache/ms-playwright`
+- `yt-dlp` + `ffmpeg` for `/motion-refs` (global CLIs)
 - The `remotion-*` skills (per clone, project scope; `/setup` has the command)
 - Optional `img2pdf` for carousel PDFs
 

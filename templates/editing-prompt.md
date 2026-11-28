@@ -5,6 +5,7 @@
 **Project:** `projects/<name>/` (or `projects/<playlist>/<NN>-<topic>/`; create it with `/new-video` if missing).
 **Brand:** <1 | 2 | 3> (brand.md)
 **Hindi brand:** <1 | 2 | 3> (optional, for the Hindi twin; delete the line to use the same brand)
+**Spine world:** <SystemCanvas | CodeMorph | DataStructureCanvas | SequenceWorld | ArticleWall | MapWorld> (`components/worlds.md`; delete the line to let the storyboard choose)
 **Raw:** <where the talking head is; never modify `raw/`>.
 **Music:** <id | music/tracks/<file> | none | audition [id1,id2,id3]> (delete the line for ★house rotation)
 **Notes:** <series + episode, exceptions for this video, special assets/logos to reuse or download, caption spellings, number formatting, accent-highlight words, the 3 motion-test beats, components to build or extend, series-file updates>.
@@ -18,10 +19,11 @@ Everything else (quality bar, layout states, length rule, never cutting lines, c
 
 <paste the script: hook, business case / motifs, beats tagged `[B07 | mm:ss–mm:ss | HEAD|FULL|SPLIT]` (IDs `B01…`, unique, in order) with cues>
 
-<optional acts: beats about one idea that share one world (`pipeline/motion.md`). One header line per act, then the beats; `CAMERA:` notes are optional. Delete if unused.>
-`[B08–B10 | FULL | WORLD: city-map]`
-`[B08 | 00:58–01:06 | FULL | WORLD: city-map]` · "<line>" → <what the viewer must understand> · CAMERA: whole city → one cell, on "<word>"
-`[B09 | 01:06–01:14 | FULL | WORLD: city-map]` · "<line>" → <cue> · CAMERA: stay; the circle draws
+<optional acts: beats about one idea that share one world (`components/worlds.md`). One header line per act, then the beats; `CAMERA:` notes are optional. Delete if unused.>
+`[B03–B05 | FULL | WORLD: SystemCanvas]`
+`[B03 | 00:08–00:16 | FULL | WORLD: SystemCanvas]` · "<line>" → <what the viewer must understand> · CAMERA: user and API → the cache, on "<word>"
+`[B04 | 00:16–00:24 | FULL | WORLD: SystemCanvas]` · "<line>" → <cue> · CAMERA: follow the request to the database
+`[B05 | 00:24–00:30 | FULL | WORLD: SystemCanvas]` · "<line>" → <cue> · CAMERA: pull back to the whole system
 
 ## 60-second cut
 

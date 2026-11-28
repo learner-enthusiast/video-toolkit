@@ -19,6 +19,11 @@ MOTION_PACKAGES = ("paths", "transitions", "motion-blur", "shapes", "noise")
 # --maps only (a map world in the storyboard): MapWorld's libraries. maplibre-gl 5.x bundles its worker,
 # so a render needs no CDN worker script (6.x would).
 MAP_PACKAGES = {"maplibre-gl": "5.24.1", "@turf/turf": "7.4.0", "h3-js": "4.5.0"}
+# --code only (CodeMorph or DataStructureCanvas in the storyboard): Code Hike (MIT), pinned.
+CODE_PACKAGES = {"codehike": "1.1.0"}
+# Shared code that needs a flag's packages. Without the flag tsc skips it (a scene that imports it is still checked).
+MAP_ONLY = ("src/shared/MapWorld",)
+CODE_ONLY = ("src/shared/worlds/CodeMorph", "src/shared/worlds/DataStructureCanvas")
 
 
 def remotion_version() -> str:
@@ -46,7 +51,8 @@ def safe_symlink(target: str, link: str) -> None:
     os.symlink(target, link)
 
 
-def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, maps: bool = False, work: str = "work") -> str:
+def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, maps: bool = False, work: str = "work",
+             code: bool = False) -> str:
     if brand not in BRANDS:
         raise SystemExit(f"unknown brand {brand!r}: use 1, 2 or 3")
     remotion = os.path.join(project, work, "remotion")
@@ -81,6 +87,8 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
     }
     if maps:
         pkg["dependencies"].update(MAP_PACKAGES)
+    if code:
+        pkg["dependencies"].update(CODE_PACKAGES)
     write(os.path.join(remotion, "package.json"), json.dumps(pkg, indent=2) + "\n")
     # the video's brand (brand.md): change it only here
     write(os.path.join(remotion, ".env"), f"REMOTION_BRAND={brand}\n")
@@ -100,6 +108,7 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
             """
         ),
     )
+    exclude = [*([] if maps else MAP_ONLY), *([] if code else CODE_ONLY)]
     write(
         os.path.join(remotion, "tsconfig.json"),
         textwrap.dedent(
@@ -117,10 +126,11 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
                 "resolveJsonModule": true,
                 "lib": ["ES2022", "DOM"]
               },
-              "include": ["src"]
+              "include": ["src"],
+              "exclude": EXCLUDE
             }
             """
-        ),
+        ).replace("EXCLUDE", json.dumps(exclude)),
     )
     pub = os.path.join(remotion, "public")
     src = os.path.join(remotion, "src")
@@ -193,9 +203,10 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--brand", type=int, choices=BRANDS, default=1)
     ap.add_argument("--maps", action="store_true", help="add maplibre-gl, turf and h3-js (a map world)")
+    ap.add_argument("--code", action="store_true", help="add codehike (CodeMorph or DataStructureCanvas)")
     ap.add_argument("--work", default="work", help="work folder inside the project (a re-compose uses work/v2)")
     args = ap.parse_args()
-    print(scaffold(args.project, args.aspect, args.force, args.brand, args.maps, args.work))
+    print(scaffold(args.project, args.aspect, args.force, args.brand, args.maps, args.work, args.code))
 
 
 if __name__ == "__main__":

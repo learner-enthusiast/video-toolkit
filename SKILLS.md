@@ -20,7 +20,7 @@ Component **code** from remotion-bits, remocn and RemotionUI is vendored separat
 
 Upstream license files are kept inside each vendored skill folder.
 
-**Toolkit skills** (written here, not third-party): `/setup`, `/new-video`, `/coding-video`, `/reel`, `/carousel` (turns a reel's `script.md` into a 6–8 slide 1080x1350 Instagram carousel with PDF, caption and alt text), and `/text-posts` (writes the ready-to-paste LinkedIn post and X post from `script.md` and renders the 1080x1350 LinkedIn hook photo), and `/hindi-twin` (the Hindi twin of a delivered reel, `pipeline/hindi-twin.md`; `disable-model-invocation: true`).
+**Toolkit skills** (written here, not third-party): `/setup`, `/new-video`, `/coding-video`, `/reel`, `/carousel` (turns a reel's `script.md` into a 6–8 slide 1080x1350 Instagram carousel with PDF, caption and alt text), and `/text-posts` (writes the ready-to-paste LinkedIn post and X post from `script.md` and renders the 1080x1350 LinkedIn hook photo), `/hindi-twin` (the Hindi twin of a delivered reel, `pipeline/hindi-twin.md`; `disable-model-invocation: true`), and `/motion-refs` (the swipe file, `motion-refs/README.md`; `disable-model-invocation: true`).
 
 ## How the skills fit together
 - `/coding-video` and `/reel` use `/cut-video` as the cutting engine for take selection, and `/add-zooms` for punch-ins on emphasised words that also hide jump cuts.
@@ -28,6 +28,15 @@ Upstream license files are kept inside each vendored skill folder.
 - Background music is `pipeline/music.md` for every video skill: I choose the track, tools mix and check it. No skill's music defaults apply.
 - The Remotion skills drive how compositions are built (`remotion-maps` for map worlds). `frontend-design` sets taste only where `brand.md` leaves a choice open.
 - **Motion:** `pipeline/motion.md` holds the toolkit's rules; `motion-design` gives timing, easing and choreography; `remotion-bits` covers camera and Scene3D worlds; `remocn` covers transitions, backgrounds and text reveals. Check `components/code/` before either library. None of them is a video workflow: `/reel` and `/coding-video` stay the only ones.
+- **World kits** (`components/worlds.md`) are our own code on Remotion (`pipeline/visual-grammar.md` picks one). Their libraries are npm, per project, only via scaffold flags, never vendored:
+
+| Package | Flag | Version | License | Used by |
+|---|---|---|---|---|
+| `codehike` ([code-hike/codehike](https://github.com/code-hike/codehike)); brings `@code-hike/lighter`, `diff` | `--code` | 1.1.0 | MIT (npm `license`; repo license MIT) | CodeMorph, DataStructureCanvas |
+| `@remotion/paths` | always | `REMOTION_VERSION` | Remotion's own license | packets, edges |
+
+  `remotion-dev/template-code-hike` (@ `9e47d09`) was **not** used or copied: its `package.json` says `UNLICENSED` and it has no LICENSE file (2026-11-28).
+- `/motion-refs` runs `tools/motion_refs/refs.py` with the global `yt-dlp` and `ffmpeg`. Its frames are study only and gitignored.
 - `/scriptwriting` writes and tightens `script.md` (hooks, AI-phrase scan, timing). The template format and series rules win over it.
 - Sources, licenses and local changes are listed in `SKILLS.md`.
 

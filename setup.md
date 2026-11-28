@@ -75,7 +75,7 @@ The first transliteration downloads the Indic→Roman model (about 130 MB).
 
 No new Python packages: the music tools use the shared `vt-python` venv's NumPy, SciPy and soundfile (tempo and loop seam are measured with them), plus FFmpeg. The clarity check runs Whisper through `gpu-run`.
 
-`yt-dlp` is installed once per user, **only to download my own uploads** (e.g. for `/clipify`), never music:
+`yt-dlp` is installed once per user, **only to download my own uploads** (e.g. for `/clipify`) and the study shots I list in `motion-refs/inbox.md` (frames only, `motion-refs/README.md`), never music:
 ```bash
 pipx install yt-dlp && yt-dlp --version
 ```

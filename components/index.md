@@ -2,6 +2,10 @@
 
 One-page lookup for every component spec in `components/specs/` and its saved code in `components/code/` (tokens in `code/theme.ts`, Remotion version in `code/REMOTION_VERSION`). **Read this file first; open a spec only when you will use it.** Never bulk-read `components/`. Pick from your scene table, open just those specs. `layout-states.md` is the HEAD / FULL / SPLIT system, not a component.
 
+**Worlds first:** a stage a whole act lives in is in `components/worlds.md`; read it before this list.
+
+**Superseded** (don't start new work with these; specs and code stay): PipelineCanvas, HubSpoke, DiagramBlock, FlowArrow and FlowDiagram's node builder (its FlowLanes stays in use): superseded by SystemCanvas · SequenceFlow: superseded by SequenceWorld.
+
 Names below are plain: each spec is `components/specs/<Name>.md`.
 
 **✓** after a name = approved code saved in `components/code/<Name>/` (import `shared/<Name>/<Name>`, set props). No mark = spec-only, needs-cleanup or vendored (the row says which; vendored code is in `code/vendor/`). Cameras, worlds and transitions: `pipeline/motion.md`.
@@ -13,9 +17,9 @@ Names below are plain: each spec is `components/specs/<Name>.md`.
 ## Find by intent
 
 - **Compare A vs B:** CompareSplit · BarCompare ✓ · StackCompare · PersistenceCompare · CommitVsChangeset · VolumeDemo · ChoicePills · KeyPicker · LayerStack · HostingOptions · StorageDrawers · VersionTable · VerdictBoard · ToolShelf · TradeScale ✓ · LockDrawer · RankedList
-- **Process / data flow / architecture:** FlowDiagram ✓ · DiagramBlock · FlowArrow · FlowCard · SequenceFlow · DockerPipeline · PipelineCanvas · ContainerStack · ComposeServices · LayerCache · RuntimeBundle · HubSpoke · BrokerCluster · EventStream · ServerFanout · RerankFunnel · ListMerge · ChunkSlicer · PromptStack ✓ · PrefixMatch ✓ · TocTreeWalk · ProtocolStack · RegistryCalls · DiagnosisArrow · FeedbackLoop · KeyGridScan · VerifyChecklist · SharedIpFunnel · TaskBudget · RoutingLadder ✓ · GraphBuild ✓ · RetryStorm ✓ · CircuitBreakerMCB ✓ · FallbackLadder ✓ · ErrorTriage ✓ · JsonValidator ✓ · ProviderNode ✓ · PhoneLine ✓ · QueueShield ✓ · JsonlFile ✓ · OutputShuffle ✓ · MapWorld ✓ · Scene3DWorld
+- **Process / data flow / architecture:** SystemCanvas ✓ · SequenceWorld ✓ · FlowDiagram ✓ · DiagramBlock · FlowArrow · FlowCard · SequenceFlow · DockerPipeline · PipelineCanvas · ContainerStack · ComposeServices · LayerCache · RuntimeBundle · HubSpoke · BrokerCluster · EventStream · ServerFanout · RerankFunnel · ListMerge · ChunkSlicer · PromptStack ✓ · PrefixMatch ✓ · TocTreeWalk · ProtocolStack · RegistryCalls · DiagnosisArrow · FeedbackLoop · KeyGridScan · VerifyChecklist · SharedIpFunnel · TaskBudget · RoutingLadder ✓ · GraphBuild ✓ · RetryStorm ✓ · CircuitBreakerMCB ✓ · FallbackLadder ✓ · ErrorTriage ✓ · JsonValidator ✓ · ProviderNode ✓ · PhoneLine ✓ · QueueShield ✓ · JsonlFile ✓ · OutputShuffle ✓ · MapWorld ✓ · Scene3DWorld
 - **Numbers & stats:** Counter · StatCard · StatBar · Gauge · LoadMeter · DualMeter ✓ · MathStrip ✓ · LineChart ✓ · PriceTag · HoldSettle · RationBags · SlidingCounter · AdoptionHonest · AccountQuotaBar · CheckpointTicket · CostMeter · PrepaidMeter · CohortCounter · IncidentCard ✓ · CounterPair ✓ · CustomerBurn ✓ · TokenStream ✓ · TokenBlocks ✓ · BillCard ✓ · NumberList ✓ · ReceiptCard ✓
-- **Code & terminal:** HttpReply · TokenAnatomy · TerminalCrack · TypingIntro · CodeCard ✓ · ComposeServices · FlowCard · PullRequestCard ✓ · TerminalCard ✓ · SyntaxTree ✓ · TokenBlocks ✓
+- **Code & terminal:** CodeMorph ✓ · DataStructureCanvas ✓ · HttpReply · TokenAnatomy · TerminalCrack · TypingIntro · CodeCard ✓ · ComposeServices · FlowCard · PullRequestCard ✓ · TerminalCard ✓ · SyntaxTree ✓ · TokenBlocks ✓
 - **Security & auth:** AlgAttack · CookieToss · DecoderReveal · FooterSeal · ImplicitAssertion · JwksRotation · LocalSeal · PhonePush · PublicVerify · StackBurst · TamperCrack · TokenLifetime · TypedKeyGate · XffSpoof · KeyCard · WristbandGate · HashMachine · PhilosophyDials
 - **Rate limits, caching & races:** TokenBucket · LeakyBucket · WindowTimeline · SlidingLog · TwinPhones · TwoServerRace · UpdateRace · RaceTimeline · LeaseToken · RequestFlood · CommandPipe · OtpSpam · CacheTiers · CountdownKey · TaskBudget · QuotaTank ✓ · QueueShield ✓
 - **Data & storage:** TableBuild · TableJoin · TableScan · TransactionBox · KafkaLog · SessionMapScale · Server3D · BitRow · DualIndex · ImageManifest · InvertedIndexBuild · RowSplit · VectorSpaceMiss · ContextOverflow · EmbeddingMap · ThresholdRing ✓ · KeyLocker
@@ -26,6 +30,6 @@ Names below are plain: each spec is `components/specs/<Name>.md`.
 - **Branding, logos & credits:** IconRail · IconMorph · Thumbnail · PartBadge · UrlPill · CreditCTA
 - **Openers / hooks:** TypingIntro · OtpSpam · Headline · PinnedQuestion
 - **Endings & CTAs:** EndCard · CreditCTA · CanvasZoomOut · AnswerGrid · VerdictBoard · Checklist ✓
-- **Frames, screenshots & transitions:** Card · ScreenshotKenBurns · Highlight · PhoneMockup ✓ · ProductCard · ShatterTransition · Bubble · PolaroidDrop · ReceiptStack · TicketCard ✓ · TicketSlip ✓ · CamFrame ✓ · AlertFlash ✓ · ZoomPanFrame ✓ · WhipPan ✓ · PushThrough ✓ · VenetianBlinds ✓ · Transit ✓
+- **Frames, screenshots & transitions:** ArticleWall ✓ · Card · ScreenshotKenBurns · Highlight · PhoneMockup ✓ · ProductCard · ShatterTransition · Bubble · PolaroidDrop · ReceiptStack · TicketCard ✓ · TicketSlip ✓ · CamFrame ✓ · AlertFlash ✓ · ZoomPanFrame ✓ · WhipPan ✓ · PushThrough ✓ · VenetianBlinds ✓ · Transit ✓
 - **Carousel:** Carousel
 - **Social images (LinkedIn photo, X Article header):** LinkedInPhoto
