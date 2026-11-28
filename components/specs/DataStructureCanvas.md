@@ -2,7 +2,7 @@
 code: components/code/worlds/DataStructureCanvas/DataStructureCanvas.tsx
 props: "data (DsData), code, stepLabel, shots, layout, frames, overview, hud"
 preview: components/code/worlds/DataStructureCanvas/preview.png
-variants: "array, linked list, tree, graph, hash map, stack, queue (array proven in the demo)"
+variants: "array, linked list, tree, graph, hash map, stack, queue (array in motion; the rest on a still)"
 last_used: world-kits-demo
 ---
 # DataStructureCanvas
@@ -17,4 +17,5 @@ last_used: world-kits-demo
 
 ## Rules
 - Every value, comparison and result on screen must be correct: walk the algorithm by hand against the steps.
-- Check each non-array kind on a still before using it: only `array` has been rendered so far.
+- Pointers and `active` use the brand's focus colour (`accent2`), `found` the good colour. On trees and graphs a pointer is a name on the node's shoulder.
+- Only `array` has run as a clip. The other kinds were checked on one still: check their motion before using them.

@@ -3,7 +3,7 @@
 // DataStructureCanvas. JetBrains Mono, never under 28 px on a 972 px card: wrap lines, don't shrink.
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {C, R, BORDER, SHADOW, inter, mono, accentA} from '../../theme';
+import {C, R, BORDER, SHADOW, inter, mono, accent2A} from '../../theme';
 import {ease, popIn, sp} from '../../anim';
 import {Logo} from '../../glyphs';
 import {Badge, type LogoRef} from '../_base/bits';
@@ -143,7 +143,7 @@ export const CodePane: React.FC<CodePaneProps> = ({code, versions, focus = [], n
         {tag && <Badge bg={C.surface} text={C.text} border={C.border} size={20}>{tag}</Badge>}
       </div>
       <div style={{position: 'relative', margin: `${PAD_Y}px ${PAD_X}px`, height: lines * lh + gaps}}>
-        {bars.map((b, i) => <div key={i} style={{position: 'absolute', left: -PAD_X, right: -PAD_X, top: b.y, height: b.h, opacity: b.o, background: accentA(0.16), borderLeft: `7px solid ${C.accent}`, boxSizing: 'border-box'}} />)}
+        {bars.map((b, i) => <div key={i} style={{position: 'absolute', left: -PAD_X, right: -PAD_X, top: b.y, height: b.h, opacity: b.o, background: accent2A(0.18), borderLeft: `7px solid ${C.accent2}`, boxSizing: 'border-box'}} />)}
         {!plan && layoutTokens(now).map((t, i) => token(t, `s${i}`, lineY(t.line, lh, open), t.col, alpha(t.line)))}
         {plan && (
           <>
@@ -159,7 +159,7 @@ export const CodePane: React.FC<CodePaneProps> = ({code, versions, focus = [], n
           const indent = (now.lines[lineRange(now, n)[0]]?.map(([t]) => t).join('').match(/^\s*/)?.[0].length ?? 0) * cw;
           return (
             <div key={i} style={{position: 'absolute', left: indent, top: lineY(after, lh, open) + lh, height: o * NOTE_GAP, opacity: Math.min(1, o * 1.3)}}>
-              <div style={{...popIn(f, n.at + 4, n.until ?? 1e9), transformOrigin: 'left center', marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 12, padding: '8px 18px', borderRadius: R, background: C.accent, color: C.onAccent, fontFamily: inter, fontWeight: 800, fontSize: 28, whiteSpace: 'nowrap'}}>
+              <div style={{...popIn(f, n.at + 4, n.until ?? 1e9), transformOrigin: 'left center', marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 12, padding: '8px 18px', borderRadius: R, background: C.accent2, color: C.onAccent, fontFamily: inter, fontWeight: 800, fontSize: 28, whiteSpace: 'nowrap'}}>
                 <span style={{fontFamily: mono}}>↑</span>{n.text}
               </div>
             </div>

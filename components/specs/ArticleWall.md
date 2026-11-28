@@ -14,7 +14,7 @@ last_used: world-kits-demo
 
 ## Data
 - **Pages** `{id, src, imgW, imgH, x, y, w, cropH?, tilt?, source, date, logo?}`: `cropH` ends the page a little below the marked sentence. Source and date chip (`SourceChip`) on each.
-- **Marks** `{id, page, rects, at, dur?}`: the marker sweeps line by line, blended so the page's own letters stay on top.
+- **Marks** `{id, page, rects, at, dur?}`: the marker (brand `accent2`) sweeps line by line, blended by the page's own colours so its letters stay on top; set `dark` on a page captured in dark mode.
 - **Quotes** `{at, out, text, by}`: a pull-out over a dimmed wall. `text` is verbatim from the page.
 
 ## Rules

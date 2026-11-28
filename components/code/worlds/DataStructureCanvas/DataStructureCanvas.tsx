@@ -33,7 +33,8 @@ const itemPos = (s: DsStructure, item: DsItem, st: DsState, f: number) => {
     const t = ease(f, m.at, m.at + m.dur);
     p = {x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t};
     // swap: one item arcs over, the other under
-    y = m.lift * Math.sin(Math.PI * t) * 90;
+    // 56 px keeps the upper arc under the structure's title
+    y = m.lift * Math.sin(Math.PI * t) * 56;
   }
   const c = st.comparing[item.id];
   if (c && f < c.at + c.dur) y -= Math.sin(Math.PI * Math.min(1, (f - c.at) / c.dur)) * 30;
@@ -42,7 +43,7 @@ const itemPos = (s: DsStructure, item: DsItem, st: DsState, f: number) => {
 
 const markLook = (mark: Mark, comparing: boolean) => {
   if (comparing) return {border: C.accent2, fill: C.surface, text: C.text, shadow: `0 0 0 8px ${accent2A(0.28)}`, opacity: 1};
-  if (mark === 'active') return {border: C.accent, fill: C.surface, text: C.text, shadow: `0 0 0 8px ${accentA(0.28)}`, opacity: 1};
+  if (mark === 'active') return {border: C.accent2, fill: C.surface, text: C.text, shadow: `0 0 0 8px ${accent2A(0.28)}`, opacity: 1};
   if (mark === 'visited') return {border: C.accent, fill: C.tint, text: C.text, shadow: SHADOW, opacity: 1};
   if (mark === 'found') return {border: C.accent, fill: C.accent, text: C.onAccent, shadow: `0 0 0 10px ${accentA(0.3)}`, opacity: 1};
   if (mark === 'dim') return {border: C.textDim, fill: C.mute, text: C.textDim, shadow: 'none', opacity: 0.55};
@@ -111,11 +112,19 @@ const Pointers: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}
         const y = from.y + (to.y - from.y) * t + size.h;
         // two pointers on one slot stack instead of overlapping
         const rank = mine.filter(([n, q]) => q.slot === p.slot && n < name).length;
+        if (s.kind === 'tree' || s.kind === 'graph') {
+          // under a tree or graph node are its edges and children: the name sits on the node's shoulder instead
+          return (
+            <div key={name} style={{position: 'absolute', left: x + size.w * 0.28, top: y - size.h - 20 - rank * 52, opacity: p.from === null ? ease(f, p.at, p.at + 8) : 1}}>
+              <Badge bg={C.accent2} text={C.onAccent} border={C.accent2} size={30}>{name}</Badge>
+            </div>
+          );
+        }
         return (
           <div key={name} style={{position: 'absolute', left: x, top: y + (s.indices === false || s.kind !== 'array' ? 6 : 46), width: 0, height: 0}}>
             <div style={{position: 'absolute', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', ...(p.from === null ? {opacity: ease(f, p.at, p.at + 8)} : {})}}>
-              <svg width={30} height={34 + rank * 62} viewBox={`0 0 30 ${34 + rank * 62}`}><path d={`M15 0 L28 20 H19 V ${34 + rank * 62} H11 V20 H2 Z`} fill={C.accent} /></svg>
-              <Badge bg={C.accent} text={C.onAccent} border={C.accent} size={32}>{name}</Badge>
+              <svg width={30} height={34 + rank * 62} viewBox={`0 0 30 ${34 + rank * 62}`}><path d={`M15 0 L28 20 H19 V ${34 + rank * 62} H11 V20 H2 Z`} fill={C.accent2} /></svg>
+              <Badge bg={C.accent2} text={C.onAccent} border={C.accent2} size={32}>{name}</Badge>
             </div>
           </div>
         );

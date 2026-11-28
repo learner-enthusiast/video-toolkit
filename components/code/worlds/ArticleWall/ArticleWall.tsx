@@ -3,7 +3,7 @@
 // pulls out, and each page carries its source and date. Page content is never altered or retyped, only marked.
 import React from 'react';
 import {Img, staticFile, useCurrentFrame} from 'remotion';
-import {C, T, R, BORDER, SHADOW, inter, accentA, bgA, headline} from '../../theme';
+import {C, R, BORDER, SHADOW, inter, accent2A, bgA, headline} from '../../theme';
 import {ease, enter} from '../../anim';
 import {Logo} from '../../glyphs';
 import {SourceChip} from '../../SourceChip/SourceChip';
@@ -32,6 +32,8 @@ export type WallPage = {
   source: string;
   date: string;
   logo?: LogoRef;
+  /** the page was captured in its dark colour scheme (sets the marker's blend) */
+  dark?: boolean;
 };
 
 export type WallMark = {
@@ -66,7 +68,7 @@ export const wallBoxes = (data: ArticleData): Record<string, Box> => {
   return boxes;
 };
 
-const Marker: React.FC<{m: WallMark; k: number; f: number}> = ({m, k, f}) => {
+const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean}> = ({m, k, f, dark}) => {
   if (f < m.at) return null;
   const total = m.rects.reduce((s, r) => s + r[2], 0);
   const swept = ease(f, m.at, m.at + (m.dur ?? 10 + 9 * m.rects.length)) * total;
@@ -77,8 +79,8 @@ const Marker: React.FC<{m: WallMark; k: number; f: number}> = ({m, k, f}) => {
         const shown = Math.max(0, Math.min(w, swept - before));
         before += w;
         if (shown <= 0) return null;
-        // a marker, not a box over the words: it blends, so the page's own letters stay on top
-        return <div key={i} style={{position: 'absolute', left: (x - 4) * k, top: y * k, width: (shown + 8) * k, height: h * k, background: accentA(T.gridStyle === 'lines' ? 0.38 : 0.45), mixBlendMode: T.gridStyle === 'lines' ? 'multiply' : 'screen', borderRadius: 4}} />;
+        // a marker, not a box over the words: it blends by the PAGE's colours (not the brand's), so the letters stay
+        return <div key={i} style={{position: 'absolute', left: (x - 4) * k, top: y * k, width: (shown + 8) * k, height: h * k, background: accent2A(dark ? 0.45 : 0.4), mixBlendMode: dark ? 'screen' : 'multiply', borderRadius: 4}} />;
       })}
     </>
   );
@@ -125,7 +127,7 @@ export const ArticleWall: React.FC<ArticleWallProps> = ({data, hud, ...world}) =
               <div key={p.id} style={{position: 'absolute', left: p.x, top: p.y, width: p.w, transform: `rotate(${p.tilt ?? 0}deg)`, opacity: 1 - 0.45 * away}}>
                 <div style={{width: p.w, height: h, overflow: 'hidden', border: BORDER, borderRadius: R, boxShadow: SHADOW, background: C.surface, position: 'relative'}}>
                   <Img src={staticFile(p.src)} style={{width: p.w, height: p.imgH * k, display: 'block'}} />
-                  {(data.marks ?? []).filter((m) => m.page === p.id).map((m) => <Marker key={m.id} m={m} k={k} f={f} />)}
+                  {(data.marks ?? []).filter((m) => m.page === p.id).map((m) => <Marker key={m.id} m={m} k={k} f={f} dark={p.dark} />)}
                 </div>
                 <div style={{position: 'absolute', left: 0, top: -CHIP_ROOM + 12, display: 'flex', alignItems: 'center', gap: 14}}>
                   {p.logo && <Logo file={p.logo.file} w={p.logo.w} h={p.logo.h} />}
