@@ -185,3 +185,13 @@ The spec kept everything inside a 3:4 centre crop, so the covers' top ~250 px wa
 
 ## 2026-11-28 · Motion upgrade: WebGL on the PRIME laptop
 The first `MapWorld` still failed under `gpu-run` with `--gl=angle` (no WebGL context). Probing each backend: `angle` and `egl` gave none, plain `angle-egl` drew on the **AMD integrated GPU** without a word, `vulkan` and `angle-egl` with `__EGL_VENDOR_LIBRARY_FILENAMES` pinned to NVIDIA used the GTX 1650. `tools/jobs/gl_env.sh` pins it, and `MapWorld` now cancels a render whose renderer isn't NVIDIA. Earlier videos never saw this: their scenes were CSS and SVG, with no WebGL.
+
+## World kits (2026-11-28)
+- A packet label that rode its dot covered the nodes at both ends, and a 1 ms packet's label was unreadable. It now parks mid-wire (WorldBase gotchas).
+- An overview rendered with `<Freeze>` inside a `<Still>` showed frame 0: most of the world hadn't joined yet. Overviews are full-length compositions rendered on their last frame.
+- Sticky actor headers need a backing band, or scrolled rows show between them.
+- `CodeCard` read the `//` in a URL string as a comment, greying half the line; it now skips quotes.
+- A bot wall blocked one news page in capture. We switched source; we don't work around walls.
+- Motion-strip review of the demo found five blockers: a card jump (camera fit a box that resized instantly), a close-up jump (a panel took its room only when it appeared), typed text going backwards (`CodeCard` sliced by a negative budget, so unstarted lines showed almost whole: older videos using it may carry the flash), and two unreadable shots (the 900 px map framing was too narrow for text).
+- The strip review under-read type size; full-size stills settled it.
+- On brands 2 and 3 the dark "node" wordmark vanished: `nodejs.svg` was missing from the dark-logo tile list.
