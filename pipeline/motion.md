@@ -35,3 +35,4 @@
 - Test clips need the voice: render with audio (not `--muted`), or my review of timing means nothing.
 - In a shell loop over clips, every `ffmpeg` needs `-nostdin` (or `< /dev/null`): it ate the next clip's name from the loop's input.
 - Remotion's bundler doesn't follow a symlinked media file in `public/`: copy it (folder links such as `icons` work).
+- A free tile server can stall mid-render: `MapWorld` retries a frame twice, then fails. Re-run only that comp (`render_chain.sh Main`).

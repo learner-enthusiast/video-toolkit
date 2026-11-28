@@ -49,13 +49,15 @@ declare const process: {env: Record<string, string | undefined>};
 export const ATTRIBUTION = '© OpenStreetMap contributors · © OpenMapTiles';
 
 const FRAME_TIMEOUT = 90000;
+// a tile that stalls once gets two more tries on a fresh page; a source that stays down still fails the render
+const RETRIES = 2;
 
 export const MapWorld: React.FC<MapWorldProps> = ({w, h, cameraKeys, layers = [], overlay, tilesUrl = OPENFREEMAP_TILEJSON, attributionCorner = 'top-right', attribution = true, style}) => {
   const frame = useCurrentFrame();
   const cam = camera(frame, cameraKeys, 'level');
   const box = useRef<HTMLDivElement>(null);
   const {delayRender, continueRender, cancelRender} = useDelayRender();
-  const [loading] = useState(() => delayRender('MapWorld: loading the map', {timeoutInMilliseconds: FRAME_TIMEOUT}));
+  const [loading] = useState(() => delayRender('MapWorld: loading the map', {timeoutInMilliseconds: FRAME_TIMEOUT, retries: RETRIES}));
   const [map, setMap] = useState<MapLibreMap | null>(null);
   /** what the map currently shows, per overlay id, so only changes are sent */
   const sent = useRef(new Map<string, {data: string; paint: Record<string, string>}>());
@@ -102,7 +104,7 @@ export const MapWorld: React.FC<MapWorldProps> = ({w, h, cameraKeys, layers = []
   const key = JSON.stringify([cam, layers]);
   useLayoutEffect(() => {
     if (!map) return;
-    const handle = delayRender(`MapWorld: drawing frame ${frame}`, {timeoutInMilliseconds: FRAME_TIMEOUT});
+    const handle = delayRender(`MapWorld: drawing frame ${frame}`, {timeoutInMilliseconds: FRAME_TIMEOUT, retries: RETRIES});
     const ids = new Set(layers.map((l) => l.id));
     for (const id of sent.current.keys()) if (!ids.has(id)) map.setLayoutProperty(id, 'visibility', 'none');
     for (const l of layers) {
