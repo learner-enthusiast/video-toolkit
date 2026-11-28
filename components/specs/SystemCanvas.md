@@ -1,0 +1,24 @@
+---
+code: components/code/worlds/SystemCanvas/SystemCanvas.tsx
+props: "data (SystemData), shots, layout, frames, overview, hud"
+preview: components/code/worlds/SystemCanvas/preview.png
+variants: "hosted nodes (content), queues, counters"
+last_used: world-kits-demo
+---
+# SystemCanvas
+
+**Purpose:** one architecture as a world: it builds up act by act and the camera visits whatever is being talked about. Base: `components/specs/WorldBase.md`. Data types: `components/code/worlds/SystemCanvas/types.ts`.
+
+## Data
+- **Nodes** `{id, x, y, w?, h?, label, sub?, logo | glyph, at?, counters?, queue?, content?}`. Official logo whenever one exists (`glyph` only for things without one: user, server, db, queue, browser). `at` = the cue frame it joins. Default 340x170 world px; canvas about 1100 wide reads well at 9:16.
+- **Edges** `{id, from, to, at?, drawFrames?, sides?, bend?, label?, labelDx?, labelDy?, dashed?}`: draw on with `draw()`, the arrow head riding the tip.
+- **Packets** `{edge, at, reverse?, latencyMs?, dur?, label?, tone?}`: speed shows latency. The label parks mid-wire until the wire's next packet (≥ 24 frames).
+- **States** `{target (node or edge id), state, at, until?, label?}`: the badge text is `label` ("HIT · 1 ms", "STALE"). miss and failure jolt the node.
+- **Counters** `{prefix, suffix, decimals, label, keys: [{at, value, dur?}]}`: ₹ cost, req/s; Indian digit grouping. Numbers must match the script and be sourced or marked illustrative.
+- **Queue** `{cap, keys}`: slots fill; with `overload` they turn accent2.
+- **`content`** hosts an existing component as a node, drawn inside the node's w×h (`CircuitBreakerMCB`, `QueueShield`, `ProviderNode`, `RetryStorm`, …).
+
+## Camera
+`shots` focus node ids. Prefer wires that leave a clear gap for labels (`sides: ['bottom', 'top']` in portrait). Add nodes act by act; end on `overview`.
+
+**Supersedes:** PipelineCanvas, HubSpoke, DiagramBlock, FlowArrow and FlowDiagram's node builder (their specs and code stay).

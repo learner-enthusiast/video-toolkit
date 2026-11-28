@@ -1,0 +1,169 @@
+// Spec: components/specs/DataStructureCanvas.md. Data structures as a world: arrays, lists, trees, graphs, hash maps,
+// stacks and queues; pointers that slide, compare/swap arcs, visited/active states, a step counter, and the current
+// code line in a mini CodeMorph so code and structure move together. Needs scaffold --code.
+import React from 'react';
+import {useCurrentFrame} from 'remotion';
+import {C, R, BORDER, SHADOW, inter, mono, accentA, accent2A} from '../../theme';
+import {draw, ease, popIn, enter, sp, bump} from '../../anim';
+import {WorldStage, type WorldProps} from '../_base/WorldStage';
+import {FRAMES_9x16_TEXT, type Box} from '../_base/framing';
+import {edgePath, pathLength} from '../_base/paths';
+import {Badge} from '../_base/bits';
+import {CodePane, codeHeight, type CodePaneProps} from '../CodeMorph/CodePane';
+import {CELL, cellSize, slotPos, stateAtFrame, structureBox, type DsData, type DsItem, type DsState, type DsStructure, type Mark} from './model';
+
+export type {DsData, DsStructure, DsItem, DsStep, DsOp, Mark, DsKind} from './model';
+
+export type DataStructureCanvasProps = WorldProps & {
+  data: DsData;
+  /** the mini code pane, at (x, y) in the world; its `current` keys drive the highlighted line */
+  code?: CodePaneProps & {x: number; y: number};
+  /** the step counter's word (default "Step"); false hides it */
+  stepLabel?: string | false;
+  hud?: React.ReactNode;
+};
+
+const itemPos = (s: DsStructure, item: DsItem, st: DsState, f: number) => {
+  const to = slotPos(s, s.items[st.slot[item.id]], st.slot[item.id]);
+  const m = st.moves[item.id];
+  let p = to;
+  let y = 0;
+  if (m && f < m.at + m.dur) {
+    const from = slotPos(s, s.items[m.from], m.from);
+    const t = ease(f, m.at, m.at + m.dur);
+    p = {x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t};
+    // swap: one item arcs over, the other under
+    y = m.lift * Math.sin(Math.PI * t) * 90;
+  }
+  const c = st.comparing[item.id];
+  if (c && f < c.at + c.dur) y -= Math.sin(Math.PI * Math.min(1, (f - c.at) / c.dur)) * 30;
+  return {x: p.x, y: p.y + y};
+};
+
+const markLook = (mark: Mark, comparing: boolean) => {
+  if (comparing) return {border: C.accent2, fill: C.surface, text: C.text, shadow: `0 0 0 8px ${accent2A(0.28)}`, opacity: 1};
+  if (mark === 'active') return {border: C.accent, fill: C.surface, text: C.text, shadow: `0 0 0 8px ${accentA(0.28)}`, opacity: 1};
+  if (mark === 'visited') return {border: C.accent, fill: C.tint, text: C.text, shadow: SHADOW, opacity: 1};
+  if (mark === 'found') return {border: C.accent, fill: C.accent, text: C.onAccent, shadow: `0 0 0 10px ${accentA(0.3)}`, opacity: 1};
+  if (mark === 'dim') return {border: C.textDim, fill: C.mute, text: C.textDim, shadow: 'none', opacity: 0.55};
+  return {border: C.line, fill: C.surface, text: C.text, shadow: SHADOW, opacity: 1};
+};
+
+const Cell: React.FC<{s: DsStructure; item: DsItem; st: DsState; f: number}> = ({s, item, st, f}) => {
+  if ((item.at !== undefined && f < item.at) || (item.out !== undefined && f >= item.out)) return null;
+  const size = cellSize(s.kind);
+  const p = itemPos(s, item, st, f);
+  const c = st.comparing[item.id];
+  const m = st.marks[item.id];
+  const look = markLook(m?.mark ?? 'none', Boolean(c && f < c.at + c.dur));
+  const round = s.kind === 'tree' || s.kind === 'graph';
+  const inset = s.kind === 'array' ? 7 : s.kind === 'queue' || s.kind === 'stack' ? 8 : 0;
+  return (
+    <div style={{position: 'absolute', left: p.x + inset, top: p.y + inset, width: size.w - inset * 2, height: size.h - inset * 2}}>
+      <div style={{width: '100%', height: '100%', ...popIn(f, item.at ?? -100, item.out ?? 1e9)}}>
+        <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: round ? 999 : R, border: `4px solid ${look.border}`, background: look.fill, boxShadow: look.shadow, opacity: look.opacity, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, transform: `scale(${m ? bump(f, m.at) : 1})`}}>
+          {item.key !== undefined && <span style={{fontFamily: mono, fontWeight: 500, fontSize: 30, color: C.textDim}}>{item.key}:</span>}
+          <span style={{fontFamily: mono, fontWeight: 700, fontSize: 44, color: look.text, fontVariantLigatures: 'none'}}>{item.value}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Links: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}) => {
+  const size = cellSize(s.kind);
+  const box = (it: DsItem): Box => ({...itemPos(s, it, st, f), ...size});
+  const live = (it?: DsItem) => Boolean(it) && !(it!.at !== undefined && f < it!.at) && !(it!.out !== undefined && f >= it!.out);
+  const byId = (id: string) => s.items.find((i) => i.id === id);
+  let pairs: [DsItem, DsItem, boolean][] = [];
+  if (s.kind === 'linkedlist') pairs = s.items.slice(1).map((b, i) => [s.items[i], b, true]);
+  if (s.kind === 'tree') pairs = s.items.filter((i) => i.parent).map((i) => [byId(i.parent!)!, i, false]);
+  if (s.kind === 'graph') pairs = (s.edges ?? []).map(([a, b]) => [byId(a)!, byId(b)!, false]);
+  return (
+    <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={1} height={1}>
+      {pairs.map(([a, b, arrow], i) => {
+        if (!live(a) || !live(b)) return null;
+        const d = edgePath(box(a), box(b));
+        const line = draw(f, Math.max(a.at ?? -100, b.at ?? -100) + 4, Math.max(a.at ?? -100, b.at ?? -100) + 18, pathLength(d));
+        const both = [a, b].every((n) => ['visited', 'found', 'active'].includes(st.marks[n.id]?.mark ?? ''));
+        const end = box(b);
+        return (
+          <g key={i}>
+            <path d={d} fill="none" stroke={both ? C.accent : C.line} strokeWidth={both ? 7 : 4} strokeDasharray={line.strokeDasharray} strokeDashoffset={line.strokeDashoffset} />
+            {arrow && line.progress > 0.9 && <path d="M -16 -10 L 2 0 L -16 10 Z" fill={both ? C.accent : C.line} transform={`translate(${end.x} ${end.y + end.h / 2})`} />}
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+const Pointers: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}) => {
+  const size = cellSize(s.kind);
+  const mine = Object.entries(st.pointers).filter(([, p]) => p && p.structure === s.id) as [string, NonNullable<DsState['pointers'][string]>][];
+  return (
+    <>
+      {mine.map(([name, p]) => {
+        const to = slotPos(s, s.items[p.slot], p.slot);
+        const from = p.from === null ? to : slotPos(s, s.items[p.from], p.from);
+        const t = sp(f, p.at, {damping: 17, stiffness: 140});
+        const x = from.x + (to.x - from.x) * t + size.w / 2;
+        const y = from.y + (to.y - from.y) * t + size.h;
+        // two pointers on one slot stack instead of overlapping
+        const rank = mine.filter(([n, q]) => q.slot === p.slot && n < name).length;
+        return (
+          <div key={name} style={{position: 'absolute', left: x, top: y + (s.indices === false || s.kind !== 'array' ? 6 : 46), width: 0, height: 0}}>
+            <div style={{position: 'absolute', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', ...(p.from === null ? {opacity: ease(f, p.at, p.at + 8)} : {})}}>
+              <svg width={30} height={34 + rank * 62} viewBox={`0 0 30 ${34 + rank * 62}`}><path d={`M15 0 L28 20 H19 V ${34 + rank * 62} H11 V20 H2 Z`} fill={C.accent} /></svg>
+              <Badge bg={C.accent} text={C.onAccent} border={C.accent} size={32}>{name}</Badge>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
+export const DataStructureCanvas: React.FC<DataStructureCanvasProps> = ({data, code, stepLabel = 'Step', hud, ...world}) => {
+  const f = useCurrentFrame();
+  const st = stateAtFrame(data, f);
+  const boxes: Record<string, Box> = {};
+  for (const s of data.structures) boxes[s.id] = structureBox(s);
+  if (code) boxes.code = {x: code.x, y: code.y, w: code.width ?? 972, h: codeHeight(Math.max(...code.code.map((c) => c.lines.length)), code.size ?? 30)};
+  const main = data.structures[0];
+  return (
+    <WorldStage {...world} frames={world.frames ?? FRAMES_9x16_TEXT} boxes={boxes} fitDefaults={{pad: 0, maxZoom: 1.4}} hud={hud ? () => hud : undefined}>
+      {() => (
+        <>
+          {data.structures.map((s) => (
+            <React.Fragment key={s.id}>
+              {s.title && <div style={{position: 'absolute', left: s.x, top: s.y - 90, fontFamily: inter, fontWeight: 800, fontSize: 34, color: C.textDim, whiteSpace: 'nowrap'}}>{s.title}</div>}
+              {s.kind === 'hashmap' && Array.from({length: s.buckets ?? 0}, (_, i) => (
+                <div key={i} style={{position: 'absolute', left: s.x, top: s.y + i * 130, width: 104, height: 104, boxSizing: 'border-box', border: BORDER, borderRadius: R, background: C.paper, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: mono, fontWeight: 700, fontSize: 36, color: C.textDim}}>{i}</div>
+              ))}
+              <Links s={s} st={st} f={f} />
+              {s.kind === 'array' && s.indices !== false && s.items.map((_, i) => (
+                <div key={i} style={{position: 'absolute', left: s.x + i * CELL, top: s.y + CELL + 4, width: CELL, textAlign: 'center', fontFamily: mono, fontWeight: 500, fontSize: 34, color: C.textDim}}>{i}</div>
+              ))}
+              {s.items.map((it) => <Cell key={it.id} s={s} item={it} st={st} f={f} />)}
+              <Pointers s={s} st={st} f={f} />
+            </React.Fragment>
+          ))}
+          {main && stepLabel !== false && st.step > 0 && (
+            <div style={{position: 'absolute', left: boxes[main.id].x + boxes[main.id].w, top: boxes[main.id].y - 70, transform: 'translateX(-100%)'}}>
+              <div style={{transform: `scale(${bump(f, [...data.steps].reverse().find((x) => x.at <= f && x.count !== false)?.at ?? 0)})`}}>
+                <Badge bg={C.surface} text={C.text} border={C.border} size={32}>{stepLabel} {st.step}</Badge>
+              </div>
+            </div>
+          )}
+          {main && st.note && (
+            <div style={{position: 'absolute', left: boxes[main.id].x, width: boxes[main.id].w, top: boxes[main.id].y + boxes[main.id].h + 8, display: 'flex', justifyContent: 'center'}}>
+              <div key={st.note.at} style={{...enter(f, st.note.at, 1e9, 14), padding: '12px 28px', borderRadius: R, border: BORDER, background: C.surface, boxShadow: SHADOW, fontFamily: mono, fontWeight: 700, fontSize: 42, color: C.text, whiteSpace: 'nowrap', fontVariantLigatures: 'none'}}>{st.note.text}</div>
+            </div>
+          )}
+          {code && <div style={{position: 'absolute', left: code.x, top: code.y}}><CodePane {...code} /></div>}
+        </>
+      )}
+    </WorldStage>
+  );
+};
