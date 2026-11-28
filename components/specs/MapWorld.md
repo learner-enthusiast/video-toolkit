@@ -20,7 +20,7 @@ last_used: nearest-drivers
 - `cameraKeys` are `camera()` keys (`anim.ts`): x = longitude, y = latitude, zoom = map zoom level, `at` = cue frame. The map gets `jumpTo` on every frame. Never `flyTo`, `easeTo` or a map transition (`fadeDuration: 0`, style `transition` 0).
 - Overlays are `layers` computed for the current frame: driver dots (`circle`), a Turf circle (`fill` + `line`), H3 cells from `h3-js` (`gridDisk`, `cellToParent`, `cellToBoundary(h, true)`), an S2 grid (GeoJSON made by a prep script, never typed), routes (`turf.lineSliceAlong` with `draw(...).progress`). Colours from `theme.ts`.
 - `centerFor(lngLat, zoom, sx, sy, w, h)` (`mercator.ts`) turns "this place at this spot on screen" into a camera key.
-- A window onto the map (a SPLIT card) clips and shifts one full-size map: never resize it. Pass `attribution={false}` then and draw `ATTRIBUTION` inside the window.
+- A window onto the map (a SPLIT card) clips and shifts one full-size map: never resize it. **`MapSplit`** (`MapSplit.tsx`) does this: `MapWorld`'s props plus `layout` (FULL / SPLIT keys), the frame's centre staying at the window's centre, the attribution inside the window. Hand-rolled windows: pass `attribution={false}` and draw `ATTRIBUTION` inside.
 - `overlay(at, cam)` places HTML (pins, tags, typed IDs) with the same camera maths (`mercator.ts`), so labels never lag the tiles.
 
 ## Rules

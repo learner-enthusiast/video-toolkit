@@ -13,7 +13,7 @@ Import `shared/worlds/<World>/<World>` (MapWorld: `shared/MapWorld/MapWorld`). C
 | **ArticleWall** | news, commentary | `ArticleData`: pages, marks, quotes | page ids, mark ids | `tools/worlds/capture_article.mjs` | `components/specs/ArticleWall.md` |
 | **MapWorld** | location, distance | camera keys in lng/lat, GeoJSON layers | `camera()` keys (not shots) | `--maps` | `components/specs/MapWorld.md` |
 
-**All but MapWorld** take `shots` (what to look at), `layout` (FULL / SPLIT over time) and `overview` (the whole world: the thumbnail or carousel still, taken on the final frame).
+**All but MapWorld** take `shots` (what to look at), `layout` (FULL / SPLIT over time; MapWorld: use `MapSplit`) and `overview` (the whole world: the thumbnail or carousel still, taken on the final frame).
 
 **Hosts:** existing components sit inside a world: a SystemCanvas node's `content` (e.g. `CircuitBreakerMCB`, `QueueShield`, `ProviderNode`, `RetryStorm`), CodeMorph's terminal (`TerminalCard`), SequenceWorld's close-up (`CodeCard`, or any component in `render`), ArticleWall's chips (`SourceChip`), any world's `hud`.
 

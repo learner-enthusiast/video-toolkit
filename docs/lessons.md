@@ -195,3 +195,5 @@ The first `MapWorld` still failed under `gpu-run` with `--gl=angle` (no WebGL co
 - Motion-strip review of the demo found five blockers: a card jump (camera fit a box that resized instantly), a close-up jump (a panel took its room only when it appeared), typed text going backwards (`CodeCard` sliced by a negative budget, so unstarted lines showed almost whole: older videos using it may carry the flash), and two unreadable shots (the 900 px map framing was too narrow for text).
 - The strip review under-read type size; full-size stills settled it.
 - On brands 2 and 3 the dark "node" wordmark vanished: `nodejs.svg` was missing from the dark-logo tile list.
+- Swaps: a sine arc let two neighbouring boxes touch mid-swap, because they cross exactly while they are still rising. Stepping out fully before travelling fixes it (checked by sampling every swap shape).
+- A cache miss with a warning mark read as a fault, and a stale value with no visible write read as magic. Miss now shows as the slow trip with a counter; staleness shows its cause.
