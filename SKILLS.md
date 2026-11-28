@@ -9,7 +9,14 @@ Third-party skills used by this toolkit, at project level in `.claude/skills/`. 
 | `cut-video` | [louisedesadeleer/cut-video](https://github.com/louisedesadeleer/cut-video) @ `a5a87a6` | MIT (`LICENSE`) | 2026-10-27 | Yes (vendored) |
 | `clipify` | [louisedesadeleer/clipify](https://github.com/louisedesadeleer/clipify) @ `5f6b75e` | MIT (`LICENSE`) | 2026-10-27 | Yes (vendored) |
 | `scriptwriting` | [salomonMuriel/media-production-skills](https://github.com/salomonMuriel/media-production-skills) `skills/scriptwriting` @ `6ba4284` | MIT (`LICENSE`) | 2026-11-18 | Yes (vendored) |
-| `remotion-*` (12 skills) | [remotion-dev/skills](https://github.com/remotion-dev/skills) | None stated (no LICENSE file, no `license` in `package.json`) | 2026-10-27 | No. Install per clone with `npx skills add remotion-dev/skills` (see `/setup`); gitignored |
+| `motion-design` | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) `skills/motion-design` @ `d77a9fc` | MIT (`LICENSE`) | 2026-11-28 | Yes (vendored) |
+| `remotion-bits` | [av/remotion-bits](https://github.com/av/remotion-bits) `skills/remotion-bits` @ `de35fda` | MIT per `package.json`, README and npm; upstream ships no LICENSE file (`LICENSE-NOTE.md`) | 2026-11-28 | Yes (vendored) |
+| `remocn` | [Remocn/remocn](https://github.com/Remocn/remocn) `plugins/remocn/skills/remocn` @ `f6aee74` | MIT (`LICENSE`) | 2026-11-28 | Yes (vendored) |
+| `remotion-*` (14 skills: best-practices, captions, create, docs, elements, interactivity, license, maps, markup, multimedia, render, saas, studio, upgrade) | [remotion-dev/skills](https://github.com/remotion-dev/skills) @ `a3f4098` | None stated (no LICENSE file, no `license` in `package.json`) | 2026-10-27, refreshed 2026-11-28 | No. Install per clone with `/setup`'s command; gitignored |
+
+All skills are **repo-level** (`.claude/skills/`). Never install one with `-g` or into `~/.claude/skills`.
+
+Component **code** from remotion-bits, remocn and RemotionUI is vendored separately in `components/code/vendor/<lib>/` (source, commit, license and local changes in each `README.md`).
 
 Upstream license files are kept inside each vendored skill folder.
 
@@ -19,7 +26,8 @@ Upstream license files are kept inside each vendored skill folder.
 - `/coding-video` and `/reel` use `/cut-video` as the cutting engine for take selection, and `/add-zooms` for punch-ins on emphasised words that also hide jump cuts.
 - Use `/clipify` to turn a long video into reels. Each clip then goes through `/reel`.
 - Background music is `pipeline/music.md` for every video skill: I choose the track, tools mix and check it. No skill's music defaults apply.
-- The Remotion skills drive how compositions are built. `frontend-design` sets taste only where `brand.md` leaves a choice open.
+- The Remotion skills drive how compositions are built (`remotion-maps` for map worlds). `frontend-design` sets taste only where `brand.md` leaves a choice open.
+- **Motion:** `pipeline/motion.md` holds the toolkit's rules; `motion-design` gives timing, easing and choreography; `remotion-bits` covers camera and Scene3D worlds; `remocn` covers transitions, backgrounds and text reveals. Check `components/code/` before either library. None of them is a video workflow: `/reel` and `/coding-video` stay the only ones.
 - `/scriptwriting` writes and tightens `script.md` (hooks, AI-phrase scan, timing). The template format and series rules win over it.
 - Sources, licenses and local changes are listed in `SKILLS.md`.
 
@@ -55,6 +63,19 @@ Upstream license files are kept inside each vendored skill folder.
 - Each clip continues through `/reel`.
 - Token diet (2026-11-20): action mode (Step 1B), split-screen (4b) and time-warp (4c) moved verbatim to `references/` (`action-mode.md`, `split-screen.md`, `time-warp.md`), with a one-line pointer each. Step 1.5 verify frames go through the vision subagent.
 
+**motion-design** (2026-11-28)
+- Added a "video-toolkit adaptation" section at the top: its timing, easing, choreography and Disney principles apply to video beats; the UI-only parts and the Creator MCP section don't; no linear motion; `brand.md` and `pipeline/motion.md` win.
+- Frontmatter `description` narrowed to motion for this toolkit's video beats (storyboard, motion-test review). Upstream's "any motion work, CSS, GSAP, Lottie" trigger is gone. The body is unchanged.
+
+**remotion-bits** (2026-11-28)
+- Added a "video-toolkit adaptation" section: our library is `components/code/vendor/remotion-bits/` (no jsrepo, no global CLI, no MCP server); colours from `theme.ts`; timing from cue frames.
+- Frontmatter `description` narrowed to camera / `Scene3D` / multi-step world scenes. Added `LICENSE-NOTE.md`. The body and `references/` are unchanged.
+
+**remocn** (2026-11-28)
+- Only the `remocn` skill. Not installed: the Claude Code plugin and its `video`, `add`, `setup` and `changelog` skills.
+- Removed the "Composing a video" section and `references/` (full-video recipes): `/reel` and `/coding-video` are the only video workflows.
+- Added a "video-toolkit adaptation" section (scratch-dir `shadcn add`, vendor and adapt, no glitch or light leaks). Frontmatter `description` narrowed to transitions / backgrounds / text reveals.
+
 **frontend-design**
 - Added a note: use it for web-style visuals in compositions, and defer to `brand.md` (one grid, radius, shadow and border).
 
@@ -82,6 +103,7 @@ Upstream license files are kept inside each vendored skill folder.
 - **cut-video:** `ffmpeg`, faster-whisper, MFA (`~/bin/mfa`, CPU), optional `praatio`, and `make_review.py` (writes a local HTML editor, no server).
 - **clipify:** `ffmpeg`, faster-whisper, and small numpy scripts (`analyze.py`, `build_pan.py`, `build_ass.py`, `audio_align.py`, `detect_transients.py`).
 - **remotion-\*:** instructions only. Remotion itself is installed per project inside `work/`.
+- **motion-design, remotion-bits, remocn:** instructions only. They mention optional network tools (Creator MCP, `npx remotion-bits`, remocn.dev docs, `shadcn add`); nothing runs by itself.
 
 None of the vendored scripts make network calls. I checked their imports and subprocess calls before adding them.
 
