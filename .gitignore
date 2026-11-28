@@ -25,3 +25,6 @@ music/tracks/
 
 # Reference captures of another creator: study only, never committed
 docs/thumbnail-refs/
+
+# Swipe file frames: study only, never committed (motion-refs/README.md)
+motion-refs/frames/
