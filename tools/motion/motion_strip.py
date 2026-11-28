@@ -86,7 +86,7 @@ def strips(video: str, windows: list[tuple[str, int, int]], offset: int, every: 
             raise ValueError(f"window {name!r} ({first}-{last}) is outside the video (frames {offset}-{offset + total - 1})")
         pattern = os.path.join(out_dir, f"{slug(name)}_%02d.jpg")
         subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", "-i", video, "-vf", ffmpeg_filter(first, last, offset, every, fps),
+            ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", video, "-vf", ffmpeg_filter(first, last, offset, every, fps),
              "-fps_mode", "passthrough", "-q:v", "4", pattern], check=True)
         made += [pattern % (i + 1) for i in range(sheet_count(first, last, every))]
     missing = [p for p in made if not os.path.isfile(p)]

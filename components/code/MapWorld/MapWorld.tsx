@@ -37,6 +37,8 @@ export type MapWorldProps = {
   tilesUrl?: string;
   /** corner for the required attribution; pick one clear of the captions */
   attributionCorner?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  /** false only when a window clips the map and the parent draws ATTRIBUTION inside the visible part */
+  attribution?: boolean;
   style?: React.CSSProperties;
 };
 
@@ -48,7 +50,7 @@ export const ATTRIBUTION = '© OpenStreetMap contributors · © OpenMapTiles';
 
 const FRAME_TIMEOUT = 90000;
 
-export const MapWorld: React.FC<MapWorldProps> = ({w, h, cameraKeys, layers = [], overlay, tilesUrl = OPENFREEMAP_TILEJSON, attributionCorner = 'top-right', style}) => {
+export const MapWorld: React.FC<MapWorldProps> = ({w, h, cameraKeys, layers = [], overlay, tilesUrl = OPENFREEMAP_TILEJSON, attributionCorner = 'top-right', attribution = true, style}) => {
   const frame = useCurrentFrame();
   const cam = camera(frame, cameraKeys, 'level');
   const box = useRef<HTMLDivElement>(null);
@@ -139,9 +141,11 @@ export const MapWorld: React.FC<MapWorldProps> = ({w, h, cameraKeys, layers = []
     <div style={{width: w, height: h, position: 'relative', overflow: 'hidden', background: C.bg, ...style}}>
       <div ref={box} style={{position: 'absolute', left: 0, top: 0, width: w, height: h}} />
       {overlay ? <div style={{position: 'absolute', inset: 0}}>{overlay((p) => project(cam, w, h, p), cam)}</div> : null}
-      <div style={{position: 'absolute', [v]: 10, [hz]: 10, fontFamily: inter, fontSize: 19, color: C.text, background: surfaceA(0.82), borderRadius: R / 2, padding: '3px 9px'}}>
-        {ATTRIBUTION}
-      </div>
+      {attribution ? (
+        <div style={{position: 'absolute', [v]: 10, [hz]: 10, fontFamily: inter, fontSize: 19, color: C.text, background: surfaceA(0.82), borderRadius: R / 2, padding: '3px 9px'}}>
+          {ATTRIBUTION}
+        </div>
+      ) : null}
     </div>
   );
 };

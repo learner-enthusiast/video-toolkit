@@ -33,3 +33,5 @@
 ## Gotchas
 - A strip frame every 3 frames hides 1-frame flashes: also run `tools/motion/motion_strip.py --every 1` across any cut that looks suspect.
 - Test clips need the voice: render with audio (not `--muted`), or my review of timing means nothing.
+- In a shell loop over clips, every `ffmpeg` needs `-nostdin` (or `< /dev/null`): it ate the next clip's name from the loop's input.
+- Remotion's bundler doesn't follow a symlinked media file in `public/`: copy it (folder links such as `icons` work).

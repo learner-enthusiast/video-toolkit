@@ -31,7 +31,7 @@ while IFS=$'\t' read -r name comp from to; do
   timeout 1800 gpu-run npx remotion render src/index.ts "$comp" "$OUT/$name.mp4" --frames="$from-$to" --scale=0.5 --gl="$REMOTION_GL" --concurrency=2 --codec=h264 --crf=18 --offthreadvideo-cache-size-in-bytes=1000000000 --timeout=120000 > "$W/logs/motion-$name.log" 2>&1 < /dev/null
   rc=$?; echo "EXIT render $name $rc $(date +%T)"; [ $rc -ne 0 ] && { fail=1; tail -15 "$W/logs/motion-$name.log"; continue; }
   rm -rf "$OUT/strips/$name"
-  python3 "$TOOLS/motion/motion_strip.py" "$OUT/$name.mp4" --config "$CFG" --clip "$name" --out "$OUT/strips/$name"
+  python3 "$TOOLS/motion/motion_strip.py" "$OUT/$name.mp4" --config "$CFG" --clip "$name" --out "$OUT/strips/$name" < /dev/null
   rc=$?; echo "EXIT strips $name $rc"; [ $rc -ne 0 ] && fail=1
 done <<< "$ROWS"
 echo EXIT_CHAIN

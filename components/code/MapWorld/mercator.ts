@@ -22,3 +22,15 @@ export const project = (cam: Cam, w: number, h: number, [lng, lat]: [number, num
 
 /** screen pixels per metre at the camera's latitude (for sizing a pin or a label gap) */
 export const pxPerMetre = (cam: Cam) => (TILE * 2 ** cam.zoom) / (40075016.686 * Math.cos((cam.y * Math.PI) / 180));
+
+/**
+ * The camera centre that puts [lng, lat] at screen point (sx, sy) of a w×h MapWorld at `zoom` (rotate 0):
+ * "the cell at y 760" becomes camera keys.
+ */
+export const centerFor = ([lng, lat]: [number, number], zoom: number, sx: number, sy: number, w: number, h: number): {x: number; y: number} => {
+  const size = TILE * 2 ** zoom;
+  const p = world(lng, lat);
+  const cx = p.x - (sx - w / 2) / size;
+  const cy = p.y - (sy - h / 2) / size;
+  return {x: cx * 360 - 180, y: (Math.atan(Math.sinh(Math.PI * (1 - 2 * cy))) * 180) / Math.PI};
+};
