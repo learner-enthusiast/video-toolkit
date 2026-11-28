@@ -4,7 +4,7 @@
 
 **Aspect scope:** a reel (final length ≤ 2:59) is designed and laid out for 9:16 (1080x1920) only: no dual-layout composition, no 16:9 safe-area checks, no landscape variant. Every "16:9" rule below is **long-form only** (> 3:00) and is kept for those videos.
 
-**Props:** `face` track, `segments` (picture cuts), `states` (HEAD | FULL | SPLIT, each with `from`/`to` frames, from the script's `[B07 | mm:ss–mm:ss | STATE]` cues), `transition` per switch (`cut` | `wipe`), `dark` flag for punch moments.
+**Props:** `face` track, `segments` (picture cuts), `worlds` (name → the beats it spans), `states` (HEAD | FULL | SPLIT, each with `from`/`to` frames, from the script's `[B07 | mm:ss–mm:ss | STATE]` cues), `transition` per switch (`cut` | `wipe`), `dark` flag for punch moments.
 
 **The states**
 - **HEAD:** my face fills the frame; captions and lower-thirds on top. For story beats, emotion, reactions, transitions, punchlines.
@@ -14,6 +14,7 @@
 
 **Transitions**
 - **Cut:** a hard cut, only on a beat boundary or on an emphasised word. Pair it with a 100% ↔ ~108% punch change so it also hides a jump cut.
+- **Types** every transition has: `pipeline/motion.md` (camera move, morph, match cut, vendored transition, this wipe, or a logged hard cut; no fades).
 - **Wipe:** a brand-style fluid wipe: the incoming state slides or scales in on one ~0.4 s spring (or ease-in-out) over the outgoing one; orange edge optional. Never linear, never a cross-dissolve.
 - HEAD ↔ SPLIT and FULL ↔ SPLIT can morph shared rects (video rect, card) with the SPLIT spring; HEAD ↔ FULL is a cut or wipe.
 - Switch only where a concept starts or ends. Never mid-sentence unless the cut lands on an emphasised word.
@@ -24,6 +25,13 @@
 - SPLIT, 9:16: the off-white strip between the card and the docked head.
 - FULL, 9:16: a band just below the card (or above the platform overlay), clear of the graphic's key element. 16:9 (long-form only): bottom centre, over a part of the card with no content, or on an off-white block.
 - Hide captions for the first ~9 frames of a morph and fade them back in.
+
+**WORLD beats** (one persistent world across beats; `pipeline/motion.md`, acts)
+- **Cue:** `[B08–B13 | FULL | WORLD: kolkata-map]` over the act's beats, or `| WORLD: kolkata-map]` on each beat's own tag. Optional per-beat note: `CAMERA: <from> → <to>, on "<word>"`.
+- Consecutive FULL beats with the same world name share **one mounted component** (a `MapWorld`, a `Scene3DWorld` or a big canvas moved with `camera()`). The camera moves between beats; the world never remounts, fades or re-enters.
+- **No card chrome** unless the beat needs it: the world fills the frame. Labels, tags and an evidence card sit on top, and leave when their beat ends. The state stays FULL (my face hidden), with captions in the FULL band over a calm part of the world; keep the right ~15% and bottom ~20% clear of anything that must be read.
+- Between beats the world carries state: what a beat drew stays, morphs or dims; it doesn't vanish and get redrawn.
+- A beat may leave to SPLIT or HEAD and come back: the camera resumes where it was.
 
 **Framing the talking head**
 - Portrait phone footage (1080x1920): face centred, safe margins for 9:16 UI: face out of the top ~12% and bottom ~20%, nothing important in the right ~15%.

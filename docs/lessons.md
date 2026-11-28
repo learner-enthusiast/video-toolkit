@@ -182,3 +182,6 @@ The spec kept everything inside a 3:4 centre crop, so the covers' top ~250 px wa
 - On the first real Hindi recording the caption tool doubled split words and moved an extra word into the next beat (`absorb`, `place_adlibs`).
 - The twin's end card froze on the lean to stop the camera: check the last source frames at the rough cut.
 - Long-file Whisper skips Hindi stretches, so the music clarity test flags words that short windows of the mix do transcribe.
+
+## 2026-11-28 · Motion upgrade: WebGL on the PRIME laptop
+The first `MapWorld` still failed under `gpu-run` with `--gl=angle` (no WebGL context). Probing each backend: `angle` and `egl` gave none, plain `angle-egl` drew on the **AMD integrated GPU** without a word, `vulkan` and `angle-egl` with `__EGL_VENDOR_LIBRARY_FILENAMES` pinned to NVIDIA used the GTX 1650. `tools/jobs/gl_env.sh` pins it, and `MapWorld` now cancels a render whose renderer isn't NVIDIA. Earlier videos never saw this: their scenes were CSS and SVG, with no WebGL.

@@ -1,21 +1,24 @@
 #!/bin/bash
 # usage (from work/): tools/jobs/render_chain.sh [comp ...]   (default: every comp in the config, in order)
 # Config (config/render_chain.json): {"outputs": {"<comp>": {"name": "<file without .mp4>", "mix": "audio/mix.wav"}}}
+# Optional "out_dir" (relative to work/, default ../out): a re-compose in work/v2/ sets "../../out/v2".
 # Loudness targets are CLAUDE.md -> House numbers.
 # ProRes master per comp -> mux with the offline mix (audio/mix*.wav, pipeline/sound.md) + 2-pass loudnorm -> out/
+. "$(cd "$(dirname "$0")" && pwd)/gl_env.sh"
 W="$PWD"; CFG="${RENDER_CONFIG:-$W/config/render_chain.json}"
 [ -d "$W/remotion" ] || { echo "run from the project's work/ folder (no remotion/ here)" >&2; exit 2; }
 ROWS=$(python3 -c 'import json,sys
 for c, o in json.load(open(sys.argv[1]))["outputs"].items(): print(c, o["name"], o["mix"], sep="\t")' "$CFG") || { echo "bad config $CFG" >&2; exit 2; }
 declare -A NAME MIX; ALL=()
 while IFS=$'\t' read -r c name mix; do NAME[$c]=$name; case $mix in /*) MIX[$c]=$mix;; *) MIX[$c]="$W/$mix";; esac; ALL+=("$c"); done <<< "$ROWS"
-OUT="$W/../out"; mkdir -p "$OUT" "$W/render" "$W/logs"; cd "$W/remotion"
+OUT_REL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("out_dir", "../out"))' "$CFG")
+case $OUT_REL in /*) OUT="$OUT_REL";; *) OUT="$W/$OUT_REL";; esac; mkdir -p "$OUT" "$W/render" "$W/logs"; cd "$W/remotion"
 COMPS=("$@"); [ ${#COMPS[@]} -eq 0 ] && COMPS=("${ALL[@]}")
 for c in "${COMPS[@]}"; do [ -n "${NAME[$c]:-}" ] || { echo "comp $c is not in $CFG" >&2; exit 2; }; done
 fail=0
 for c in "${COMPS[@]}"; do
   echo "=== $c render start $(date +%T)"
-  timeout 3600 gpu-run npx remotion render src/index.ts "$c" "$W/render/$c.mov" --codec=prores --prores-profile=standard --gl=angle --concurrency=3 --offthreadvideo-cache-size-in-bytes=2000000000 --timeout=120000 --muted > "$W/logs/render-$c.log" 2>&1
+  timeout 3600 gpu-run npx remotion render src/index.ts "$c" "$W/render/$c.mov" --codec=prores --prores-profile=standard --gl="$REMOTION_GL" --concurrency=3 --offthreadvideo-cache-size-in-bytes=2000000000 --timeout=120000 --muted > "$W/logs/render-$c.log" 2>&1
   rc=$?; echo "EXIT render $c $rc $(date +%T)"; [ $rc -ne 0 ] && { fail=1; continue; }
   A="${MIX[$c]}"
   M=$(ffmpeg -hide_banner -nostats -i "$A" -af alimiter=limit=0.69:level=false,loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')

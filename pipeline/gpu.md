@@ -18,6 +18,8 @@
 - A 4 GB GTX 1650 renders a 3:23 1080x1920 composition with Three.js scenes at `--concurrency=6` with ANGLE in ~12 min, no split needed. Don't run a second Chrome/ANGLE job at the same time.
 - If the Python env ships its own cuBLAS/cuDNN wheels, the launcher must also put those lib dirs on `LD_LIBRARY_PATH`, or CTranslate2 fails to load them.
 
+- WebGL scenes (`MapWorld`, `Scene3DWorld`): render scripts source `tools/jobs/gl_env.sh` (NVIDIA EGL + `--gl=angle-egl`). For a manual `npx remotion still/render` of a map, source it and pass `--gl="$REMOTION_GL"`.
+
 **Checks** (all must pass before continuing)
 - `gpu-run nvidia-smi` shows the card and its VRAM.
 - `gpu-run python -c "import torch; print(torch.cuda.is_available())"` prints `True`.
@@ -26,6 +28,7 @@
 **Gotchas**
 - 4 GB card: Whisper large-v3 doesn't fit in float16; use `int8_float16` or `int8`.
 - MediaPipe face detection is CPU-only: expected, report it.
+- Driver 580 + headless shell: `--gl=angle` makes no WebGL context; unpinned `angle-egl` picks the AMD iGPU. Use `tools/jobs/gl_env.sh`.
 - One heavy GPU job at a time; small side jobs may then use the CPU (Remotion `--gl=swangle`) and are logged (`CLAUDE.md` GPU exception).
 - If a check fails, fix the cause; if you can't, stop and tell me.
 - Shared card: never kill another project's job; wrap GPU steps in `tools/jobs/gpu_wait.sh` (wait, retry on OOM).
