@@ -19,7 +19,8 @@ export const stateLook = (s: NodeState, pulse = 0): StateLook => {
     case 'hit':
       return {...base, border: C.accent, shadow: `0 0 0 ${8 + 6 * pulse}px ${accentA(0.3)}`, badge: good};
     case 'miss':
-      return {...base, border: C.textDim, fill: C.mute, text: C.textDim, warn: true};
+      // a miss is normal: dim, no warning mark. Its cost is the longer trip that follows (SystemCanvas timers)
+      return {...base, border: C.textDim, fill: C.mute, text: C.textDim};
     case 'stale':
       return {...base, border: C.textDim, fill: C.mute, text: C.textDim, warn: true};
     case 'failure':

@@ -16,7 +16,8 @@ export type WorldProps = {
   overview?: boolean;
 };
 
-export type WorldView = Framed & {toScreen: (x: number, y: number) => {x: number; y: number}};
+/** `split` = how far into the SPLIT card the world is: 0 full frame, 1 the card */
+export type WorldView = Framed & {toScreen: (x: number, y: number) => {x: number; y: number}; split: number};
 
 const GRID_MARGIN = 3000;
 
@@ -40,22 +41,23 @@ export const WorldStage: React.FC<WorldProps & {
   const f = useCurrentFrame();
   const all = bounds ?? union(Object.values(boxes));
   const framed = frameWorld(f, overview ? [{at: 0, focus: 'overview'}] : shots, boxes, all, layout, frames, fitDefaults);
-  const view: WorldView = {...framed, toScreen: (x, y) => toScreen(framed, x, y)};
   const {cam, safe} = framed;
   const v = framed.view;
-  const card = v.w < frames.FULL.view.w - 1;
+  const split = Math.max(0, Math.min(1, (frames.FULL.view.w - v.w) / Math.max(1, frames.FULL.view.w - frames.SPLIT.view.w)));
+  const view: WorldView = {...framed, toScreen: (x, y) => toScreen(framed, x, y), split};
+  const card = split > 0.001;
   const ox = safe.x + safe.w / 2 - v.x;
   const oy = safe.y + safe.h / 2 - v.y;
   return (
     <AbsoluteFill style={{background: card ? 'transparent' : C.bg}}>
-      <div style={{position: 'absolute', left: v.x, top: v.y, width: v.w, height: v.h, overflow: 'hidden', background: C.bg, boxSizing: 'border-box', borderRadius: card ? R : 0, boxShadow: card ? SHADOW : 'none'}}>
+      <div style={{position: 'absolute', left: v.x, top: v.y, width: v.w, height: v.h, overflow: 'hidden', background: C.bg, boxSizing: 'border-box', borderRadius: R * split, boxShadow: split > 0.5 ? SHADOW : 'none'}}>
         <div style={{position: 'absolute', left: 0, top: 0, width: 0, height: 0, transformOrigin: '0 0', transform: `translate(${ox}px, ${oy}px) scale(${cam.zoom}) translate(${-cam.x}px, ${-cam.y}px)`}}>
           <div style={{position: 'absolute', left: all.x - GRID_MARGIN, top: all.y - GRID_MARGIN, width: all.w + GRID_MARGIN * 2, height: all.h + GRID_MARGIN * 2, ...worldGrid()}} />
           {children(view)}
         </div>
         {T.gridStyle === 'lines-scanlines' && <div style={{position: 'absolute', inset: 0, backgroundImage: `radial-gradient(ellipse at center, transparent 55%, ${blackA(0.45)} 100%)`, pointerEvents: 'none'}} />}
       </div>
-      {card && <div style={{position: 'absolute', left: v.x, top: v.y, width: v.w, height: v.h, border: BORDER, borderRadius: R, boxSizing: 'border-box'}} />}
+      {card && <div style={{position: 'absolute', left: v.x, top: v.y, width: v.w, height: v.h, border: BORDER, borderRadius: R * split, boxSizing: 'border-box', opacity: split}} />}
       {hud?.(view)}
     </AbsoluteFill>
   );

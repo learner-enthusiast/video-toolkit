@@ -52,6 +52,19 @@ const Queue: React.FC<{q: NonNullable<SystemNode['queue']>; f: number; full: boo
   );
 };
 
+/** the value a node holds right now; it flashes when it changes, so a stale copy visibly doesn't */
+const Record: React.FC<{r: NonNullable<SystemNode['record']>; f: number}> = ({r, f}) => {
+  const key = [...r.keys].reverse().find((k) => f >= k.at);
+  if (!key || !key.text) return <div style={{height: 52}} />;
+  const flash = Math.max(0, 1 - (f - key.at) / 20);
+  const bad = key.tone === 'bad';
+  return (
+    <div key={key.at} style={{height: 52, display: 'flex', alignItems: 'center', ...enter(f, key.at, 1e9, 10)}}>
+      <span style={{fontFamily: mono, fontWeight: 700, fontSize: 32, color: bad ? C.textDim : C.text, background: C.tint, border: `3px solid ${bad ? C.textDim : flash > 0 ? C.accent : C.tint}`, borderRadius: R / 2, padding: '5px 14px', whiteSpace: 'nowrap', transform: `scale(${bump(f, key.at)})`}}>{key.text}</span>
+    </div>
+  );
+};
+
 const Node: React.FC<{n: SystemNode; f: number; states: StateKey[]}> = ({n, f, states}) => {
   const box = nodeBox(n);
   const key = stateAt(f, states, n.id);
@@ -61,7 +74,7 @@ const Node: React.FC<{n: SystemNode; f: number; states: StateKey[]}> = ({n, f, s
   const look = stateLook(state, pulse);
   const appear = popIn(f, n.at ?? -100);
   if (n.at !== undefined && f < n.at) return null;
-  const jolt = key && (state === 'failure' || state === 'miss') ? shake(f, key.at, 12) : 0;
+  const jolt = key && state === 'failure' ? shake(f, key.at, 12) : 0;
   const scale = key ? bump(f, key.at) : 1;
   return (
     <div style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, transform: `translateX(${jolt}px) scale(${scale})`}}>
@@ -73,7 +86,8 @@ const Node: React.FC<{n: SystemNode; f: number; states: StateKey[]}> = ({n, f, s
                 <div style={{filter: look.warn && state !== 'overload' ? 'grayscale(1) opacity(0.55)' : undefined}}><NodeIcon logo={n.logo} glyph={n.glyph} size={62} /></div>
                 {n.label && <span style={{fontFamily: inter, fontWeight: 800, fontSize: 36, color: look.text, whiteSpace: 'nowrap'}}>{n.label}</span>}
               </div>
-              {n.sub && <span style={{fontFamily: mono, fontWeight: 500, fontSize: 29, color: C.textDim, whiteSpace: 'nowrap'}}>{n.sub}</span>}
+              {n.sub && <span style={{fontFamily: mono, fontWeight: 500, fontSize: 32, color: C.textDim, whiteSpace: 'nowrap'}}>{n.sub}</span>}
+              {n.record && <Record r={n.record} f={f} />}
               {n.queue && <Queue q={n.queue} f={f} full={state === 'overload'} />}
               {n.counters?.map((c, i) => <Counter key={i} c={c} f={f} />)}
             </div>
@@ -145,6 +159,21 @@ export const SystemCanvas: React.FC<SystemCanvasProps> = ({data, hud, ...world})
             return (
               <div key={e.id} style={{position: 'absolute', left: m.x + (e.labelDx ?? 0), top: m.y + (e.labelDy ?? 0), transform: 'translate(-50%, -50%)'}}>
                 <div style={{opacity: ease(f, (e.at ?? -100) + 8, (e.at ?? -100) + 16), fontFamily: mono, fontWeight: 700, fontSize: 29, color: C.textDim, background: C.bg, padding: '3px 10px', borderRadius: R / 2, whiteSpace: 'nowrap'}}>{e.label}</div>
+              </div>
+            );
+          })}
+          {(data.timers ?? []).map((t, i) => {
+            const e = edges.find((x) => x.id === t.edge);
+            if (!e) throw new Error(`SystemCanvas: timer on unknown edge "${t.edge}"`);
+            if (f < t.at || f >= (t.until ?? 1e9) + 4) return null;
+            const m = pointAt(e.d, 0.5, e.length);
+            const ms = Math.round(tween(f, t.at, t.land, 0, t.ms));
+            const done = f >= t.land;
+            return (
+              <div key={`t${i}`} style={{position: 'absolute', left: m.x + (t.dx ?? 0), top: m.y + 14 + (t.dy ?? 0), transform: 'translateX(-50%)', zIndex: 1}}>
+                <div style={popIn(f, t.at, (t.until ?? 1e9) + 4)}>
+                  <div style={{transform: `scale(${done ? bump(f, t.land) : 1})`}}><Badge bg={done ? C.accent2 : C.surface} text={done ? C.onAccent : C.text} border={C.accent2} size={36} style={{fontFamily: mono, minWidth: 130, justifyContent: 'center'}}>{ms} ms</Badge></div>
+                </div>
               </div>
             );
           })}
