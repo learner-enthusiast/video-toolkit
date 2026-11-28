@@ -84,6 +84,11 @@ class ScaffoldTest(unittest.TestCase):
                     deps = json.load(pf)["dependencies"]
                 self.assertEqual(maps & set(deps), maps if flag else set())
 
+    def test_work_folder_can_be_changed(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(scaffold(td, "9:16", work="work/v2"), os.path.join(td, "work/v2", "remotion"))
+            self.assertFalse(os.path.exists(os.path.join(td, "work", "remotion")))
+
 
 if __name__ == "__main__":
     unittest.main()

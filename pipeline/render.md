@@ -3,7 +3,7 @@
 **Goal:** a ProRes master per composition, then a delivery MP4 at House numbers loudness (`CLAUDE.md`).
 
 **Master**
-- Render through `gpu-run` to `work/render/<comp>.mov` with ProRes standard, `--gl=angle`, and concurrency of about cores/2.
+- Render through `gpu-run` to `work/render/<comp>.mov` with ProRes standard, ANGLE (`render_chain.sh` sets the flag through `gl_env.sh`), and concurrency of about cores/2. A re-compose in `work/v2/` writes to `out/v2/` (set `"out_dir": "../../out/v2"` in its `config/render_chain.json`).
 - Render a 10 s range first (`--frames`) and look at it before committing to the full length.
 - Logs go to `work/logs/render-<comp>.log`.
 

@@ -40,7 +40,7 @@ disable-model-invocation: true
      mfa model download acoustic english_mfa && mfa model download dictionary english_mfa
      ```
    - **Video inspection tools:** the exact commands are in `setup.md` → "Video inspection tools". PySceneDetect goes into the shared venv with `--no-deps` (its `opencv-python` dep clashes with the installed headless OpenCV). PaddleOCR gets its own user-wide venv, `~/video-toolkit/ocr-venv`, because `paddlepaddle-gpu` pins cuDNN 9.5 and would downgrade torch's 9.10. Ollama needs sudo: print the two commands (installer and service drop-in) for me to run, and don't try to run them yourself. Pick the vision models from `nvidia-smi` VRAM.
-4. **GPU.** Create `gpu-run` as described in `pipeline/gpu.md` and run its checks. Also prove that each inspection tool uses the card: `nvidia-smi --query-compute-apps` lists the OCR process during a predict, and `journalctl -u ollama` shows `offloaded N/N layers to GPU` after a `moondream` call, and `ollama ps` shows the GPU share of `qwen2.5vl:3b` (partial on 4 GB cards: report it).
+4. **GPU.** Create `gpu-run` as described in `pipeline/gpu.md` and run its checks. WebGL renders (maps, 3D) get their flags from `tools/jobs/gl_env.sh`; nothing to install. Also prove that each inspection tool uses the card: `nvidia-smi --query-compute-apps` lists the OCR process during a predict, and `journalctl -u ollama` shows `offloaded N/N layers to GPU` after a `moondream` call, and `ollama ps` shows the GPU share of `qwen2.5vl:3b` (partial on 4 GB cards: report it).
 5. **Re-check.** Run step 1 again and show the final table. Anything still failing gets named, with its cause.
 
 Write install logs to a temp folder or `work/logs/`. Never paste them into the chat.

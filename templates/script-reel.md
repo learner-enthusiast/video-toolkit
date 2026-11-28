@@ -21,6 +21,11 @@ Beats: `[Bnn | mm:ss–mm:ss | HEAD, FULL or SPLIT]` · spoken text → visual c
 `[B04 | 00:11–00:18 | FULL]` · "<line>" → <cue>
 `[B05 | 00:18–00:23 | HEAD]` · "<line>" → <cue>
 
+**Acts (optional, `pipeline/motion.md`).** Beats about one idea share one world and the camera moves between them. Write an act header, tag each of its beats with the same world, and add `CAMERA:` notes where you care. Example:
+`[Bnn–Bmm | FULL | WORLD: city-map]`
+`[Bnn | mm:ss–mm:ss | FULL | WORLD: city-map]` · "<line>" → <cue> · CAMERA: whole city → one cell, on "<word>"
+`[Bmm | mm:ss–mm:ss | FULL | WORLD: city-map]` · "<line>" → <cue> · CAMERA: stay; the circle draws
+
 ## Close (last 3–5 s; `CLAUDE.md` → House numbers)
 `[B06 | mm:ss–mm:ss | HEAD]` · "<one-line recap: the payoff of the hook>" → <cue>
 `[B07 | mm:ss–mm:ss | HEAD]` · "Bye bye, sayonara!" with a wave

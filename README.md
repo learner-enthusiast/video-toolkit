@@ -107,7 +107,7 @@ Full policy: `pipeline/stages.md` and `CLAUDE.md`.
 |-------|----------------|-------------|
 | **1 · Prep** | ffprobe, proxy paths, **voice-cleaning gate**, Whisper, web captures, scaffolding | Implicit via handoff; voice gate is mandatory before ASR on talking-head audio |
 | **2 · Cut** | Take selection, `/cut-video`, punch-ins (`/add-zooms`), rough-cut preview | **Rough cut** — no Compose until you OK |
-| **3 · Compose** | Storyboard, Remotion scenes, sound map, preview renders | **3 approval stills** when creative direction changes a whole beat or motif |
+| **3 · Compose** | Storyboard (acts, worlds, camera), Remotion scenes, sound map, motion tests | **3 motion tests** (4–8 s clips, after the creative-director's motion-strip review) before the full render (`pipeline/motion.md`) |
 | **4 · Deliver** | Final render, loudness (`CLAUDE.md` → House numbers), subs, trailer, thumbnail, social, carousel, library save | **Final visual QA** (creative-tier vision subagent on contact sheets) |
 
 Each stage should end in `log.md` with a **`### Handoff`**: decisions, rejected options, open issues, files produced, next steps.
@@ -135,7 +135,9 @@ Skills live under `.claude/skills/`. They route work; they do **not** override `
 | `/text-posts` | LinkedIn hook image + posts, X article |
 | Remotion `/*` skills | Compose, render, captions, upgrade, etc. (`remotion-best-practices` router) |
 
-Vendor provenance and local patches: `SKILLS.md`.
+| `motion-design`, `remotion-bits`, `remocn` | Motion principles; camera and Scene3D worlds; transitions, backgrounds, text reveals (vendored, repo-level) |
+
+Vendor provenance and local patches: `SKILLS.md`. Every skill is repo-level: a fresh clone has the vendored ones, and `/setup` installs the gitignored `remotion-*` set (never with `-g`).
 
 ---
 
@@ -144,7 +146,7 @@ Vendor provenance and local patches: `SKILLS.md`.
 | Tier | Config id (example) | Use |
 |------|---------------------|-----|
 | **production** | `claude-sonnet-5-5` | Default implementation, cuts after your OK, Remotion, FFmpeg, most pipeline steps |
-| **creative** | `claude-opus-5-5` | Story direction, approval stills, **final visual QA** (vision subagent — always creative, never main session) |
+| **creative** | `claude-opus-5-5` | Story direction, motion-test review, **final visual QA** (vision subagent — always creative, never main session) |
 | **worker** | `claude-haiku-5-5` | Last resort of the boilerplate chain |
 | **escalation** | (configured) | Rare escalation path (`pipeline/escalation.md`) |
 
@@ -249,6 +251,8 @@ Manifest corruption quarantines to `*.corrupt` when recovery succeeds; failed qu
 3. `grep -i '^| \[<Name>\]' components/index-full.md` — one row at a time
 4. `components/specs/<Name>.md` only for scenes you are building
 
+**Motion** (`pipeline/motion.md`): acts share one world and the camera moves between beats. Helpers: `camera()` / `draw()` (`code/anim.ts`), `morph()` / `FastMove` (`code/animMotion.tsx`), `MapWorld`, and adapted MIT pieces in `code/vendor/` (Scene3D, whip pan, push-through, venetian blinds, mask reveal, ZoomPanFrame). The scaffold adds the Remotion motion packages; `--maps` adds the map libraries.
+
 **Compose rule:** if `index.md` marks a component ✓, import from `shared/<Name>/<Name>` inside the project (`src/shared` → symlink to `components/code/`). Extend via props before writing new components. After a successful final render, promote cleaned code back to `components/code/` with `preview.png` and update index rows in the **same commit**.
 
 ### Icons (`icons/`)
@@ -269,6 +273,7 @@ Manifest corruption quarantines to `*.corrupt` when recovery succeeds; failed qu
 | Voice cleaning | `pipeline/voice-cleaning.md`, `pipeline/clean-audio.md` |
 | Take selection & cut | `pipeline/take-selection.md`, skill `/cut-video` |
 | Composition | `pipeline/composition.md` |
+| Motion: acts, camera, transitions, motion tests | `pipeline/motion.md`, `tools/motion/` |
 | Sound & SFX | `pipeline/sound.md` |
 | Background music (library, audition, mix, voice checks) | `pipeline/music.md`, `music/index.md` |
 | Subtitles | `pipeline/subtitles.md` |
@@ -392,6 +397,7 @@ Priority: `brand.md` → hard rules → script cue intent → agent creative tak
 - Isolated DeepFilterNet 3 venv and `~/bin/deep-filter`
 - FFmpeg, Whisper (faster-whisper, CUDA), inspect stack (PySceneDetect, PaddleOCR venv, MediaPipe, Ollama VLM)
 - Playwright + Chromium in `~/.cache/ms-playwright`
+- The `remotion-*` skills (per clone, project scope; `/setup` has the command)
 - Optional `img2pdf` for carousel PDFs
 
 Voice cleaner rebuild pins: `tools/deepfilternet.lock.txt`.

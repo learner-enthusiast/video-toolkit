@@ -38,7 +38,7 @@ PER_PROJECT_PREFIXES = ("work/", "projects/")
 PER_CLONE_PREFIXES = (".claude/skills/remotion-",)
 # Per-video tool settings, written as paths relative to a project's work/ folder.
 PER_PROJECT_CONFIGS = {f"config/{name}.json" for name in
-                       ("build_cfg", "build_edl", "build_timeline", "qa_sync", "render_chain")}
+                       ("build_cfg", "build_edl", "build_timeline", "motion", "qa_sync", "render_chain")}
 PLACEHOLDER = re.compile(r"[<>*{}$…|]")
 
 

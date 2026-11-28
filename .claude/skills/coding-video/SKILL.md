@@ -34,14 +34,14 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 
 **Stage 3 · Compose** (only after my OK is in `log.md`)
 
-12. **Composition:** `pipeline/composition.md`. Storyboard by the `creative-director` subagent (`pipeline/composition.md`): scene table with measured length per beat plus the "Creative take" list. Then **3 approval stills** (the prompt's, else the hook frame and the two strongest beats); wait for my OK on any bigger change.
+12. **Composition:** `pipeline/composition.md`. Storyboard by the `creative-director` subagent (`pipeline/composition.md`): scene table with measured length per beat, world, camera and transition (`pipeline/motion.md`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats): the director reviews their motion strips, then I watch the clips. **Wait for my OK** on any bigger change and before the full render.
 13. **Render:** `pipeline/render.md`.
 
 **Stage 4 · Deliver**
 
 14. **Subtitles:** `pipeline/subtitles.md`.
 15. **Trailer:** `pipeline/trailer.md`. The prompt's `## 60-second cut` if given, else the default.
-16. **QA:** `pipeline/qa.md` on the main video and every trailer; `vision-qa` looks at every sheet. Fix failures before reporting.
+16. **QA:** `pipeline/qa.md` on the main video and every trailer; `vision-qa` looks at every sheet and the motion strips. Fix failures before reporting.
 17. **Thumbnail:** `pipeline/thumbnail.md`. Always.
 18. **Social copy:** `pipeline/social-copy.md` → `out/<name>_social.json`. A ≤ 2:59 video also gets `/carousel`.
 19. **Save components:** `components/code/README.md`, Library rules; update "Used in" in `icons/icons.md`; with music, the checks and `finalize.py` in `pipeline/music.md`.
