@@ -12,11 +12,12 @@
 - **Time** comes from word cues. `spring()` or ease-in-out only, never linear, never a library's own clock (`flyTo`, `easeTo`, CSS transitions, `requestAnimationFrame`).
 
 ## Storyboard columns
-`world` (its name, or `—`) · `camera / primary motion` · `transition in` (type from the list above).
+`world` (its name, or `—`) · `camera / primary motion` · `transition in` (type from the list above) · `components inside the world` · `ref card` (`motion-refs/`, or `—`). Which world fits a line: `pipeline/visual-grammar.md`.
 
 ## Tools
 | Need | Use |
 |---|---|
+| A stage for a whole act | a world kit (`components/worlds.md`); its `shots` drive `camera()` |
 | Pan, zoom, rotate over a flat world | `camera()` + `cameraCss()` (`anim.ts`) |
 | Line draws on · shape becomes shape | `draw()` (`anim.ts`) · `morph()` (`animMotion.tsx`) |
 | Real streets | `MapWorld` (scaffold `--maps`; `remotion-maps` skill) |
@@ -31,6 +32,7 @@
 - A strip can't show shimmer, judder or timing against my voice: watch the clip for those, and never report a clip as smooth from its strip alone.
 
 ## Gotchas
+- Strip tiles are quarter size: measure type size on a full-size still before calling it unreadable (floor 28 px).
 - A strip frame every 3 frames hides 1-frame flashes: also run `tools/motion/motion_strip.py --every 1` across any cut that looks suspect.
 - Test clips need the voice: render with audio (not `--muted`), or my review of timing means nothing.
 - In a shell loop over clips, every `ffmpeg` needs `-nostdin` (or `< /dev/null`): it ate the next clip's name from the loop's input.

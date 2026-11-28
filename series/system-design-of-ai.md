@@ -2,6 +2,8 @@
 
 Tracked rules for every episode in `projects/system-design-of-ai/<NN>-<topic>/` (the `projects/` folder is gitignored, so the rules live here). They add to `CLAUDE.md` and `brand.md`; where they differ for this series, this file wins on content and format, never on the brand look (`brand.md`) except the choices named below.
 
+**Default world:** SystemCanvas (the spine; `pipeline/visual-grammar.md`). One architecture built across the three parts: the normal flow, the same diagram breaking, the fix on it.
+
 **Topics:** tracked in my sheet "AI System Design Shorts – 110 Topics" (no integration; I give you the topic).
 
 **Format of every episode (3 parts, in this order)**

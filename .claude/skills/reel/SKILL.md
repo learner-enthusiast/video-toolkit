@@ -14,6 +14,7 @@ argument-hint: <name>
 
 Prompts follow `templates/editing-prompt.md`. These rules apply without being repeated there; the prompt's notes win where more specific. `CLAUDE.md` (Quality bar, Creative direction) applies in full: it should feel like a premium explainer, not a slideshow.
 
+- **Default world:** chosen per topic from the mapping table in `pipeline/visual-grammar.md`; the series file's line and the prompt's `**Spine world:**` win.
 - **Footage and layout.** Talking head is portrait phone video unless the prompt says otherwise. Every beat is HEAD, FULL or SPLIT (`brand.md` Layout, `components/specs/layout-states.md`); no default, mix all three. The script's `[B07 | mm:ss–mm:ss | STATE]` tags are the plan; switch points may move by a beat or two. HEAD uses the portrait recording natively; keep the face out of the top ~12% and bottom ~20%. Switch by hard cut or brand wipe only where a concept starts or ends.
 - **Script into the project.** The prompt's `# Script` → `projects/<name>/script.md` in the style of `templates/script-reel.md`, with a Glossary and beat IDs (add `B01…` if the prompt's script has none). A `# Hindi script` section is only saved, with `tools/twin/save_hindi_script.py`; do nothing else with it. Keep a `Hindi brand:` line in `script.md`.
 - **Caption prep (Prep).** In the `script.md` Glossary: caption spellings, number formatting (digits, ₹, %, separators) and orange-highlight words, from the prompt's notes, else derived from the script and listed in the handoff. Captions follow my actual words.
@@ -35,7 +36,7 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 
 ## Checkpoints
 1. One session per stage: Prep · Cut (take selection + rough cut; report length and speed-up; **stop for my OK**) · Compose · Deliver.
-2. Storyboard by the `creative-director` subagent (`pipeline/composition.md`): scene table with measured length per beat, world, camera and transition (`pipeline/motion.md`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats; `pipeline/motion.md`): the director reviews their motion strips, then I watch the clips. **Wait for my OK** on any bigger change and before the full render.
+2. Storyboard by the `creative-director` subagent (`pipeline/composition.md`): spine world and acts, 2–3 options per key beat, a table (`beat · length · state · world · camera / primary motion · transition in · components inside the world · ref card`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats; `pipeline/motion.md`): the director reviews their motion strips, then I watch the clips. **Wait for my OK** on any bigger change and before the full render.
 3. Build scene by scene, render through `gpu-run`, then video-inspect (`--thorough` on the final) and QA (`pipeline/qa.md`), with a motion strip across every transition.
 4. Deliver, **9:16 only** (never build, still, QA or render 16:9):
    - `out/<name>_9x16.mp4` + SRT at House numbers loudness.
