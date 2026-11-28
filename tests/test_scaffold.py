@@ -84,6 +84,23 @@ class ScaffoldTest(unittest.TestCase):
                     deps = json.load(pf)["dependencies"]
                 self.assertEqual(maps & set(deps), maps if flag else set())
 
+    def test_code_hike_only_with_the_code_flag(self):
+        for flag in (False, True):
+            with self.subTest(code=flag), tempfile.TemporaryDirectory() as td:
+                with open(os.path.join(scaffold(td, "9:16", code=flag), "package.json")) as pf:
+                    deps = json.load(pf)["dependencies"]
+                self.assertEqual("codehike" in deps, flag)
+
+    def test_tsc_skips_shared_code_whose_packages_are_not_installed(self):
+        for maps, code in ((False, False), (True, False), (False, True), (True, True)):
+            with self.subTest(maps=maps, code=code), tempfile.TemporaryDirectory() as td:
+                with open(os.path.join(scaffold(td, "9:16", maps=maps, code=code), "tsconfig.json")) as tf:
+                    excluded = set(json.load(tf)["exclude"])
+                self.assertEqual("src/shared/MapWorld" in excluded, not maps)
+                self.assertEqual("src/shared/worlds/CodeMorph" in excluded, not code)
+        for path in ("MapWorld", "worlds/CodeMorph", "worlds/DataStructureCanvas"):
+            self.assertTrue(os.path.isdir(os.path.join("components", "code", path)), path)
+
     def test_work_folder_can_be_changed(self):
         with tempfile.TemporaryDirectory() as td:
             self.assertEqual(scaffold(td, "9:16", work="work/v2"), os.path.join(td, "work/v2", "remotion"))
