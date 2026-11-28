@@ -10,7 +10,7 @@ import {FRAMES_9x16_TEXT, type Box} from '../_base/framing';
 import {edgePath, pathLength} from '../_base/paths';
 import {Badge} from '../_base/bits';
 import {CodePane, codeHeight, type CodePaneProps} from '../CodeMorph/CodePane';
-import {CELL, cellSize, slotPos, stateAtFrame, structureBox, type DsData, type DsItem, type DsState, type DsStructure, type Mark} from './model';
+import {CELL, cellSize, placePointer, slotPos, stateAtFrame, structureBox, swapPos, swapReach, titleRise, type DsData, type DsItem, type DsState, type DsStructure, type Mark} from './model';
 
 export type {DsData, DsStructure, DsItem, DsStep, DsOp, Mark, DsKind} from './model';
 
@@ -27,18 +27,22 @@ const itemPos = (s: DsStructure, item: DsItem, st: DsState, f: number) => {
   const to = slotPos(s, s.items[st.slot[item.id]], st.slot[item.id]);
   const m = st.moves[item.id];
   let p = to;
-  let y = 0;
   if (m && f < m.at + m.dur) {
     const from = slotPos(s, s.items[m.from], m.from);
-    const t = ease(f, m.at, m.at + m.dur);
-    p = {x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t};
-    // swap: one item arcs over, the other under
-    // 56 px keeps the upper arc under the structure's title
-    y = m.lift * Math.sin(Math.PI * t) * 56;
+    const reach = swapReach(s.kind, from, to, Math.abs(m.from - st.slot[item.id]) === 1);
+    // swap: both step out of line, pass, and step back (swapPos eases each leg)
+    p = swapPos(from, to, (f - m.at) / m.dur, reach, m.lift);
   }
+  let y = 0;
   const c = st.comparing[item.id];
   if (c && f < c.at + c.dur) y -= Math.sin(Math.PI * Math.min(1, (f - c.at) / c.dur)) * 30;
   return {x: p.x, y: p.y + y};
+};
+
+/** 1 normally, 0 while a swap in this structure is under way: indices and pointers step back for the passing boxes */
+const quiet = (s: DsStructure, st: DsState, f: number) => {
+  const busy = s.items.map((i) => st.moves[i.id]).filter((m) => m && f >= m.at && f < m.at + m.dur);
+  return busy.length ? Math.min(...busy.map((m) => 1 - Math.min(ease(f, m!.at, m!.at + 5), ease(f, m!.at + m!.dur - 5, m!.at + m!.dur, 1, 0)))) : 1;
 };
 
 const markLook = (mark: Mark, comparing: boolean) => {
@@ -84,7 +88,8 @@ const Links: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}) =
     <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={1} height={1}>
       {pairs.map(([a, b, arrow], i) => {
         if (!live(a) || !live(b)) return null;
-        const d = edgePath(box(a), box(b));
+        // tree edges run bottom to top, which leaves a node's sides clear for a pointer
+        const d = edgePath(box(a), box(b), s.kind === 'tree' ? ['bottom', 'top'] : undefined);
         const line = draw(f, Math.max(a.at ?? -100, b.at ?? -100) + 4, Math.max(a.at ?? -100, b.at ?? -100) + 18, pathLength(d));
         const both = [a, b].every((n) => ['visited', 'found', 'active'].includes(st.marks[n.id]?.mark ?? ''));
         const end = box(b);
@@ -113,9 +118,13 @@ const Pointers: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}
         // two pointers on one slot stack instead of overlapping
         const rank = mine.filter(([n, q]) => q.slot === p.slot && n < name).length;
         if (s.kind === 'tree' || s.kind === 'graph') {
-          // under a tree or graph node are its edges and children: the name sits on the node's shoulder instead
+          const w = Math.max(76, name.length * 20 + 48);
+          const h = 52;
+          // same spot rules for the old and the new node, so the name glides between two clear places
+          const here = placePointer(s, p.slot, w, h).box;
+          const was = p.from === null ? here : placePointer(s, p.from, w, h).box;
           return (
-            <div key={name} style={{position: 'absolute', left: x + size.w * 0.28, top: y - size.h - 20 - rank * 52, opacity: p.from === null ? ease(f, p.at, p.at + 8) : 1}}>
+            <div key={name} style={{position: 'absolute', left: was.x + (here.x - was.x) * t, top: was.y + (here.y - was.y) * t - rank * (h + 8), width: w, height: h, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: p.from === null ? ease(f, p.at, p.at + 8) : 1}}>
               <Badge bg={C.accent2} text={C.onAccent} border={C.accent2} size={30}>{name}</Badge>
             </div>
           );
@@ -133,33 +142,41 @@ const Pointers: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}
   );
 };
 
+/** the code pane is hidden in SPLIT, so a shot that includes it frames only the structures there */
+const withoutCode = (shots: DataStructureCanvasProps['shots']) =>
+  shots.map((s) => {
+    if (s.split || !Array.isArray(s.focus) || !s.focus.includes('code')) return s;
+    const rest = s.focus.filter((id) => id !== 'code');
+    return rest.length ? {...s, split: {focus: rest}} : s;
+  });
+
 export const DataStructureCanvas: React.FC<DataStructureCanvasProps> = ({data, code, stepLabel = 'Step', hud, ...world}) => {
   const f = useCurrentFrame();
   const st = stateAtFrame(data, f);
   const boxes: Record<string, Box> = {};
-  for (const s of data.structures) boxes[s.id] = structureBox(s);
+  for (const s of data.structures) boxes[s.id] = structureBox(s, titleRise(data, s));
   if (code) boxes.code = {x: code.x, y: code.y, w: code.width ?? 972, h: codeHeight(Math.max(...code.code.map((c) => c.lines.length)), code.size ?? 30)};
   const main = data.structures[0];
   return (
-    <WorldStage {...world} frames={world.frames ?? FRAMES_9x16_TEXT} boxes={boxes} fitDefaults={{pad: 0, maxZoom: 1.4}} hud={hud ? () => hud : undefined}>
-      {() => (
+    <WorldStage {...world} shots={withoutCode(world.shots)} frames={world.frames ?? FRAMES_9x16_TEXT} boxes={boxes} fitDefaults={{pad: 0, maxZoom: 1.4}} hud={hud ? () => hud : undefined}>
+      {(view) => (
         <>
           {data.structures.map((s) => (
             <React.Fragment key={s.id}>
-              {s.title && <div style={{position: 'absolute', left: s.x, top: s.y - 90, fontFamily: inter, fontWeight: 800, fontSize: 34, color: C.textDim, whiteSpace: 'nowrap'}}>{s.title}</div>}
+              {s.title && <div style={{position: 'absolute', left: s.x, top: s.y - titleRise(data, s), fontFamily: inter, fontWeight: 800, fontSize: 34, color: C.textDim, whiteSpace: 'nowrap'}}>{s.title}</div>}
               {s.kind === 'hashmap' && Array.from({length: s.buckets ?? 0}, (_, i) => (
                 <div key={i} style={{position: 'absolute', left: s.x, top: s.y + i * 130, width: 104, height: 104, boxSizing: 'border-box', border: BORDER, borderRadius: R, background: C.paper, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: mono, fontWeight: 700, fontSize: 36, color: C.textDim}}>{i}</div>
               ))}
               <Links s={s} st={st} f={f} />
               {s.kind === 'array' && s.indices !== false && s.items.map((_, i) => (
-                <div key={i} style={{position: 'absolute', left: s.x + i * CELL, top: s.y + CELL + 4, width: CELL, textAlign: 'center', fontFamily: mono, fontWeight: 500, fontSize: 34, color: C.textDim}}>{i}</div>
+                <div key={i} style={{position: 'absolute', left: s.x + i * CELL, top: s.y + CELL + 4, width: CELL, opacity: quiet(s, st, f), textAlign: 'center', fontFamily: mono, fontWeight: 500, fontSize: 34, color: C.textDim}}>{i}</div>
               ))}
               {s.items.map((it) => <Cell key={it.id} s={s} item={it} st={st} f={f} />)}
-              <Pointers s={s} st={st} f={f} />
+              <div style={{opacity: quiet(s, st, f)}}><Pointers s={s} st={st} f={f} /></div>
             </React.Fragment>
           ))}
           {main && stepLabel !== false && st.step > 0 && (
-            <div style={{position: 'absolute', left: boxes[main.id].x + boxes[main.id].w, top: boxes[main.id].y - 70, transform: 'translateX(-100%)'}}>
+            <div style={{position: 'absolute', left: boxes[main.id].x + boxes[main.id].w, top: boxes[main.id].y + 4, transform: 'translateX(-100%)'}}>
               <div style={{transform: `scale(${bump(f, [...data.steps].reverse().find((x) => x.at <= f && x.count !== false)?.at ?? 0)})`}}>
                 <Badge bg={C.surface} text={C.text} border={C.border} size={32}>{stepLabel} {st.step}</Badge>
               </div>
@@ -170,7 +187,8 @@ export const DataStructureCanvas: React.FC<DataStructureCanvasProps> = ({data, c
               <div key={st.note.at} style={{...enter(f, st.note.at, 1e9, 14), padding: '12px 28px', borderRadius: R, border: BORDER, background: C.surface, boxShadow: SHADOW, fontFamily: mono, fontWeight: 700, fontSize: 42, color: C.text, whiteSpace: 'nowrap', fontVariantLigatures: 'none'}}>{st.note.text}</div>
             </div>
           )}
-          {code && <div style={{position: 'absolute', left: code.x, top: code.y}}><CodePane {...code} /></div>}
+          {/* dense code never goes in a SPLIT card (brand.md): the pane leaves early in the morph and returns late */}
+          {code && <div style={{position: 'absolute', left: code.x, top: code.y, opacity: Math.max(0, 1 - view.split * 3)}}><CodePane {...code} /></div>}
         </>
       )}
     </WorldStage>
