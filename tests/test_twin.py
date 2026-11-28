@@ -108,6 +108,16 @@ class NewTwinAndScriptTest(unittest.TestCase):
             write(os.path.join(td, "none.md"), "# Script\nonly english\n")
             self.assertEqual(py("twin/save_hindi_script.py", english, "none.md", cwd=td, check=False).returncode, 3)
 
+    def test_the_hindi_brand_line_is_saved_with_the_script(self):
+        prompt = '# Build: x\n**Brand:** 1\n**Hindi brand:** 2\n\n# Hindi script\n[B01 | HEAD] pehli line\n'
+        with tempfile.TemporaryDirectory() as td:
+            english = os.path.join(td, "projects", "demo")
+            write(os.path.join(td, "prompt.md"), prompt)
+            os.makedirs(english)
+            py("twin/save_hindi_script.py", english, "prompt.md", cwd=td)
+            with open(os.path.join(english + "-hi", "script.md")) as f:
+                self.assertEqual(common.hindi_brand_in(f.read()), 2)
+
     def test_the_hindi_prompt_template_keeps_its_short_cut(self):
         with open(os.path.join(REPO, "templates", "editing-prompt-hindi.md")) as f:
             saved = save_hindi_script.extract(f.read())
@@ -262,6 +272,44 @@ class SetupRemotionTest(unittest.TestCase):
             self.assertEqual(setup_remotion.verify(w.twin), [])
             write(os.path.join(root, "src", "plan.ts"), "edited through the link")
             self.assertEqual(setup_remotion.verify(w.twin), ["English src changed since setup: plan.ts"])
+
+    def test_env_is_linked_when_the_hindi_brand_is_the_english_one(self):
+        for line in ("", "**Hindi brand:** 2\n", "**Hindi brand:** <1 | 2 | 3> (optional)\n"):
+            with self.subTest(line=line), tempfile.TemporaryDirectory() as td:
+                w = World(td)
+                write(os.path.join(w.twin, "script.md"), line + HINDI_SCRIPT)
+                env = os.path.join(setup_remotion.setup(w.twin), ".env")
+                self.assertTrue(os.path.islink(env))
+                self.assertEqual(common.env_brand(env), 2)
+
+    def test_a_different_hindi_brand_gets_its_own_env_and_english_keeps_its_brand(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            english_env = os.path.join(w.english, "work", "remotion", ".env")
+            env = os.path.join(setup_remotion.setup(w.twin), ".env")        # linked first
+            write(os.path.join(w.twin, "script.md"), "Hindi brand: 3\n" + HINDI_SCRIPT)
+            self.assertEqual(len(setup_remotion.verify(w.twin)), 1)          # stale link is reported
+            setup_remotion.setup(w.twin)
+            self.assertFalse(os.path.islink(env))
+            self.assertEqual((common.env_brand(env), common.env_brand(english_env)), (3, 2))
+            self.assertEqual(setup_remotion.verify(w.twin), [])
+            write(os.path.join(w.twin, "script.md"), HINDI_SCRIPT)           # and back to the link
+            setup_remotion.setup(w.twin)
+            self.assertTrue(os.path.islink(env))
+            self.assertEqual(common.env_brand(english_env), 2)
+
+    def test_the_hindi_brand_can_come_from_the_english_script(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            write(os.path.join(w.english, "script.md"), "**Brand:** 2\n**Hindi brand:** 1\n")
+            self.assertEqual(common.hindi_brand(w.twin), 1)
+
+    def test_the_hindi_brand_line(self):
+        self.assertEqual(common.hindi_brand_in("**Hindi brand:** 3 (brand.md)\n"), 3)
+        self.assertIsNone(common.hindi_brand_in("**Brand:** 2\n"))
+        for bad in ("Hindi brand: 4", "Hindi brand: Slate", "Hindi brand: 12", "Hindi brand: 1 | 2"):
+            with self.subTest(line=bad), self.assertRaises(SystemExit):
+                common.hindi_brand_in(bad)
 
     def test_the_sfx_export_keeps_symlinks_unresolved(self):
         with open(os.path.join(REPO, "tools", "compose", "export_sfx.sh")) as f:

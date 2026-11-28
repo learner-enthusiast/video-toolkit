@@ -9,6 +9,7 @@ import numpy as np
 
 from tests.tool_fixtures import REPO, py, read_json, speech_wav, tool, write, write_json
 from tools.captions import hindi_numbers, hindi_text as ht
+from tools.captions.hindi_captions import place_adlibs
 from tools.captions.align_mms import align_words, blank_id, forced_align
 
 TABLES = hindi_numbers.load_tables()
@@ -199,7 +200,7 @@ class NumberTest(unittest.TestCase):
     def test_spoken_numbers_become_digits(self):
         for text, expected in (("teen sau", ["300"]), ("paanch hazaar do sau", ["5,200"]),
                                ("ek lakh aath hazaar rupaye", ["₹1,08,000"]), ("pachaas crore token", ["50 crore"]),
-                               ("ek lakh", ["1 lakh"]), ("pachanve percent", ["95%"]), ("sau paanch", ["105"]),
+                               ("ek lakh", ["1 lakh"]), ("teen crore sattar lakh", ["3 crore 70 lakh"]), ("pachanve percent", ["95%"]), ("sau paanch", ["105"]),
                                ("do point paanch guna", ["2.5"]), ("do second", ["2"]), ("pachees", ["25"])):
             with self.subTest(text=text):
                 self.assertEqual(self.shown(text), expected)
@@ -276,6 +277,41 @@ class TrackedLanguageDataTest(unittest.TestCase):
             source = f.read()
         self.assertNotIn('"start"', source)
         self.assertNotIn("timestamp\"", source)
+
+
+class SplitWordTest(unittest.TestCase):
+    """One script word heard as two must show once; an extra word stays with its side of the pause."""
+
+    def match(self, script, heard_forms):
+        s = ht.number_units([[w] for w in script.split()], TABLES)
+        h = ht.number_units(heard_forms, TABLES)
+        return ht.absorb(ht.diff(s, h, 0.6, TABLES), s, h, TABLES)
+
+    def adlibs(self, merged):
+        return [row for row in merged if row[0] is None]
+
+    def test_compound_and_repeat_show_once(self):
+        self.assertEqual(self.adlibs(self.match("sabko check", [["sab"], ["ko"], ["check"]])), [])
+        self.assertEqual(self.adlibs(self.match("alag-alag distance", [["alag"], ["alag"], ["distance"]])), [])
+        merged = self.match("har ek-ek car", [["har"], ["ack", "ek"], ["ack", "ek"], ["car"]])
+        self.assertEqual(self.adlibs(merged), [])
+        self.assertEqual([row for row in merged if row[1] is None], [])
+
+    def test_number_phrase_keeps_its_first_word(self):
+        merged = self.match("lagbhag ek crore drivers", [["lagbhag"], ["ack", "ek"], ["crore"], ["drivers"]])
+        self.assertEqual(self.adlibs(merged), [])
+
+    def test_a_real_extra_word_stays(self):
+        self.assertEqual(len(self.adlibs(self.match("chalo dekho", [["chalo"], ["yaar"], ["dekho"]]))), 1)
+
+    def test_extra_word_stays_before_the_pause(self):
+        captions = [{"beat": "B01", "kind": "script"}, {"beat": "B02", "kind": "adlib", "flag": 0},
+                    {"beat": "B02", "kind": "adlib", "flag": 1}, {"beat": "B02", "kind": "script"}]
+        flags = [{"beat": "B02"}, {"beat": "B02"}]
+        words = [[0.0, 0.3, "dekho"], [0.32, 0.6, "yaar"], [2.5, 2.8, "bahut"], [2.82, 3.1, "aaj"]]
+        place_adlibs(captions, flags, ["B01", "B02"], words)
+        self.assertEqual([c["beat"] for c in captions], ["B01", "B01", "B02", "B02"])
+        self.assertEqual([f["beat"] for f in flags], ["B01", "B02"])
 
 
 if __name__ == "__main__":

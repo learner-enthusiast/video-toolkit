@@ -76,7 +76,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | github-octicon | `logos/github-octicon.svg` | SVG | https://raw.githubusercontent.com/primer/octicons/HEAD/icons/mark-github-24.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | gmail | `logos/gmail.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/8/8f/Gmail_icon_ | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | go | `logos/go.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/5/5c/Okta_logo.svg | Official press kit | 2026-11-06 (est.) | — |
-| google | `logos/google.svg` | SVG | https://commons.wikimedia.org/wiki/File:Google_2015_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-03 | — |
+| google | `logos/google.svg` | SVG | https://commons.wikimedia.org/wiki/File:Google_2015_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-03 | nearest-drivers |
 | google-g | `logos/google-g.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-04 | — |
 | graphify | `logos/graphify.svg` | SVG | https://graphify.com/assets/logo-icon.svg | Official site asset; trademark of owner | 2026-11-19 | — |
 | graphql | `logos/graphql.svg` | SVG | https://raw.githubusercontent.com/graphql/graphql.github.io/source/public/img/logo.svg | Repo asset; trademark of owner | 2026-10-28 | — |
@@ -167,3 +167,6 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | nvidia | `logos/nvidia.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/nvidia.svg | cc0 (simple-icons; trademark NVIDIA) | 2026-11-24 | jensen-returns |
 | nasdaq | `logos/nasdaq.svg` | SVG | https://commons.wikimedia.org/wiki/File:NASDAQ_Logo.svg (Author: Nasdaq) | Wikimedia Commons, trademark (Nasdaq) | 2026-11-24 | jensen-returns |
 | dennys | `logos/dennys.svg` | SVG | https://commons.wikimedia.org/wiki/File:Denny's_Logo_06.2022.svg | Wikimedia Commons copy of official 2022 mark; trademark of Denny's | 2026-11-24 | jensen-returns |
+| h3 | `logos/h3.svg` | SVG | https://h3geo.org/images/h3Logo-color.svg | Official H3 site mark; trademark of owner (license not recorded) | 2026-11-27 | nearest-drivers |
+| uber | `logos/uber.svg` | SVG | https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg | Wikimedia Commons copy of official mark (Commons: public domain); trademark of owner | 2026-11-27 | nearest-drivers |
+| wave-hand | `ui/wave-hand.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hand.svg | ISC (Lucide) | 2026-11-27 | nearest-drivers |

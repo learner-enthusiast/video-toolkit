@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import glob
 import os
+import re
 
 from tools import project_state as pst
 
 SUFFIX = "-hi"
+HINDI_BRAND = re.compile(r"^[ \t]*(?:[-*] )?\**Hindi brand:\**[ \t]*(.*)$", re.I | re.M)
 
 
 def twin_path(english: str) -> str:
@@ -42,3 +44,42 @@ def twin_deliverables(english: str) -> list[str] | None:
     """The only four files a twin ships."""
     stem = twin_stem(english)
     return [f"{stem}_9x16.mp4", f"{stem}_9x16.srt", f"{stem}_trailer_9x16.mp4", f"{stem}_trailer_9x16.srt"] if stem else None
+
+
+def hindi_brand_in(text: str) -> int | None:
+    """The `Hindi brand: <1|2|3>` line of a prompt or script.md. None if absent or still the template's <...>."""
+    found = HINDI_BRAND.search(text)
+    value = found.group(1).strip() if found else ""
+    if not value or value.startswith("<"):
+        return None
+    number = re.match(r"([123])(?![\w.|/])(?!\s*[|,/])", value)
+    if not number:
+        raise SystemExit(f"Hindi brand must be 1, 2 or 3, not {value!r}")
+    return int(number.group(1))
+
+
+def english_brand(english: str) -> int:
+    """REMOTION_BRAND of the English video; 1, the default, when it sets none."""
+    path = os.path.join(english, "work", "remotion", ".env")
+    return env_brand(path) or 1
+
+
+def env_brand(path: str) -> int | None:
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        found = re.search(r"^REMOTION_BRAND=[\"']?([123])", f.read(), re.M)
+    return int(found.group(1)) if found else None
+
+
+def hindi_brand(twin: str) -> int:
+    """The Hindi video's brand: the line in the twin's script.md, else the English one's, else the English brand."""
+    english = english_of(twin)
+    for project in (twin, english):
+        path = os.path.join(project, "script.md")
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                brand = hindi_brand_in(f.read())
+            if brand:
+                return brand
+    return english_brand(english)

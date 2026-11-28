@@ -4,18 +4,19 @@
 
 **Props:** `cutout` (my PNG with alpha), `badge` (series + "EP NN", or a topic kicker), `headline` (lines; ≤ 7 words total), `hl` (the key phrase), `scene` (React node), `texture` (`'none' | 'globe' | 'circuit' | 'document' | 'map' | 'planes'`), `sparks` (default true), `size` (1080x1920 for a reel, the only size it gets; 1280x720 is long-form only).
 
-**Anatomy (1080x1920).** Instagram's profile grid shows a 3:4 centre crop (1080x1440, y 240–1680): everything that matters stays inside it.
-- **Badge** (y ≈ 260–330): a pill with the brand radius, a 2 px border, an accent dot and caps at ~30 px; "EP NN" sits on an accent chip.
-- **Headline** (y ≈ 340–760): Inter 900, 104–124 px, line-height 0.98, ≤ 3 lines, ≤ ~14 characters per line, in the brand's text colour.
+**Anatomy (1080x1920).** The cover is designed for the full 9:16 frame. Side margins are 60 px; nothing important sits in the bottom ~15% (below y ≈ 1630, where the reel's caption and right-hand buttons go) except me.
+- **Badge** (y ≈ 110–170): a pill with the brand radius, a 2 px border, an accent dot and caps at ~30 px; "EP NN" sits on an accent chip.
+- **Headline** (y ≈ 190–620): Inter 900, 104–124 px, line-height 0.98, ≤ 3 lines, ≤ ~14 characters per line, in the brand's text colour.
   - `hl` sits on a block in the brand's `accent2`, skewed about −5°, brand radius, padding 0 24 px, in italic Inter 900 in `onAccent`.
   - `sparks`: three short strokes (6 px, round caps) in `accent2` at the end of a headline line.
-- **Scene** (y ≈ 720–1300; it may run behind the cutout to y ≈ 1500): 4–8 elements. One focal element has the brand's glow and ring; the rest are neutral or dim.
+- **Scene** (y ≈ 600–1300; beside my head it may wrap down to y ≈ 1500): 4–8 elements. One focal element has the brand's glow and ring; the rest are neutral or dim.
+  - Use the space right of the headline and above the mic as well as the left column; elements may sit behind the headline's edges at low contrast.
   - Small mono labels ("Retriever", "Top-K", "Geo Sharding") add detail even when they're unreadable at phone size.
-  - Elements wrap around my head (left and right, y ≈ 900–1300), never across my face.
-- **Me:** centred, chest-up, with the mic (held, or on its boom arm); head top at y ≈ 1000–1100, chest at the bottom edge of the 3:4 crop.
+  - Elements wrap around my head, never across my face.
+- **Me:** centred, chest-up, with the mic (held, or on its boom arm); head top at y ≈ 950–1050, chest at the bottom edge of the frame.
   - A 2–3 px rim light in the accent.
   - A big, soft accent radial glow behind my shoulders.
-- **Background:** never flat. The brand's background (`gridBg()`), the texture at low contrast and a vignette.
+- **Background:** never flat, full-bleed from y 0. The brand's background (`gridBg()`), the texture at low contrast, a soft accent glow from the top and a vignette. No flat empty band taller than ~120 px anywhere.
 
 **Concept patterns.** Pick exactly one per video, never the same as either of my last two covers.
 
@@ -43,7 +44,7 @@
 - The whole mic and boom arm are recognisable at 180x320; the arm may run off the canvas edge.
 - Place the cutout from its alpha bounding box (hair-top y × scale), not from another video's numbers: how far I sit from the phone changes it.
 - Give the face a clear expression and good light; lift exposure on the cutout if needed.
-- No text in the bottom-right corner (the duration badge).
+- No text in the bottom-right corner (the reel's buttons, a player's duration badge).
 - No emojis.
 
 **Gotchas**

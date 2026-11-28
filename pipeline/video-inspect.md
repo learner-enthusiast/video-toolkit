@@ -1,6 +1,6 @@
 # Video inspect
 
-**Goal:** see a video's content and measure its defects for a few thousand tokens, instead of reading frames one by one. Local tools scan every frame into a compact text report, and `vision-qa` looks at the images that matter. An image read is re-sent every later turn, so images stay out of the main session (exceptions below).
+**Goal:** see and measure a video's content and defects for a few thousand tokens, not frame by frame. Local tools scan every frame into a compact text report, and `vision-qa` looks at the images that matter. An image read is re-sent every later turn, so images stay out of the main session (exceptions below).
 
 **Inputs:** a video path, optional `--start/--end` (seconds), optional `--thorough` (final pre-publish check).
 **Output:** `work/inspect/<deliverable>/` (`<deliverable>` = the file's stem): `report.json`, `contact_sheet.jpg`, `keyframes/` (one per scene, plus every flagged frame), and `sheet_NN.jpg` for beat QA.
@@ -40,17 +40,18 @@
 Whenever a prompt asks to check, review, inspect, QA or "look at" a video, its frames, captions, cuts or edits:
 1. Run video-inspect first (`pipeline/video-inspect.md`, as a heavy job, `pipeline/delegation.md`). Never dump frames as images.
 2. Read `report.json` (`summary` and `flags` first).
-3. The `vision-qa` subagent (Opus; `pipeline/video-inspect.md`) judges `contact_sheet.jpg`, the flagged frames and one keyframe per scene (framing, colour, pacing, quality) and returns text: `timestamp · what · severity · fix`. Read that, not the images (exceptions: the 3 approval stills, an ambiguous report).
+3. The `vision-qa` subagent (Opus; `pipeline/video-inspect.md`) judges `contact_sheet.jpg`, the flagged frames and one keyframe per scene (framing, colour, pacing, quality) and returns text: `timestamp · what · severity · fix`. Read that, not the images (exceptions below).
 4. Use `--thorough` for the final check before publishing.
 5. Report issues with timestamps and a proposed fix for each.
 
 ## Vision subagent (images stay out of the main session)
 Every look at stills, contact sheets, keyframes, flagged frames or carousel slides runs in a subagent; the main session reads its text report, never the images.
 - **Agent:** always the `vision-qa` subagent (`.claude/agents/vision-qa.md`). Its frontmatter pins the creative tier (Opus), whatever the main session runs (`config/model-routing.json` → `subagents.vision_qa`, `same_as_main: false`), and gives it read-only tools. Never a cheaper model for final judging (the restate test in `pipeline/qa.md` is the one exception). Final QA is always fresh: never an `inspect_cache` bundle.
-- **Its prompt:** the image paths; `report.json` `summary` + `flags` when there is one; the beat list (storyboard rows or script beats with times and layout state); and the instruction to read and follow `brand.md`, `CLAUDE.md` (Quality bar, Inspecting a video, Creative direction) and the checklist that applies (`pipeline/qa.md` Frames, `pipeline/composition.md` Checks, or `pipeline/carousel.md` QA). Those rules win over its own taste.
+- **Its prompt:** the image paths; `report.json` `summary` + `flags` when there is one; the beat list (storyboard rows or script beats with times and layout state); and to follow `brand.md`, `CLAUDE.md` (Quality bar, Inspecting a video, Creative direction) and the checklist that applies (`pipeline/qa.md` Frames, `pipeline/composition.md` Checks, or `pipeline/carousel.md` QA). Those rules win over its own taste.
 - **It returns text only:** one line per issue, `timestamp · what · severity (blocker / fix / nit) · proposed fix`, then the OK beats listed briefly (`0:00–0:12 OK`). Flags it can't settle say "ambiguous" with the frame path.
 - **Main session:** reads the report, decides fixes, re-runs the subagent on the fixed frames. A pre-screen or report is still a lead; a pass means `vision-qa` looked at every sheet.
-- **Exceptions that stay in the main session:** the **3 approval stills** (and the carousel slide-1 look) that I must see, and opening one specific frame when a subagent report is ambiguous.
+- **Final QA also gets motion strips** across every transition (`tools/motion/motion_strip.py <final> --config config/motion.json`).
+- **Main-session exceptions:** the **3 motion tests** (I watch the clips), the carousel slide-1 look, and one frame when a report is ambiguous.
 - Look at sheets in the stage that needs them, then hand off; don't carry sheets from an earlier stage (`pipeline/stages.md`).
 
 **Checks**
@@ -71,7 +72,7 @@ Every look at stills, contact sheets, keyframes, flagged frames or carousel slid
 - No flag catches an unbuilt scene: match every storyboard row to a component and look for blank SPLIT cards.
 - `text_over_face` on tiny strings like `ATX3` is the wall sticker: false positive.
 - `caption_desync` can match an earlier short word, and `misspelling` fires on code/tokens: check the timeline time first.
-- Spring-morph reels give few scenes: always view the 48-tile contact sheet too.
+- Spring-morph reels give few scenes: view the 48-tile sheet too.
 - With CTC captions, `caption_desync` +0.5–1.4 s is usually Whisper bias or footer text: check 2–3 against the envelope before touching the timeline.
 - Between back-to-back inspect runs, wait for an empty `--query-compute-apps` (OOM).
 - `--thorough` keyframes stop at `DUR − 0.1` (an end frame comes back empty); keep that in the tool.

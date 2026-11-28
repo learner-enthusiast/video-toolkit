@@ -8,6 +8,8 @@ projects/*
 # Remotion skills: installed per clone by /setup (no upstream license, not redistributed)
 .agents/
 .claude/skills/remotion-*
+# ...except this one: MIT, vendored (SKILLS.md)
+!.claude/skills/remotion-bits
 skills-lock.json
 
 # Project-log hooks (tools/hooks/): per-session state and the current project

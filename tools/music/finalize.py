@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """After the final render: add the track's credit line to the social copy and mark the track used.
 
-usage: vt-python tools/music/finalize.py <project>     (before the Deliver commit; safe to run twice)
+usage: vt-python tools/music/finalize.py <project> [--out out/v2]     (before the Deliver commit; safe to run twice)
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def project_name(project: str) -> str:
     return "/".join(parts[parts.index("projects") + 1:]) if "projects" in parts else os.path.basename(path)
 
 
-def finalize(project: str, today: str | None = None) -> int:
+def finalize(project: str, today: str | None = None, out_dir: str = "out") -> int:
     state, err = pst.try_load_state(project)
     if err:
         raise SystemExit(f"{project}: project-state.json unreadable ({err})")
@@ -54,7 +54,7 @@ def finalize(project: str, today: str | None = None) -> int:
         return 0
     row = library.find(track_id)
     if row["credit"] != "none" and not state.get("twin_of"):          # a twin ships no social copy
-        files = glob.glob(os.path.join(glob.escape(project), "out", "*_social.json"))
+        files = glob.glob(os.path.join(glob.escape(project), out_dir, "*_social.json"))
         if not files:
             raise SystemExit(f"{project}/out has no *_social.json, but {track_id} requires a credit: write it first")
         for path in files:
@@ -84,6 +84,6 @@ def finalize(project: str, today: str | None = None) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 4) or (len(sys.argv) == 4 and sys.argv[2] != "--out"):
         sys.exit(__doc__)
-    sys.exit(finalize(sys.argv[1]))
+    sys.exit(finalize(sys.argv[1], out_dir=sys.argv[3] if len(sys.argv) == 4 else "out"))

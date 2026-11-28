@@ -1,0 +1,38 @@
+#!/bin/bash
+# Motion tests (pipeline/motion.md): render each clip at half size through gpu-run, then its motion strips.
+# usage (from work/ or work/v2/): <toolkit>/tools/motion/motion_test.sh config/motion.json [clip ...]
+# Config: {"clips": [{"name": "hook", "comp": "Main", "from": 0, "to": 170,
+#                     "strips": [{"name": "scan to fleet", "from": 90, "to": 130}]}], "transitions": [...]}
+# Output: qa/motion/<clip>.mp4 (with audio) and qa/motion/strips/<clip>/*.jpg
+W="$PWD"; TOOLS="$(cd "$(dirname "$0")/.." && pwd)"
+. "$TOOLS/jobs/gl_env.sh"
+CFG="${1:-}"; [ -f "$CFG" ] || { echo "usage: motion_test.sh <config.json> [clip ...]" >&2; exit 2; }
+CFG="$(cd "$(dirname "$CFG")" && pwd)/$(basename "$CFG")"; shift
+[ -d "$W/remotion" ] || { echo "run from the work folder (no remotion/ here)" >&2; exit 2; }
+ROWS=$(python3 - "$CFG" "$@" <<'PY'
+import json, sys
+clips = json.load(open(sys.argv[1]))["clips"]
+want = sys.argv[2:]
+unknown = set(want) - {c["name"] for c in clips}
+if unknown:
+    sys.exit(f"unknown clip(s): {sorted(unknown)}")
+for c in clips:
+    if want and c["name"] not in want:
+        continue
+    seconds = (c["to"] - c["from"] + 1) / 30
+    if not 4 <= seconds <= 8:
+        sys.exit(f"clip {c['name']}: {seconds:.1f} s; a motion test is 4-8 s")
+    print(c["name"], c["comp"], c["from"], c["to"], sep="\t")
+PY
+) || { echo "bad config $CFG" >&2; exit 2; }
+OUT="$W/qa/motion"; mkdir -p "$OUT/strips" "$W/logs"; cd "$W/remotion"; fail=0
+while IFS=$'\t' read -r name comp from to; do
+  echo "=== $name render $(date +%T)"
+  timeout 1800 gpu-run npx remotion render src/index.ts "$comp" "$OUT/$name.mp4" --frames="$from-$to" --scale=0.5 --gl="$REMOTION_GL" --concurrency=2 --codec=h264 --crf=18 --offthreadvideo-cache-size-in-bytes=1000000000 --timeout=120000 > "$W/logs/motion-$name.log" 2>&1 < /dev/null
+  rc=$?; echo "EXIT render $name $rc $(date +%T)"; [ $rc -ne 0 ] && { fail=1; tail -15 "$W/logs/motion-$name.log"; continue; }
+  rm -rf "$OUT/strips/$name"
+  python3 "$TOOLS/motion/motion_strip.py" "$OUT/$name.mp4" --config "$CFG" --clip "$name" --out "$OUT/strips/$name" < /dev/null
+  rc=$?; echo "EXIT strips $name $rc"; [ $rc -ne 0 ] && fail=1
+done <<< "$ROWS"
+echo EXIT_CHAIN
+exit $fail

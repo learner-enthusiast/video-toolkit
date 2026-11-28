@@ -2,9 +2,11 @@
 
 **Goal:** the Hindi version of a delivered English video, made from the **same composition**: same slides, components, English on-screen text, layout states and sound design. Only the voice, the face footage, the cue times and the captions change. Captions are Roman Hindi made by tools; Claude never writes or edits caption text, transliterations or dictionary entries.
 
+**Brand:** the optional `Hindi brand: <1|2|3>` line of the editing prompt (absent: the English brand). It applies to the whole Hindi video, graphics and covers; `save_hindi_script.py` keeps the line in the twin's `script.md`.
+
 **Rules that stay the same:** `CLAUDE.md` (House numbers: opener, close, pauses, length ≤ 2:59, loudness), the voice-cleaning gate, the rough-cut stop, and a fresh final visual QA.
 
-**Deliverables, exactly four:** `out/<stem>-hi_9x16.mp4` + `.srt` and `out/<stem>-hi_trailer_9x16.mp4` + `.srt` (`<stem>` = the English main's name). **No** social JSON, thumbnail, carousel, text posts, ChatGPT kit or new components: never run `/carousel`, `/text-posts`, the thumbnail or social-copy steps.
+**Deliverables, exactly four:** `out/<stem>-hi_9x16.mp4` + `.srt` and `out/<stem>-hi_trailer_9x16.mp4` + `.srt` (`<stem>` = the English main's name). **No** social JSON, thumbnail, carousel, text posts, ChatGPT kit or new components: never run `/carousel`, `/text-posts` or the social-copy steps. The English thumbnail is reused when the brands match; a different Hindi brand adds covers in the English project's `out/thumbnail/hindi/` (H2).
 
 Tool paths are relative to the toolkit root; commands run from the twin's `work/` unless shown otherwise.
 
@@ -22,11 +24,11 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 6. Rough cut, measured length and speed-up. The handoff lists every flagged word from `captions/hi-report.json` (beat, time, kind). **Stop for my OK.**
 
 ## H2 · Map, render, deliver (`set-stage <twin> deliver`)
-1. `tools/twin/setup_remotion.py projects/<name>-hi` (links the English `src/`, `scripts/`, config and `node_modules`; own `public/`). Put the Hindi `main.mp4`, `voice.wav` and `backdrop.jpg` in `work/remotion/public/`.
+1. `tools/twin/setup_remotion.py projects/<name>-hi` (links the English `src/`, `scripts/`, config and `node_modules`; own `public/`; `.env` is linked when the brands match, else the twin's own with `REMOTION_BRAND=<Hindi brand>`). Put the Hindi `main.mp4`, `voice.wav` and `backdrop.jpg` in `work/remotion/public/`.
 2. `tools/twin/map_cues.py` (cue times; read the report), then `tools/twin/trailer_ranges.py` (the Hindi 60-second cut, else the English trailer's beats).
 3. Recomputed for the new footage: face track (`tools/compose/face_track.py clips/main.mp4 remotion/public/data/face.json`); jump-cut framing follows the Hindi segments; punch-ins follow the mapped cues (a composition that reads a punch map from `public/data/` gets a new one with `/add-zooms` on the Hindi emphasis words, else its audio-energy picks); SFX and mix with `tools/compose/export_sfx.sh`. Music: run `tools/music/pick.py <twin>` first; the twin inherits the English track and mix values (`pipeline/music.md`).
 4. A Hindi beat that needs a visual change: **stop and tell me.** It is fixed in English and both render again. Never edit the linked code.
-5. Checks before rendering: `npx tsc --noEmit` (in `work/remotion/`) and stills only for flagged beats (`still_frames` in `twin/map-report.json`), judged by `vision-qa`.
+5. Checks before rendering: `npx tsc --noEmit` (in `work/remotion/`) and stills only for flagged beats (`still_frames` in `twin/map-report.json`), judged by `vision-qa`. With a different Hindi brand, also stills of the beats with the densest graphics, and the covers (`pipeline/thumbnail.md`, Hindi twin covers).
 6. Render with `tools/jobs/render_chain.sh` in a batch; SRTs with `tools/captions/make_srt.py` (main and `--trailer-ranges audio/trailer_ranges.json`).
 7. QA, same bar as English (`pipeline/qa.md`): `vt-python tools/validate/vt_validate.py projects/<name>-hi --check twin --check stage` (toolkit root), loudness and sync, caption checks, `tools/qa/voice_over_music.py` on both videos when there is music, then the **fresh** `--thorough` inspect of both videos, never from cache: `gpu-run vt-python tools/inspect/video_inspect.py ../out/<main>.mp4 --thorough --language hi --captions remotion/public/data/timeline.json` (trailer: add `--caption-ranges audio/trailer_ranges.json`), judged by `vision-qa`. `tools/twin/setup_remotion.py <twin> --verify` must pass.
 8. `project_state.py record-final-qa <twin> pass|fail`, then `vt_log.py record <twin> --stage deliver`. Compare costs: `vt-python tools/vt_log.py compare projects/<name> projects/<name>-hi --side-by-side`.
@@ -34,6 +36,7 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 **Gotchas**
 - Never resolve the twin's links to real paths (webpack `symlinks: false`, `--preserve-symlinks`), or the English code reads English timings.
 - Remotion doesn't serve linked files in `public/`: the setup tool copies them and links only folders.
-- A twin never writes into the English project.
+- A twin never writes into the English project; the one exception is `out/thumbnail/hindi/` for a different-brand cover.
 - Write numbers in the Hindi script as spoken ("teen sau"); the tools show digits. A lone "ek" or "do" stays a word.
 - Anchor a cue in the script when relative timing would miss its word; `map-report.json` shows each cue's source.
+- A script word heard as two words, or an extra word before a skipped one, doubled or moved captions: fixed by `absorb`/`place_adlibs`; still read every beat once (`nearest-drivers-hi`).

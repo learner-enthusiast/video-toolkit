@@ -11,6 +11,14 @@ TOOLKIT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REMOTION_VERSION_FILE = os.path.join(TOOLKIT, "components", "code", "REMOTION_VERSION")
 DEFAULT_VERSION = "4.0.541"
 BRANDS = (1, 2, 3)
+# three is the camera maths of the vendored Scene3D (components/code/vendor/remotion-bits).
+THREE_VERSION = "0.182.0"
+# Official Remotion motion packages every project gets (pipeline/motion.md), pinned to REMOTION_VERSION.
+# @remotion/sfx is deliberately left out: it links remote clips, and pipeline/sound.md uses our own kit.
+MOTION_PACKAGES = ("paths", "transitions", "motion-blur", "shapes", "noise")
+# --maps only (a map world in the storyboard): MapWorld's libraries. maplibre-gl 5.x bundles its worker,
+# so a render needs no CDN worker script (6.x would).
+MAP_PACKAGES = {"maplibre-gl": "5.24.1", "@turf/turf": "7.4.0", "h3-js": "4.5.0"}
 
 
 def remotion_version() -> str:
@@ -38,10 +46,10 @@ def safe_symlink(target: str, link: str) -> None:
     os.symlink(target, link)
 
 
-def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1) -> str:
+def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, maps: bool = False, work: str = "work") -> str:
     if brand not in BRANDS:
         raise SystemExit(f"unknown brand {brand!r}: use 1, 2 or 3")
-    remotion = os.path.join(project, "work", "remotion")
+    remotion = os.path.join(project, work, "remotion")
     if os.path.isdir(remotion) and os.listdir(remotion) and not force:
         raise SystemExit(f"refusing to overwrite non-empty {remotion}")
     os.makedirs(remotion, exist_ok=True)
@@ -59,11 +67,20 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1) -> 
             "remotion": rv,
             "@remotion/cli": rv,
             "@remotion/google-fonts": rv,
+            **{f"@remotion/{name}": rv for name in MOTION_PACKAGES},
             "react": "^18.3.1",
             "react-dom": "^18.3.1",
             "simple-icons": "^14.0.0",
+            "three": THREE_VERSION,
+        },
+        "devDependencies": {
+            "@types/react": "^18.3.32",
+            "@types/three": THREE_VERSION,
+            "typescript": "^5.9.3",
         },
     }
+    if maps:
+        pkg["dependencies"].update(MAP_PACKAGES)
     write(os.path.join(remotion, "package.json"), json.dumps(pkg, indent=2) + "\n")
     # the video's brand (brand.md): change it only here
     write(os.path.join(remotion, ".env"), f"REMOTION_BRAND={brand}\n")
@@ -175,8 +192,10 @@ def main():
     ap.add_argument("--aspect", choices=["9:16", "16:9"], default="9:16")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--brand", type=int, choices=BRANDS, default=1)
+    ap.add_argument("--maps", action="store_true", help="add maplibre-gl, turf and h3-js (a map world)")
+    ap.add_argument("--work", default="work", help="work folder inside the project (a re-compose uses work/v2)")
     args = ap.parse_args()
-    print(scaffold(args.project, args.aspect, args.force, args.brand))
+    print(scaffold(args.project, args.aspect, args.force, args.brand, args.maps, args.work))
 
 
 if __name__ == "__main__":

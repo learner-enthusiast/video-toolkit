@@ -51,17 +51,25 @@ Also give me what I need to make my own thumbnail in ChatGPT (image generation),
     - each scene element, its label and its position around the head;
     - the focal element's glow and ring;
     - the video's brand: its hex colors, background and texture (from `brands/brand-N.md`);
-    - the 3:4 safe area: everything important between y 240 and 1680, nothing in the bottom-right corner;
+    - the full 9:16 layout (reel): badge y ≈ 110–170, headline y ≈ 190–620, scene y ≈ 600–1300 (beside the head to ≈ 1500), head top y ≈ 950–1050, chest at the bottom edge; 60 px sides; background full-bleed with an accent glow from the top; only me in the bottom ~15%;
     - "keep the face from image 1 unchanged".
   - **Your own prompt:** a short fill-in template (headline, pattern, scene elements, colors) that uses the same attached assets, so I can write my own instead.
   - A line saying ChatGPT may alter the face, and to ask it to keep the face from image 1 exactly as it is.
 
 **Checks** (through the vision subagent, `vision-qa`)
-- At 180x320, and on the 3:4 crop (y 240–1680) at 270x360: the headline reads, my face is recognisable, and the idea's shape is clear in one second. Long-form 16:9: at 320x180.
+- At 180x320 (phone) and at full size: the headline reads, my face is recognisable, and the idea's shape is clear in one second. Long-form 16:9: at 320x180.
+- No flat empty band taller than ~120 px anywhere.
 - At full size: the scene holds at least 4 real details.
 - Generic test: "could this scene belong to any video on this topic?" If yes, add the video's own numbers, labels, logos or captured page.
-- Nothing important outside y 240–1680, and no text in the bottom-right corner (the duration badge).
+- 60 px side margins; nothing important in the bottom ~15% (reel caption and buttons) except me, and no text in the bottom-right corner.
 - Under 2 MB, PNG or high-quality JPG.
+
+**Hindi twin covers**
+- The Hindi video reuses the English thumbnail **only** when both use the same brand (`Hindi brand:` in the editing prompt; absent = the English brand).
+- A different Hindi brand: recreate the covers in it from the same `work/thumbnail_plan.md` (headline, pattern, scene, cutout). Only the theme changes: no new plan, no new approval round, unless the brand makes something unreadable (then fix it and tell me).
+- Output, in the **English** project: `out/thumbnail/hindi/` with `thumb_a.png`, `thumb_b.png`, `thumb_c.png`, and the ChatGPT kit (`chatgpt_prompt.md` + `assets/`) in that brand's colours; retake any video frame in that brand. The English covers stay in `out/thumbnail/`.
+- Render from the twin's `work/remotion/` (its `.env` holds the Hindi brand) in H2 (`pipeline/hindi-twin.md`), never by editing the English project's `.env`.
+- Colours hard-coded in a project's cover or still script (an `envVariables` brand) would keep the English brand: use theme tokens and the `.env`.
 
 **Report**
 - Show me all three and recommend one with a one-line reason.
@@ -74,3 +82,5 @@ Also give me what I need to make my own thumbnail in ChatGPT (image generation),
 - Missing mic parts: segment the mic region alone and union it (`tools/thumbnail/mic_union.py`); arm off the canvas edge, feather only the other side, place from the head top.
 - Never run rembg/birefnet (~9 GB RAM) beside a Remotion render.
 - Rasterise SVG logos with `cairosvg` (ImageMagick can output blank) and check alpha mean > 0.
+- Design the full 9:16: keeping a reel cover inside a centre crop left the top ~250 px as flat background (`nearest-drivers`).
+- Over 2 MB: re-save the PNG lossless (PIL `optimize=True`); 256-colour quantising speckles the skin and bands the glows.

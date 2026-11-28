@@ -115,8 +115,8 @@ def summary_line(which: str, report: dict) -> str:
     return " · ".join(parts)
 
 
-def run(project: str, deliverable: str, mix_transcript: str | None = None) -> dict:
-    work = os.path.join(project, "work")
+def run(project: str, deliverable: str, mix_transcript: str | None = None, work_dir: str = "work") -> dict:
+    work = os.path.join(project, work_dir)
     which = "trailer" if "_trailer" in os.path.basename(deliverable) else "main"
     state, err = pst.try_load_state(project)
     if err:
@@ -147,8 +147,9 @@ def main(argv=None) -> int:
     ap.add_argument("project")
     ap.add_argument("deliverable")
     ap.add_argument("--mix-transcript", help="the video-inspect report.json of this exact render (no second Whisper pass)")
+    ap.add_argument("--work", default="work", help="work folder inside the project (a re-compose uses work/v2)")
     args = ap.parse_args(argv)
-    report = run(args.project, args.deliverable, args.mix_transcript)
+    report = run(args.project, args.deliverable, args.mix_transcript, args.work)
     print(summary_line(report["which"], report))
     return 0 if report["passed"] else 1
 

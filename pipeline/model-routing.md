@@ -9,7 +9,7 @@
 | Tier | Default effort | Use for |
 |---|---|---|
 | **production** | medium | Implementation, debugging, manifests, FFmpeg batches, normal Remotion, subtitles, social scaffolding, stage handoffs |
-| **creative** | high | Story direction, novel storyboard choices, architectural forks, approval stills judgment, visual QA |
+| **creative** | high | Story direction, novel storyboard choices, architectural forks, motion-test review, visual QA |
 | **worker** | low | Log summaries, JSON extraction, boilerplate-chain last resort |
 | **escalation** (rare) | high | Only when Opus escalation failed or I ask; not routine production |
 
@@ -26,7 +26,7 @@ Approve creative work, pick final cuts, pass storyboard or visual/audio quality,
 | When | What |
 |---|---|
 | Compose · storyboard start | `creative-director`: creative take, beat-level concepts, major layout changes |
-| Compose · 3 approval stills | `creative-director`: bigger visual departures from script cues |
+| Compose · 3 motion tests | `creative-director`: motion-strip review (`pipeline/motion.md`), before I watch the clips |
 | Deliver · final QA | `vision-qa` on every contact sheet (`pipeline/video-inspect.md`) |
 
 Do **not** spawn Opus for every component tweak, file rename, or validator run.

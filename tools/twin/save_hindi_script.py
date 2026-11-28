@@ -4,6 +4,7 @@
 usage: vt-python tools/twin/save_hindi_script.py projects/<name> <prompt.md> [--force]
 Takes the `# Hindi script` section (with `## Hindi 60-second cut`) of an English prompt, or the
 `# Script (Hindi, romanized)` section of a Hindi prompt. Exit 3: the prompt has none.
+A `Hindi brand: <1|2|3>` line anywhere in the prompt is kept under the saved heading.
 """
 import argparse
 import os
@@ -45,6 +46,11 @@ def main(argv=None) -> int:
     if script is None:
         print("no Hindi script section in this prompt")
         return 3
+    with open(args.prompt, encoding="utf-8") as f:
+        brand = common.hindi_brand_in(f.read())
+    if brand and common.hindi_brand_in(script) is None:
+        heading, rest = script.split("\n", 1)
+        script = f"{heading}\n\n**Hindi brand:** {brand}\n{rest}"
     ids = [b["id"] for b in parse_beats(script)]
     problems = id_problems(ids) or ([] if ids and ids[0] else ["no beat IDs ([B01 | HEAD] ...)"])
     if problems:

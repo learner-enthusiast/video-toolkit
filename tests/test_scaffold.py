@@ -68,6 +68,27 @@ class ScaffoldTest(unittest.TestCase):
                 deps = json.load(pf)["dependencies"]
             self.assertEqual({v for k, v in deps.items() if k == "remotion" or k.startswith("@remotion/")}, {remotion_version()})
 
+    def test_motion_packages_are_always_added_and_sfx_is_not(self):
+        with tempfile.TemporaryDirectory() as td:
+            with open(os.path.join(scaffold(td, "9:16"), "package.json")) as pf:
+                deps = json.load(pf)["dependencies"]
+            for name in ("paths", "transitions", "motion-blur", "shapes", "noise"):
+                self.assertEqual(deps[f"@remotion/{name}"], remotion_version())
+            self.assertNotIn("@remotion/sfx", deps)
+
+    def test_map_libraries_only_with_the_maps_flag(self):
+        maps = {"maplibre-gl", "@turf/turf", "h3-js"}
+        for flag in (False, True):
+            with self.subTest(maps=flag), tempfile.TemporaryDirectory() as td:
+                with open(os.path.join(scaffold(td, "9:16", maps=flag), "package.json")) as pf:
+                    deps = json.load(pf)["dependencies"]
+                self.assertEqual(maps & set(deps), maps if flag else set())
+
+    def test_work_folder_can_be_changed(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(scaffold(td, "9:16", work="work/v2"), os.path.join(td, "work/v2", "remotion"))
+            self.assertFalse(os.path.exists(os.path.join(td, "work", "remotion")))
+
 
 if __name__ == "__main__":
     unittest.main()

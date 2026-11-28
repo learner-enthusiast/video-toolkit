@@ -4,8 +4,8 @@
 
 **Setup**
 - Scaffold with `vt-python tools/scaffold_remotion.py projects/<name> --aspect 9:16` (reel) or `--aspect 16:9` (long-form), with `--brand <n>` from `script.md` → `**Brand:**` (default 1), then `npm i` inside `work/remotion/`. Or create manually with `npx create-video@latest` if the scaffold is insufficient.
-- Add the official Remotion skills before writing code: `npx skills add remotion-dev/skills`. Follow them for APIs (`OffthreadVideo`, `Sequence`, `spring`, fonts, `staticFile`).
-- Add `@remotion/google-fonts` and `simple-icons` (plus a v13 alias if an icon is missing from the latest release).
+- The official Remotion skills must be installed (`/setup`: `npx skills add remotion-dev/skills --agent claude-code`, never `-g`). Follow them for APIs (`OffthreadVideo`, `Sequence`, `spring`, fonts, `staticFile`).
+- The scaffold adds Google fonts, simple-icons and the motion packages (add a simple-icons v13 alias if an icon is gone). A map world in the storyboard: add `--maps`.
 - Copy media into `public/` (clips, screenshots, clean voice WAV). Never reference `raw/` or `assets/` directly.
 
 **Data in, not hard-coded**
@@ -21,7 +21,7 @@
 - Colors, fonts, shape and FPS come from `components/code/theme.ts` (project scenes import it). The brand is `REMOTION_BRAND=<n>` in `work/remotion/.env`: change it only there, never in `theme.ts`. The Remotion CLI and Studio read that file; `renderStill`/`renderMedia` scripts must pass `envVariables: {REMOTION_BRAND}`. Check one still against `brands/brand-<n>.md`.
 - Read the `script.md` cues. Choose components from `components/index.md` first (single rows: `grep -i '^| \[<Name>\]' components/index-full.md`; never read `index-full.md` whole), never bulk-read `components/`. For each component the cues need: if `index.md` marks it ✓, import `shared/<Name>/<Name>` (`src/shared` → `components/code/`) and set props, extending the library component with a new prop (old props keep working) when a variation fits; otherwise write its spec (`components/specs/<Name>.md`) first, then the code in the project. The library is the default, not a limit (`CLAUDE.md`, Creative direction).
 - Wire the shared libraries when creating the Remotion project: symlink `public/icons` → `icons/` and `src/shared` → `components/code/` (relative links), add `Config.overrideWebpackConfig((c) => ({...c, resolve: {...c.resolve, symlinks: false}}))` to `remotion.config.ts` and `"preserveSymlinks": true` to `tsconfig.json`, so shared code resolves `remotion` from the project's `node_modules`. Use the Remotion version in `components/code/REMOTION_VERSION`.
-- **Storyboard first.** At Compose start, spawn the `creative-director` subagent (`.claude/agents/creative-director.md`, Opus) with the project path; the session itself stays on the production tier. Read what it wrote, and send the 3 approval stills back to it for review before showing me. It writes `work/storyboard.md`: one line per beat with its layout state (HEAD / FULL / SPLIT, from the script's `[mm:ss–mm:ss | STATE]` tags, moved if another state explains better) and the visual. It includes the **Creative take** list (Creative direction process, below).
+- **Storyboard first.** At Compose start, spawn the `creative-director` subagent (`.claude/agents/creative-director.md`, Opus) with the project path; the session itself stays on the production tier. Read what it wrote, and send the motion tests' strips back to it before showing me the clips. It writes `work/storyboard.md`: per beat the layout state (from the script's `[mm:ss–mm:ss | STATE]` tags, moved if another state explains better), the visual, **world**, **camera / primary motion** and **transition in** (`pipeline/motion.md`), plus the **Creative take** list (below).
 - Write the punch/ratchet map with `/add-zooms` from the word timestamps: it places the ~108% framing that hides each jump cut, applied in the composition. No Ken Burns from add-zooms; slow pushes are Remotion ease-in-out. For long-form HEAD framing, say whether you crop or use `PresenterSplit` (`components/specs/layout-states.md`) and why.
 - Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel (≤ 2:59) is laid out for 9:16 only: no 16:9 layout, no dual-aspect geometry, no landscape variant. Long-form (> 3:00) only: 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states the same way. Components take rects; they don't invent positions.
 - Use one composition per deliverable sharing the beats. Reel: main 9:16 and trailer 9:16. Long-form: main 16:9, trailer 16:9, trailer 9:16.
@@ -33,13 +33,13 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - **Process:**
   1. In the storyboard step, add a **"Creative take"** list: each idea, the beat it touches, and one line on why it helps the explanation or retention.
   2. Small improvements (polish, timing, SFX, transitions): just do them and list them in the project log.
-  3. Bigger changes (a different visual concept for a whole beat, reordering beats, a new recurring motif): show them in the 3 approval stills and wait for my OK.
+  3. Bigger changes (a different visual concept for a whole beat, reordering beats, a new recurring motif): show them in the 3 motion tests and wait for my OK.
   4. If my cue and your idea are close, use yours and mention mine as the fallback.
 - Don't ask permission for every small choice. Be opinionated, then show me.
 
 **Checks**
-- Every stills or sheet check in this file runs through the vision subagent (`pipeline/video-inspect.md`, Vision subagent); only the 3 approval stills are opened in the main session.
-- `npx tsc --noEmit` passes. Render stills of 3–4 beats and have them checked before any full render.
+- Every stills or sheet check here runs through the vision subagent (`pipeline/video-inspect.md`, Vision subagent). The 3 motion tests are my clips to watch (`pipeline/motion.md`).
+- `npx tsc --noEmit` passes. Motion tests (`pipeline/motion.md`) are approved before any full render.
 
 **Gotchas**
 - Code in a 972 px card is ≥ 28 px JetBrains Mono: wrap lines and drop trailing comments, don't shrink.

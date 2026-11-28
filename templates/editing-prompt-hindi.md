@@ -4,6 +4,7 @@
 
 **Project:** `projects/<name>-hi/` · **Raw:** <where the Hindi talking head is; never modify `raw/`>
 **Music:** inherited from the English video (nothing to set).
+**Hindi brand:** <1 | 2 | 3> (optional; delete the line to use the English brand)
 **Notes:** <only what differs from the English video: extra emphasis words, spellings to force, anything unusual>
 
 Follow `/hindi-twin`; read only what the current stage needs.

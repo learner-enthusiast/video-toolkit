@@ -111,8 +111,9 @@ def similarity(a: Unit, b: Unit, tables: dict) -> float:
         if unit.value is not None:
             return unit.value
         for form in unit.forms:
-            found = hindi_numbers.parse_run([number_form(form)], 0, tables)
-            if found:
+            words = [number_form(w) for w in form.split()]
+            found = hindi_numbers.parse_run(words, 0, tables) if words else None
+            if found and found[0] == len(words):
                 return found[1]
         return None
 
@@ -163,6 +164,75 @@ def diff(script: list[Unit], heard: list[Unit], threshold: float, tables: dict) 
             if pi < a1 - a0 and pj < b1 - b0:
                 out.append((a0 + pi, b0 + pj, sim))
             i, j = pi + 1, pj + 1
+    return out
+
+
+JOIN_AT = 0.8      # two heard words are one script word only on a close match
+JOIN_FORMS = 4     # spellings per heard word to try
+
+
+def _joined(first: Unit, second: Unit) -> Unit:
+    forms = [f"{a} {b}" for a in first.forms[:JOIN_FORMS] for b in second.forms[:JOIN_FORMS]]
+    return Unit(first.indexes + second.indexes, forms)
+
+
+def absorb(merged: list[tuple[int | None, int | None, float]], script: list[Unit], heard: list[Unit],
+           tables: dict) -> list[tuple[int | None, int | None, float]]:
+    """One script word heard as two ("sabko" as सब + को, "ek-ek", "ek crore"): give it both heard words,
+    so the second isn't shown again as an ad-lib. `heard` gains the joined units this makes."""
+    out = list(merged)
+
+    def free(h: int) -> int | None:
+        return next((m for m, (s, hi, _) in enumerate(out) if s is None and hi == h), None)
+
+    def short_number(unit: Unit, span: Unit) -> bool:
+        return unit.value is not None and len(span.indexes) < len(unit.indexes)
+
+    m = 0
+    while m < len(out):
+        si, hi, sim = out[m]
+        if si is None:
+            m += 1
+            continue
+        options = []  # (score, heard span, positions in `out` it uses up)
+        if hi is not None:
+            first, last = heard[hi].indexes[0], heard[hi].indexes[-1]
+            for p, (s, other, _) in enumerate(out):
+                if s is None and other is not None:
+                    if heard[other].indexes[0] == last + 1:
+                        options.append((_joined(heard[hi], heard[other]), [p]))
+                    elif heard[other].indexes[-1] == first - 1:
+                        options.append((_joined(heard[other], heard[hi]), [p]))
+        else:
+            lo = m
+            while lo > 0 and (out[lo - 1][0] is None or out[lo - 1][1] is None):
+                lo -= 1
+            up = m
+            while up + 1 < len(out) and (out[up + 1][0] is None or out[up + 1][1] is None):
+                up += 1
+            extra = [p for p in range(lo, up + 1) if out[p][0] is None]
+            for a, b in zip(extra, extra[1:]):
+                if heard[out[b][1]].indexes[0] == heard[out[a][1]].indexes[-1] + 1:
+                    options.append((_joined(heard[out[a][1]], heard[out[b][1]]), [a, b]))
+        best = None
+        for span, used in options:
+            score = similarity(script[si], span, tables)
+            if score < JOIN_AT:
+                continue
+            better = hi is None or score > sim + 0.05 or (score >= sim and short_number(script[si], heard[hi]))
+            if better and (best is None or score > best[0]):
+                best = (score, span, used)
+        if best is None:
+            m += 1
+            continue
+        score, span, used = best
+        heard.append(span)
+        out[m] = (si, len(heard) - 1, score)
+        for p in sorted(used, reverse=True):
+            del out[p]
+            if p < m:
+                m -= 1
+        m += 1
     return out
 
 

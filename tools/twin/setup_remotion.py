@@ -4,7 +4,8 @@
 usage: vt-python tools/twin/setup_remotion.py projects/<name>-hi            create
        vt-python tools/twin/setup_remotion.py projects/<name>-hi --verify   fail if the English code changed
 src/, scripts/, the package and config files and node_modules are links to the English project; the
-twin has its own public/ and public/data/. Bundlers must not resolve the links to their real paths
+twin has its own public/ and public/data/. .env (REMOTION_BRAND) is linked when both videos use the
+same brand; a different Hindi brand gives the twin its own .env. Bundlers must not resolve the links to their real paths
 (Remotion: resolve.symlinks false, tsc: preserveSymlinks, esbuild: --preserve-symlinks), or the
 English code would read the English data.
 """
@@ -18,8 +19,7 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from tools.twin import common  # noqa: E402
 
-# .env holds REMOTION_BRAND: linked, so the twin renders in the English video's brand
-LINKED = ("src", "scripts", ".env", "package.json", "package-lock.json", "remotion.config.ts", "tsconfig.json", "node_modules")
+LINKED = ("src", "scripts", "package.json", "package-lock.json", "remotion.config.ts", "tsconfig.json", "node_modules")
 # Made for the Hindi footage; never taken from English.
 OWN_MEDIA = {"main.mp4", "voice.wav", "backdrop.jpg"}
 OWN_DATA = {"timeline.json", "cue_frames.json", "face.json", "trailer_ranges.json"}
@@ -47,6 +47,26 @@ def link(target: str, at: str) -> None:
     os.symlink(relative, at)
 
 
+def set_brand_env(twin: str, english_env: str, at: str) -> None:
+    """.env holds REMOTION_BRAND: linked while the brands match, else the twin's own copy."""
+    english = common.english_of(twin)
+    brand = common.hindi_brand(twin)
+    same = brand == common.english_brand(english)
+    # a link is removed before writing: writing through it would change the English video's brand
+    if os.path.islink(at) or os.path.isfile(at):
+        os.remove(at)
+    if same:
+        if os.path.exists(english_env):
+            link(os.path.abspath(english_env), os.path.abspath(at))
+        return
+    lines = []
+    if os.path.exists(english_env):
+        with open(english_env, encoding="utf-8") as f:
+            lines = [line for line in f.read().splitlines() if not line.startswith("REMOTION_BRAND=")]
+    with open(at, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines + [f"REMOTION_BRAND={brand}"]) + "\n")
+
+
 def copy_public(src: str, dst: str, skip: set) -> None:
     """Real copies (Remotion doesn't serve linked files); linked folders (icons) stay links."""
     os.makedirs(dst, exist_ok=True)
@@ -71,6 +91,7 @@ def setup(twin: str) -> str:
     for name in LINKED:
         if os.path.exists(os.path.join(english, name)):
             link(os.path.join(os.path.abspath(english), name), os.path.join(os.path.abspath(root), name))
+    set_brand_env(twin, os.path.join(english, ".env"), os.path.join(root, ".env"))
     copy_public(os.path.join(english, "public"), os.path.join(root, "public"), OWN_MEDIA | {"data"})
     data_in, data_out = os.path.join(english, "public", "data"), os.path.join(root, "public", "data")
     os.makedirs(data_out, exist_ok=True)
@@ -87,6 +108,10 @@ def verify(twin: str) -> list[str]:
     root = os.path.join(twin, "work", "remotion")
     problems = [f"{name} is a copy, not a link" for name in ("src", "scripts")
                 if os.path.exists(os.path.join(root, name)) and not os.path.islink(os.path.join(root, name))]
+    wanted = common.hindi_brand(twin)
+    got = common.env_brand(os.path.join(root, ".env")) or 1
+    if got != wanted:
+        problems.append(f".env has brand {got}, the Hindi brand is {wanted}: run setup_remotion.py again")
     with open(os.path.join(twin, "work", "twin", "english-src.json")) as f:
         before = json.load(f)
     now = source_hashes(os.path.join(common.english_of(twin), "work", "remotion", "src"))

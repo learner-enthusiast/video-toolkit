@@ -59,7 +59,7 @@ The only copy of these values; other files point here.
 
 ## Installs
 - CLIs and models are global or user-wide (apt, `npm i -g`, pipx or one shared user venv; models stay in `~/.cache`).
-- Libraries (Remotion, simple-icons) are per project, inside `work/`. Exception: Playwright and its Chromium are global (`npm i -g playwright`, browsers in `~/.cache/ms-playwright`).
+- Libraries (Remotion, simple-icons) are per project, inside `work/`. Exception: Playwright + Chromium are global (`/setup`).
 
 ## Web captures
 - Take every web screenshot and screen clip yourself with Playwright (`pipeline/web-capture.md`); I only supply what's private or behind my login, in `assets/`. Never alter a page's content.
@@ -77,7 +77,8 @@ The only copy of these values; other files point here.
 ## Quality bar
 - Hide every jump cut: alternate 100% / ~108% framing, or cover the cut with a screen or graphic.
 - One light grade for the whole video: fix white balance, lift shadows, add a little contrast, keep skin natural.
-- Motion is spring or ease-in-out only, never linear. Stagger groups by 4–6 frames. Everything has an exit.
+- Motion is spring or ease-in-out only, never linear. Stagger by 4–6 frames. Everything has an exit.
+- Acts, camera, motion tests: `pipeline/motion.md`.
 - 5% safe margins on one grid, and one radius, shadow and border everywhere (`brand.md`).
 - Visuals trigger on the word timestamps of what I say, never on fixed times.
 - No screenshot stays static for more than 3 s. No dead air. Use J/L cuts where they smooth the flow.
@@ -88,6 +89,6 @@ The only copy of these values; other files point here.
 ## Deliverables
 - **Reels (see House numbers) are 9:16 only:** the main video (1080x1920), exactly one trailer (a short cut defined in the prompt IS the trailer; otherwise the default from `pipeline/trailer.md`; never both), an SRT for each, a cover/thumbnail (1080x1920) in `out/thumbnail/` plus the ChatGPT kit (`pipeline/thumbnail.md`), `<name>_social.json` (`pipeline/social-copy.md`), the carousel twin and the text posts (`pipeline/text-posts.md`). No 16:9 renders, stills or QA for a reel. Don't wait to be asked.
 - Long-form (> 3:00): the 16:9 + 9:16 set in `/coding-video`.
-- Hindi twins (`/hindi-twin`) ship only video, trailer and SRTs. Other reels also get a carousel twin (`pipeline/carousel.md`); other videos get text posts, extras (`pipeline/text-posts.md`).
+- Hindi twins (`/hindi-twin`) ship only video, trailer, SRTs (+ new-brand covers). Other reels also get a carousel twin (`pipeline/carousel.md`); other videos get text posts, extras (`pipeline/text-posts.md`).
 - X Premium: **yes**.
 - All final files go in `projects/<name>/out/`. Intermediates stay in `work/`.

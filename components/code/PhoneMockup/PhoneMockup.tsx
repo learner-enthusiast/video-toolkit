@@ -12,9 +12,11 @@ const PinIcon: React.FC<{size?: number; color?: string}> = ({size = 40, color = 
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" stroke={color} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z" fill={C.surface} /><circle cx="24" cy="20" r="5" /></svg>
 );
 export const PhoneMockup: React.FC<{
+  /** any screen below the app bar (a map, a chat…); replaces the variant's body */
+  screen?: React.ReactNode;
   w: number; h: number; app?: string; variant?: 'plan' | 'home'; days?: Day[]; typeFrom?: number; typeTo?: number; blinkFrom?: number; emptyDays?: number;
   dark?: boolean; tagline?: string; cta?: string; prefilled?: number; subtitle?: string; heroA?: string; heroB?: string; placeholder?: string; emptyLabel?: string; at: number; out?: number;
-}> = ({w, h, app = 'TripMate', variant = 'plan', days = [], typeFrom = 0, typeTo = 1, blinkFrom = 1e9, emptyDays = 0, dark, prefilled = 0, tagline = 'Your AI trip planner', cta = 'Plan my trip', subtitle = '', heroA = 'Where to', heroB = 'next?', placeholder = 'Type a trip…', emptyLabel = 'DAY', at, out = 1e9}) => {
+}> = ({w, h, app = 'TripMate', variant = 'plan', days = [], typeFrom = 0, typeTo = 1, blinkFrom = 1e9, emptyDays = 0, dark, prefilled = 0, tagline = 'Your AI trip planner', cta = 'Plan my trip', subtitle = '', heroA = 'Where to', heroB = 'next?', placeholder = 'Type a trip…', emptyLabel = 'DAY', at, out = 1e9, screen}) => {
   const f = useCurrentFrame();
   if (f < at - 1 || f > out + 1) return null;
   const s = w / 440; // design at 440 px wide
@@ -36,11 +38,13 @@ export const PhoneMockup: React.FC<{
           <PinIcon size={40 * s} />
           <div>
             <div style={{fontFamily: inter, fontWeight: 900, fontSize: 26 * s, color: C.text, lineHeight: 1.05}}>{app}</div>
-            <div style={{fontFamily: inter, fontWeight: 600, fontSize: 17 * s, color: C.textDim}}>{variant === 'home' ? tagline : subtitle}</div>
+            <div style={{fontFamily: inter, fontWeight: 600, fontSize: 17 * s, color: C.textDim}}>{variant === 'home' || screen ? tagline : subtitle}</div>
           </div>
         </div>
         <div style={{position: 'absolute', left: '50%', top: 8 * s, width: 96 * s, height: 20 * s, borderRadius: 99, background: C.inkFill, transform: 'translateX(-50%)'}} />
-        {variant === 'home' ? (
+        {screen ? (
+          <div style={{position: 'absolute', left: 0, right: 0, top: 104 * s, bottom: 0}}>{screen}</div>
+        ) : variant === 'home' ? (
           <div style={{position: 'absolute', left: 22 * s, right: 22 * s, top: 130 * s, display: 'flex', flexDirection: 'column', gap: 18 * s}}>
             <div style={{...headline, fontSize: 52 * s, lineHeight: 1, color: C.text}}>{heroA}<br /><span style={{color: C.accent2}}>{heroB}</span></div>
             <div style={{border: BORDER, borderRadius: R, background: C.surface, padding: `${14 * s}px ${16 * s}px`, fontFamily: inter, fontWeight: 600, fontSize: 21 * s, color: C.textDim}}>{placeholder}</div>

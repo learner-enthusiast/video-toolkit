@@ -4,7 +4,7 @@
 
 **Do**
 
-**1 · The kit (sound brand).** Nine synthesized sounds, the same in every video. No downloaded SFX files.
+**1 · The kit (sound brand).** Nine synthesized sounds, the same in every video. No downloaded SFX files (so no `@remotion/sfx`: it links remote clips).
 
 | File | Sound | Length | Used for |
 |---|---|---|---|

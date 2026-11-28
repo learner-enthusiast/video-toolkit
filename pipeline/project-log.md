@@ -35,7 +35,7 @@
 **Approval:** rough_cut=approved
 ```
 
-Allowed keys: `script`, `rough_cut`, `storyboard`, `stills`, `final`. Values: `approved`, `rejected`, `pending`. Newest line wins. `tools/project_state.py sync-handoff` mirrors these into `project-state.json`; validators read **this file**, not inferred stage.
+Allowed keys: `script`, `rough_cut`, `storyboard`, `stills` (my OK on the 3 motion tests), `final`. Values: `approved`, `rejected`, `pending`. Newest line wins. `tools/project_state.py sync-handoff` mirrors these into `project-state.json`; validators read **this file**, not inferred stage.
 
 **Stage handoff** (`pipeline/stages.md`)
 - The last entry of every stage is a normal entry followed by a handoff block:
