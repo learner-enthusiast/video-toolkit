@@ -18,7 +18,8 @@ export const FRAMES_9x16: Record<WorldState, Framing> = {
 /** text-heavy worlds (code, DSA, sequences, articles): the full 5% margins (972 px), so type stays >= 28 px */
 export const FRAMES_9x16_TEXT: Record<WorldState, Framing> = {
   FULL: {view: {x: 0, y: 0, w: 1080, h: 1920}, safe: {x: 54, y: 200, w: 972, h: 1240}},
-  SPLIT: {view: {x: 54, y: 96, w: 972, h: 975}, safe: {x: 54, y: 116, w: 972, h: 935}},
+  // inside the card the safe rect keeps 36 px of air, so nothing sits on the card's border
+  SPLIT: {view: {x: 54, y: 96, w: 972, h: 975}, safe: {x: 90, y: 132, w: 900, h: 903}},
 };
 /** long-form 16:9 only */
 export const FRAMES_16x9: Record<WorldState, Framing> = {
@@ -46,6 +47,8 @@ export type Shot = {
   anchor?: 'center' | 'top';
   dur?: number;
   ease?: 'inOut' | 'spring';
+  /** what to change for the SPLIT card, which is much smaller than the full frame (e.g. a tighter focus) */
+  split?: {focus?: string | string[] | Box; pad?: number; maxZoom?: number; minZoom?: number; dx?: number; dy?: number; anchor?: 'center' | 'top'};
 };
 
 export type FitDefaults = {pad?: number; maxZoom?: number; minZoom?: number};
@@ -102,7 +105,7 @@ export const frameWorld = (
   d: FitDefaults = {},
 ): Framed => {
   if (!shots.length) throw new Error('world: needs at least one shot');
-  const camIn = (state: WorldState) => camera(f, shots.map((s) => fit(s, boxes, overview, frames[state].safe, d)));
+  const camIn = (state: WorldState) => camera(f, shots.map((s) => fit(state === 'SPLIT' && s.split ? {...s, ...s.split} : s, boxes, overview, frames[state].safe, d)));
   let i = 0;
   while (i + 1 < layout.length && layout[i + 1].at <= f) i++;
   const now = layout[i].state;

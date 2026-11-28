@@ -84,7 +84,17 @@ export const followShots = (data: SequenceData, overviewAt?: number): Shot[] => 
   return shots;
 };
 
-const Message: React.FC<{data: SequenceData; m: SeqMessage; i: number; f: number}> = ({data, m, i, f}) => {
+/** 1 while [centre ± half] (world px) is wholly inside the visible window, fading to 0 over the last 40 screen px */
+const inFrame = (view: WorldView, centre: number, half: number) => {
+  const left = view.toScreen(centre - half, 0).x - view.view.x;
+  const right = view.view.x + view.view.w - view.toScreen(centre + half, 0).x;
+  return Math.max(0, Math.min(1, Math.min(left, right) / 40));
+};
+
+/** monospace width in world px */
+const monoW = (text: string, size: number) => text.length * size * 0.6;
+
+const Message: React.FC<{data: SequenceData; m: SeqMessage; i: number; f: number; view: WorldView}> = ({data, m, i, f, view}) => {
   if (f < m.at) return null;
   const a = colX(data, m.from);
   const b = colX(data, m.to);
@@ -97,11 +107,16 @@ const Message: React.FC<{data: SequenceData; m: SeqMessage; i: number; f: number
   const headX = a + (b - a) * t;
   const dir = b >= a ? 1 : -1;
   const mid = self ? a + 150 : (a + b) / 2;
-  const labelAt = m.at + Math.round(dur * 0.35);
   const newest = Math.max(...data.messages.filter((o) => f >= o.at).map((o) => o.at));
   const newer = data.messages.filter((o) => o.at > m.at).map((o) => o.at);
   // once the next message leaves, this one sits back
   const rest = newest > m.at ? 1 - 0.45 * ease(f, Math.min(...newer), Math.min(...newer) + 14) : 1;
+  const labelAt = m.at + Math.round(dur * 0.35);
+  // the current message is framed by the camera; an older one would be cut at the edge, so it leaves instead
+  const current = rest === 1;
+  const labelHalf = (monoW(m.label, 34) + (m.n !== undefined ? 62 : 0) + 24) / 2;
+  const chipHalf = (monoW(m.payload ?? '', 32) + 48) / 2;
+  const seen = (half: number) => (current || self ? 1 : inFrame(view, mid, half));
   return (
     <div style={{opacity: rest}}>
       <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={1} height={1}>
@@ -116,14 +131,14 @@ const Message: React.FC<{data: SequenceData; m: SeqMessage; i: number; f: number
       </svg>
       {!self && f <= m.at + dur + 4 && <Packet x={headX} y={y} opacity={ease(f, m.at + dur, m.at + dur + 4, 1, 0)} tone={m.tone} r={18} />}
       <div style={{position: 'absolute', left: self ? a + 96 : mid, top: y - (self ? 34 : 70), transform: self ? undefined : 'translateX(-50%)'}}>
-        <div style={{...enter(f, labelAt, 1e9, 14), display: 'flex', alignItems: 'center', gap: 12, fontFamily: mono, fontWeight: 700, fontSize: 34, color: m.tone === 'bad' ? C.textDim : C.text, whiteSpace: 'nowrap', background: C.bg, padding: '2px 12px', borderRadius: R / 2, fontVariantLigatures: 'none'}}>
+        <div style={{opacity: seen(labelHalf)}}><div style={{...enter(f, labelAt, 1e9, 14), display: 'flex', alignItems: 'center', gap: 12, fontFamily: mono, fontWeight: 700, fontSize: 34, color: m.tone === 'bad' ? C.textDim : C.text, whiteSpace: 'nowrap', background: C.bg, padding: '2px 12px', borderRadius: R / 2, fontVariantLigatures: 'none'}}>
           {m.n !== undefined && <Badge bg={C.accent} text={C.onAccent} border={C.accent} size={22}>{m.n}</Badge>}
           {m.label}
-        </div>
+        </div></div>
       </div>
       {m.payload && (
         <div style={{position: 'absolute', left: self ? a + 96 : mid, top: y + (self ? 16 : 20), transform: self ? undefined : 'translateX(-50%)'}}>
-          <div style={popIn(f, labelAt + 6)}><Badge bg={C.surface} text={C.text} border={m.tone === 'bad' ? C.textDim : C.accent} size={32} style={{fontFamily: mono}}>{m.payload}</Badge></div>
+          <div style={{opacity: seen(chipHalf)}}><div style={popIn(f, labelAt + 6)}><Badge bg={C.surface} text={C.text} border={m.tone === 'bad' ? C.textDim : C.accent} size={32} style={{fontFamily: mono}}>{m.payload}</Badge></div></div>
         </div>
       )}
     </div>
@@ -219,7 +234,7 @@ export const SequenceWorld: React.FC<SequenceWorldProps> = ({data, shots, overvi
                 <line key={a.id} x1={colX(data, a.id)} y1={headY + HEAD_H} x2={colX(data, a.id)} y2={Math.max(headY + HEAD_H, drawn)} stroke={C.line} strokeOpacity={0.35} strokeWidth={4} strokeDasharray="4 14" strokeLinecap="round" />
               )))}
             </svg>
-            {data.messages.map((m, i) => <Message key={m.id} data={data} m={m} i={i} f={f} />)}
+            {data.messages.map((m, i) => <Message key={m.id} data={data} m={m} i={i} f={f} view={view} />)}
             {/* rows that scroll up disappear under this band instead of showing between the headers */}
             <div style={{position: 'absolute', left: -2000, width: data.actors.length * COL + 4000, top: headY - 2000, height: 2000 + HEAD_H + 54, background: `linear-gradient(${C.bg} ${((2000 + HEAD_H + 10) / (2000 + HEAD_H + 54)) * 100}%, ${bgA(0)})`}} />
             <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={1} height={1}>
@@ -230,7 +245,7 @@ export const SequenceWorld: React.FC<SequenceWorldProps> = ({data, shots, overvi
               const key = stateAt(f, data.states ?? [], a.id);
               const look = stateLook(key?.state ?? 'idle', key ? Math.max(0, 1 - (f - key.at) / 18) : 0);
               return (
-                <div key={a.id} style={{position: 'absolute', left: colX(data, a.id) - HEAD_W / 2, top: headY, width: HEAD_W, height: HEAD_H}}>
+                <div key={a.id} style={{position: 'absolute', left: colX(data, a.id) - HEAD_W / 2, top: headY, width: HEAD_W, height: HEAD_H, opacity: inFrame(view, colX(data, a.id), HEAD_W / 2)}}>
                   <div style={{...popIn(f, a.at ?? -100), width: '100%', height: '100%', boxSizing: 'border-box', border: `3px solid ${look.border}`, borderRadius: R, background: look.fill, boxShadow: look.shadow, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10}}>
                     <NodeIcon logo={a.logo} glyph={a.glyph} size={58} />
                     <span style={{fontFamily: inter, fontWeight: 800, fontSize: 30, color: look.text, whiteSpace: 'nowrap'}}>{a.label}</span>

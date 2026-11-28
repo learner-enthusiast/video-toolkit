@@ -26,6 +26,8 @@ export type SystemNode = {
   /** cue frame the node joins the architecture (omit = there from the start) */
   at?: number;
   counters?: NodeCounter[];
+  /** the value the node holds ("name: Sam"), changing at cue frames */
+  record?: {keys: {at: number; text: string; tone?: Tone}[]};
   /** slots that fill up: `keys` give how many are filled */
   queue?: {cap: number; keys: ValueKey[]};
   /** host an existing component as this node, drawn inside the node's w×h */
@@ -60,10 +62,14 @@ export type SystemPacket = {
   tone?: Tone;
 };
 
+/** a latency counter on a wire: counts 0 -> ms while a slow trip is under way (from `at` to `land`) */
+export type SystemTimer = {edge: string; at: number; land: number; ms: number; until?: number; dx?: number; dy?: number};
+
 export type SystemData = {
   nodes: SystemNode[];
   edges: SystemEdge[];
   packets?: SystemPacket[];
+  timers?: SystemTimer[];
   /** hit / miss / stale / overload / failure / active / dim, on a node or an edge id */
   states?: StateKey[];
 };
