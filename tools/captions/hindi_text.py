@@ -10,8 +10,8 @@ import re
 import unicodedata
 from difflib import SequenceMatcher
 
+from tools import script_marks
 from tools.captions import hindi_numbers
-from tools.script_beats import TAG
 
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 STRIP = " \t\"'“”‘’()[]{}<>*_`·—–-…,.?!:;।॥|"
@@ -20,34 +20,9 @@ SENTENCE_END = re.compile(r"[.?!।]+$")
 
 # ---------- the script
 
-def spoken_text(rest: str) -> str:
-    """The words to be said on a script line after its beat tag(s)."""
-    rest = rest.split("→", 1)[0].replace("`", " ")
-    quoted = re.findall(r'"([^"]*)"|“([^”]*)”', rest)
-    if quoted:
-        return " ".join(a or b for a, b in quoted)
-    return rest.strip().lstrip("·-–— ").strip()
-
-
 def script_beats(text: str) -> list[tuple[str, str]]:
-    """[(beat id, spoken text)] in script order. A beat's text may continue on following lines up to
-    a blank line or heading. Stops at the short-cut section; the Glossary is not script."""
-    beats: list[list] = []
-    open_beat = False
-    for line in text.splitlines():
-        stripped = line.strip()
-        if re.match(r"^#{1,3}\s+.*(60-second cut|trailer)", stripped, re.I):
-            break
-        tags = [m for m in TAG.finditer(line) if m["id"]]
-        if tags:
-            said = spoken_text(line[tags[-1].end():])
-            beats.append([tags[-1]["id"], said])
-            open_beat = True
-        elif not stripped or stripped.startswith(("#", "|", "**", "- ", ">", "<!--")):
-            open_beat = False
-        elif open_beat:
-            beats[-1][1] = f"{beats[-1][1]} {spoken_text(stripped)}".strip()
-    return [(beat, said) for beat, said in beats if said]
+    """[(beat id, spoken text without teleprompter marks)] in script order (tools/script_marks.py)."""
+    return [(beat, said) for beat, said in script_marks.spoken_beats(text) if beat and said]
 
 
 def tokens(text: str) -> list[str]:

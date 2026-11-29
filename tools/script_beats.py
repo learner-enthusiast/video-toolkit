@@ -7,8 +7,12 @@ Scripts written before beat IDs (no tag has one) are accepted as they are.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
+
+if __package__ in (None, ""):  # run as a script
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 BEAT_ID = re.compile(r"^B\d{2,}$")
 _TIME = r"(?:\d{1,2}:\d{2}|mm:ss)"  # templates carry the literal placeholder
@@ -20,11 +24,13 @@ TAG = re.compile(
 
 
 def parse_beats(text: str) -> list[dict]:
-    """Every beat tag in order: {id, start, end, state, rest, line}."""
+    """Every beat tag in order: {id, start, end, state, rest, line}. `rest` (cue anchors) has no teleprompter marks."""
+    from tools.script_marks import strip_marks  # late: script_marks imports TAG from here
     beats = []
     for number, line in enumerate(text.splitlines(), 1):
         for m in TAG.finditer(line):
-            beats.append({**m.groupdict(), "line": number})
+            rest = m["rest"] and strip_marks(m["rest"])
+            beats.append({**m.groupdict(), "rest": rest, "line": number})
     return beats
 
 

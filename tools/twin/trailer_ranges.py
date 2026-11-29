@@ -16,6 +16,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from tools import script_marks  # noqa: E402
 from tools.captions import resolve_cues as rc  # noqa: E402
 from tools.twin import common  # noqa: E402
 
@@ -82,7 +83,7 @@ def main(argv=None) -> int:
     beats = parse_beat_list(args.beats) if args.beats else []
     if not beats and os.path.isfile(args.script):
         with open(args.script, encoding="utf-8") as f:
-            section = SECTION.search(f.read())
+            section = SECTION.search(script_marks.clean(f.read()))
         beats, source = (parse_beat_list(section[1]), "the script's 60-second cut") if section else ([], source)
     if not beats:
         data = args.english_data or os.path.join(common.english_of(".."), "work", "remotion", "public", "data")
