@@ -23,7 +23,7 @@ const SCALE = 2;
 const WIDTH = 430;
 const HIDE = [
   '[id*="cookie" i]', '[class*="cookie" i]', '[id*="consent" i]', '[class*="consent" i]', '[id^="onetrust"]', '[id^="sp_message"]',
-  '[class*="newsletter-popup" i]', '[class*="paywall-overlay" i]', 'iframe', '[class*="ad-unit" i]', '[class*="adthrive" i]',
+  '[class*="newsletter-popup" i]', 'iframe', '[class*="ad-unit" i]', '[class*="adthrive" i]',
   '[id^="google_ads"]', '[class*="advert" i]',
 ].join(',');
 
