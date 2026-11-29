@@ -1,0 +1,101 @@
+// Spec: components/specs/EvidenceCard.md. The evidence flash: a captured page as a card inside the current world.
+// Overview (headline to quote) -> zoom to the focus box -> marker sweep on the spoken words -> back. The page is
+// never altered or retyped, only cropped and marked.
+import React from 'react';
+import {Img, staticFile, useCurrentFrame} from 'remotion';
+import {C, R, BORDER, SHADOW, bgA} from '../theme';
+import {camera, ease, enter} from '../anim';
+import {Logo} from '../glyphs';
+import {SourceChip} from '../SourceChip/SourceChip';
+import {Marker, type PxRect} from '../worlds/ArticleWall/ArticleWall';
+
+export type EvidenceShot = {
+  /** path under public/ */
+  src: string;
+  imgW: number;
+  imgH: number;
+  /** one rect per line of the quote, in the screenshot's own px (.boxes.json) */
+  rects: PxRect[];
+  /** the headline and date strip, when the capture saved it as its own file (manifest `head_file`) */
+  head?: {src: string; imgH: number};
+  /** captured in the page's dark colour scheme (sets the marker's blend) */
+  dark?: boolean;
+};
+
+export type EvidenceCardProps = {
+  shot: EvidenceShot;
+  /** outlet and date as printed on the page */
+  source: string;
+  date?: string;
+  logo?: {file: string; w: number; h: number};
+  at: number;
+  out: number;
+  /** the frames of the first and last spoken word of the quote */
+  sweep: [number, number];
+  /** the card on screen, px (the chip sits above it) */
+  box: {x: number; y: number; w: number; h: number};
+  /** how much the world behind steps back (0..1) */
+  dim?: number;
+};
+
+const ZOOM = 14;
+const TEAR = 28;
+/** page px kept under the quote in the overview */
+const UNDER_QUOTE = 160;
+const PAD = 20;
+const MAX_MARGIN = 56;
+/** screen px per image px: past this a 2x capture turns soft */
+const MAX_SCALE = 2;
+const CHIP_ROOM = 84;
+
+export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, logo, at, out, sweep, box, dim = 0.55}) => {
+  const f = useCurrentFrame();
+  if (f < at || f >= out) return null;
+  const headH = shot.head ? shot.head.imgH + TEAR : 0;
+  const rects: PxRect[] = shot.rects.map(([x, y, w, h]) => [x, y + headH, w, h]);
+  const qx = Math.min(...rects.map((r) => r[0]));
+  const qy = Math.min(...rects.map((r) => r[1]));
+  const qw = Math.max(...rects.map((r) => r[0] + r[2])) - qx;
+  const qh = Math.max(...rects.map((r) => r[1] + r[3])) - qy;
+  const docH = headH + shot.imgH;
+  const shown = Math.min(docH, qy + qh + UNDER_QUOTE);
+
+  /** a framing at scale z that never shows past the page's edges (a narrow page is centred) */
+  const frame = (z: number, x: number, y: number) => {
+    const clamp = (v: number, view: number, size: number) => (size * z <= view ? size / 2 : Math.max(view / 2 / z, Math.min(size - view / 2 / z, v)));
+    return {x: clamp(x, box.w, shot.imgW), y: clamp(y, box.h, docH), zoom: z};
+  };
+  const wideZ = Math.min(box.w / shot.imgW, box.h / shown);
+  const wide = frame(wideZ, shot.imgW / 2, shown / 2);
+  // the close-up keeps the page's whole text column, so no line is cut at the sides. The column's side margin is the
+  // smaller gap beside the quote, at most a mobile page's usual margin
+  const margin = Math.max(0, Math.min(qx, shot.imgW - qx - qw, MAX_MARGIN));
+  const column = shot.imgW - margin * 2;
+  const close = frame(Math.max(wideZ, Math.min((box.w - PAD) / column, (box.h * 0.7) / qh, MAX_SCALE)), shot.imgW / 2, qy + qh / 2);
+  const zoomAt = Math.max(at, sweep[0] - ZOOM);
+  const backAt = Math.max(sweep[1] + 4, out - 8 - ZOOM);
+  const cam = camera(f, [{at: 0, ...wide}, {at: zoomAt, ...close, dur: ZOOM}, {at: backAt, ...wide, dur: ZOOM}]);
+
+  const leaving = ease(f, out - 8, out, 1, 0);
+  const page = (src: string, top: number, h: number) => <Img src={staticFile(src)} style={{position: 'absolute', left: 0, top, width: shot.imgW, height: h}} />;
+  return (
+    <>
+      <div style={{position: 'absolute', inset: 0, background: bgA(dim * Math.min(ease(f, at, at + 8), leaving))}} />
+      <div style={{position: 'absolute', left: box.x, top: box.y - CHIP_ROOM, width: box.w, ...enter(f, at, out, 40)}}>
+        <div style={{height: CHIP_ROOM, display: 'flex', alignItems: 'center', gap: 14}}>
+          {logo && <Logo file={logo.file} w={logo.w} h={logo.h} />}
+          <SourceChip at={at + 2} size={30}>{date ? `${source} · ${date}` : source}</SourceChip>
+        </div>
+        <div style={{position: 'relative', width: box.w, height: box.h, overflow: 'hidden', border: BORDER, borderRadius: R, boxShadow: SHADOW, background: C.surface, boxSizing: 'border-box'}}>
+          <div style={{position: 'absolute', left: 0, top: 0, width: shot.imgW, height: docH, transformOrigin: '0 0', transform: `translate(${box.w / 2 - cam.x * cam.zoom}px, ${box.h / 2 - cam.y * cam.zoom}px) scale(${cam.zoom})`}}>
+            {shot.head && page(shot.head.src, 0, shot.head.imgH)}
+            {/* the torn edge: the page between the headline and the quote is left out, and says so */}
+            {shot.head && <div style={{position: 'absolute', left: 0, top: shot.head.imgH + TEAR / 2 - 3, width: shot.imgW, borderTop: `6px dashed ${C.textDim}`}} />}
+            {page(shot.src, headH, shot.imgH)}
+            <Marker m={{id: 'quote', page: 'quote', rects, at: sweep[0], dur: Math.max(8, sweep[1] - sweep[0])}} k={1} f={f} dark={shot.dark} />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};

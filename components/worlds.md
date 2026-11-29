@@ -15,6 +15,6 @@ Import `shared/worlds/<World>/<World>` (MapWorld: `shared/MapWorld/MapWorld`). C
 
 **All but MapWorld** take `shots` (what to look at), `layout` (FULL / SPLIT over time; MapWorld: use `MapSplit`) and `overview` (the whole world: the thumbnail or carousel still, taken on the final frame).
 
-**Hosts:** existing components sit inside a world: a SystemCanvas node's `content` (e.g. `CircuitBreakerMCB`, `QueueShield`, `ProviderNode`, `RetryStorm`), CodeMorph's terminal (`TerminalCard`), SequenceWorld's close-up (`CodeCard`, or any component in `render`), ArticleWall's chips (`SourceChip`), any world's `hud`.
+**Hosts:** existing components sit inside a world: a SystemCanvas node's `content` (e.g. `CircuitBreakerMCB`, `QueueShield`, `ProviderNode`, `RetryStorm`), CodeMorph's terminal (`TerminalCard`), SequenceWorld's close-up (`CodeCard`, or any component in `render`), ArticleWall's chips (`SourceChip`), any world's `hud` (including `EvidenceCard`, the evidence flash).
 
 **HEAD beats** between acts: keep the world mounted and cover it with the head, so it resumes where it was.

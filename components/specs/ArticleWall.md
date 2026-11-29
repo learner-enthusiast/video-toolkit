@@ -10,6 +10,7 @@ last_used: world-kits-demo
 **Purpose:** news and commentary as a world: real pages pinned on one wall, the camera flying between them. Takes ZoomPanFrame's idea (a camera over a still) to many stills on one canvas, and does the `Highlight` job with a marker. Base: `components/specs/WorldBase.md`. Captures: `pipeline/web-capture.md`.
 
 ## Prep
+Sources captured in Prep (`work/captures/`, `pipeline/web-capture.md`) work as they are: `imgW`, `imgH`, `rects` from their `.boxes.json`. Don't capture them again. For a page that isn't a source:
 `node tools/worlds/capture_article.mjs <manifest.json> <outDir>` with `{id, url, sentence}` per page: a mobile screenshot from just above the headline, the DOM box of **each line** of the sentence (`<id>.boxes.json`) and a check copy in `check/` (look at it). Copy the PNGs into `public/`. A bot wall ("Attention Required") is a stop, never a workaround: use another source or ask me.
 
 ## Data

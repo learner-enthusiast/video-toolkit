@@ -33,7 +33,14 @@ Beats: `[Bnn | mm:ss–mm:ss | HEAD, FULL or SPLIT]` · spoken text → visual c
 ## Trailer order (if any)
 `B01 → B02 → B03 → B04 → B07 → B08 → B09 → end card`
 
-## Web captures (Claude takes these with Playwright)
-| # | URL (or "find the source") | Capture (element / full page / clip) | For beat | Focus on |
-|---|---|---|---|---|
-| 01 | <https://…> | <element: the pricing table> | <B2> | <the "per 1M tokens" row> |
+## Sources
+<!-- what the script's facts rest on; Claude captures them (pipeline/web-capture.md). Cite them in cues as [S2].
+     use: proof | visual | context (context = background, never captured) · priority: must | nice.
+     Optional lines: backup: <second URL for the same fact> · backup-quote: "<its wording>". A fact with no URL: S3  find the source: <the fact>.
+     Claude searches only for those. No sources: delete the section. -->
+```
+S2  <https://…>
+    quote: "<exact text or number to find on the page>"
+    beat: <3> · use: proof · priority: must
+    backup: <https://…>
+```

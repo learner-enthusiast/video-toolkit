@@ -18,7 +18,7 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 - **Footage and layout.** Talking head is portrait phone video unless the prompt says otherwise. Every beat is HEAD, FULL or SPLIT (`brand.md` Layout, `components/specs/layout-states.md`); no default, mix all three. The script's `[B07 | mm:ss–mm:ss | STATE]` tags are the plan; switch points may move by a beat or two.
 - **Script into the project.** The prompt's `# Script` → `projects/<name>/script.md` in the style of `templates/script-tutorial.md` or `templates/script-project-demo.md` (≤ 2:59: `templates/script-reel.md`), with a Glossary and beat IDs (add `B01…` if the prompt's script has none). A `# Hindi script` section is only saved, with `tools/twin/save_hindi_script.py`; do nothing else with it.
 - **Caption prep (Prep).** In the `script.md` Glossary: caption spellings, number formatting (digits, ₹, %, separators) and orange-highlight words, from the prompt's notes, else derived from the script and listed in the handoff. Captions follow my actual words.
-- **Web captures (Prep).** Take everything in `## Web captures` yourself (`pipeline/web-capture.md`).
+- **Sources (Prep).** Save the prompt's `## Sources` into `script.md` (cues cite `[S2]`) and capture them with `tools/capture_sources.mjs` (`pipeline/web-capture.md`; `--viewport desktop` for long-form). Search only for a source marked `find the source`.
 - **Never cut any script line**, including one-word lines, the greeting, the recap and the sign-off. Only retakes, fillers and dead pauses go.
 - **HARD RULE: length (final ≤ 2:59, or the prompt's limit).** In this order, stop at the first step that fits:
   1. Cut retakes: keep the last complete, clean take of each paragraph (`/cut-video`, `pipeline/take-selection.md`).
@@ -35,7 +35,7 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 
 **Stage 3 · Compose** (only after my OK is in `log.md`)
 
-12. **Composition:** `pipeline/composition.md`. Storyboard by the `creative-director` subagent: spine world and acts, 2–3 options per key beat, a table (`beat · length · state · world · camera / primary motion · transition in · components inside the world · ref card`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats): the director reviews their motion strips, then I watch the clips. **Wait for my OK** on any bigger change and before the full render.
+12. **Composition:** `pipeline/composition.md`. Storyboard by the `creative-director` subagent: spine world and acts, 2–3 options per key beat, a table (`beat · length · state · world · camera / primary motion · transition in · components inside the world · evidence · ref card`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats): the director reviews their motion strips, then I watch the clips. **Wait for my OK** on any bigger change and before the full render.
 13. **Render:** `pipeline/render.md`.
 
 **Stage 4 · Deliver**
