@@ -8,6 +8,7 @@
 |---|---|
 | One command or small edit: ffprobe, renames, proxies, `log.md`, SRTs (`tools/captions/make_srt.py`), scaffolding (`tools/scaffold_remotion.py`), social JSON, a logo into `icons/` + its row | **Claude, directly.** One Bash call costs less than usage check + canary + launch + monitor + verify. |
 | Multi-file boilerplate from a **final** spec | CLI chain (§2). Claude reviews every line before use. |
+| Web captures: `tools/capture_sources.mjs`, the exact command in `pipeline/web-capture.md` | `tools/jobs/batch.sh` (§5), in Prep. No LLM runner; no model reads the pages. |
 | Heavy jobs: voice cleaning (`tools/clean_audio.py`, exact command from `pipeline/voice-cleaning.md`), final renders, Whisper, final encodes, video-inspect, installs | `tools/jobs/batch.sh` (§5). No LLM runner. Never the chain: its timeouts, sandboxes and quotas can kill a long GPU job. |
 
 **Never delegated:** script, cuts, storyboard, creative take, layout states, `brand.md`, final visuals, render settings, QA, the voice-cleaning gate decision, final vision judgment, or anything on screen not yet reviewed. (`creative-director` and `vision-qa` are the creative tier, not delegation.)

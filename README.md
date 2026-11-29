@@ -60,7 +60,7 @@ English production only today; schemas leave room for Hindi and other languages 
 | 1 | Clone this repo. Open **Claude Code** or **Cursor** with the repo root as the workspace. |
 | 2 | Run **`/setup`** once per machine (`setup.md`, `.claude/skills/setup/SKILL.md`). Confirm `vt-python`, GPU offload (`gpu-run nvidia-smi` when NVIDIA is present), and `vt-python tools/model_verify.py --validate-only`. |
 | 3 | **`/new-video <name>`** — creates `projects/<name>/` with `raw/`, `assets/`, `script.md`, `work/`, `out/`, `log.md`, `project-state.json`. |
-| 4 | Put recordings in `projects/<name>/raw/` and private files in `assets/`. List public URLs in the script’s **Web captures** section; agents capture them with Playwright (`pipeline/web-capture.md`). |
+| 4 | Put recordings in `projects/<name>/raw/` and private files in `assets/`. List the script’s research in its **`## Sources`** section; `tools/capture_sources.mjs` captures them in Prep (`pipeline/web-capture.md`). |
 | 5 | Fill **`script.md`** (templates in `templates/`, or **`/scriptwriting`**). |
 | 6 | **`/coding-video <name>`** (long-form) or **`/reel <name>`** (9:16). Work proceeds in **four stages** (see below). Production **stops at the rough cut** for your OK before Compose. |
 | 7 | Ship from **`projects/<name>/out/`** (and extras under `out/carousel/`, `out/text-posts/`). |
@@ -85,7 +85,7 @@ projects/<name>/
 │   ├── transcripts/     # Whisper JSON, SRT sources, word timings
 │   ├── remotion/        # npm project; symlinks to repo icons/ and components/code/
 │   ├── jobs/            # Job batches + *.log / *.status (tools/jobs/batch.sh)
-│   ├── captures/        # Playwright screenshots/clips + captures.md
+│   ├── captures/        # manifest.json, contact.png, screenshots/clips, captures.md
 │   └── cache/           # Asset manifest, inspect cache, operation bundles
 └── out/                 # Deliverables only
     ├── *.mp4            # Main, trailer, variants
@@ -105,7 +105,7 @@ Full policy: `pipeline/stages.md` and `CLAUDE.md`.
 
 | Stage | Primary work | You approve |
 |-------|----------------|-------------|
-| **1 · Prep** | ffprobe, proxy paths, **voice-cleaning gate**, Whisper, web captures, scaffolding | Implicit via handoff; voice gate is mandatory before ASR on talking-head audio |
+| **1 · Prep** | ffprobe, proxy paths, **voice-cleaning gate**, Whisper, source captures, scaffolding | Implicit via handoff; voice gate is mandatory before ASR on talking-head audio |
 | **2 · Cut** | Take selection, `/cut-video`, punch-ins (`/add-zooms`), rough-cut preview | **Rough cut** — no Compose until you OK |
 | **3 · Compose** | Storyboard (acts, worlds, camera), Remotion scenes, sound map, motion tests | **3 motion tests** (4–8 s clips, after the creative-director's motion-strip review) before the full render (`pipeline/motion.md`) |
 | **4 · Deliver** | Final render, loudness (`CLAUDE.md` → House numbers), subs, trailer, thumbnail, social, carousel, library save | **Final visual QA** (creative-tier vision subagent on contact sheets) |

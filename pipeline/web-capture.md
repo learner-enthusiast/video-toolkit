@@ -1,54 +1,67 @@
 # Web capture (screenshots and screen clips)
 
-**Goal:** Claude takes every web still a video needs itself, with Playwright, instead of me supplying them: articles, docs, GitHub pages, changelogs, pricing pages, status pages, market data pages, my own sites. Captured on purpose for the frame they'll appear in, so they're sharp, clean and already know where the important part is.
+**Goal:** Claude takes every web still a video needs itself, with Playwright: sharp, clean, and already knowing where the important words are. Captured first, cheaply, by script; **then** the creative-director places screenshots, from what actually got captured (`pipeline/visual-grammar.md`, Evidence). I only supply what's private or behind my own login, in `assets/`.
 
-**When:** Stage 1 · Prep, after the voice-cleaning gate and transcription, from the script's `## Web captures` list (or the prompt's). Also in Compose, when a beat turns out to need a still nobody listed. I only supply what's private or behind my own login, in `assets/`.
+**When:** Stage 1 · Prep, after transcription. A still a later beat turns out to need: add it to `## Sources` and run `--only`.
 
-- If a script cue names a page or a fact ("the Redis docs say…", "this headline") and no URL is given, find the original source yourself, capture it, and log the URL in `work/captures/captures.md`.
+## Sources (`script.md`)
+My prompt carries them (`templates/editing-prompt.md`); save the block into `script.md`. Cues cite them as `[S2]`.
+```
+S2  https://www.uber.com/blog/...
+    quote: "every active car in memory"     ← exact text or number to find on the page
+    beat: 4 · use: proof · priority: must   ← use = proof | visual | context
+    backup: https://github.com/...          ← optional second source for the same fact
+```
+- Also: `backup-quote: "…"` when the backup words it differently · `view: mobile | desktop | split` · `priority: must | nice`.
+- `use: context` is background only: logged, never captured. Without `use`, a source with a quote is `proof`, else `visual`.
+- **Search only for a source written `find the source: <the fact>`**: find the original page, write its URL into `script.md`, then capture. Otherwise use only the URLs given.
+- An older script's `## Web captures` table is still read (rows become `visual`; only quoted text in "Focus on" is searched for; clips are recorded by hand).
 
-**Tools**
-- Playwright (Chromium) is installed for this toolkit (`/setup` checks it). Use the Playwright MCP tools if they're connected in the session; otherwise write a small script in `work/captures/capture.mjs` (Node, `playwright` installed globally) and run it. Reuse the same script for the whole project: one browser, many pages.
-- Fetching a page's text (to find the right paragraph, number or date) is fine with any web tool; the screenshot itself always comes from Playwright.
+## Capture (`tools/capture_sources.mjs`)
+One exact command; **no model reads the pages.** It's the cheap tier: a Prep batch job (`pipeline/delegation.md` §5), no LLM runner. From `work/`:
+`node "$(git rev-parse --show-toplevel)/tools/capture_sources.mjs" ..` (`--viewport desktop` for long-form; `--color-scheme dark` on a dark brand; `--only S2,S5` or `--force` to recapture; `--parse-only` checks the section).
+- One browser. Viewport: mobile 430x932 (default), desktop 1440x900, split 1200x900, at scale 2.
+- Waits for network, fonts and lazy images; hides cookie banners, pop-ups, chat widgets, sticky bars, ads and video players, never a paywall. **Never alter the content:** no edited text, numbers, dates or headlines.
+- **Quote:** matched across links and text nodes, whitespace, quote marks and dashes normalised, never inside a longer word or number. No exact match: its first 6 words (never dropping a number), marked `prefix`: **compare the page's wording before showing it.**
+- **Shot:** headline to quote when they're ≤ 2200 CSS px apart; else the block around the quote plus `<id>….head.png` (headline, date). Without a quote: the first screen.
+- **Boxes** (`<id>-<slug>.boxes.json`, image px): `rects` (one per quoted line), `quote` (their union), `headline`, `imgW`, `imgH`, `title`, `canonical`, `url`, `capturedAt`, `sentence`. `EvidenceCard`, `ArticleWall` and `ScreenshotKenBurns` take them as they are; `canonical` feeds the `UrlPill`.
 
-**Where files go**
-- `projects/<name>/work/captures/<NN>-<slug>.png` (and `.webm`/`.mp4` for clips). Never in `assets/` (mine, read-only) or `raw/`.
-- `work/captures/captures.md`: one row per file: file, URL, captured at (local time with timezone), viewport and scale, what it shows, the beat it's for, focus boxes, private data blurred (yes/no).
-- `work/captures/<NN>-<slug>.boxes.json`: the pixel boxes of the elements that matter (see Focus boxes). Copy the PNGs into `work/remotion/public/` at Compose, as with any media.
+**Status, from page checks only:**
+| Status | Means |
+|---|---|
+| `ok` | captured; the quote, if any, is on it |
+| `blocked` | HTTP 403/429/503, a captcha, "access denied" or "verify you are human" page, or an empty body |
+| `paywall` | a paywall marker or gate text and no full quote (cut off before it) |
+| `text-not-found` | the page loaded; the quote isn't on it |
+| `error` | no page to judge: other HTTP errors, a timeout, or `find the source` not resolved yet |
+| `not-captured` | `use: context` |
 
-**Capture for the frame**
-- Decide the target first: which layout state (FULL, SPLIT's top card, `ScreenshotKenBurns`, `ZoomCard`, thumbnail, LinkedIn photo) and the on-screen box size in px.
-- Shoot at `deviceScaleFactor: 2` (3 for small elements) so a zoom up to 2x stays sharp, the `ScreenshotKenBurns` limit.
-- Viewport by target: desktop pages 1440x900; a 9:16 FULL that shows a page top-to-bottom, a mobile viewport (`devices['iPhone 15 Pro']` or 430x932) so the text is big; the SPLIT top card, 1200x900.
-- Prefer element screenshots (`locator.screenshot()`) for one thing (a paragraph, a code block, a chart, a pricing row, a post) over a whole page with the point lost in it. Add ~24 px padding with `clip` or a wrapper so nothing touches the edge.
-- Use `fullPage: true` only for a scroll-through beat (a long changelog, a doc page), then pan it with `ScreenshotKenBurns` keys.
-- Make text bigger when the page is dense: `page.evaluate(() => document.body.style.zoom = '1.25')` or a `font-size` bump, so it reads on a phone. Never above what still looks like the real page.
-- Theme: `colorScheme: 'light'` by default (sits well on a light brand background); `'dark'` on a dark brand or when the beat is in the brand's punch style.
+Not `ok` and there's a `backup`: it's captured at once, and both tries are recorded (`attempts`).
 
-**Clean the page before the shot**
-- Wait for `networkidle`, then for fonts (`document.fonts.ready`) and lazy images (scroll the target into view first).
-- Close or hide cookie banners, newsletter pop-ups, chat widgets, sticky headers/footers and ads: click "Reject"/"Close" when there is one, otherwise hide them with injected CSS (`page.addStyleTag`). Never alter the content itself: no edited text, numbers, dates or headlines.
-- Keep the evidence: for news and incidents, the headline, the outlet name and the date stay in the shot.
-- Blur personal data (other people's emails, names in comments, tokens, account IDs) on a copy, per `ScreenshotKenBurns` → Gotchas.
+**Outputs** (`projects/<name>/work/captures/`; per project, no shared cache; never in `assets/` or `raw/`)
+- `manifest.json`: per source `{id, url, used_url, status, reason, file, boxes, head_file, title, outlet, date, quote_found, beat, use, priority, attempts}`. `date` is what the page's metadata or headline area says: check it against the page before it goes on a chip.
+- `captures.md`: one row per source (its block is rewritten each run; add hand-taken stills and clips below it, same columns).
+- `contact.png`: every capture on one sheet, labelled (`S2 · ok`, `S5 · blocked`), focus boxes drawn.
+- A **Hindi twin** reuses these files and never re-captures (the script refuses).
 
-**Focus boxes (the "better stills" part)**
-- For every region the script will point at, get its box from the DOM (`locator.boundingBox()`, times the scale factor) and save it in the `.boxes.json` with a name: `{"headline": [x, y, w, h], "price-row": [...]}`.
-- Those boxes feed `ScreenshotKenBurns` `keys` and `Highlight` `box` directly, so zooms and highlights land exactly on the words instead of being guessed from the image.
-- Also capture the page `<title>` and canonical URL for the `UrlPill` (scheme dropped) and the `SourceChip`.
+## By hand (what the script doesn't do)
+- Element screenshots of a chart, code block or pricing row, a scroll-through (`fullPage: true`, panned with `ScreenshotKenBurns`), or personal data to blur (on a copy): a short Playwright script in `work/captures/`, same clean-page rules, ~24 px padding, `deviceScaleFactor` 2 (3 for small elements; zoom ≤ 2x). Bigger text on a dense page only while it still looks like the real page.
+- **Screen clips:** only for something that has to move (an interaction, typing, an animation). `recordVideo` at scale 1, ≤ 8 s, re-encoded to the project's fps on the GPU.
+- Fetching a page's text (to find a sentence or number) is fine with any web tool; the screenshot comes from Playwright.
 
-**Screen clips (motion)**
-- Use a still + `ScreenshotKenBurns` first; it's sharper and easier to time to my words.
-- Record a clip only for something that has to move: a UI interaction, a typing demo, a hover state, an animation on the page. Use `recordVideo` at the viewport size (scale 1), script the clicks with short `waitForTimeout` gaps, keep it ≤ 8 s, then re-encode to the project's fps with ffmpeg on the GPU (`pipeline/gpu.md`).
-
-**Limits**
-- Public pages only. No logging in with my accounts unless the prompt says so; anything behind my login, I supply.
-- Paywalled articles: only what shows before the paywall (headline, standfirst, date).
+## Limits
+- Public pages only. No logging in with my accounts unless the prompt says so.
+- Paywalled articles: only what shows before the paywall.
 - No photos of real people as stills (crop to the text; `QuoteCard` handles quotes). No video frames from other creators' videos.
-- Sites that block automated browsers (X often does): don't work around it. Note it in `captures.md`, rebuild the content as a brand card (`QuoteCard`, `IncidentCard`) from its text, or ask me for a screenshot.
-- Market charts: re-draw them from the numbers with `LineChart` (sharper, on-brand); a screenshot of the source page is only the evidence beat.
+- **A block is a stop, never a workaround** (no user-agent spoofing, no captcha solving, no hiding a paywall). Take the backup, then the fallback order (`pipeline/visual-grammar.md`), or ask me for a screenshot.
+- Market charts: re-draw them from the numbers with `LineChart`; the source page is only the evidence beat.
 
-**QA** (open every capture yourself)
-- Size and scale match the plan; text readable at the size it will be on screen (downscale to that size and look).
-- No banner, pop-up, ad, sticky bar, scrollbar or loading spinner; fonts loaded, images loaded.
-- Content unaltered; date and source visible where the beat is evidence; private data blurred.
-- Every focus box lands on its element (draw them on a copy in `work/captures/check/` and look).
-- `captures.md` has a row for every file.
+## QA (cheap: statuses, one sheet, then only what's used)
+1. **The page checks:** read the script's summary lines. Resolve every `error`, `prefix` and outside-the-width note.
+2. **One look at `contact.png`:** no banner, pop-up, ad or spinner; images and fonts loaded; each box on its words. The creative-director does this look at storyboard time; don't repeat it.
+3. **Only the captures the storyboard uses**, each at the size it will be on screen (a 972 px card: `ffmpeg -i <file> -vf scale=972:-1 check/<id>.png`, cropped around the box if tall): text readable; headline, outlet and date visible (the `head_file` counts); content unaltered; private data blurred.
+
+Never open every capture, and don't draw check copies of boxes. Final QA sees evidence beats in the normal motion strips (`pipeline/qa.md`); there is no separate capture review.
+
+## Gotchas
+- Some pages reflow once scrolled (Wikipedia: boxes 14 px low). Measure boxes in the state the shot is taken in: back at the top.

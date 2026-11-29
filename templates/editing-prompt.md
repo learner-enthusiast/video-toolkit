@@ -17,7 +17,19 @@ Everything else (quality bar, layout states, length rule, never cutting lines, c
 
 # Script
 
-<paste the script: hook, business case / motifs, beats tagged `[B07 | mm:ss–mm:ss | HEAD|FULL|SPLIT]` (IDs `B01…`, unique, in order) with cues>
+<paste the script: hook, business case / motifs, beats tagged `[B07 | mm:ss–mm:ss | HEAD|FULL|SPLIT]` (IDs `B01…`, unique, in order) with cues; a cue may cite a source as `[S2]`>
+
+## Sources
+
+<the research behind the script, saved into `script.md` and captured in Prep (`pipeline/web-capture.md`). `use: proof | visual | context` (context = never captured) · `priority: must | nice` · `backup:` is optional. Claude searches only where it says `find the source`. Delete if the script has no sources.>
+```
+S2  https://…
+    quote: "<exact text or number to find on the page>"
+    beat: 3 · use: proof · priority: must
+    backup: https://…
+S3  find the source: <the fact>
+    beat: 5 · use: proof · priority: nice
+```
 
 <optional acts: beats about one idea that share one world (`components/worlds.md`). One header line per act, then the beats; `CAMERA:` notes are optional. Delete if unused.>
 `[B03–B05 | FULL | WORLD: SystemCanvas]`
