@@ -9,6 +9,22 @@ Contents
 
 ## Hooks and retention
 
+### Toolkit hook style (wins over the formula table)
+An **everyday app moment → a playful misreading → the engineering reveal**: funny, relatable, ≤ 2 short sentences, Indian flavour welcome. No greeting before or after it (`CLAUDE.md` → House numbers).
+
+| Topic | Spoken hook (with delivery marks) |
+|---|---|
+| Rate limiting | "Click resend OTP three times / and the app says **too many** attempts. // That's not the app being **rude**." |
+| Caching | "You changed your profile photo an hour ago. // Your friend still sees your **college** one." |
+| Streaming | "ChatGPT types like it's **nervous**. // It's sending each word the moment it **exists**." |
+| Model routing | "You asked the **biggest** model to fix one typo. // That's a **surgeon** for a band-aid." |
+| DSA | "Time Limit Exceeded isn't **jealousy**. // Your loop checked every pair, **twice**." |
+
+Anti-patterns (rewrite on sight):
+- A dictionary definition ("Rate limiting is a technique that…").
+- "In this video we'll…".
+- A hook that needs the topic name to be funny.
+
 **A hook is three tracks written separately**:
 
 | Track | Job | Rule |
@@ -44,7 +60,7 @@ which never scores well.
 Write 3 to 5 candidates from different rows, all three tracks each, then choose. Curiosity needs a closeable gap: give a
 partial answer ("the email that got me paid had one line most people leave out"), not a blank ("you won't believe this").
 
-**Anti-hooks** (rewrite on sight): greetings, logos, "In this video", "Welcome to", "Introducing"; "Imagine…", "What if I
+**Anti-hooks** (rewrite on sight): logos, "In this video", "Welcome to", "Introducing"; "Imagine…", "What if I
 told you", "In a world where", "Have you ever wondered"; cheap conspiracy ("nobody talks about this"); a stat without a
 source or stakes; a hook the video never pays off; a hook about the brand instead of the viewer; a pivot from the hook to
 an unrelated pitch (seconds 3 to 15 must extend the hook's premise).

@@ -11,15 +11,29 @@
 ## Glossary (exact spellings for captions)
 - <term>, <term>
 
-## Hook, then opener
-**On-screen text (2–5 words, from frame 0):** <bold claim or result>
-`[B01 | 00:00–00:03 | HEAD]` · "<hook line: boldest claim or result>" → <cue>
-`[B02 | 00:03–00:05 | HEAD]` · "Namoshkar!" (timing and delivery: `CLAUDE.md` → House numbers)
+## Teleprompter marks (`tools/script_marks.py`; how to write them: `/scriptwriting`, Delivery)
+| Mark | Meaning | In the edit |
+|---|---|---|
+| `**word**` here / `WORD` in the teleprompter | power word | a caption accent-highlight word |
+| `/` | short breath | normal pause tightening |
+| `//` | beat before a reveal or punchline | the pause is held (`CLAUDE.md` → House numbers) |
+
+Write `**word**` so the real casing stays ("**Earth**", "**H3**"); CAPS is also read, for pasted teleprompter text. A slash is a mark only after a word or on its own ("A/B" and links aren't). `vt-python tools/teleprompter.py projects/<name>` writes what I read. Three lines:
+```
+Click resend three times / and the app says **too many** attempts. //
+That's not the app being **rude**. //
+A tiny **counter** / is doing its job.
+```
+
+## Hook, then series tag
+**On-screen text (from frame 0; word limit: `CLAUDE.md` → House numbers):** <bold claim or result>
+`[B01 | 00:00–00:03 | HEAD]` · "<hook: an everyday app moment> / <with a **playful** twist>. //" → <cue>
+`[B02 | 00:03–00:05 | HEAD]` · "This is <Series>, number N." → SeriesTag `<Series> · #N` (series episodes only: delete for a one-off)
 
 ## Beats
 Beats: `[Bnn | mm:ss–mm:ss | HEAD, FULL or SPLIT]` · spoken text → visual cue (trigger word in quotes). IDs are `B01…`, unique and in order across the whole script; a Hindi twin and the scene cues use them. The cue says what the viewer must understand; the state tag is the layout plan (`brand.md` Layout). Claude may improve either (`CLAUDE.md`, Creative direction).
 
-`[B03 | 00:05–00:11 | SPLIT]` · "<line>" → <what the viewer must understand>, on "<word>": <what appears>
+`[B03 | 00:05–00:11 | SPLIT]` · "<a short line with one **power word** / then a 2–3 word punch>" → <what the viewer must understand>, on "<word>": <what appears>
 `[B04 | 00:11–00:18 | FULL]` · "<line>" → <cue>
 `[B05 | 00:18–00:23 | HEAD]` · "<line>" → <cue>
 

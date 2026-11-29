@@ -27,7 +27,7 @@ Names below are plain: each spec is `components/specs/<Name>.md`.
 - **Text & emphasis:** EvidenceCard ✓ · Headline · Highlight · Stamp ✓ · Badge · Tag ✓ · TagDrop · StickyNote · SourceChip ✓ · ZoomCard · Checklist ✓ · AnswerGrid · UrlAnatomy · PinnedQuestion · Captions · QuoteCard · CheckCard · TextMorph · DefinitionChip ✓ · HighlighterText ✓ · MaskRevealUp
 - **People, avatars & chat:** FaceAvatar · Avatar · ChatBubble ✓ · InterviewBubble · Bubble · LowerThird · PresenterSplit · ReelSplit · FaceTrackedCrop · AvatarRow
 - **Timing & progress:** Timeline · Timer · WindowTimeline · RaceTimeline · TableScan · DeliveryTracker · CountdownKey · CallTimeline ✓ · CalendarFlip ✓ · DeadlineLane ✓ · ExamSheet ✓ · TimerRing ✓
-- **Branding, logos & credits:** IconRail · IconMorph · Thumbnail · PartBadge · UrlPill · CreditCTA
+- **Branding, logos & credits:** SeriesTag ✓ · IconRail · IconMorph · Thumbnail · PartBadge · UrlPill · CreditCTA
 - **Openers / hooks:** TypingIntro · OtpSpam · Headline · PinnedQuestion
 - **Endings & CTAs:** EndCard · CreditCTA · CanvasZoomOut · AnswerGrid · VerdictBoard · Checklist ✓
 - **Frames, screenshots & transitions:** ArticleWall ✓ · Card · ScreenshotKenBurns · Highlight · PhoneMockup ✓ · ProductCard · ShatterTransition · Bubble · PolaroidDrop · ReceiptStack · TicketCard ✓ · TicketSlip ✓ · CamFrame ✓ · AlertFlash ✓ · ZoomPanFrame ✓ · WhipPan ✓ · PushThrough ✓ · VenetianBlinds ✓ · Transit ✓

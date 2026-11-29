@@ -95,7 +95,8 @@ Upstream license files are kept inside each vendored skill folder.
 - New "Toolkit adaptation (video-toolkit)" section right after the frontmatter, which wins over the rest of the skill:
   - Priority: `CLAUDE.md`, `brand.md`, `series/<playlist>.md` and the `templates/script-*.md` format win.
   - Reads `SKILL.md`, `hooks.md` and `craft.md` always; `structures.md` only to choose a structure, `formats.md` only for a beat sheet (replaces upstream's "read every file" rule).
-  - Fixed opener and closer: `CLAUDE.md` → House numbers (hook first). The greetings anti-hook rule applies to the hook line, never to the greeting; the closer replaces the CTA and loopable-ending rules.
+  - Opener and closer: `CLAUDE.md` → House numbers (hook first, no greeting); the closer replaces the CTA and loopable-ending rules.
+  - Toolkit hook style (everyday moment → playful misreading → engineering reveal) with five examples at the top of `hooks.md`; "greetings" left its anti-hook list because no opener has one. A Delivery section (one idea per breath, 1–2 power words, `/` and `//`).
   - Pace and word cap: `CLAUDE.md` → House numbers; cut points when over.
   - Short-form path for every video (≤ 3 min), but research and the facts file (`work/facts.md`) are never skipped.
   - Story with depth; AI System Design episodes map the series format onto ABT (normal flow / where it breaks with LLMs / the fix).

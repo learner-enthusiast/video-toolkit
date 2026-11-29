@@ -6,19 +6,21 @@ import unittest
 
 from tests.tool_fixtures import py, read_json, run, speech_wav, tool, write, write_json
 
-CAPTIONS = '### H1\nNamoshkar! Run "docker build" now.\n### B1\nThe image is one image.\n'
+CAPTIONS = '### H1\nLocked! Run "docker build" now.\n### B1\nThe image is one image.\n'
+# an older recording: the greeting is a recorded line, and Whisper mishears it
+LEGACY_CAPTIONS = '### H1\nNamoshkar! Run "docker build" now.\n### B1\nThe image is one image.\n'
 
 
-def heard():
-    words = ["namaskar", "run", "docker", "build", "now", "the", "image", "is", "one", "image"]
+def heard(first="locked"):
+    words = [first, "run", "docker", "build", "now", "the", "image", "is", "one", "image"]
     return [[0.5 + i * 0.5, 0.9 + i * 0.5, w] for i, w in enumerate(words)]
 
 
 class BuildTimelineTest(unittest.TestCase):
-    def build(self, config, k="1.0"):
+    def build(self, config, k="1.0", captions=CAPTIONS, first="locked"):
         with tempfile.TemporaryDirectory() as td:
-            write_json(os.path.join(td, "words.json"), heard())
-            write(os.path.join(td, "transcript", "caption_text.md"), CAPTIONS)
+            write_json(os.path.join(td, "words.json"), heard(first))
+            write(os.path.join(td, "transcript", "caption_text.md"), captions)
             write_json(os.path.join(td, "edl.json"), {"segments": [[0, 3], [4, 6]]})
             write_json(os.path.join(td, "config", "build_timeline.json"), config)
             os.makedirs(os.path.join(td, "remotion", "public", "data"))
@@ -27,17 +29,22 @@ class BuildTimelineTest(unittest.TestCase):
 
     def test_script_tokens_are_timed_by_the_heard_words(self):
         tl, _ = self.build({})
-        self.assertEqual(tl["words"][0]["raw"], "Namoshkar!")   # built-in greeting respelling
+        self.assertEqual(tl["words"][0]["raw"], "Locked!")
         self.assertEqual(tl["words"][0]["s"], 15)
         self.assertEqual(tl["total"], 150 + 60)
         self.assertEqual([s["from"] for s in tl["segments"]], [0, 90])
 
     def test_pins_and_time_fix(self):
-        tl, out = self.build({"pins": [["Namoshkar!", [[0.1, 0.8]]]], "time_fix": [["image.", 5.0, 5.2, 5.4]]})
+        tl, out = self.build({"pins": [["Locked!", [[0.1, 0.8]]]], "time_fix": [["image.", 5.0, 5.2, 5.4]]})
         self.assertEqual((tl["words"][0]["s"], tl["words"][0]["e"]), (3, 24))
         self.assertEqual(tl["words"][-1]["s"], 156)      # the second "image", nearest 5.0 s
         self.assertNotEqual(tl["words"][-4]["s"], 156)
-        self.assertIn("PIN 'Namoshkar!'", out)
+        self.assertIn("PIN 'Locked!'", out)
+
+    def test_legacy_greeting_mishearing_is_respelled(self):
+        tl, out = self.build({}, captions=LEGACY_CAPTIONS, first="namaskar")
+        self.assertEqual((tl["words"][0]["raw"], tl["words"][0]["s"]), ("Namoshkar!", 15))
+        self.assertNotIn("REPLACE", out)      # "namaskar" matched the script's word, not a substitution
 
     def test_highlight_scopes(self):
         tl, _ = self.build({"highlights": ["one [image]", "run@first"]})
@@ -73,6 +80,16 @@ class SrtAndPhrasesTest(unittest.TestCase):
         self.assertIn("first sentence here.", main)
         self.assertIn("00:00:00,000 -->", trailer)      # re-based to the trailer's own clock
         self.assertNotIn("first", trailer)
+
+    def test_legacy_greeting_is_not_printed_with_two_exclamation_marks(self):
+        with tempfile.TemporaryDirectory() as td:
+            word = {"raw": "Namoshkar!", "w": "Namoshkar!", "p": "!", "s": 0, "e": 20}
+            write_json(os.path.join(td, "tl.json"), {"fps": 30, "total": 90, "words": [word]})
+            py("captions/make_srt.py", "--timeline", "tl.json", "--out", "m.srt", cwd=td)
+            with open(os.path.join(td, "m.srt")) as f:
+                srt = f.read()
+        self.assertIn("Namoshkar!", srt)
+        self.assertNotIn("!!", srt)
 
     def test_check_phrases(self):
         with tempfile.TemporaryDirectory() as td:

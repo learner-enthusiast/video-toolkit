@@ -15,7 +15,7 @@ from tools.script_beats import id_problems, parse_beats
 
 class ScriptBeatsTest(unittest.TestCase):
     def test_tags_with_and_without_times_and_ids(self):
-        text = ('`[B01 | 00:00–00:03 | HEAD]` · "hook"\n[B02 | HEAD] Namoshkar!\n'
+        text = ('`[B01 | 00:00–00:03 | HEAD]` · "hook"\n[B02 | HEAD] This is AI System Design, number seven.\n'
                 '[B07 | SPLIT | tableScan="poori table"] line\nold `[00:02-00:08 | FULL]`\n'
                 'format: `[Bnn | mm:ss–mm:ss | HEAD, FULL or SPLIT]` and `[mm:ss–mm:ss | STATE]`\n')
         beats = parse_beats(text)
@@ -47,7 +47,7 @@ def timeline(*rows):
     return words
 
 
-WORDS = timeline(("B01", "Your bill is high."), ("B02", "Namoshkar!"),
+WORDS = timeline(("B01", "Your bill is high."), ("B02", "This is episode seven."),
                  ("B07", "A one-time full table scan, 5 times. The table's full table."),
                  ("B08", "full table again"))
 
@@ -68,8 +68,8 @@ class ResolveTest(unittest.TestCase):
             B07__owner=spec("B07", "THE table's"),        # case and apostrophe ignored
             B01__billEnd=spec("B01", "bill is high", edge="end"))
         self.assertEqual(errors, [])
-        self.assertEqual(frames["B07.oneTime"], 51)       # JavaScript rounding: 50.5 -> 51 (round() gives 50)
-        self.assertEqual(frames["B07.five"], 10 * 10 + 1)
+        self.assertEqual(frames["B07.oneTime"], 81)       # JavaScript rounding: 80.5 -> 81 (round() gives 80)
+        self.assertEqual(frames["B07.five"], 13 * 10 + 1)
         self.assertEqual(frames["B01.billEnd"], 39)       # end of "high." = 38.5 -> 39
 
     def test_matches_are_scoped_to_the_beat(self):
@@ -78,7 +78,7 @@ class ResolveTest(unittest.TestCase):
         self.assertIn("is not in B01 (it is in B07, B08)", errors[0])
 
     def test_a_phrase_may_run_into_the_next_beat(self):
-        frames, errors = resolve(B01__cross=spec("B01", "high Namoshkar"))
+        frames, errors = resolve(B01__cross=spec("B01", "high this is"))
         self.assertEqual((frames["B01.cross"], errors), (31, []))
 
     def test_ambiguity_needs_from(self):

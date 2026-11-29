@@ -137,7 +137,9 @@ for t0, t1 in scenes:
 for f0, f1 in freeze: flag(S + f0, 'static_hold', f'{f1-f0:.2f}s')
 for s0, s1 in silence:
     if s0 > 0.3 and s1 < E - S - 0.3: flag(S + s0, 'dead_air', f'{s1-s0:.2f}s')
-gloss = set(re.sub(r'[^a-z0-9]', '', x.lower()) for x in re.findall(r"[A-Za-z0-9.'-]+", open(a.glossary).read())) if os.path.exists(a.glossary) else set()
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')))
+from tools import script_marks
+gloss = set(re.sub(r'[^a-z0-9]', '', x.lower()) for x in re.findall(r"[A-Za-z0-9.'-]+", script_marks.clean(open(a.glossary).read()))) if os.path.exists(a.glossary) else set()
 dic = set(x.strip().lower() for x in open('/usr/share/dict/american-english')) if os.path.exists('/usr/share/dict/american-english') else set()
 for (i, k, t, p) in samples:
     fc = face(p); boxes = ocr.get(p, [])

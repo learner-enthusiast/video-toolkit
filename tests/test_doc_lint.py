@@ -24,12 +24,18 @@ OLD_LOUDNESS = re.compile(
     r"LUFS.*(?<![\w.])[−-]14(?:\.0)?(?![\d.])"
     r"|(?<![\w.])[−-]14(?:\.0)?\s*(?:LUFS|to\s*[−-]16)"
 )
-# Shapes that put the greeting before the hook.
-GREETING_FIRST = (
-    re.compile(r'Namoshkar!.*\bthen\b.*\bhook', re.I),
-    re.compile(r'\b(?:open|opens|start|starts) with\s+(?:a\s+)?["“]?Namoshkar', re.I),
-    re.compile(r'^\*\*(?:Spoken:|O1)\*\*[^"]*"Namoshkar'),
+# New scripts have no greeting: it may be named only on a line that says it is for old recordings.
+GREETING = re.compile(r"nam[ao]sh?kar|namaste|नमस्कार", re.I)
+LEGACY = re.compile(r"\blegacy\b|\bold(?:er)?[- ](?:recording|project)s?\b", re.I)
+# Shapes that put the series tag before the hook.
+TAG_FIRST = (
+    re.compile(r'\bseries tag\b[^.]*\bthen\b[^.]*\bhook\b', re.I),
+    re.compile(r'\b(?:open|opens|start|starts) with\s+(?:the\s+|a\s+)?(?:spoken\s+)?series tag\b', re.I),
 )
+
+
+def greeting_without_legacy(line):
+    return bool(GREETING.search(line)) and not LEGACY.search(line)
 
 PATH_PREFIXES = ("pipeline/", "components/", "tools/", "templates/", "config/", ".claude/")
 # Documented as per-project, so they don't exist in the toolkit.
@@ -120,9 +126,19 @@ class DocLintTest(unittest.TestCase):
     def test_no_old_loudness(self):
         self.assertEqual(matches(md_files(), OLD_LOUDNESS.search), [])
 
-    def test_hook_comes_before_greeting(self):
-        bad = matches(skills_and_templates(), lambda line: any(p.search(line) for p in GREETING_FIRST))
+    def test_no_greeting_in_a_new_script_opener(self):
+        bad = matches(opener_files(), greeting_without_legacy)
         self.assertEqual(bad, [])
+
+    def test_hook_comes_before_the_series_tag(self):
+        bad = matches(opener_files(), lambda line: any(p.search(line) for p in TAG_FIRST))
+        self.assertEqual(bad, [])
+
+    def test_house_numbers_opener(self):
+        house = read("CLAUDE.md").split("## House numbers", 1)[1].split("\n## ", 1)[0]
+        opener = next(line for line in house.splitlines() if line.startswith("- **Opener:**"))
+        self.assertTrue(opener.startswith("- **Opener:** hook first"))
+        self.assertIn("**No greeting.**", opener)
 
     def test_backticked_repo_paths_exist(self):
         bad = sorted({
@@ -131,6 +147,14 @@ class DocLintTest(unittest.TestCase):
             if not (ROOT / path).exists()
         })
         self.assertEqual(bad, [])
+
+
+def opener_files():
+    """Everything that says how a new script opens (CLAUDE.md holds House numbers)."""
+    return ["CLAUDE.md", "SKILLS.md"] + [
+        rel for rel in md_files()
+        if rel.startswith(("templates/", "series/", "pipeline/", ".claude/skills/"))
+    ]
 
 
 KB = 1024
@@ -226,14 +250,14 @@ class ScriptTemplateBeatsTest(unittest.TestCase):
                 # templates have no gaps, so a copied script starts clean
                 self.assertEqual(ids, [f"B{n:02d}" for n in range(1, len(ids) + 1)])
 
-    def test_the_hook_beat_comes_before_the_greeting_beat(self):
+    def test_the_hook_beat_comes_before_the_series_tag_beat(self):
         for rel in SCRIPT_TEMPLATES:
             with self.subTest(template=rel):
                 lines = read(rel).splitlines()
                 first, second = (lines[b["line"] - 1] for b in parse_beats(read(rel))[:2])
                 self.assertIn("hook", first.lower())
-                self.assertNotIn("Namoshkar", first)
-                self.assertIn("Namoshkar!", second)
+                self.assertNotIn("number N", first)
+                self.assertIn("This is <Series>, number N.", second)
 
 
 class DocLintRuleTest(unittest.TestCase):
@@ -250,14 +274,17 @@ class DocLintRuleTest(unittest.TestCase):
             self.assertFalse(OLD_LOUDNESS.search(good), good)
 
     def test_greeting_rule(self):
-        for bad in (
-            'Open with "Namoshkar!" (~1.5 s), then the hook line',
-            'every script starts with "Namoshkar!"',
-            '**Spoken:** "Namoshkar!" then "<hook line>"',
-        ):
-            self.assertTrue(any(p.search(bad) for p in GREETING_FIRST), bad)
-        good = '**Spoken:** "<hook line>" (lands within 3 s), then "Namoshkar!"'
-        self.assertFalse(any(p.search(good) for p in GREETING_FIRST))
+        for bad in ('`[B02 | HEAD]` · "Namoshkar!"', "[B02 | HEAD] Namoshkar!", 'then "Namaskar!" with folded hands',
+                    '- **Opener:** hook first, then "Namoshkar!"'):
+            self.assertTrue(greeting_without_legacy(bad), bad)
+        for good in ('Legacy: a recorded "Namoshkar!" stays after the hook.',
+                     'so is a recorded "Namoshkar!" in older projects.', "- Legacy (older recordings only): Namoshkar!"):
+            self.assertFalse(greeting_without_legacy(good), good)
+
+    def test_tag_order_rule(self):
+        for bad in ("Say the series tag, then the hook", "Every episode opens with the series tag"):
+            self.assertTrue(any(p.search(bad) for p in TAG_FIRST), bad)
+        self.assertFalse(any(p.search("hook first, then the series tag") for p in TAG_FIRST))
 
     def test_path_rule(self):
         text = "`vt-python tools/x.py a` `pipeline/qa.md:12` `work/a.json` `components/specs/<Name>.md`"

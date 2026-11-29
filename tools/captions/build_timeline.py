@@ -10,18 +10,20 @@ import argparse, json, os, re, sys, difflib
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from tools.pipeline_config import load_config  # noqa: E402
 from tools.script_beats import BEAT_ID  # noqa: E402
+from tools import script_marks  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument('words'); ap.add_argument('k', type=float)
 ap.add_argument('--config', default='config/build_timeline.json'); ap.add_argument('--edl', default='edl.json')
 ap.add_argument('--captions', default='transcript/caption_text.md'); ap.add_argument('--out', default='remotion/public/data/timeline.json')
 ap.add_argument('--display', help='{"<caption token index>": shown text or ""} written by a caption tool (spoken numbers shown as digits)')
+ap.add_argument('--script', default='../script.md', help='its **power words** are highlighted too; skipped if the file is absent')
 args = ap.parse_args()
-C = load_config(args.config, dict(tail_frames=60, num={}, fix=[], pins=[], time_fix=[], highlights=[], warn=[], display=[], word_fix={}))
+C = load_config(args.config, dict(tail_frames=60, num={}, fix=[], pins=[], time_fix=[], highlights=[], warn=[], display=[], word_fix={}, glossary=[]))
 words = json.load(open(args.words)); K = args.k; FPS = 30
 TAIL_FRAMES = C['tail_frames']  # 2 s end card by default (reel: ≤ 2 s, counts toward 2:59)
 
 # --- caption tokens, per section (transcript/caption_text.md: script with spoken variants applied, slips corrected) ---
-txt = open(args.captions).read()
+txt = script_marks.clean(open(args.captions).read(), C['glossary'])  # teleprompter marks never reach a caption
 toks, beat_of = [], []
 BEATS = re.findall(r'^### (\S+)', txt, flags=re.M)
 if any(BEAT_ID.match(b) for b in BEATS):  # beat IDs (older projects use other headings); sections are in output order
@@ -113,6 +115,32 @@ for ph in HL:
         for k in range(len(pt)):
             if mark[k]: hl[j + k] = True
     print(f'HL {ph!r}: {len(hits)}{" (last only)" if last else ""}')
+
+# the script's power words (tools/script_marks.py): only the marked occurrence, added to the highlights above
+if os.path.isfile(args.script):
+    script = script_marks.parse(open(args.script, encoding='utf-8').read(), C['glossary'])
+    for warning in script.warnings: print(f'WARN {warning}')
+    added = already = 0
+    for section in script.beats:
+        marked = [p_ for p_ in script.power if p_['beat'] == section['beat']]
+        if not marked: continue
+        here = [j for j in range(len(toks)) if beat_of[j] == section['beat']]
+        said, shown = [norm(w) for w in section['words']], [B[j] for j in here]
+        pairs = {}
+        for a_, b_, size in difflib.SequenceMatcher(None, said, shown, autojunk=False).get_matching_blocks():
+            pairs.update({a_ + k: b_ + k for k in range(size)})
+        for p_ in marked:
+            want = norm(p_['word'])
+            k = pairs.get(p_['index'])
+            if k is None:  # the captions reorder or reword around it: take the same occurrence of the word
+                hits = [i for i, w in enumerate(shown) if w == want]
+                nth = said[:p_['index']].count(want)
+                k = hits[nth] if nth < len(hits) else None
+            if k is None:
+                print(f"HL power word {p_['word']!r} ({p_['beat']}) is not in the captions"); continue
+            if hl[here[k]]: already += 1
+            else: hl[here[k]] = True; added += 1
+    print(f'HL script power words: {added} added, {already} already highlighted')
 
 # display rules: script phrase -> caption tokens (numerals, rupee sign); '' hides a merged token (still found by at())
 DISP = C['display']

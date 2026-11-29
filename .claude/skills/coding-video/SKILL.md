@@ -18,11 +18,12 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 - **Footage and layout.** Talking head is portrait phone video unless the prompt says otherwise. Every beat is HEAD, FULL or SPLIT (`brand.md` Layout, `components/specs/layout-states.md`); no default, mix all three. The script's `[B07 | mm:ss–mm:ss | STATE]` tags are the plan; switch points may move by a beat or two.
 - **Script into the project.** The prompt's `# Script` → `projects/<name>/script.md` in the style of `templates/script-tutorial.md` or `templates/script-project-demo.md` (≤ 2:59: `templates/script-reel.md`), with a Glossary and beat IDs (add `B01…` if the prompt's script has none). A `# Hindi script` section is only saved, with `tools/twin/save_hindi_script.py`; do nothing else with it.
 - **Caption prep (Prep).** In the `script.md` Glossary: caption spellings, number formatting (digits, ₹, %, separators) and orange-highlight words, from the prompt's notes, else derived from the script and listed in the handoff. Captions follow my actual words.
+- **Teleprompter (Prep).** `vt-python tools/teleprompter.py projects/<name>` writes `work/teleprompter.txt` (+ `_hi` with a Hindi script); run it as soon as `script.md` is saved and report its warnings. Marks never reach captions; `**power words**` are highlighted.
 - **Sources (Prep).** Save the prompt's `## Sources` into `script.md` (cues cite `[S2]`) and capture them with `tools/capture_sources.mjs` (`pipeline/web-capture.md`; `--viewport desktop` for long-form). Search only for a source marked `find the source`.
-- **Never cut any script line**, including one-word lines, the greeting, the recap and the sign-off. Only retakes, fillers and dead pauses go.
+- **Never cut any script line**, including one-word lines, the series tag, a recorded greeting (legacy), the recap and the sign-off. Only retakes, fillers and dead pauses go.
 - **HARD RULE: length (final ≤ 2:59, or the prompt's limit).** In this order, stop at the first step that fits:
   1. Cut retakes: keep the last complete, clean take of each paragraph (`/cut-video`, `pipeline/take-selection.md`).
-  2. Tighten pauses (House numbers); remove fillers and restarts; keep the deliberate pauses the script or prompt marks (e.g. around "Namoshkar!" and before the sign-off).
+  2. Tighten pauses and hold each `//` beat (House numbers; `build_cfg.py` places them from `script.md`); remove fillers and restarts; keep the deliberate pauses (`//` beats) and the pause before the sign-off.
   3. Pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap, with the sync-safe chain (`setpts=PTS/k,fps=30` + `atempo=k`).
   4. Still over at the cap: **stop and ask me.** Never cut a line.
 

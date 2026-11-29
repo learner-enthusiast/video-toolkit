@@ -7,7 +7,7 @@
 **Cut**
 - **Which cut:** if the prompt defines a short cut (e.g. a "60-second cut" with a beat list), that cut IS the trailer: use the prompt's length and beats. Otherwise use the default trailer below. Never ship both a prompt-defined cut and a default trailer.
 - Default trailer: length 30–60 s (15–20 s when the main video is itself a reel). One idea: the problem, the payoff, and a reason to watch the full video.
-- Opener per `CLAUDE.md` → House numbers (hook first), with the boldest line or result as the hook and a 2–5 word text hook. Reuse the main edit's "Namoshkar!" take.
+- The trailer opens on the hook, with no greeting: the boldest line or result, with the text hook (`CLAUDE.md` → House numbers). The series tag appears only on the end card, never spoken at the start.
 - Reuse beats, graphics and word timestamps from the main edit. Don't re-pick takes.
 - Close per `CLAUDE.md` → House numbers (reused from the main edit), then a short `EndCard` (≤ 2 s) that points to the full video.
 
