@@ -197,3 +197,9 @@ The first `MapWorld` still failed under `gpu-run` with `--gl=angle` (no WebGL co
 - On brands 2 and 3 the dark "node" wordmark vanished: `nodejs.svg` was missing from the dark-logo tile list.
 - Swaps: a sine arc let two neighbouring boxes touch mid-swap, because they cross exactly while they are still rising. Stepping out fully before travelling fixes it (checked by sampling every swap shape).
 - A cache miss with a warning mark read as a fault, and a stale value with no visible write read as magic. Miss now shows as the slow trip with a counter; staleness shows its cause.
+
+## Sources-first captures (2026-11-29)
+- The first test run drew Wikipedia's focus box 14 px low: the page reflows once scrolled, and the boxes were read in that state while the full-page shot is taken at the top. The creative-director caught it from the contact sheet alone.
+- The first evidence flash zoomed to the quoted lines' width and cut the rest of each column line at the right. The close-up now frames the page's whole text column.
+- Uber's post has no date metadata, only a printed date; the capture now reads the date beside the headline. Wikipedia's metadata date is the article's creation date, so a date is checked against the page before it goes on a chip.
+- `capture_article.mjs` hid `paywall-overlay` elements, which works around a paywall; removed.

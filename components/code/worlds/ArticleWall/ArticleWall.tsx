@@ -71,7 +71,8 @@ export const wallBoxes = (data: ArticleData): Record<string, Box> => {
   return boxes;
 };
 
-const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean}> = ({m, k, f, dark}) => {
+/** the highlighter: also used by EvidenceCard */
+export const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean}> = ({m, k, f, dark}) => {
   if (f < m.at) return null;
   const total = m.rects.reduce((s, r) => s + r[2], 0);
   const swept = ease(f, m.at, m.at + (m.dur ?? 10 + 9 * m.rects.length)) * total;
