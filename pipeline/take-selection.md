@@ -5,15 +5,15 @@
 **Do**
 - Match the transcript to `script.md` paragraph by paragraph.
 - For each paragraph keep the **LAST complete, clean take**. Earlier takes are rehearsals.
-- "Namoshkar!" and "Bye bye, sayonara!" are script lines. Never cut them as greetings or filler.
+- "Bye bye, sayonara!" and the series tag are script lines; so is a recorded "Namoshkar!" in older projects. Never cut them.
 - Remove false starts ("a story, ranked set…" → "ranked set…"), fillers, coughs, restarts and dead pauses.
-- Compress pauses over 0.4 s to the House numbers pause length (`CLAUDE.md`), between and within sentences and between beats.
+- Compress pauses over 0.4 s to the House numbers pause length (`CLAUDE.md`), between and within sentences and between beats. A `//` beat in `script.md` holds the House numbers beat pause instead. Marks are never part of take matching (`tools/script_marks.py --clean`).
 - Snap every cut to a 30 fps frame boundary. Cut in the silence just before a word's onset, never mid-word.
 - Keep what I actually said. Captions follow my real words. If a slip changes the meaning, prefer cutting the phrase over faking it, and tell me.
 - `work/cutlist.md`: per beat, the output range, then a table of source in/out and spoken text.
 
 **Tools** (run from `work/`; paths relative to the toolkit root; settings in `work/config/`, `pipeline/job-results.md`)
-- `vt-python tools/cut/build_cfg.py --config config/build_cfg.json` writes `config/build_edl.json` from the CTC source decode: sentence/beat onsets, pauses, `pins`, `insert_after`, `end`/`last_out` from `bye_end`.
+- `vt-python tools/cut/build_cfg.py --config config/build_cfg.json` writes `config/build_edl.json` from the CTC source decode: sentence/beat onsets, pauses, `//` beats from `../script.md` (`mark_gap`; one with under `mark_min` s of silence is listed: add `hold_inserts`), `pins`, `insert_after`, `end`/`last_out` from `bye_end`.
 - `vt-python tools/cut/build_edl.py config/build_edl.json`, then `tools/cut/nudge_edges.py` (loud edges) and `tools/cut/render_cut.py <K>` (voice and preview filter scripts).
 
 **Report at the checkpoint**
@@ -51,4 +51,4 @@
 - Keep `end` at `last_out` (sayonara + ~1.25 s). After every EDL, assert no segment has `end <= start` and frame sum = rendered voice length.
 - Run the windowed CTC source decode (8 s / 7 s hop) before choosing takes: Whisper can merge a short retake into one sentence.
 - Long reads: Whisper drifts seconds. Snap sentence starts from the windowed CTC decode (last energy start −0.45/+0.06 s from the CTC time).
-- Hook-first reorder of a first-recorded "Namoshkar!": `insert_after: [[hook_end, a, b]]` in the `build_edl` config.
+- Legacy hook-first reorder of a first-recorded "Namoshkar!": `insert_after: [[hook_end, a, b]]` in the `build_edl` config.

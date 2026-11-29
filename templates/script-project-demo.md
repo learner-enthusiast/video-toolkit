@@ -6,19 +6,21 @@
 
 **URL:** <sub.domain> · **Target:** <n> min (word cap: `CLAUDE.md` → House numbers) · **Aspect:** 16:9 + 9:16 trailer if > 3:00 (long-form); 9:16 only if ≤ 2:59 (reel)
 
+Spoken lines use the teleprompter marks (`**power word**`, `/`, `//`; table and example in `templates/script-reel.md`).
+
 ## Glossary (exact spellings for captions)
 - <term>, <term>
 
-## Opening
-**On-screen text (2–5 words, from frame 0):** <bold claim or result>
-`[B01 | mm:ss–mm:ss | HEAD]` · "<hook line>" → <cue>
-`[B02 | mm:ss–mm:ss | HEAD]` · "Namoshkar!" (timing and delivery: `CLAUDE.md` → House numbers)
+## Opening (hook, series tag, pitch)
+**On-screen text (from frame 0; word limit: `CLAUDE.md` → House numbers):** <bold claim or result>
+`[B01 | mm:ss–mm:ss | HEAD]` · "<hook: an everyday app moment> / <with a **playful** twist>. //" → <cue>
+`[B02 | mm:ss–mm:ss | HEAD]` · "This is <Series>, number N." → SeriesTag `<Series> · #N` (series episodes only: delete for a one-off)
 `[B03 | mm:ss–mm:ss | SPLIT]` · "<one-line pitch: what it is, who it's for>" → whip-cut to `work/clips/<clip>.mp4`, UrlPill `<url>`
 
 ## What it does (one beat per feature)
 Beats: `[Bnn | mm:ss–mm:ss | HEAD, FULL or SPLIT]` · spoken text → visual cue (trigger word in quotes). IDs are `B01…`, unique and in order across the whole script; a Hindi twin and the scene cues use them. The state tag is the layout plan (`brand.md` Layout); Claude may improve it (`CLAUDE.md`, Creative direction).
 
-`[B04 | mm:ss–mm:ss | SPLIT]` · "<feature, user's view>" → screen `assets/<shot>.png`, Ken Burns to <region> on "<word>"
+`[B04 | mm:ss–mm:ss | SPLIT]` · "<feature, user's view / with one **power word**>. //" → screen `assets/<shot>.png`, Ken Burns to <region> on "<word>"
 `[B05 | mm:ss–mm:ss | FULL]` · "<feature>" → Highlight <region> on "<word>"
 
 ## How it works

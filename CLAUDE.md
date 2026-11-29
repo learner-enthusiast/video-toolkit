@@ -4,8 +4,9 @@ Per-video code lives in `projects/<name>/work/`, never in the toolkit. Every vid
 
 ## House numbers
 The only copy of these values; other files point here.
-- **Reel length:** a reel is any video with final length ≤ 2:59 (or the prompt's limit). No shorter target, no "cut to one idea". Pauses tighten to 0.2–0.3 s.
-- **Opener:** hook first (text hook on screen from frame 0, spoken hook lands within 3 s), then "Namoshkar!" (hands folded, smile, ~1 s hold, half-second pause).
+- **Reel length:** a reel is any video with final length ≤ 2:59 (or the prompt's limit). No shorter target, no "cut to one idea".
+- **Opener:** hook first: text hook (≤ 6 words) from frame 0, spoken hook within 3 s. Series: then the spoken **series tag** ("This is AI System Design, number seven.") + a `<Series> · #N` badge. One-offs skip it. **No greeting.** Legacy: a recorded "Namoshkar!" stays after the hook (or tag), never cut.
+- **Pauses:** 0.2–0.3 s; `//` beats 0.4–0.5 s.
 - **Close:** one-line recap, then "Bye bye, sayonara!" with a wave.
 - **Pace:** ~160 wpm. Max spoken words = 160 × minutes, minus room for clips (3 min ≈ 430–450). If over, cut points; never plan to speed up the script.
 - **Loudness:** every deliverable is −16 ± 0.5 LUFS integrated, true peak ≤ −1.5 dBTP.
@@ -19,15 +20,15 @@ The only copy of these values; other files point here.
 ## Components
 - Read `brand.md` + only the active `brands/brand-N.md`, then `components/index.md` (✓ = saved code), single rows with `grep -i '^| \[<Name>\]' components/index-full.md` (never Read it whole; never bulk-read `components/`), and only the specs (`components/specs/<Name>.md`) the scene table needs.
 - ✓ components: import `shared/<Name>/<Name>` and set props; fit a variation with a new prop (old props keep working). New code only when nothing fits, spec first, inside `work/`. The library is the default, not a limit.
-- After the final render, save every new or extended component that worked, in the same commit (`components/code/README.md`, Library rules).
+- After the final render, save every new or extended component that worked, same commit (`components/code/README.md`, Library rules).
 
 ## GPU
 - Prefix GPU work with `gpu-run` (create it if missing, `pipeline/gpu.md`). Verify first: `gpu-run nvidia-smi` shows the card and torch reports `cuda.is_available() == True`.
 - Never fall back to the CPU silently. Fix the cause, or stop and tell me.
-- Exception: when the GPU is busy with another heavy job (a render, Whisper), run small side jobs (stills, thumbnails, rembg, contact sheets) on the CPU instead of waiting (Remotion: no `gpu-run`, `--gl=swangle`). Say so in the log and report. Never move the main render, transcription or final encodes to the CPU.
+- Exception: when the GPU is busy with another heavy job (a render, Whisper), run small side jobs (stills, thumbnails, rembg, contact sheets) on the CPU instead of waiting (Remotion: no `gpu-run`, `--gl=swangle`). Log and report it. Never move the main render, transcription or final encodes to the CPU.
 
 ## Model routing
-- **Sonnet** by default (`.claude/settings.json`). **Opus** only at creative checkpoints and visual QA, via the `creative-director` and `vision-qa` subagents; **Haiku** only as the boilerplate chain's last resort (`pipeline/model-routing.md`).
+- **Sonnet** by default. **Opus** only at creative checkpoints and visual QA, via the `creative-director` and `vision-qa` subagents; **Haiku** only as the boilerplate chain's last resort (`pipeline/model-routing.md`).
 - Deterministic checks first (`tools/validate/vt_validate.py`, ffprobe, reports on disk). Never spend Opus on what a script can verify.
 
 ## Delegation
@@ -37,8 +38,8 @@ The only copy of these values; other files point here.
 - Pipeline scripts live in `tools/` and read `work/config/`; never copy or rewrite one in a project.
 
 ## Inspecting a video
-- Any request to check, review, QA or "look at" a video, frames, captions or cuts: follow `pipeline/video-inspect.md` (When I ask you to look at a video). Run video-inspect first, never dump frames as images, and let `vision-qa` judge the images.
-- Flags and VLM captions are leads, not verdicts. This file and `brand.md` win over any tool's or skill's defaults.
+- Any request to check, review, QA or "look at" a video, frames, captions or cuts: follow `pipeline/video-inspect.md`. Run video-inspect first, never dump frames as images, and let `vision-qa` judge the images.
+- Flags and VLM captions are leads, not verdicts.
 
 ## Creative direction
 - My script's visual cues say **what the viewer must understand**. They are the baseline, not a limit: bring your own take where it explains better or holds attention (process: `pipeline/composition.md`).
@@ -47,7 +48,7 @@ The only copy of these values; other files point here.
 - **Priority order:** `brand.md` → hard rules (length, never cut lines, never modify raw footage) → intent of my script cues → your creative take → skill defaults.
 
 ## Skills
-- `CLAUDE.md` and `brand.md` win over any skill's defaults: colors, fonts, caption style, pacing, motion. A skill decides how to do a step, never how the video looks or feels. How the skills fit together: `SKILLS.md`.
+- `CLAUDE.md` and `brand.md` win over any tool's or skill's defaults: colors, fonts, caption style, pacing, motion. A skill decides how to do a step, never how the video looks or feels. How the skills fit together: `SKILLS.md`.
 
 ## OpenAI
 - Transcribe with local Whisper on the GPU. Never use the paid transcription API.
@@ -67,7 +68,7 @@ The only copy of these values; other files point here.
 ## Workflow
 - Never modify `raw/` or `assets/`. Work on copies in `work/`.
 - For each paragraph, keep my LAST complete, clean take. Captions follow my actual words, not the script.
-- Series episodes live in `projects/<playlist>/<NN>-<topic>/` and also obey `series/<playlist>.md` (`README.md`, Playlists).
+- Series episodes live in `projects/<playlist>/<NN>-<topic>/` and also obey `series/<playlist>.md`.
 - One session per stage: Prep, Cut, Compose, Deliver (`pipeline/stages.md`). Start from the session brief, never the whole log (`log.md` wins on conflict); end with a handoff in it. `/compact` only as a fallback.
 - Stop at the rough cut (end of Cut) and wait for my OK before composing.
 - Logs go to `work/logs/`, never into the chat. Report a summary.

@@ -18,7 +18,8 @@ Tracked rules for every episode in `projects/system-design-of-ai/<NN>-<topic>/` 
 - #01–#04 (legacy): told with Taarak Mehta Ka Ooltah Chashmah characters as role-players, only as simple, generic illustrated avatars with name labels in the brand style; no show stills, clips, logos or actor likeness, ever.
 
 **Length and hook**
-- Opener per `CLAUDE.md` → House numbers (hook first: the boldest claim, result or problem; 2–5 word text hook). If "Namoshkar!" was recorded first, move that take to right after the hook (rule since 2026-11-24, #9).
+- Opener per `CLAUDE.md` → House numbers: hook → the spoken series tag "This is AI System Design, number N." with `SeriesTag` (`series="AI System Design"`, `episode={N}`) → content. The hook is an everyday app moment with a playful twist (`/scriptwriting`).
+- Legacy (older recordings only): a recorded "Namoshkar!" stays after the hook, or after a recorded tag; if it was recorded first, move that take there (`pipeline/take-selection.md`).
 - Close per `CLAUDE.md` → House numbers (the recap is the payoff of the hook), before the end card.
 - 9:16 short; length per `CLAUDE.md` → House numbers.
 

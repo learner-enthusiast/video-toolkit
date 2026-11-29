@@ -8,7 +8,7 @@ argument-hint: <project>
 
 Extra posts, on top of the video: I still post the video on LinkedIn and X with its captions from `<name>_social.json`, unchanged. This skill adds standalone posts on the same topic, written in full and ready to paste as they are, plus the photo that stops the LinkedIn scroll. Runs as the last step of Stage 4 · Deliver of every video, after the video deliverables are reported (they never wait for it) (`pipeline/stages.md`), or on its own for an older project. Read `CLAUDE.md`, `brand.md` + the video's `brands/brand-N.md`, `pipeline/text-posts.md` and `components/specs/LinkedInPhoto.md` first; `brand.md` wins. Pick any visual for the photo from `components/index.md` first.
 
-**Input:** `projects/<project>/script.md` and the logos it names (from `icons/`). If `<project>` is missing or has no `script.md`, stop and tell me.
+**Input** (teleprompter marks never reach a post: read spoken lines through `tools/script_marks.py <script> --clean`)**:** `projects/<project>/script.md` and the logos it names (from `icons/`). If `<project>` is missing or has no `script.md`, stop and tell me.
 - Never invent a fact, number or claim the script doesn't say. Shorten and reorder; don't add.
 - Use the script's glossary spellings exactly.
 - Never touch `raw/` or `assets/`. A new logo goes in `icons/logos/` with a row in `icons/icons.md`; reuse listed ones.

@@ -9,14 +9,24 @@ Changed from upstream for this toolkit; these notes win over everything below th
 
 - **Priority:** `CLAUDE.md`, `brand.md`, `series/<playlist>.md` and the `templates/script-*.md` format win over this skill.
 - **What to read:** always this `SKILL.md`, `references/hooks.md` and `references/craft.md`. Read `references/structures.md` only when choosing a structure, and `references/formats.md` only for a beat sheet. This replaces upstream's "read every file" Step 0 (`references/upstream-step0.md`), to save tokens.
-- **Fixed opener:** the opener in `CLAUDE.md` → House numbers: the hook line comes first, then the greeting. The anti-hook rule on greetings (`hooks.md`) applies to the hook line, never to "Namoshkar!" itself. The on-screen text hook is ≤ 6 words.
+- **Opener:** `CLAUDE.md` → House numbers (hook, series tag for a series episode, content). **Hook style:** an everyday app moment → a playful misreading → the engineering reveal. Funny and relatable, ≤ 2 short sentences, Indian flavour welcome ("No, Uber didn't phone ten million drivers asking, 'bhai, nearby ho?'"). Examples: `hooks.md`. In the hook only, that playful denial is allowed; the contrast-reveal ban below holds everywhere else.
 - **Fixed closer:** the close in `CLAUDE.md` → House numbers (the recap is the payoff of the hook). This replaces the CTA and loopable-ending rules below.
 - **Pace:** the pace and word cap in `CLAUDE.md` → House numbers win over this skill's words-per-second figures. If it's over, cut points.
 - **Path:** every video is ≤ 3 min, so use the short-form path below, but don't skip its research and facts steps (Process steps 2 and 3): always research the topic properly online first (articles, real incidents, docs) and keep sources in `projects/<name>/work/facts.md`.
 - **Story:** tell it as a real-life story with depth, not a fact list. For AI System Design episodes, use the series format from `series/system-design-of-ai.md` and map it onto ABT: "and" = how the normal flow works, "but" = where it breaks with LLMs, "therefore" = how to fix it.
 - **Format:** write in the toolkit template format (`templates/script-*.md`): spoken text plus `[B07 | mm:ss–mm:ss | HEAD|FULL|SPLIT]` beat tags (IDs `B01…` in order, checked by `tools/script_beats.py`) and cues per `brand.md` and `components/specs/layout-states.md`, not the A/V two-column format. Put `**Message:** <one sentence the viewer could repeat>` at the top of `script.md`.
 - **Ignore:** the TTS spoken layer, voice casting, localisation and the Spanish sections. I record in English with my own voice.
+- **Delivery marks:** every script uses `**power words**`, `/` and `//` (format: `templates/script-reel.md`); see Delivery below.
 - **Keep as-is:** the three-track hook, the recognition ladder, re-hooks every 5–8 s, the AI-tells bans (including no em dashes in spoken lines or on-screen text), the swap test and the fact audit.
+
+## Delivery (the "Pac-Man rule")
+
+The brain can only take in so many words in one breath. Mark the script so I say it that way.
+- **One idea per breath,** about ≤ 12 words a sentence. Split a run-on into 2–3 sentences.
+- **1–2 power words a sentence,** marked `**word**`. Never filler, never more than 2.
+- **Vary the rhythm:** a longer line, then a 2–3 word punch. Ask the question before the answer (this beats the question-then-answer ban for a real setup).
+- `/` is a short breath; `//` is the beat before a reveal or punchline. Pauses cost time: budget words with room for the `//` beats (`CLAUDE.md` → House numbers: pace and beat length). Over budget: cut points, never plan a speed-up.
+- Check: `vt-python tools/teleprompter.py projects/<name>` gives the word count, the time with beats and any warnings; read it aloud from `work/teleprompter.txt`.
 
 # Scriptwriting
 

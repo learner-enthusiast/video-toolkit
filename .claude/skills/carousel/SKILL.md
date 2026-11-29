@@ -8,7 +8,7 @@ argument-hint: <project>
 
 The reel's "carousel twin": the same points as the script, as swipeable slides people save. Runs inside Stage 4 · Deliver of every 9:16 reel (`pipeline/stages.md`), or on its own for an older project. Read `CLAUDE.md`, `brand.md` + the video's `brands/brand-N.md`, `pipeline/carousel.md` and `components/specs/Carousel.md` first; `brand.md` wins. Choose any other components from `components/index.md` first.
 
-**Input:** `projects/<project>/script.md` and the logos it names (from `icons/`). If `<project>` is missing or has no `script.md`, stop and tell me.
+**Input** (teleprompter marks never reach a slide: read spoken lines through `tools/script_marks.py <script> --clean`)**:** `projects/<project>/script.md` and the logos it names (from `icons/`). If `<project>` is missing or has no `script.md`, stop and tell me.
 - Never invent a fact, number or claim the script doesn't say. Shorten its wording; don't add to it.
 - Use the script's glossary spellings exactly. Captions-style fixes from `log.md` (intended words over misspoken ones) apply here too.
 - Never touch `raw/` or `assets/`. A new logo goes in `icons/logos/` with a row in `icons/icons.md` (source, license, today's date); reuse listed ones.
