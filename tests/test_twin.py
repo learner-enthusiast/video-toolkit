@@ -23,7 +23,7 @@ def words(*rows, step=15, length=10, start=0):
 
 HINDI_SCRIPT = '''# Script (Hindi, romanized)
 [B01 | HEAD] aapka bill zyada hai
-[B02 | HEAD] Namoshkar!
+[B02 | HEAD] yeh hai AI System Design, number saat.
 [B03 | SPLIT | scan="poori table"] har request poori table padhta hai
 
 ## 60-second cut
@@ -61,12 +61,12 @@ class World:
         write(os.path.join(r, "public", "sfx", "pop.wav"), "pop")
         os.symlink(os.path.join(REPO, "icons"), os.path.join(r, "public", "icons"))
         data = os.path.join(r, "public", "data")
-        self.en_words = words(("B01", "your bill is high"), ("B02", "Namoshkar!"), ("B03", "every request reads the full table now"))
+        self.en_words = words(("B01", "your bill is high"), ("B02", "this is episode seven"), ("B03", "every request reads the full table now"))
         write_json(os.path.join(data, "timeline.json"), {"fps": 30, "total": 300, "words": self.en_words})
         cues = {"B03.scan": {"beat": "B03", "phrase": "full table"}} if named_cues else {}
         write_json(os.path.join(data, "cues.json"), cues)
         write_json(os.path.join(data, "cue_frames.json"), {"B03.scan": 150} if cues else {})
-        write_json(os.path.join(data, "trailer_ranges.json"), {"ranges": [[0, 55], [72, 190]]})
+        write_json(os.path.join(data, "trailer_ranges.json"), {"ranges": [[0, 55], [117, 235]]})
         write_json(os.path.join(data, "face.json"), {"english": True})
         write_json(os.path.join(data, "slides.json"), {"s": 1})
         self.data = data
@@ -92,7 +92,7 @@ class NewTwinAndScriptTest(unittest.TestCase):
 
     def test_english_prompt_section_is_saved_and_nothing_else(self):
         prompt = ('# Build: x\n\n# Script\nEnglish\n\n## 60-second cut\nenglish cut\n\n# Hindi script\n'
-                  '[B01 | HEAD] pehli line\n[B02 | HEAD] Namoshkar!\n\n## Hindi 60-second cut\nB01, B02\n\n# Notes\nno\n')
+                  '[B01 | HEAD] pehli line / **dusri** baat //\n[B02 | HEAD] yeh hai AI System Design, number saat.\n\n## Hindi 60-second cut\nB01, B02\n\n# Notes\nno\n')
         with tempfile.TemporaryDirectory() as td:
             english = os.path.join(td, "projects", "demo")
             write(os.path.join(td, "prompt.md"), prompt)
@@ -237,7 +237,7 @@ class TrailerTest(unittest.TestCase):
     def test_script_cut_else_the_english_trailer_beats(self):
         with tempfile.TemporaryDirectory() as td:
             w = World(td)
-            self.assertEqual(tr.beats_in_ranges(w.en_words, [[0, 55], [75, 190]]), ["B01", "B03"])
+            self.assertEqual(tr.beats_in_ranges(w.en_words, [[0, 55], [120, 235]]), ["B01", "B03"])
             hindi = os.path.join(td, "tl.json")
             write_json(hindi, {"fps": 30, "total": 400, "words": words(("B01", "x y"), ("B02", "z"), ("B03", "p q"))})
             r = py("twin/trailer_ranges.py", "--script", os.path.join(w.twin, "script.md"), "--timeline", hindi,

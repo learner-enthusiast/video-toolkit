@@ -203,3 +203,7 @@ The first `MapWorld` still failed under `gpu-run` with `--gl=angle` (no WebGL co
 - The first evidence flash zoomed to the quoted lines' width and cut the rest of each column line at the right. The close-up now frames the page's whole text column.
 - Uber's post has no date metadata, only a printed date; the capture now reads the date beside the headline. Wikipedia's metadata date is the article's creation date, so a date is checked against the page before it goes on a chip.
 - `capture_article.mjs` hid `paywall-overlay` elements, which works around a paywall; removed.
+
+## Hook-first opener and teleprompter marks (2026-11-29)
+- Testing the held `//` beat on synthetic audio showed `build_edl.py` leaves about 0.05–0.13 s more silence than its target (speech is dilated, then edges snap to frames): a 0.45 s beat measured 0.50 s and a 0.3 s beat gap 0.40–0.43 s. Tightened pauses may run longer than House numbers; not changed here.
+- Restoring CAPS casing over a whole script would have lowercased `HEAD`, `SPLIT` and the acronyms of older caption files. `script_marks.py` changes spoken spans only, and only in text that carries a mark.

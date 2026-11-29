@@ -36,7 +36,8 @@ class BuildEdlTest(unittest.TestCase):
             py("cut/build_edl.py", "cfg.json", cwd=td)
             self.assertLessEqual(self.segments(td)[-1][1], 6.61)
 
-    def test_insert_after_moves_a_range(self):
+    def test_legacy_greeting_recorded_first_is_kept_after_the_hook(self):
+        """insert_after: the first span (a greeting recorded before the hook) is cut from the top and replayed."""
         with tempfile.TemporaryDirectory() as td:
             self.edl(td, cuts=[[0.4, 1.6]], insert_after=[[3.3, 0.4, 1.6]])
             segs = self.segments(td)
