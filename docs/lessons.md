@@ -212,3 +212,7 @@ The first `MapWorld` still failed under `gpu-run` with `--gl=angle` (no WebGL co
 - Instagram opens muted and Shorts shows no thumbnail in the feed, so the first 3–4 s must carry the promise without sound: hence `pipeline/hook.md` and the Mute test.
 - The published safe zones (YouTube and Meta, both ad guides) end text at y 1248. Earlier reels burned HEAD and FULL captions at y ≈ 1470–1484, under the platform UI.
 - The `[… | SPLIT | HOOK]` cue block looked like a beat to the parsers: no ID, `/` read as a breath, capitals re-cased. It is skipped now.
+
+## Tall FULL layouts (2026-11-30)
+- FULL beats looked empty: `layout-states.md` said to draw every scene once in a fixed 972x971 square (so it could also live in SPLIT) and to scale a sparse one ×1.35 from the card's top-left (`rate-limiter` AnswerGrid). A 9:16 frame is 1080x1920, so a square fills about half the height, and scaling can't change its shape. Replaced by box-aware layouts (`components/specs/BoxLayout.md`). The older FULL card chrome (`vectorless-rag`: 150 px header, 970 px scene, 200 px footer) used the footer to fill the same gap.
+- The fill check passes a tall single object: an old square phone scene scaled ×1.35 measured as full although it ran through the caption band and had no payoff. It finds emptiness, not meaning.
