@@ -33,6 +33,13 @@ def parse_windows(text: str) -> list[tuple[str, int, int]]:
     return out
 
 
+def beat_picks(first: int, last: int, cues: list[int], after_cue: int) -> list[int]:
+    """The frames that show a beat: its middle one, plus one after each cue (once the entrance has landed)."""
+    picks = {(first + last) // 2}
+    picks.update(min(c + after_cue, last) for c in cues if first <= c <= last)
+    return sorted(picks)
+
+
 def slug(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-") or "window"
 

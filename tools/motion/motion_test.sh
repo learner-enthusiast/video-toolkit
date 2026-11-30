@@ -3,7 +3,7 @@
 # usage (from work/ or work/v2/): <toolkit>/tools/motion/motion_test.sh config/motion.json [clip ...]
 # Config: {"clips": [{"name": "hook", "comp": "Main", "from": 0, "to": 170,
 #                     "strips": [{"name": "scan to fleet", "from": 90, "to": 130}]}], "transitions": [...]}
-# Output: qa/motion/<clip>.mp4 (with audio) and qa/motion/strips/<clip>/*.jpg
+# Output: qa/motion/<clip>.mp4 (with audio), qa/motion/strips/<clip>/*.jpg and, with "full_beats", qa/fill_check.json
 W="$PWD"; TOOLS="$(cd "$(dirname "$0")/.." && pwd)"
 . "$TOOLS/jobs/gl_env.sh"
 CFG="${1:-}"; [ -f "$CFG" ] || { echo "usage: motion_test.sh <config.json> [clip ...]" >&2; exit 2; }
@@ -34,5 +34,13 @@ while IFS=$'\t' read -r name comp from to; do
   python3 "$TOOLS/motion/motion_strip.py" "$OUT/$name.mp4" --config "$CFG" --clip "$name" --out "$OUT/strips/$name" < /dev/null
   rc=$?; echo "EXIT strips $name $rc"; [ $rc -ne 0 ] && fail=1
 done <<< "$ROWS"
+# Fill check (pipeline/video-inspect.md): flags are for the creative-director to fix; only a broken run fails here.
+if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("full_beats") else 1)' "$CFG"; then
+  PY=python3; command -v vt-python > /dev/null && PY=vt-python
+  "$PY" "$TOOLS/qa/fill_check.py" --config "$CFG" --clips-dir "$OUT" --out "$W/qa/fill_check.json" < /dev/null
+  rc=$?; echo "EXIT fill_check $rc"; [ $rc -ne 0 ] && fail=1
+else
+  echo 'fill_check skipped: no "full_beats" in the config'
+fi
 echo EXIT_CHAIN
 exit $fail
