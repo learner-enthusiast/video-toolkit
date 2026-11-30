@@ -1,10 +1,23 @@
 # SRTs from the final timeline words (pipeline/subtitles.md). Main + trailer, 9:16 only (reel).
 # usage (from work/): vt-python tools/captions/make_srt.py --out ../out/<name>_9x16.srt
 #   [--trailer-ranges audio/trailer_ranges.json --trailer-out ../out/<name>_trailer_9x16.srt] [--timeline ...]
-import argparse, json
-ap = argparse.ArgumentParser(); ap.add_argument('--timeline', default='remotion/public/data/timeline.json'); ap.add_argument('--out', required=True)
+# A Hindi twin leaves out --out / --trailer-out: both SRTs go to the English out/ (-hindi names, tools/twin/common.py).
+import argparse, json, os, sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+from tools.twin import common
+ap = argparse.ArgumentParser(); ap.add_argument('--timeline', default='remotion/public/data/timeline.json'); ap.add_argument('--out')
 ap.add_argument('--trailer-ranges'); ap.add_argument('--trailer-out')
 args = ap.parse_args()
+project = common.project_of('.')
+if common.is_twin(project):
+    english = common.english_of(project)
+    kinds = ['main_srt'] + (['trailer_srt'] if args.trailer_ranges else [])
+    paths = dict(zip(kinds, common.claim(project, kinds)))
+    for given, kind in ((args.out, 'main_srt'), (args.trailer_out, 'trailer_srt')):
+        if given and os.path.realpath(given) != os.path.realpath(paths.get(kind, '')):
+            ap.error(f'a twin writes its SRTs to the English out/: leave out --out and --trailer-out (got {given})')
+    args.out, args.trailer_out = paths['main_srt'], paths.get('trailer_srt')
+if not args.out: ap.error('--out is required')
 if bool(args.trailer_ranges) != bool(args.trailer_out): ap.error('--trailer-ranges and --trailer-out go together')
 TL = json.load(open(args.timeline))
 W = TL['words']; FPS = 30

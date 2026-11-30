@@ -10,6 +10,7 @@ import unittest
 import wave
 
 from tests.tool_fixtures import REPO, TOOLS, ffmpeg, run, tool, write, write_json
+from tools import project_state as pst
 
 
 def status(jobs, job):
@@ -123,6 +124,46 @@ ffmpeg -hide_banner -loglevel error -y -f lavfi -i color=s=64x64:d=1 -f lavfi -i
                         "alimiter=limit=0.69:level=false,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=", "linear=true"):
             self.assertIn(setting, gpu)
         self.assertEqual(bad.returncode, 2)
+
+    def test_render_chain_puts_a_twins_videos_in_the_english_out(self):
+        with tempfile.TemporaryDirectory() as td:
+            env = self.stubs(td)
+            english = os.path.join(td, "projects", "demo")
+            twin = english + "-hi"
+            work = os.path.join(twin, "work")
+            write(os.path.join(english, "out", "demo_9x16.mp4"), "english")
+            state = pst.default_state(twin)
+            state.update(twin_of="demo", language="hi")
+            os.makedirs(twin)
+            pst.save_state(twin, state)
+            os.makedirs(os.path.join(work, "remotion"))
+            os.makedirs(os.path.join(work, "audio"))
+            ffmpeg("-f", "lavfi", "-i", "sine=d=2", os.path.join(work, "audio", "mix.wav"))
+            write_json(os.path.join(work, "config", "render_chain.json"),
+                       {"outputs": {"Main": {"name": "demo-hi_9x16", "mix": "audio/mix.wav"},
+                                    "Trailer": {"name": "demo-hi_trailer_9x16", "mix": "audio/mix.wav"}}})
+            r = run(["bash", tool("jobs/render_chain.sh")], cwd=work, env=env, check=False)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(sorted(os.listdir(os.path.join(english, "out"))),
+                             ["demo-hindi_9x16.mp4", "demo-hindi_trailer_9x16.mp4", "demo_9x16.mp4"])
+            self.assertFalse(os.path.exists(os.path.join(twin, "out")))
+            with open(os.path.join(english, "out", "demo_9x16.mp4")) as f:
+                self.assertEqual(f.read(), "english")
+            # a Hindi-named file the twin never wrote: stop before rendering anything
+            os.remove(os.path.join(work, "twin", "outputs.json"))
+            os.remove(os.path.join(td, "gpu.log"))
+            r = run(["bash", tool("jobs/render_chain.sh")], cwd=work, env=env, check=False)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(td, "gpu.log")))
+
+    def test_a_damaged_twin_state_stops_the_render(self):
+        with tempfile.TemporaryDirectory() as td:
+            work = os.path.join(td, "projects", "demo-hi", "work")
+            os.makedirs(work)
+            write(os.path.join(td, "projects", "demo-hi", "project-state.json"), "{ broken")
+            r = run([sys.executable, tool("twin/outputs.py"), work, "render", "x_9x16"], check=False)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("unreadable", r.stderr)
 
     def test_qa_inspect_is_thorough_on_the_first_video_only(self):
         with tempfile.TemporaryDirectory() as td:

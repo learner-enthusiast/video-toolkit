@@ -82,11 +82,32 @@ def check_state_schema(project: str) -> list:
     return errs
 
 
-ALLOWED_TWIN_EXTRAS = {"roughcut_preview.mp4"}   # the H1 rough cut, not a deliverable
+COVER_SET = ("thumb_a.png", "thumb_b.png", "thumb_c.png", "chatgpt_prompt.md")
+
+
+def check_cover_layout(twin: str) -> list:
+    """Same brand: no language folders. Different: complete english/ and hindi/ sets, nothing loose."""
+    from tools.twin import common
+
+    english = common.english_of(twin)
+    thumbs = os.path.join(english, "out", "thumbnail")
+    folders = [lang for lang in common.COVER_LANGS if os.path.isdir(os.path.join(thumbs, lang))]
+    if not common.brands_differ(twin):
+        return [_err("COVER_LAYOUT", "same brand: the English covers are reused, no language folders",
+                     file=f"out/thumbnail/{lang}") for lang in folders]
+    errs = [_err("COVER_LAYOUT", "different brands: nothing thumbnail-related sits outside english/ and hindi/",
+                 file=os.path.relpath(path, english)) for path in common.loose_covers(english)]
+    for lang in common.COVER_LANGS:
+        wanted = [os.path.join(common.cover_dir(english, lang, True), n) for n in COVER_SET]
+        wanted.append(common.cover_export(english, lang, True))
+        errs += [_err("MISSING_COVER", f"{lang} cover set is incomplete", file=os.path.relpath(path, english))
+                 for path in wanted if not os.path.isfile(path)]
+    return errs
 
 
 def check_twin(project: str) -> list:
-    """A Hindi twin ships exactly its video and trailer, each with an SRT, built on unchanged English code."""
+    """A Hindi twin ships exactly its video and trailer, each with an SRT, into the English out/ (-hindi names),
+    built on unchanged English code. Its own out/ stays empty."""
     from tools.twin import common, setup_remotion
 
     state = common.read_state(project)
@@ -96,16 +117,23 @@ def check_twin(project: str) -> list:
     wanted = common.twin_deliverables(english)
     if not wanted:
         return [_err("NO_ENGLISH_MAIN", f"no single delivered main video in {english}/out", file=english)]
-    out = os.path.join(project, "out")
-    found = {os.path.relpath(os.path.join(folder, name), out)
-             for folder, _, files in os.walk(out) for name in files}
-    errs = [_err("MISSING_DELIVERABLE", "twin deliverable missing", file=f"out/{name}")
-            for name in wanted if name not in found]
-    errs += [_err("UNEXPECTED_DELIVERABLE", "a twin ships only its video, trailer and their SRTs", file=f"out/{name}")
-             for name in sorted(found - set(wanted) - ALLOWED_TWIN_EXTRAS)]
+    own = os.path.join(project, "out")
+    errs = [_err("UNEXPECTED_DELIVERABLE", "the twin's own out/ stays empty", file=os.path.relpath(os.path.join(folder, name), project))
+            for folder, _, files in os.walk(own) for name in sorted(files)]
+    out = os.path.join(english, "out")
+    mine = common.owned(project)
     for name in wanted:
-        if name.endswith(".srt") and name in found:
-            errs += check_subtitles(os.path.join(out, name))
+        path = os.path.join(out, name)
+        if not os.path.isfile(path):
+            errs.append(_err("MISSING_DELIVERABLE", "twin deliverable missing from the English out/", file=path))
+            continue
+        if name not in mine:
+            errs.append(_err("FOREIGN_DELIVERABLE", "this twin has no record of writing it (work/twin/outputs.json)", file=path))
+        if name.endswith(".srt"):
+            errs += check_subtitles(path)
+    errs += [_err("UNEXPECTED_DELIVERABLE", "a twin ships only its video, trailer and their SRTs", file=os.path.join(out, name))
+             for name in sorted(os.listdir(out)) if common.TAG in name and name not in wanted]
+    errs += check_cover_layout(project)
     if os.path.isfile(os.path.join(project, "work", "twin", "english-src.json")):
         errs += [_err("ENGLISH_SRC_CHANGED", problem) for problem in setup_remotion.verify(project)]
     else:
