@@ -3,7 +3,7 @@ code: components/code/SeriesTag/SeriesTag.tsx
 preview: components/code/SeriesTag/preview.png
 props: "series, episode, at, out, x, y, size"
 variants: "one look; brands through theme tokens"
-last_used: —
+last_used: system-design-of-ai/13-voice-ai-latency
 ---
 # SeriesTag
 

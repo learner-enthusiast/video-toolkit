@@ -25,3 +25,5 @@
 - End a replayed segment 2 frames after its last word if the next line follows at once; start it exactly on its first word.
 - Trailer flag cuts scenes 3 frames before `out`; end a segment at `min(last word + 4, next scene start − 10)` to avoid ghost frames.
 - Cut in a dark trailer `EndCard` (a fade-in reads as a black flash); fade only its exit.
+- Sped trailer: `speed` in `audio/trailer_ranges.json` + `render_chain.json`; ranges stay at 1x, SFX times ÷ speed, end card 60 × speed frames.
+- A cut into a layout change needs `cut: true` on the head key and the world's re-frame moved before the segment, else a ghost SPLIT card shows.

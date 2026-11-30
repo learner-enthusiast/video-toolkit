@@ -3,7 +3,7 @@ code: components/code/EvidenceCard/EvidenceCard.tsx
 preview: "none: it would put other sites' pages in the repo"
 props: "shot {src,imgW,imgH,rects,head?,dark?}, source, date, logo, at, out, sweep [from,to], box, dim"
 variants: "with/without a separate headline strip"
-last_used: sources-test
+last_used: system-design-of-ai/13-voice-ai-latency
 ---
 # EvidenceCard
 

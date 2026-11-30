@@ -52,3 +52,4 @@
 - Run the windowed CTC source decode (8 s / 7 s hop) before choosing takes: Whisper can merge a short retake into one sentence.
 - Long reads: Whisper drifts seconds. Snap sentence starts from the windowed CTC decode (last energy start −0.45/+0.06 s from the CTC time).
 - Legacy hook-first reorder of a first-recorded "Namoshkar!": `insert_after: [[hook_end, a, b]]` in the `build_edl` config.
+- `render_cut.py`'s `select` picture emits source order: an out-of-order segment (`insert_after`, borrowed room tone) desyncs it. Keep inserts audio-only and hold the frame; compare stream durations.

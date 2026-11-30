@@ -46,7 +46,7 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Pick still frames inside the scene's own window, not just N frames after a trigger.
 - Draw each scene once in a logical 972x900 card and scale it into every aspect.
 - A typing question card starts after the kicker's words, and the kicker lands on the first spoken word (`kickerAt`).
-- `tsc` doesn't check cue phrases: after writing scenes, run `resolve_cues.py --src src`, then render one half-scale still per scene from a single bundle.
+- `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle.
 - Dark HEAD punch: keep me full frame, dimmed (`brightness(0.38) saturate(0.6)`), graphic above my head (y ≈ 96–500).
 - Whisper can put short words up to 1 s early in a pause: pin from the envelope (`pins`) and recheck trailer segments starting there.
 - Small UI slots take the official mark, not the wordmark; wide wordmarks get a wide box (`logoW`), never a square.
@@ -67,11 +67,12 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Stamps are opaque: ≤ 60% of the object's width, on its lower half.
 - Anchor step badges on a short code line and highlight the long one.
 - An element dropping into a panel renders after that panel in JSX, or the opaque panel hides it.
-- A code cue with no spoken words: put the code under the preceding diagram and light lines on the words that name them.
+- Unspoken code: put it under the preceding diagram; light lines on the words naming them.
 - If a to-scale bar hides the point, show a labelled zoom, never fake proportions; check the script's on-screen arithmetic.
 - A dark FULL scene waiting on a late number starts empty: show the counter at zero from its first frame.
 - Under the end card, freeze the out-point frame (`<Freeze>` at `srcOut − 1`) and dim it; never play past it.
 - Set `fontVariantLigatures: 'none'` on every code and terminal span (done in `CodeCard`).
-- `renderStill` bundle scripts ignore `remotion.config.ts`: pass the same `webpackOverride` (`resolve.symlinks: false`) to `bundle()`.
+- `renderStill` scripts ignore `remotion.config.ts`: give `bundle()` its `webpackOverride` (`resolve.symlinks: false`).
 - Key a dark punch that starts on a cut to the segment boundary (`TL.segments[i].from`).
 - `FootCap` is one line: ≤ 40 characters at 34 px (≤ 30 at 44 px); sample a still after each footer's trigger.
+- Rewinds clip drawn content, not labels; world pieces slide out, never fade.

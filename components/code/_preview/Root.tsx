@@ -3,6 +3,10 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {C, R, BORDER, SHADOW, gridBg, inter} from '../theme';
+import {TurnLanes} from '../TurnLanes/TurnLanes';
+import {PipelineLanes} from '../PipelineLanes/PipelineLanes';
+import {MergeBoxes} from '../MergeBoxes/MergeBoxes';
+import {BrowserWait} from '../BrowserWait/BrowserWait';
 import {Tag, TagPop} from '../Tag/Tag';
 import {Stamp} from '../Stamp/Stamp';
 import {Checklist} from '../Checklist/Checklist';
@@ -145,6 +149,10 @@ const previews: Record<string, React.FC> = {
   JsonlFile: () => <Stage><JsonlFile at={0} out={1e9} stackAt={0} counterAt={30} dropAt={1e9} chipAt={40} /></Stage>,
   LaundryToGpu: () => <Stage><div style={{position: 'absolute', left: 60, top: 80}}><Machine size={300} load="one" tone="dim" /></div><div style={{position: 'absolute', left: 560, top: 80}}><Machine size={300} load="full" tone="orange" /></div><GpuRow x={60} y={560} at={0} busy={[0, 1]} spareAt={0} fillAt={60} size={120} /></Stage>,
   OutputShuffle: () => <Stage><OutputShuffle at={0} out={1e9} shuffleAt={4} mapAt={1e9} rewindAt={1e9} fixAt={10} snapAt={20} matchAt={30} /></Stage>,
+  TurnLanes: () => <Stage><At x={4} y={260}><TurnLanes scenes={[{at: 0, T: 6, caller: {label: 'Caller', icon: 'user'}, agent: {label: 'Agent', icon: 'bot'}, blocks: [{lane: 'caller', from: 0.2, to: 2.5, grow: [0, 20], label: 'Book a slot'}, {lane: 'agent', from: 3.8, to: 5.9, grow: [20, 40], label: 'reply'}], bracket: {from: 2.5, keys: [{at: 10, to: 3.8}], readouts: [{at: 20, text: '≈ 0.8 s'}]}}]} /></At></Stage>,
+  PipelineLanes: () => <Stage><At x={4} y={290}><PipelineLanes vis={[[0, 1]]} axis={[{at: 0, min: -2, max: 5, step: 1, unit: 's'}]} zero={[[0, 1]]} zeroLabel="input ends" bars={['Input', 'Step 1', 'Step 2', 'Step 3'].map((label, k) => ({label, tone: k === 0 ? 'dim' as const : undefined, keys: [{at: 0, from: [-2, -2, 0.2, 0.5][k], to: [0, 0.2, 2, 2.6][k]}]}))} bracket={{vis: [[0, 1]], keys: [{at: 0, from: 0, to: 0.8}], readouts: [{at: 10, text: '≈ 800 ms'}]}} example={[[0, 1]]} /></At></Stage>,
+  MergeBoxes: () => <Stage><At x={4} y={440}><MergeBoxes at={4} split={1000} title="one model" left={{icon: 'mic', label: 'voice in'}} right={{icon: 'volume-2', label: 'voice out'}} /></At></Stage>,
+  BrowserWait: () => <Stage><BrowserWait at={0} request={10} full={80} replay={1000} dimAt={1000} out={1000} title="A website" x={54} y={300} /></Stage>,
   DeadlineLane: () => <Stage><DeadlineLane at={0} out={1e9} runFrom={0} runTo={30} deadlineAt={34} peelAt={40} laneAt={50} start="day 1, 6 PM" deadline="day 2, 9 AM" leftover="40 pending" lane="Real-time fallback" /></Stage>,
   TicketSlip: () => <Stage><TicketSlip x={486} y={300} w={380} id="#0001" at={2} sub="we'll call you" /><TicketSlip x={486} y={680} w={340} id="#0002" at={0} sub="job_0002" morphFrom={{text: '{ "jobId": "job_0002" }', at: 30}} /></Stage>,
   PhoneMockup: () => <Stage><At x={60} y={40}><PhoneMockup w={420} h={880} app="TripMate" subtitle="Goa · 5 days" days={[{title: 'Day 1', text: 'Land in Panaji. Check in, then a sunset walk on the beach.'}, {title: 'Day 2', text: 'North Goa: a fort at 9, lunch, the beach by evening.'}, {title: 'Day 3', text: 'Morning: take the ferry to'}]} typeFrom={0} typeTo={40} blinkFrom={42} emptyDays={2} at={0} /></At><At x={520} y={40}><PhoneMockup w={400} h={800} variant="home" app="TripMate" at={0} /></At></Stage>,
