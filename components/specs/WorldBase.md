@@ -16,7 +16,7 @@ code: components/code/worlds/_base/WorldStage.tsx
 - `hud` draws in screen space, above the world.
 
 ## States (`states.ts`)
-`idle` · `active` (accent2) · `hit` (accent, glow) · `miss` (dim grey, **no** warning mark: a miss is normal, and its cost is shown as the slower trip that follows) · `stale`, `failure` (dim grey + the warning mark; failure also jolts) · `overload` (accent2 pulse + warning) · `dim`. The warning mark is for stale, failure and overload only. One table for every brand: brand 1 good = orange and bad = dim grey + orange warning; brand 2 good = green, warning amber; brand 3 cyan. Never a hard-coded red or green.
+`idle` · `active` (accent2) · `hit` (accent, glow) · `miss` (dim grey, **no** warning mark: a miss is normal, and its cost is shown as the slower trip that follows) · `stale`, `failure` (dim grey + the warning mark; failure also jolts) · `overload` (accent2 pulse + warning) · `dim`. The warning mark is for stale, failure and overload only. `still: true` on an overload flashes once and holds (no looping pulse). One table for every brand: brand 1 good = orange and bad = dim grey + orange warning; brand 2 good = green, warning amber; brand 3 cyan. Never a hard-coded red or green.
 
 ## Packets (`paths.ts`)
 `edgePath` (a cubic between facing sides, `bend` for a second edge), `pointAt` (`@remotion/paths` point-at-length), `packetFrames(latencyMs)`: 1 ms = 9 frames, 40 ms = 23, 2 s = 39, capped 9–48, so speed shows latency. `dur` overrides it to land on a word.

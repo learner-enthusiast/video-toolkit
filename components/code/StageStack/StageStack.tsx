@@ -99,10 +99,11 @@ export const StageStack: React.FC<StageStackProps> = ({phone, data, payoff, shot
     return {...s, focus: resolve(stages, s.focus), ...(whole ? {pad: s.pad ?? 0, maxZoom: s.maxZoom ?? 1} : {}), split: s.split && s.split.focus ? {...s.split, focus: resolve(stages, s.split.focus)} : s.split};
   });
   const replyNodes: SystemNode[] = [];
-  if (reply && f >= reply.at && f < reply.land) {
+  if (reply && f >= reply.at && f < reply.land + 6) {
     const from = data.nodes.find((n) => n.id === reply.from);
     if (!from) throw new Error(`StageStack: reply from unknown node "${reply.from}"`);
     const t = ease(f, reply.at + 4, reply.land);
+    // the pill hands over to the phone's message once that has landed under it
     const a = {x: from.x + (from.w ?? REPLY.w) / 2, y: from.y};
     const b = {x: stages.front.w / 2, y: reply.toY ?? stages.front.h - 56};
     replyNodes.push({id: 'reply', x: a.x + (b.x - a.x) * t - REPLY.w / 2, y: a.y + (b.y - a.y) * t - REPLY.h / 2, ...REPLY, at: reply.at, content: <ReplyPill label={reply.label} at={reply.at} />});

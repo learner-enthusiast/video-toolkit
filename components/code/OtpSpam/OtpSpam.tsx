@@ -86,7 +86,7 @@ export const OtpSpam: React.FC<{
   const landed = chips.filter((c) => f >= c + 22);
   // the figure rolls up as each chip arrives
   const total = chips.reduce((sum, c) => sum + cost * ease(f, c + 18, c + 28), 0);
-  const refused = blockedAt === undefined ? 0 : ease(f, blockedAt, blockedAt + 6) * ease(f, blockedAt + 22, blockedAt + 30, 1, 0);
+  const refused = blockedAt === undefined ? 0 : ease(f, blockedAt, blockedAt + 6) * ease(f, blockedAt + 12, blockedAt + 17, 1, 0);
   const showTally = tall(box) && foot !== null;
   const target = showTally ? {x: box.w - 240, y: foot!.y + foot!.h / 2} : {x: phone.x + phone.w + 120, y: phone.y + 60};
   const money = (n: number) => `${currency}${n.toFixed(2)}`;
@@ -96,7 +96,7 @@ export const OtpSpam: React.FC<{
         <PhoneMockup w={phone.w} h={phone.h} app={app} tagline={tagline} at={at} out={out} screen={<OtpScreen taps={taps} toastAt={toastAt} u={u} resend={resend} toast={toast} inbox={box.aspect === 'tall' ? {text: sms, at: chips.map((c) => c - 6)} : undefined} />} />
       </div>
       {showTally && (
-        <div style={{position: 'absolute', left: 0, top: foot!.y + 12, width: foot!.w, height: foot!.h - 24, boxSizing: 'border-box', borderRadius: R, border: blockedAt !== undefined && f >= blockedAt + 22 ? `5px solid ${C.accent}` : BORDER, background: C.surface, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 40px'}}>
+        <div style={{position: 'absolute', left: 0, top: foot!.y + 12, width: foot!.w, height: foot!.h - 24, boxSizing: 'border-box', borderRadius: R, border: blockedAt !== undefined && f >= blockedAt + 12 ? `5px solid ${C.accent}` : BORDER, background: C.surface, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 40px'}}>
           <div style={{fontFamily: inter, fontWeight: 900, fontSize: box.fs(34), color: C.text}}>{tally}{note && <div style={{fontWeight: 600, fontSize: 28, color: C.textDim}}>{note}</div>}</div>
           <div style={{fontFamily: mono, fontWeight: 700, fontSize: box.fs(64), color: C.accent, transform: `scale(${landed.length ? bump(f, landed[landed.length - 1] + 22) : 1})`}}>{money(total)}</div>
         </div>

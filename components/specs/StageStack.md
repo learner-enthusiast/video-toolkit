@@ -1,6 +1,6 @@
 ---
 code: components/code/StageStack/StageStack.tsx
-props: "phone {app, tagline?, screen, w?}, data (SystemData), payoff {label, note?, keys, prefix?, suffix?, decimals?, done?}, shots?, layout?, keepOut?, hud?"
+props: "phone {app, tagline?, screen, w?}, data (SystemData), payoff {label, note?, keys, prefix?, suffix?, decimals?, done?}, reply? {at, land, from, label, toY?}, shots?, layout?, keepOut?, hud?"
 variants: "default"
 last_used: full-layout-demo
 ---
@@ -16,6 +16,7 @@ last_used: full-layout-demo
 | payoff | under the band | **payoff:** a running figure, then `done` on its word |
 
 - The phone is node `phone`. Requests travel **down** (an edge from `phone`); replies travel **up** (`reverse: true`) and the screen changes on the landing frame.
+- **The answer is one object:** `reply` flies a pill from a back-stage node into the phone and hands over to `screen`'s own message (show it from `land`). Don't also label a reply packet.
 - **Camera:** `shots` focus `all`, `front`, `back`, `payoff` or node ids. Push into the back stage for detail, pull back to show both. The payoff steps out during a push (never cut by the frame).
 - **FULL ↔ SPLIT:** `layout`, as in any world. `keepOut={null}` only if the caption rule moves captions below the visual.
 
@@ -26,5 +27,6 @@ last_used: full-layout-demo
 
 **Gotchas**
 - A phone 600x496 leaves ~320 px of screen: keep `OtpScreen` at `u={1}` or the toast spills over the bezel.
-- A reply label parks mid-wire on its own packet: set the packet's `labelDx` / `labelDy` to park it beside the wire.
+- A packet label parks mid-wire on its own packet: `labelDx` / `labelDy` park it beside the wire.
+- Press first (`OtpScreen` tap), send the packet 6 f later; land the payoff figure ≥ 8 f before a camera move.
 - Push in only on the node being talked about (`maxZoom` ≤ 1.4), and be back on `all` before the phone changes.

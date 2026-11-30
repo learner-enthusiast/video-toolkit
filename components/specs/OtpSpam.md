@@ -7,7 +7,7 @@ last_used: full-layout-demo
 
 **Purpose:** hook: a generic phone where "Resend OTP" is tapped 3 times and a toast says "Too many attempts"; each tap spawns a ₹ SMS-cost chip that flies off.
 
-**Props:** `taps` (3 frames), `toastAt`, `chipsAt?` (one frame per SMS actually sent: leave a blocked tap out), `cost?`, `currency?`, `tally?`, `note?`, `app?`, `tagline?`, `sms?`, `resend?`, `toast?`, `rect?` (card-local phone rect), `at`, `out`. `OtpScreen` (same file) is the screen alone, for any `PhoneMockup` or `StageStack`.
+**Props:** `taps` (3 frames), `toastAt`, `chipsAt?` (one frame per SMS actually sent: leave a blocked tap out), `cost?`, `currency?`, `tally?`, `note?`, `blockedAt?` (a refused tap: struck grey chip, bill lights up), `app?`, `tagline?`, `sms?`, `resend?`, `toast?`, `rect?` (card-local phone rect), `at`, `out`. `OtpScreen` (same file) is the screen alone, for any `PhoneMockup` or `StageStack`.
 
 **Box-aware (⇕):** card: the phone alone, chips fly off. Tall box: a full-height phone that receives one SMS per tap, and an SMS-bill strip under the caption band that the chips fly into.
 

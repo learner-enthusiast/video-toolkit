@@ -31,7 +31,7 @@ const laneRects = (b: LayoutBox, n: number, failIdx: number, placed: boolean) =>
   const oy = placed ? (b.h - CARD_H) / 2 : 0;
   const at = (x: number, y: number, w: number, h: number): Box => ({x: ox + x, y: oy + y, w, h});
   const row = (x: number, y: number) => Array.from({length: n}, (_, i) => at(x + i * 164, y, 150, 96));
-  return {labelA: at(0, 0, CARD_W, 40), labelB: at(0, 360, CARD_W, 40), panel: at(0, 51, CARD_W, 132), cellsA: row(18, 69), cellsB: row(16, 427), note: at(0, 195, CARD_W, 44), retry: at(16 + (failIdx - 1) * 164 - 40, 556, 460, 60)};
+  return {labelA: at(0, 0, CARD_W, 39), labelB: at(0, 360, CARD_W, 39), panel: at(0, 51, CARD_W, 132), cellsA: row(18, 69), cellsB: row(16, 427), note: at(0, 195, CARD_W, 37), retry: at(16 + (failIdx - 1) * 164 - 40, 556, 460, 60)};
 };
 
 const abs = (r: Box): React.CSSProperties => ({position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h});
@@ -59,7 +59,7 @@ export const FlowLanes: React.FC<{aAt: number; failAt: number; bAt: number; retr
       {state === 'bad' && <WarnMark size={tall ? 46 : 30} />}
     </div>
   );
-  const laneLabel = (text: string) => <div style={{fontFamily: inter, fontWeight: 900, fontSize: labelSize, lineHeight: 1.15, color: C.text, display: 'flex', alignItems: 'flex-end', height: '100%', textAlign: tall ? 'center' : 'left', justifyContent: tall ? 'center' : 'flex-start'}}>{text}</div>;
+  const laneLabel = (text: string) => <div style={{fontFamily: inter, fontWeight: 900, fontSize: labelSize, color: C.text, ...(tall ? {display: 'flex', alignItems: 'flex-end', justifyContent: 'center', height: '100%', lineHeight: 1.15, textAlign: 'center' as const} : {})}}>{text}</div>;
   const aFail = f >= failAt;
   const redo = f >= failAt + 14;
   const bFail = f >= bAt + 30;
@@ -70,11 +70,13 @@ export const FlowLanes: React.FC<{aAt: number; failAt: number; bAt: number; retr
       {f >= aAt - 1 && (
         <>
           <div style={abs(r((l) => l.labelA, spanA))}><div style={{height: '100%', ...enter(f, aAt)}}>{laneLabel(labels.a)}</div></div>
+          <div style={{opacity: redo ? 0.75 : 1}}>
           <div style={abs(r((l) => l.panel, spanA))}><div style={{width: '100%', height: '100%', boxSizing: 'border-box', border: BORDER, borderRadius: R, background: C.surface, boxShadow: SHADOW, ...enter(f, aAt)}} /></div>
           {Array.from({length: n}, (_, i) => i + 1).map((d) => (
-            <div key={`a${d}`} style={abs(r((l) => l.cellsA[d - 1], spanA))}><div style={{width: '100%', height: '100%', ...enter(f, aAt)}}>{cell(`${cl} ${d}`, !aFail ? 'ok' : d >= failIdx ? 'bad' : 'grey', {opacity: redo ? 0.75 : 1})}</div></div>
+            <div key={`a${d}`} style={abs(r((l) => l.cellsA[d - 1], spanA))}><div style={{width: '100%', height: '100%', ...enter(f, aAt)}}>{cell(`${cl} ${d}`, !aFail ? 'ok' : d >= failIdx ? 'bad' : 'grey')}</div></div>
           ))}
-          {redo && <div style={{...abs(r((l) => l.note)), opacity: settled}}><div style={{display: 'flex', alignItems: 'center', justifyContent: tall ? 'center' : 'flex-start', gap: 10, height: '100%', ...popIn(f, failAt + 14)}}><WarnMark size={tall ? 48 : 36} /><span style={{fontFamily: inter, fontWeight: 800, fontSize: box.fs(30), lineHeight: 1.2, color: C.textDim, textWrap: 'balance', textAlign: 'left', maxWidth: tall ? 340 : undefined}}>{labels.redo}</span></div></div>}
+          </div>
+          {redo && <div style={{...abs(r((l) => l.note)), opacity: settled}}><div style={{display: 'flex', alignItems: 'center', justifyContent: tall ? 'center' : 'flex-start', gap: 10, height: tall ? '100%' : undefined, ...popIn(f, failAt + 14)}}><WarnMark size={tall ? 48 : 36} /><span style={{fontFamily: inter, fontWeight: 800, fontSize: box.fs(30), lineHeight: 1.2, color: C.textDim, textWrap: 'balance', textAlign: 'left', maxWidth: tall ? 340 : undefined}}>{labels.redo}</span></div></div>}
         </>
       )}
       {/* lane B */}
@@ -88,7 +90,7 @@ export const FlowLanes: React.FC<{aAt: number; failAt: number; bAt: number; retr
               </div>
             </div>
           ))}
-          {retried && <div style={{...abs(r((l) => l.retry)), display: 'flex', alignItems: 'center', justifyContent: tall ? 'center' : 'flex-start'}}><div style={popIn(f, retryAt)}><Tag label={labels.retry} tone="orange" size={box.fs(26)} /></div></div>}
+          {retried && <div style={{...abs(r((l) => l.retry)), ...(tall ? {display: 'flex', alignItems: 'center', justifyContent: 'center'} : {})}}><div style={popIn(f, retryAt)}><Tag label={labels.retry} tone="orange" size={box.fs(26)} /></div></div>}
         </div>
       )}
     </div>
