@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Mute test of a 9:16 reel's hook (pipeline/hook.md): is the first 5 s clear with the sound off?
+
+usage (from work/): gpu-run vt-python tools/qa/mute_test.py <video> --config config/hook.json [--brand N] [--out qa/mute]
+Writes mute_5s.mp4 (no audio), still_<t>.jpg at 0.0 / 1.0 / 2.0 / 4.0 s, ocr.json and report.json.
+Exit 1: a check failed. A pass is a lead: vision-qa still judges the stills.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from tools.pipeline_config import load_config  # noqa: E402
+
+W, H = 1080, 1920
+TIMES = (0.0, 1.0, 2.0, 4.0)
+CLIP_S = 5
+MAX_WORDS, MAX_LINES = 9, 2
+MIN_CONTRAST = 3.0          # large text
+# pipeline/hook.md, Safe zones (components/code/safeZone.ts; tests/test_hook.py checks they agree)
+SAFE = {"x0": 65, "y0": 288, "x1": 888, "y1": 1248, "notchY": 1152, "notchX1": 853}
+HEADLINE_BOTTOM = 700       # matching text below this belongs to the graphic, not the headline
+TOLERANCE = 6               # px, OCR box padding
+CAPTION_WINDOW = (1.0, 0.6)  # a caption on screen at t was spoken from t-1.0 to t+0.6
+
+
+def norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def tokens(lines: list[str]) -> list[str]:
+    return [t for t in (norm(w) for w in " ".join(lines).replace("**", "").split()) if t]
+
+
+def block_problems(name: str, lines: list[str]) -> list[str]:
+    out = []
+    if len(lines) > MAX_LINES:
+        out.append(f"{name}: {len(lines)} lines (at most {MAX_LINES})")
+    words = len(tokens(lines))
+    if not 1 <= words <= MAX_WORDS:
+        out.append(f"{name}: {words} words (1 to {MAX_WORDS})")
+    return out
+
+
+def pixels(box: list[float]) -> tuple[float, float, float, float]:
+    return box[0] * W, box[1] * H, box[2] * W, box[3] * H
+
+
+def outside_safe(box: list[float]) -> bool:
+    x0, y0, x1, y1 = pixels(box)
+    right = SAFE["notchX1"] if y1 > SAFE["notchY"] + TOLERANCE else SAFE["x1"]
+    return (x0 < SAFE["x0"] - TOLERANCE or y0 < SAFE["y0"] - TOLERANCE
+            or x1 > right + TOLERANCE or y1 > SAFE["y1"] + TOLERANCE)
+
+
+def spoken_phrases(words: list[tuple[float, str]], t: float) -> set[str]:
+    """Every run of 1 to 3 words said around t, joined (OCR may glue a caption page together)."""
+    near = [norm(w) for s, w in words if t - CAPTION_WINDOW[0] <= s <= t + CAPTION_WINDOW[1] and norm(w)]
+    return {"".join(near[i:i + n]) for n in (1, 2, 3) for i in range(len(near) - n + 1)}
+
+
+def evaluate(cfg: dict, ocr: dict[float, list], words: list[tuple[float, str]], contrast) -> list[dict]:
+    """ocr: {t: [[text, score, [x0, y0, x1, y1] normalised]]}. contrast(t, box) -> ratio."""
+    checks: list[dict] = []
+
+    def add(name, problems):
+        checks.append({"check": name, "pass": not problems, "problems": problems})
+
+    swap = cfg.get("swap_lines") or []
+    problems = block_problems("headline", cfg["lines"])
+    if swap:
+        problems += block_problems("swap", swap)
+        if cfg.get("swap_s") is None or not 3.0 <= cfg["swap_s"] <= 4.0:
+            problems.append(f"swap at {cfg.get('swap_s')} s (3.0 to 4.0)")
+    need = max(4.0, cfg["swap_s"] + 1.2) if swap and cfg.get("swap_s") is not None else 4.0
+    if cfg["end_s"] < need - 0.04:
+        problems.append(f"hook ends at {cfg['end_s']} s, needs {need:.1f} s")
+    add("word and timing limits", problems)
+
+    missing, unsafe, faint, captions, late_unsafe = [], [], [], [], []
+    for t in sorted(ocr):
+        items = ocr[t]
+        swapped = bool(swap) and t >= cfg["swap_s"]
+        lines = swap if swapped else cfg["lines"]
+        wanted = "".join(tokens(lines))
+        heading = [i for i in items if len(norm(i[0])) >= 2 and norm(i[0]) in wanted and pixels(i[2])[1] < HEADLINE_BOTTOM]
+        phrases = spoken_phrases(words, t)
+        if t < cfg["end_s"]:
+            # the last 8 frames are the exit: the headline may be fading
+            if t < cfg["end_s"] - 8 / 30:
+                seen = "".join(norm(i[0]) for i in heading)
+                gone = [w for w in tokens(lines) if w not in seen]
+                if gone:
+                    missing.append(f"{t:.1f}s: not read: {' '.join(gone)}")
+                for text, _, box in heading:
+                    if outside_safe(box):
+                        unsafe.append(f"{t:.1f}s: {text!r} at {[round(v) for v in pixels(box)]}")
+                    ratio = contrast(t, box)
+                    if ratio < MIN_CONTRAST:
+                        faint.append(f"{t:.1f}s: {text!r} contrast {ratio:.1f}:1")
+            captions += [f"{t:.1f}s: {i[0]!r}" for i in items if i not in heading and norm(i[0]) in phrases]
+        else:
+            late_unsafe += [f"{t:.1f}s: {i[0]!r} at {[round(v) for v in pixels(i[2])]}"
+                            for i in items if norm(i[0]) in phrases and outside_safe(i[2])]
+    if 0.0 not in ocr:
+        missing.append("no still at 0.0 s")
+    add("headline readable from frame 0", missing)
+    add("headline inside the safe zone", unsafe)
+    add("headline contrast", faint)
+    add("no captions during the hook", captions)
+    add("captions after the hook inside the safe zone", late_unsafe)
+    return checks
+
+
+def contrast_of(path: str, box: list[float]) -> float:
+    """WCAG-style ratio between the light and dark ends of the pixels in a text box."""
+    from PIL import Image
+    with Image.open(path) as im:
+        crop = im.convert("RGB").crop(tuple(int(v) for v in pixels(box)))
+        data = list(crop.getdata())
+
+    def channel(c):
+        c /= 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    lum = sorted(0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b) for r, g, b in data)
+    low, high = lum[int(0.05 * (len(lum) - 1))], lum[int(0.95 * (len(lum) - 1))]
+    return (high + 0.05) / (low + 0.05)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("video")
+    ap.add_argument("--config", default="config/hook.json")
+    ap.add_argument("--brand", type=int, help="label in the report")
+    ap.add_argument("--out", default="qa/mute")
+    args = ap.parse_args(argv)
+    cfg = load_config(args.config, {"swap_lines": [], "swap_s": None, "timeline": "remotion/public/data/timeline.json"},
+                      required=("lines", "end_s"))
+    with open(cfg["timeline"], encoding="utf-8") as f:
+        timeline = json.load(f)
+    fps = timeline.get("fps", 30)
+    words = [(w["s"] / fps, w["w"]) for w in timeline["words"] if w["w"]]
+    os.makedirs(args.out, exist_ok=True)
+
+    def ffmpeg(*cmd):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *cmd], check=True)
+
+    ffmpeg("-i", args.video, "-t", str(CLIP_S), "-an", "-c:v", "copy", f"{args.out}/mute_5s.mp4")
+    stills = {t: os.path.abspath(f"{args.out}/still_{t:.1f}.jpg") for t in TIMES}
+    for t, path in stills.items():
+        if os.path.exists(path):
+            os.remove(path)
+        ffmpeg("-ss", str(t), "-i", f"{args.out}/mute_5s.mp4", "-frames:v", "1", "-q:v", "2", path)
+        if not os.path.exists(path):
+            sys.exit(f"{args.video}: no frame at {t} s")
+    with open(f"{args.out}/ocr_list.json", "w") as f:
+        json.dump(list(stills.values()), f)
+    ocr_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "inspect", "video_inspect_ocr.py")
+    subprocess.run(["vt-ocr-python", ocr_script, f"{args.out}/ocr_list.json", f"{args.out}/ocr.json"], check=True)
+    with open(f"{args.out}/ocr.json", encoding="utf-8") as f:
+        raw = json.load(f)
+    checks = evaluate(cfg, {t: raw.get(p, []) for t, p in stills.items()}, words,
+                      lambda t, box: contrast_of(stills[t], box))
+    passed = all(c["pass"] for c in checks)
+    with open(f"{args.out}/report.json", "w", encoding="utf-8") as f:
+        json.dump({"video": args.video, "brand": args.brand, "pass": passed, "checks": checks,
+                   "stills": list(stills.values())}, f, indent=2)
+    for c in checks:
+        print(f"{'PASS' if c['pass'] else 'FAIL'}  {c['check']}")
+        for problem in c["problems"]:
+            print(f"      {problem}")
+    print(f"mute test: {'PASS' if passed else 'FAIL'} -> {args.out}/report.json")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

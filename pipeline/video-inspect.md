@@ -63,9 +63,10 @@ Every look at stills, contact sheets, keyframes, flagged frames or carousel slid
 - Use `qwen2.5vl:3b` (7b on ≥ 8 GB), not moondream; partial GPU offload on 4 GB is a stated limit, not a silent fallback.
 - Unload Ollama models before Whisper (kept-alive VRAM causes OOM); the tool does it.
 - Never `ollama run` from a non-TTY with open stdin (hangs): use the HTTP API or `< /dev/null`.
-- `pip check` complaining that scenedetect needs `opencv-python` is expected (headless OpenCV).
+- `pip check` on scenedetect's `opencv-python` is expected (headless).
 - The first PaddleOCR run downloads its models (~30 s).
 - B-roll needs a manual quality pass per scene (sharpness, luma, camera shake, motion); no tracked tool does it yet.
+- Reels also run the Mute test (`pipeline/hook.md`).
 - Shake measures: zero the jitter within 0.4 s of each scene boundary (hard cuts read as shake).
 - `freezedetect` omits `freeze_end` at end of file: close it at the duration (the tool does).
 - Desk footage can show private screens: check monitors on the sheet before any punch-in, and blur when unsure.

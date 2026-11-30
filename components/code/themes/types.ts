@@ -76,4 +76,6 @@ export type Theme = {
   gridStyle: 'lines' | 'lines-scanlines' | 'dots';
   /** headline family: serif = Instrument Serif Italic, inter = Inter 800 */
   headlineFont: 'serif' | 'inter';
+  /** how an accent-highlight word is drawn (brands/, Captions): an accent2 block, or accent-coloured text */
+  captionHl: 'block' | 'text';
 };

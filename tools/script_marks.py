@@ -23,7 +23,7 @@ import sys
 from typing import Iterable, NamedTuple
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from tools.script_beats import TAG  # noqa: E402
+from tools.script_beats import HOOK_LINE, TAG, is_hook_tag  # noqa: E402
 
 # CLAUDE.md -> House numbers is the source of these two; tests/test_script_marks.py checks they agree
 WPM = 160
@@ -69,7 +69,7 @@ def spoken_spans(text: str) -> list[Span]:
     if there are any, else the rest; untagged lines continue a beat up to a blank line, heading or list.
     Without tags (caption_text.md): every line that isn't a heading or metadata."""
     visible = _blank_comments(text)
-    tagged = bool(TAG.search(visible))
+    tagged = any(not is_hook_tag(m) for m in TAG.finditer(visible))
     spans: list[Span] = []
     offset, beat, open_beat, main = 0, None, False, True
     for number, full in enumerate(visible.split("\n"), 1):
@@ -79,6 +79,9 @@ def spoken_spans(text: str) -> list[Span]:
         if _STOP.match(stripped) and spans:
             main = False
         body = 0
+        if HOOK_LINE.match(line) or any(is_hook_tag(m) for m in TAG.finditer(line)):
+            open_beat = False
+            continue
         if tagged:
             tags = list(TAG.finditer(line))
             if tags:
@@ -148,6 +151,7 @@ class Casing:
     def __init__(self, text: str, glossary: Iterable[str] = ()):
         self.glossary = {w.lower(): w for w in [*_glossary_terms(text), *(w for term in glossary for w in term.split())] if w}
         body = re.sub(r"^##\s+Sources\b.*?(?=^##?\s|\Z)", " ", _blank_comments(text), flags=re.M | re.S)
+        body = "\n".join("" if HOOK_LINE.match(line) else line for line in body.split("\n"))
         body = re.sub(r"https?://\S+|\[[^\]\n]*\]", " . ", body)  # URLs and beat tags are not prose
         self.lower: set[str] = set()
         self.cased: dict[str, str] = {}

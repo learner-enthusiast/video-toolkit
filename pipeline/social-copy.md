@@ -48,6 +48,8 @@ These are the captions for posting the **video** on each platform, unchanged. Th
 - `thumbnail` names the variant I'd pick (the one recommended in `thumbnail.md`).
 - `files` above is the reel (≤ 2:59) shape: 9:16 files only, no 16:9 fields. Long-form (> 3:00) only: set `"main": "<name>_16x9.mp4"` and add `"trailer_landscape": "<name>_trailer_16x9.mp4"` next to `trailer_portrait`.
 
+- 9:16 reels: `youtube` also gets `"thumbnail_note": "Set the Shorts thumbnail frame manually when uploading."` (`pipeline/hook.md`).
+
 **Checks**
 - Count characters for X, Threads and the YouTube title and fix anything over the limit.
 - Chapter timestamps match the final main video, not the rough cut.

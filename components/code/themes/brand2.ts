@@ -40,4 +40,5 @@ export const brand2: Theme = {
   shadow: '0 10px 28px rgba(0,0,0,.5)',
   gridStyle: 'lines-scanlines',
   headlineFont: 'inter',
+  captionHl: 'block',
 };

@@ -11,8 +11,10 @@ last_used: —
 
 **Look:** the library's outline pill (`TagPop`): theme surface, border and radius; the `#N` in the accent.
 
+**Hook:** hidden while the hook headline is up; time `at`/`out` with `seriesTagWindow()` (`pipeline/hook.md`).
+
 **Motion:** pops in on the tag's first spoken word and leaves just after its last one (cues, e.g. `B02.tagIn`, `B02.tagOut` with `"edge": "end"` plus about 8 frames).
 
-**Place (9:16):** top-left at x 54, y 120, about 70 px tall. That is above the caption zones in every state (the highest is HEAD above-the-head, from y ≈ 350), above my face (out of the top ~12%) and inside the 5% margin. In SPLIT it overlaps the card's top-left corner: keep a 320 × 90 px corner clear while it shows.
+**Place (9:16):** top-left at x 72, y 300, about 70 px tall, inside the safe zone (`pipeline/hook.md`) and above my face. While it shows, above-the-head captions sit at y ≥ 440, and in SPLIT a 320 × 90 px corner at the badge stays clear of card content.
 
 **Data:** the series name and number come from `series/<playlist>.md` and the episode folder.

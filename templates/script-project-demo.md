@@ -12,7 +12,7 @@ Spoken lines use the teleprompter marks (`**power word**`, `/`, `//`; table and 
 - <term>, <term>
 
 ## Opening (hook, series tag, pitch)
-**On-screen text (from frame 0; word limit: `CLAUDE.md` → House numbers):** <bold claim or result>
+**On-screen text (from frame 0; long-form ≤ 6 words; 9:16: `pipeline/hook.md`):** <bold claim or result>
 `[B01 | mm:ss–mm:ss | HEAD]` · "<hook: an everyday app moment> / <with a **playful** twist>. //" → <cue>
 `[B02 | mm:ss–mm:ss | HEAD]` · "This is <Series>, number N." → SeriesTag `<Series> · #N` (series episodes only: delete for a one-off)
 `[B03 | mm:ss–mm:ss | SPLIT]` · "<one-line pitch: what it is, who it's for>" → whip-cut to `work/clips/<clip>.mp4`, UrlPill `<url>`
