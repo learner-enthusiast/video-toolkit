@@ -19,6 +19,7 @@ These are the captions for posting the **video** on each platform, unchanged. Th
 
 **File**
 - A music credit is added by `tools/music/finalize.py` (`pipeline/music.md`): never type it.
+- `thumbnail` is `thumbnail/english/thumb_a.png` when the Hindi brand differs (`pipeline/thumbnail.md`).
 - Write `out/<name>_social.json`, UTF-8, valid JSON (parse it to check). Use `\n` for line breaks inside strings.
 
 ```json

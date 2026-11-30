@@ -11,7 +11,7 @@
 3. **If it doesn't, fall back to the video:** the sharpest frame with eyes open, mouth closed or mid-smile, and no motion blur (see The cutout).
 4. **Build the design around the video's content either way.** Pull the topic, key visuals and on-screen graphics (logos, charts, code, screenshots) from the video and `script.md`. Add the video's motion-style accents (arrows, glows, highlight blocks) so the still echoes its animations.
 5. **Follow `brand.md`** and the video's `brands/brand-N.md` for fonts, colors and layout. A thumbnail always follows its video's brand.
-6. **Export** the recommended variant. Reel (≤ 2:59): the cover `out/thumbnail_9x16.png` at 1080x1920 only, no 1280x720. Long-form (> 3:00): `out/thumbnail.png` at 1280x720, plus `out/thumbnail_9x16.png` at 1080x1920 for its 9:16 trailer.
+6. **Export** the recommended variant. Reel (≤ 2:59): the cover `out/thumbnail_9x16.png` at 1080x1920 only, no 1280x720. Long-form (> 3:00): `out/thumbnail.png` at 1280x720, plus `out/thumbnail_9x16.png` at 1080x1920 for its 9:16 trailer. **A different `Hindi brand:`** in the prompt: every path on this page (export, variants, kit) goes under `out/thumbnail/english/` instead (Hindi twin covers).
 
 **Plan before pixels**
 Write `work/thumbnail_plan.md` with:
@@ -65,9 +65,11 @@ Also give me what I need to make my own thumbnail in ChatGPT (image generation),
 - Under 2 MB, PNG or high-quality JPG.
 
 **Hindi twin covers**
-- The Hindi video reuses the English thumbnail **only** when both use the same brand (`Hindi brand:` in the editing prompt; absent = the English brand).
-- A different Hindi brand: recreate the covers in it from the same `work/thumbnail_plan.md` (headline, pattern, scene, cutout). Only the theme changes: no new plan, no new approval round, unless the brand makes something unreadable (then fix it and tell me).
-- Output, in the **English** project: `out/thumbnail/hindi/` with `thumb_a.png`, `thumb_b.png`, `thumb_c.png`, and the ChatGPT kit (`chatgpt_prompt.md` + `assets/`) in that brand's colours; retake any video frame in that brand. The English covers stay in `out/thumbnail/`.
+- **Same brand** (no `Hindi brand:` line, or the same number): no language folders. The English covers stay in `out/thumbnail/` and `out/thumbnail_9x16.png`, and the Hindi video reuses them.
+- **Different brands:** every thumbnail file sits in a language folder of the **English** project; nothing thumbnail-related is loose in `out/thumbnail/` or `out/`. `out/thumbnail/english/` and `out/thumbnail/hindi/` each hold `thumb_a/b/c.png`, the exported `thumbnail_9x16.png` and the ChatGPT kit (`chatgpt_prompt.md` + `assets/`). The social JSON's `thumbnail` points into `english/`.
+- **English Deliver:** `vt-python tools/twin/outputs.py projects/<name>` says whether the brands differ and prints both folders; write the English covers there directly.
+- **A Hindi brand that arrives later:** `tools/twin/outputs.py <twin> split-covers` before writing `hindi/`. It moves (never copies) the English covers into `english/`, repoints the social JSON and logs it in both `log.md` files: tell me.
+- The Hindi set uses the same `work/thumbnail_plan.md` (headline, pattern, scene, cutout). Only the theme changes: no new plan or approval round, unless the brand makes something unreadable (then fix it and tell me). Kit colours follow the Hindi brand; retake any video frame in it.
 - Render from the twin's `work/remotion/` (its `.env` holds the Hindi brand) in H2 (`pipeline/hindi-twin.md`), never by editing the English project's `.env`.
 - Colours hard-coded in a project's cover or still script (an `envVariables` brand) would keep the English brand: use theme tokens and the `.env`.
 
