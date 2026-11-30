@@ -5,7 +5,8 @@ import {useCurrentFrame} from 'remotion';
 import {C, R, inter, mono} from '../../theme';
 import {draw, ease, popIn, enter, shake, bump, tween} from '../../anim';
 import {WarnMark} from '../../glyphs';
-import {WorldStage, type WorldProps} from '../_base/WorldStage';
+import {WorldStage, type WorldProps, type WorldView} from '../_base/WorldStage';
+import {fillBox} from '../../layout/FillProbe';
 import type {Box} from '../_base/framing';
 import {edgePath, packetFrames, packetState, pathLength, pointAt} from '../_base/paths';
 import {stateAt, stateLook, type StateKey} from '../_base/states';
@@ -77,7 +78,7 @@ const Node: React.FC<{n: SystemNode; f: number; states: StateKey[]}> = ({n, f, s
   const jolt = key && state === 'failure' ? shake(f, key.at, 12) : 0;
   const scale = key ? bump(f, key.at) : 1;
   return (
-    <div style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, transform: `translateX(${jolt}px) scale(${scale})`}}>
+    <div {...fillBox('key', n.id)} style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, transform: `translateX(${jolt}px) scale(${scale})`}}>
       <div style={{...appear, width: '100%', height: '100%'}}>
         {n.content ?? (
           <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: R, border: `3px solid ${look.border}`, background: look.fill, boxShadow: look.shadow, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12}}>
@@ -97,7 +98,7 @@ const Node: React.FC<{n: SystemNode; f: number; states: StateKey[]}> = ({n, f, s
       {key && look.warn && <div style={{position: 'absolute', right: -22, top: -26}}><WarnMark size={58} at={key.at} /></div>}
       {key?.label && (
         <div style={{position: 'absolute', left: '50%', bottom: -24, transform: 'translateX(-50%)'}}>
-          <div style={popIn(f, key.at, key.until ?? 1e9)}><Badge {...look.badge} size={31}>{key.label}</Badge></div>
+          <div {...fillBox('key', `${n.id}-badge`)} style={popIn(f, key.at, key.until ?? 1e9)}><Badge {...look.badge} size={31}>{key.label}</Badge></div>
         </div>
       )}
     </div>
@@ -138,7 +139,8 @@ const Wire: React.FC<{e: SystemEdge & {d: string; length: number}; f: number; st
   );
 };
 
-export type SystemCanvasProps = WorldProps & {data: SystemData; hud?: React.ReactNode};
+/** `hud` draws in screen space; as a function it gets the world view (its `split` share, rects) */
+export type SystemCanvasProps = WorldProps & {data: SystemData; hud?: React.ReactNode | ((view: WorldView) => React.ReactNode)};
 
 export const SystemCanvas: React.FC<SystemCanvasProps> = ({data, hud, ...world}) => {
   const f = useCurrentFrame();
@@ -147,7 +149,7 @@ export const SystemCanvas: React.FC<SystemCanvasProps> = ({data, hud, ...world})
   const boxes: Record<string, Box> = {};
   for (const n of data.nodes) boxes[n.id] = nodeBox(n);
   return (
-    <WorldStage {...world} boxes={boxes} fitDefaults={{pad: 50, maxZoom: 1.55}} hud={hud ? () => hud : undefined}>
+    <WorldStage {...world} boxes={boxes} fitDefaults={{pad: 50, maxZoom: 1.55}} hud={hud ? (view) => (typeof hud === 'function' ? hud(view) : hud) : undefined}>
       {() => (
         <>
           <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={1} height={1}>
@@ -189,7 +191,7 @@ export const SystemCanvas: React.FC<SystemCanvasProps> = ({data, hud, ...world})
             const m = pointAt(e.d, 0.5, e.length);
             return (
               <div key={`l${i}`} style={{position: 'absolute', left: m.x + (p.labelDx ?? 0), top: m.y - 46 + (p.labelDy ?? 0), transform: 'translateX(-50%)'}}>
-                <div style={popIn(f, p.at, end + 4)}><Badge bg={C.surface} text={p.tone === 'bad' ? C.textDim : C.text} border={p.tone === 'bad' ? C.textDim : C.accent} size={31} style={{fontFamily: mono}}>{p.label}</Badge></div>
+                <div {...fillBox('key', `packet-label-${i}`)} style={popIn(f, p.at, end + 4)}><Badge bg={C.surface} text={p.tone === 'bad' ? C.textDim : C.text} border={p.tone === 'bad' ? C.textDim : C.accent} size={31} style={{fontFamily: mono}}>{p.label}</Badge></div>
               </div>
             );
           })}

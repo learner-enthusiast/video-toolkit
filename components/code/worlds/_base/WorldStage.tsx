@@ -3,6 +3,7 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {C, T, R, BORDER, SHADOW, blackA} from '../../theme';
+import {FillProbe} from '../../layout/FillProbe';
 import {FRAMES_9x16, frameWorld, toScreen, union, type Box, type FitDefaults, type Framed, type Framing, type LayoutKey, type Shot, type WorldState} from './framing';
 
 export type WorldProps = {
@@ -59,6 +60,7 @@ export const WorldStage: React.FC<WorldProps & {
       </div>
       {card && <div style={{position: 'absolute', left: v.x, top: v.y, width: v.w, height: v.h, border: BORDER, borderRadius: R * split, boxSizing: 'border-box', opacity: split}} />}
       {hud?.(view)}
+      <FillProbe />
     </AbsoluteFill>
   );
 };

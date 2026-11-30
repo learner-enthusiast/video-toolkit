@@ -1,15 +1,16 @@
 // Spec: components/specs/StageStack.md. Front stage / back stage: the user's phone on top, what happens behind it
 // below, the payoff at the bottom. A SystemCanvas world whose first node is the phone, so packets, states and
-// camera shots are SystemCanvas's own. All rects come from the FULL box (layout/box.ts).
+// camera shots are SystemCanvas's own; the payoff strip is drawn in screen space. All rects come from the FULL box (layout/box.ts).
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, inter, mono} from '../theme';
 import {tween, ease, bump, popIn} from '../anim';
 import {WarnMark} from '../glyphs';
-import {areas, boxFor, type Band} from '../layout/box';
+import {areas, boxFor, lerpRect, type Band} from '../layout/box';
+import {fillBox} from '../layout/FillProbe';
 import {FRAMES_9x16_TEXT, type Box, type Shot} from '../worlds/_base/framing';
 import {SystemCanvas, type SystemData, type SystemNode} from '../worlds/SystemCanvas/SystemCanvas';
-import type {WorldProps} from '../worlds/_base/WorldStage';
+import type {WorldProps, WorldView} from '../worlds/_base/WorldStage';
 import {PhoneMockup} from '../PhoneMockup/PhoneMockup';
 
 /** share of the FULL safe height the front stage takes */
@@ -17,6 +18,7 @@ export const FRONT_SHARE = 0.4;
 
 const PAYOFF_H = 192;
 const PAYOFF_GAP = 16;
+const SPLIT_PAYOFF_H = 150;
 
 export type Stages = Record<'all' | 'front' | 'back' | 'payoff', Box>;
 
@@ -43,17 +45,13 @@ export type StagePayoff = {
   done?: {at: number; label: string; note?: string};
 };
 
-/** 1 while the shot frames the whole stage or the payoff, 0 while the camera is pushed in */
-const payoffShown = (f: number, shots: Shot[]) =>
-  shots.reduce((v, s, i) => (f < s.at ? v : tween(f, s.at, s.at + (i === 0 ? 1 : 10), v, s.focus === 'all' || s.focus === 'payoff' ? 1 : 0)), 1);
-
-const Payoff: React.FC<{p: StagePayoff; shots: Shot[]}> = ({p, shots}) => {
+const Payoff: React.FC<{p: StagePayoff}> = ({p}) => {
   const f = useCurrentFrame();
   const value = p.keys.reduce((v, k, i) => (f < k.at ? v : i === 0 ? k.value : tween(f, k.at, k.at + (k.dur ?? 14), v, k.value)), p.keys[0]?.value ?? 0);
   const hit = [...p.keys].reverse().find((k) => f >= k.at + (k.dur ?? 14));
   const done = p.done && f >= p.done.at ? p.done : null;
   return (
-    <div style={{opacity: payoffShown(f, shots), width: '100%', height: '100%', boxSizing: 'border-box', padding: '0 36px', borderRadius: R, border: done ? `5px solid ${C.accent}` : BORDER, background: C.surface, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24}}>
+    <div style={{width: '100%', height: '100%', boxSizing: 'border-box', padding: '0 36px', borderRadius: R, border: done ? `5px solid ${C.accent}` : BORDER, background: C.surface, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24}}>
       <div key={done ? 'done' : 'run'} style={done ? popIn(f, done.at) : undefined}>
         <div style={{fontFamily: inter, fontWeight: 900, fontSize: 46, lineHeight: 1.15, color: C.text}}>{done ? done.label : p.label}</div>
         <div style={{fontFamily: inter, fontWeight: 600, fontSize: 32, color: C.textDim}}>{done ? done.note : p.note}</div>
@@ -88,16 +86,30 @@ export type StageStackProps = Omit<WorldProps, 'shots'> & {
 
 const resolve = (stages: Stages, focus: Shot['focus']): Shot['focus'] => (typeof focus === 'string' && focus in stages ? stages[focus as keyof Stages] : focus);
 
-export const StageStack: React.FC<StageStackProps> = ({phone, data, payoff, shots = [{at: 0, focus: 'all'}], frames = FRAMES_9x16_TEXT, keepOut, reply, ...world}) => {
+export const StageStack: React.FC<StageStackProps> = ({phone, data, payoff, shots = [{at: 0, focus: 'all'}], frames = FRAMES_9x16_TEXT, keepOut, reply, hud, ...world}) => {
   const f = useCurrentFrame();
   const stages = stagesFor(keepOut);
   const w = phone.w ?? 600;
   const phoneNode: SystemNode = {id: 'phone', x: (stages.front.w - w) / 2, y: 0, w, h: stages.front.h, content: <PhoneMockup w={w} h={stages.front.h} app={phone.app} tagline={phone.tagline} at={0} screen={phone.screen} />};
-  const payoffNode: SystemNode = {id: 'payoff', x: stages.payoff.x, y: stages.payoff.y + 8, w: stages.payoff.w, h: stages.payoff.h - 8, content: <Payoff p={payoff} shots={shots} />};
+  // in the card the payoff takes a strip at the bottom, and the world is framed in what is left above it
+  const card = frames.SPLIT.safe;
+  const cardStrip = {x: card.x, y: card.y + card.h - SPLIT_PAYOFF_H, w: card.w, h: SPLIT_PAYOFF_H};
+  const worldFrames = {...frames, SPLIT: {...frames.SPLIT, safe: {...card, h: card.h - SPLIT_PAYOFF_H - PAYOFF_GAP}}};
+  const full = frames.FULL.safe;
+  const fullStrip = {x: full.x + stages.payoff.x, y: full.y + stages.payoff.y + 8, w: stages.payoff.w, h: stages.payoff.h - 8};
   const stageShots = shots.map((s) => {
     const whole = typeof s.focus === 'string' && s.focus in stages;
-    return {...s, focus: resolve(stages, s.focus), ...(whole ? {pad: s.pad ?? 0, maxZoom: s.maxZoom ?? 1} : {}), split: s.split && s.split.focus ? {...s.split, focus: resolve(stages, s.split.focus)} : s.split};
+    // in the card, "all" is the two stages the world still holds
+    const split = s.split?.focus ? {...s.split, focus: resolve(stages, s.split.focus)} : s.focus === 'all' ? {...s.split, focus: {...stages.all, h: stages.back.y + stages.back.h}} : s.split;
+    return {...s, focus: resolve(stages, s.focus), ...(whole ? {pad: s.pad ?? 0, maxZoom: s.maxZoom ?? 1} : {}), split};
   });
+  // screen space: a camera push or pull never moves, hides or cuts the payoff
+  const strip = (view: WorldView) => (
+    <>
+      <div {...fillBox('payoff', 'payoff')} style={(({x, y, w, h}) => ({position: 'absolute' as const, left: x, top: y, width: w, height: h}))(lerpRect(fullStrip, cardStrip, view.split))}><Payoff p={payoff} /></div>
+      {hud}
+    </>
+  );
   const replyNodes: SystemNode[] = [];
   if (reply && f >= reply.at && f < reply.land + 6) {
     const from = data.nodes.find((n) => n.id === reply.from);
@@ -108,5 +120,5 @@ export const StageStack: React.FC<StageStackProps> = ({phone, data, payoff, shot
     const b = {x: stages.front.w / 2, y: reply.toY ?? stages.front.h - 56};
     replyNodes.push({id: 'reply', x: a.x + (b.x - a.x) * t - REPLY.w / 2, y: a.y + (b.y - a.y) * t - REPLY.h / 2, ...REPLY, at: reply.at, content: <ReplyPill label={reply.label} at={reply.at} />});
   }
-  return <SystemCanvas {...world} frames={frames} shots={stageShots} data={{...data, nodes: [phoneNode, ...data.nodes, payoffNode, ...replyNodes]}} />;
+  return <SystemCanvas {...world} frames={worldFrames} shots={stageShots} hud={strip} data={{...data, nodes: [phoneNode, ...data.nodes, ...replyNodes]}} />;
 };

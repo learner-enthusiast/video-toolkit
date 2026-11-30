@@ -5,6 +5,7 @@ import {C, R, BORDER, SHADOW, inter, mono, headline} from '../theme';
 import {sp, ease, easeOut, enter, popIn} from '../anim';
 import {WarnMark} from '../glyphs';
 import {Tag} from '../Tag/Tag';
+import {fillBox} from '../layout/FillProbe';
 
 export type Day = {title: string; text: string};
 /* plan variant: an AI planner types day cards word by word and freezes mid-sentence; home variant: the app's start screen */
@@ -32,7 +33,7 @@ export const PhoneMockup: React.FC<{
   const scroll = Math.max(0, lastDay - 2) * 170 * s * ease(f, typeFrom, typeTo);
   const o = ease(f, out - 8, out, 1, 0);
   return (
-    <div style={{position: 'relative', width: w, height: h, boxSizing: 'border-box', borderRadius: 54 * s, border: `${5 * s}px solid ${dark ? C.phoneEdge : C.border}`, background: C.inkFill, padding: 11 * s, boxShadow: dark ? 'none' : SHADOW, opacity: o}}>
+    <div {...fillBox('key', 'phone')} style={{position: 'relative', width: w, height: h, boxSizing: 'border-box', borderRadius: 54 * s, border: `${5 * s}px solid ${dark ? C.phoneEdge : C.border}`, background: C.inkFill, padding: 11 * s, boxShadow: dark ? 'none' : SHADOW, opacity: o}}>
       <div style={{position: 'relative', width: '100%', height: '100%', borderRadius: 42 * s, overflow: 'hidden', background: C.bg}}>
         <div style={{position: 'relative', zIndex: 2, height: 104 * s, background: C.surface, borderBottom: BORDER, display: 'flex', alignItems: 'center', gap: 12 * s, padding: `${26 * s}px ${20 * s}px 0`, boxSizing: 'border-box'}}>
           <PinIcon size={40 * s} />

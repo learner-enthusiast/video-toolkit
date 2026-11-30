@@ -8,6 +8,7 @@ import {WarnMark} from '../glyphs';
 import {PhoneMockup} from '../PhoneMockup/PhoneMockup';
 import {areas, type LayoutBox} from '../layout/box';
 import {useBox} from '../layout/BoxProvider';
+import {fillBox} from '../layout/FillProbe';
 import type {Box} from '../worlds/_base/framing';
 
 /** the button's centre, in the screen's own px at u = 1 */
@@ -96,7 +97,7 @@ export const OtpSpam: React.FC<{
         <PhoneMockup w={phone.w} h={phone.h} app={app} tagline={tagline} at={at} out={out} screen={<OtpScreen taps={taps} toastAt={toastAt} u={u} resend={resend} toast={toast} inbox={box.aspect === 'tall' ? {text: sms, at: chips.map((c) => c - 6)} : undefined} />} />
       </div>
       {showTally && (
-        <div style={{position: 'absolute', left: 0, top: foot!.y + 12, width: foot!.w, height: foot!.h - 24, boxSizing: 'border-box', borderRadius: R, border: blockedAt !== undefined && f >= blockedAt + 12 ? `5px solid ${C.accent}` : BORDER, background: C.surface, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 40px'}}>
+        <div {...fillBox('payoff', 'sms-bill')} style={{position: 'absolute', left: 0, top: foot!.y + 12, width: foot!.w, height: foot!.h - 24, boxSizing: 'border-box', borderRadius: R, border: blockedAt !== undefined && f >= blockedAt + 12 ? `5px solid ${C.accent}` : BORDER, background: C.surface, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 40px'}}>
           <div style={{fontFamily: inter, fontWeight: 900, fontSize: box.fs(34), color: C.text}}>{tally}{note && <div style={{fontWeight: 600, fontSize: 28, color: C.textDim}}>{note}</div>}</div>
           <div style={{fontFamily: mono, fontWeight: 700, fontSize: box.fs(64), color: C.accent, transform: `scale(${landed.length ? bump(f, landed[landed.length - 1] + 22) : 1})`}}>{money(total)}</div>
         </div>

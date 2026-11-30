@@ -88,6 +88,34 @@ class BoxLayout(unittest.TestCase):
                          [("SPLIT", "SPLIT"), ("SPLIT", "SPLIT"), ("FULL", "SPLIT"), ("FULL", "SPLIT")])
 
 
+LANES = """
+const L = await import(%s);
+const B = await import(%s);
+const card = B.boxFor('SPLIT'), tall = B.boxFor('FULL');
+const hit = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
+const bad = [];
+for (const [from, to] of [[card, tall], [tall, card]]) for (let i = 0; i <= 200; i++) {
+  const r = L.lanesAt(from, to, i / 200, 5, 3, true);
+  const a = [r.labelA, r.panel, r.note, ...r.cellsA], b = [r.labelB, r.retry, ...r.cellsB];
+  if (a.some((x) => b.some((y) => hit(x, y)))) bad.push([from.state, i / 200]);
+}
+const ends = [L.lanesAt(card, tall, 0, 5, 3, true), L.lanesAt(card, tall, 1, 5, 3, true)];
+console.log(JSON.stringify({bad, ends, want: [L.laneRects(card, 5, 3, true), L.laneRects(tall, 5, 3, true)]}));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class FlowLanesMorph(unittest.TestCase):
+    def test_the_two_lanes_never_cross_in_either_direction(self):
+        script = LANES % tuple(json.dumps((CODE / p).as_uri()) for p in ("FlowDiagram/lanes.ts", "layout/box.ts"))
+        out = subprocess.run(["node", "--import", (ROOT / "tests/fixtures/ts_hooks.mjs").as_uri(), "--input-type=module", "-e", script],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        d = json.loads(out.stdout)
+        self.assertEqual(d["bad"], [])
+        self.assertEqual(d["ends"], d["want"])
+
+
 def box_aware():
     """names marked ⇕ in the component index"""
     return sorted(set(re.findall(r"([A-Za-z0-9]+)(?: ✓)? ⇕", (ROOT / "components" / "index.md").read_text())))

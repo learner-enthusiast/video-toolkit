@@ -31,7 +31,7 @@ last_used: system-design-of-ai/11-max-tokens-and-truncation
 Two stacked lanes comparing one big call against N small calls. Lane A: one card holding N cells; on `failAt` every cell from `failIdx` on turns dim dashed with ⚠ and a "redo all" note pops. Lane B: N separate cells that tick orange one by one (5-frame stagger); cell `failIdx` fails, then on `retryAt` it retries orange with a "retry, bigger budget" tag. Sound: `pop` per lane, `soft-pop` on the failure, `pop` on the retry.
 
 ## Box-aware (⇕, FlowLanes)
-Tall box: lane A and lane B are two top-to-bottom columns; the redo note and retry tag sit under their lane, below the caption band. Card: the two rows as before. In a `BoxProvider` switch, every cell moves between them and lane B dims while the lanes cross.
+Tall box: lane A and lane B are two top-to-bottom columns; the redo note and retry tag sit under their lane, below the caption band. Card: the two rows as before. In a `BoxProvider` switch the lanes move in two legs (`FlowDiagram/lanes.ts`): rows → opposite corners → columns, so they never cross. The retry tag arrives on `retryAt` and outlines its cell; the cell refills at `fixAt` (default `retryAt + 18`).
 
 ## Code
 

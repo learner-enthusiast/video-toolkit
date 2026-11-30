@@ -6,6 +6,7 @@ import {C, R, BORDER, SHADOW, gridBg} from '../theme';
 import {sp} from '../anim';
 import type {Box, LayoutKey, WorldState} from '../worlds/_base/framing';
 import {FRAMES_9x16_TEXT} from '../worlds/_base/framing';
+import {FillProbe} from './FillProbe';
 import {CARD_BOX, LAYOUT_SPRING, boxFor, fontSize, layoutAt, lerp, lerpRect, type BoxOptions, type LayoutBox} from './box';
 
 export type {LayoutBox, Aspect} from './box';
@@ -37,6 +38,7 @@ export const BoxProvider: React.FC<BoxOptions & {
       <div style={{position: 'absolute', left: safe.x, top: safe.y, width: safe.w, height: safe.h}}>
         <BoxContext.Provider value={{box, from, p}}>{children}</BoxContext.Provider>
       </div>
+      <FillProbe />
     </AbsoluteFill>
   );
 };
