@@ -21,6 +21,7 @@ import {TicketCard} from '../TicketCard/TicketCard';
 import {CalendarFlip} from '../CalendarFlip/CalendarFlip';
 import {SyntaxTree} from '../SyntaxTree/SyntaxTree';
 import {CounterPair} from '../CounterPair/CounterPair';
+import {OtpSpam} from '../OtpSpam/OtpSpam';
 import {PhoneStrip} from '../PhoneStrip/PhoneStrip';
 import {CallTimeline} from '../CallTimeline/CallTimeline';
 import {IncidentCard} from '../IncidentCard/IncidentCard';
@@ -121,6 +122,7 @@ const previews: Record<string, React.FC> = {
     </Stage>
   ),
   CounterPair: () => <div style={{width: 1080, height: 1080, background: C.punchBg, position: 'relative'}}><div style={{position: 'absolute', left: 54, top: 250, width: 972, height: 600}}><CounterPair left={{label: 'Attempts', to: 1200, at: 2, dur: 30}} right={{label: 'Successes', value: 0, at: 36}} y={0} /></div></div>,
+  OtpSpam: () => <Stage><div style={{position: 'absolute', left: 54, top: 52, width: 972, height: 975}}><OtpSpam taps={[4, 20, 36]} chipsAt={[6, 22]} toastAt={40} /></div></Stage>,
   ProviderNode: () => <Stage><At x={60} y={200}><ProviderNode label="Primary API" sub="down" dim={0.6} badge={<XMark size={48} />} /></At><At x={560} y={200}><ProviderNode label="Backup" sub="healthy" ring={1} badge={<TickMark size={52} />} /></At></Stage>,
   RetryStorm: () => <Stage><RetryStorm at={-60} out={1e9} nodeLogo={{file: 'openai.svg', w: 76, h: 76}} nodeLabel="Provider" waveEvery={20} /></Stage>,
   CircuitBreakerMCB: () => <Stage><At x={400} y={260}><CircuitBreakerMCB at={-60} tripAt={20} failAts={[-40, -30, -20]} w={170} /></At></Stage>,

@@ -17,6 +17,9 @@ last_used: Graphify
 **Motion**
 - Tiles enter with the brand rise; the left number counts with ease-out; the right number pops (scale 0.8 → 1) on its word.
 
+## Box-aware (⇕)
+Tall box: the two tiles stack, numbers 260 px (`BoxLayout.md`). Card: side by side as before. `w` / `y` apply to the card layout only.
+
 ## Code
 
 Saved: `components/code/CounterPair/CounterPair.tsx` (preview: `preview.png`).

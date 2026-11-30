@@ -59,8 +59,8 @@ const Record: React.FC<{r: NonNullable<SystemNode['record']>; f: number}> = ({r,
   const flash = Math.max(0, 1 - (f - key.at) / 20);
   const bad = key.tone === 'bad';
   return (
-    <div key={key.at} style={{height: 52, display: 'flex', alignItems: 'center', ...enter(f, key.at, 1e9, 10)}}>
-      <span style={{fontFamily: mono, fontWeight: 700, fontSize: 32, color: bad ? C.textDim : C.text, background: C.tint, border: `3px solid ${bad ? C.textDim : flash > 0 ? C.accent : C.tint}`, borderRadius: R / 2, padding: '5px 14px', whiteSpace: 'nowrap', transform: `scale(${bump(f, key.at)})`}}>{key.text}</span>
+    <div style={{height: 52, display: 'flex', alignItems: 'center', ...(key === r.keys[0] ? enter(f, key.at, 1e9, 10) : {})}}>
+      <span style={{overflow: 'hidden', fontFamily: mono, fontWeight: 700, fontSize: 32, color: bad ? C.textDim : C.text, background: C.tint, border: `3px solid ${bad ? C.textDim : flash > 0 ? C.accent : C.tint}`, borderRadius: R / 2, padding: '5px 14px', whiteSpace: 'nowrap', transform: `scale(${bump(f, key.at)})`}}><span key={key.at} style={{display: 'inline-block', ...(key === r.keys[0] ? {} : {transform: `translateY(${(1 - ease(f, key.at, key.at + 7)) * 100}%)`})}}>{key.text}</span></span>
     </div>
   );
 };
@@ -70,7 +70,7 @@ const Node: React.FC<{n: SystemNode; f: number; states: StateKey[]}> = ({n, f, s
   const key = stateAt(f, states, n.id);
   const state = key?.state ?? 'idle';
   const since = key ? f - key.at : 99;
-  const pulse = state === 'overload' ? 0.5 + 0.5 * Math.sin(since / 3) : state === 'hit' ? Math.max(0, 1 - since / 18) : 0;
+  const pulse = state === 'overload' ? (key?.still ? Math.max(0, 1 - since / 18) : 0.5 + 0.5 * Math.sin(since / 3)) : state === 'hit' ? Math.max(0, 1 - since / 18) : 0;
   const look = stateLook(state, pulse);
   const appear = popIn(f, n.at ?? -100);
   if (n.at !== undefined && f < n.at) return null;
@@ -188,7 +188,7 @@ export const SystemCanvas: React.FC<SystemCanvasProps> = ({data, hud, ...world})
             if (f < p.at || f >= end) return null;
             const m = pointAt(e.d, 0.5, e.length);
             return (
-              <div key={`l${i}`} style={{position: 'absolute', left: m.x, top: m.y - 46, transform: 'translateX(-50%)'}}>
+              <div key={`l${i}`} style={{position: 'absolute', left: m.x + (p.labelDx ?? 0), top: m.y - 46 + (p.labelDy ?? 0), transform: 'translateX(-50%)'}}>
                 <div style={popIn(f, p.at, end + 4)}><Badge bg={C.surface} text={p.tone === 'bad' ? C.textDim : C.text} border={p.tone === 'bad' ? C.textDim : C.accent} size={31} style={{fontFamily: mono}}>{p.label}</Badge></div>
               </div>
             );

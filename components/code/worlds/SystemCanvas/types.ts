@@ -59,6 +59,9 @@ export type SystemPacket = {
   latencyMs?: number;
   dur?: number;
   label?: string;
+  /** nudge the parked label off the middle of its wire, world px */
+  labelDx?: number;
+  labelDy?: number;
   tone?: Tone;
 };
 
