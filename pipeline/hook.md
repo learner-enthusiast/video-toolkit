@@ -1,0 +1,59 @@
+# Mute-proof hook (9:16 reels)
+
+**Goal:** Instagram opens muted and Shorts has no feed thumbnail. A viewer with the sound off must understand the first 3–4 s and stay (Shorts "Viewed vs swiped away", IG 3-s hold). This file is the only copy of these rules. Long-form (> 3:00) is not covered: its text hook is ≤ 6 words from frame 0.
+
+## Rules
+- **One edit for both platforms.** No separate Instagram and YouTube versions.
+- **Frame 1 (0.0 s) is SPLIT:** headline on top, my face below speaking the audio hook.
+- **The headline is settled at frame 0.** No word-by-word reveal, no fade-in, no entrance move.
+- **One glance:** at most 9 words per text block and at most 2 lines (about 26 characters a line). The swap is its own block.
+- **Promise, don't describe:** state the question or the stakes ("Why doesn't your wifi die?"), not the topic ("How Zoom works").
+- **One thing to read:** burned-in captions are hidden while the headline is up. They start at the word being spoken when it leaves, even mid-sentence. The SRTs still hold every line.
+- **Swap (optional, once):** at 3.0–4.0 s the headline may change to a second block ("3 designs. 1 survives.").
+- **End:** 4.0 s without a swap. With one, the later of 4.0 s and swap + 1.2 s. The headline exits and the hook is over.
+- **The visual shows the tension:** the graphic behind or below the headline shows the problem (a 100-tile call grid with wifi at full bars), not only my face. It moves within the first second.
+- **Accent phrase:** one per block, drawn like an accent-highlight caption word in the active brand.
+- **Series badge:** hidden during the hook. It appears when the headline leaves (or on the tag's first word, if later) and stays ≥ 1.5 s, even if the tag has been said (`seriesTagWindow`).
+- **Trailer:** if it opens on the hook beat it reuses this hook; otherwise its first beat gets its own, under the same rules.
+
+## Safe zones (1080x1920, px)
+The box for the **headline and every burned-in caption, for the whole video**. In code: `components/code/safeZone.ts`.
+
+| Edge | YouTube vertical ads | Meta Reels ads | Used (stricter) |
+|---|---|---|---|
+| Top | 288 | 14% = 269 | y ≥ **288** |
+| Bottom | 672 | 35% = 672 | y ≤ **1248** |
+| Left | 48 | 6% = 65 | x ≥ **65** |
+| Right | 192 | 6% = 65 | x ≤ **888** |
+| Lower right | none | right 21%, bottom 40% | below y 1152: x ≤ **853** |
+
+Sources, read 2026-11-30: YouTube https://support.google.com/google-ads/answer/9128498 (values on its safe-zone diagram) · Meta https://www.facebook.com/business/help/980593475366490 (values on its diagram). Both are **ad** guides; I found no official guide for organic posts, so treat these as the cautious bound. Re-check them when a platform changes its UI.
+
+**Captions** (brand colours and style stay as in `brands/`):
+- Centred at x 540, at most 620 px wide, so they clear both right limits. Shrink or break the page, never overflow.
+- SPLIT: the strip between card and docked head. HEAD: lower third ending by y 1248, or above my head (y ≥ 440) when that would hit my face (compute from the face track). FULL: centred near y 1185; the card keeps y 1120–1248 free of key content.
+
+## Cues in a script
+Format: `components/specs/layout-states.md`, Hook cue. `HOOK TEXT:` uses `/` for the line break and `**…**` for the accent phrase. `HOOK SWAP @3.8s:` and `HOOK VISUAL:` are optional lines. None of these are spoken: the parsers skip them.
+
+**No `HOOK TEXT` line:** write one from the script under these rules, and list it in the storyboard's "Creative take" for my approval.
+
+## Build
+- Component: `HookHeadline` in `components/code/Headline/Headline.tsx` (spec `components/specs/Headline.md`). Theme from `theme.ts`; no per-brand copy.
+- `end = hookEndFrame(swapAt)`. Pass `[0, end]` to the captions' `hideRanges`.
+- **Storyboard:** the hook beat is the first row, with its HOOK TEXT, swap and visual, and is one of the 3 approval stills (frame 0). It is also a motion test (`pipeline/motion.md`).
+- **Hindi twin:** same headline and graphic, in English. Only the cue frames for swap and end move to the Hindi transcript; the end rule above still applies.
+
+## Mute test (QA, before the final render and again on it)
+1. Write `work/config/hook.json`: `{"lines": [..], "swap_lines": [..], "swap_s": 3.8, "end_s": 5.0}` (no swap: leave both swap keys out; `"timeline"` defaults to `remotion/public/data/timeline.json`).
+2. Render the first 5 s (a draft render is fine), then from `work/`, as a heavy job: `gpu-run vt-python tools/qa/mute_test.py <video> --config config/hook.json` (add `--brand <n>` to label the report).
+3. It writes `work/qa/mute/`: `mute_5s.mp4` (no audio), stills at 0.0, 1.0, 2.0 and 4.0 s, and `report.json`. It checks: headline readable at frame 0, ≤ 9 words and ≤ 2 lines per block, no spoken words on screen during the hook, headline inside the safe zone, and headline contrast ≥ 3:1 in the rendered brand. With `swap_s` ≤ 4.0 the 4.0 s still must show the swap.
+4. `vision-qa` then judges the four stills: is the promise clear muted, does the visual show the tension, is there one thing to read, is anything over my face.
+
+A failure of either is fixed before the final render.
+
+## Upload
+The social JSON reminds me to set the YouTube Shorts thumbnail frame by hand (`pipeline/social-copy.md`).
+
+## Gotchas
+- OCR also reads text inside the hook graphic: keep its labels short and different from the words being spoken, or the caption check flags them.

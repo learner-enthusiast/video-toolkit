@@ -207,3 +207,8 @@ The first `MapWorld` still failed under `gpu-run` with `--gl=angle` (no WebGL co
 ## Hook-first opener and teleprompter marks (2026-11-29)
 - Testing the held `//` beat on synthetic audio showed `build_edl.py` leaves about 0.05–0.13 s more silence than its target (speech is dilated, then edges snap to frames): a 0.45 s beat measured 0.50 s and a 0.3 s beat gap 0.40–0.43 s. Tightened pauses may run longer than House numbers; not changed here.
 - Restoring CAPS casing over a whole script would have lowercased `HEAD`, `SPLIT` and the acronyms of older caption files. `script_marks.py` changes spoken spans only, and only in text that carries a mark.
+
+## Mute-proof hook (2026-11-30)
+- Instagram opens muted and Shorts shows no thumbnail in the feed, so the first 3–4 s must carry the promise without sound: hence `pipeline/hook.md` and the Mute test.
+- The published safe zones (YouTube and Meta, both ad guides) end text at y 1248. Earlier reels burned HEAD and FULL captions at y ≈ 1470–1484, under the platform UI.
+- The `[… | SPLIT | HOOK]` cue block looked like a beat to the parsers: no ID, `/` read as a breath, capitals re-cased. It is skipped now.

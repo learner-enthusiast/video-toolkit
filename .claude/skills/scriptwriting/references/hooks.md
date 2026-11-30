@@ -31,7 +31,7 @@ Anti-patterns (rewrite on sight):
 |---|---|---|
 | Picture (0 to 3 s) | stop the thumb | motion or a face in frame 1; the strongest image, never a logo |
 | Spoken line | open the loop | 5 to 12 words in the viewer's language |
-| On-screen text | anchor muted viewers | ≤ 6 words; complements the line, never repeats it word for word |
+| On-screen text | anchor muted viewers | 9:16: `pipeline/hook.md`; long-form ≤ 6 words. Complements the line, never repeats it word for word |
 
 The first seconds confirm the promise of the title or thumbnail, open a question the viewer can't close alone, and show
 that the payoff exists. A mismatch between promise and opening makes viewers feel lied to and leave.

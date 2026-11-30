@@ -16,6 +16,8 @@ Any Whisper pass here is post-production verification only and must consume a de
 - `tools/qa/qa_inspect.sh ../out/<main>.mp4 ../out/<trailer>.mp4`: decode check, video-inspect (`--thorough` on the first) and 5 s contact sheets. A heavy job.
 - Sync: `vt-python tools/qa/qa_sync_direct.py --video ../out/<main>.mp4` (this episode's HEAD spans and zooms from `plan.ts` go in `config/qa_sync.json`); `tools/qa/qa_sync2.py` (picture, SPLIT panel) and `tools/qa/qa_audio_lag.py` (voice).
 
+**Mute test (9:16 reels):** `pipeline/hook.md`, before the final render and again on it.
+
 **A/V sync**
 - Compare against the source at the start, middle and end: correlate picture motion and the audio envelope of the output vs. the source segment it came from. The offset must be 0 ±1 frame.
 - Push-ins on the face defeat motion correlation. Note those beats instead of forcing a number.

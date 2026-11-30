@@ -12,6 +12,14 @@
 - **SPLIT:** graphic on top, my face below (`components/specs/ReelSplit.md`). For a simple graphic (one card, a short list, a number, a punchline pointing at a visual) while my delivery matters. Never dense code or detailed diagrams: those go FULL.
 - Mix all three. A video that stays in one state for most of its length is wrong; HEAD is for the story, FULL for the concept, SPLIT for the reaction on a simple visual.
 
+**Hook cue** (9:16 reels; rules: `pipeline/hook.md`). A block before the first beat. It has no beat ID and nothing in it is spoken:
+```
+[00:00–00:04 | SPLIT | HOOK]
+HOOK TEXT: 100 PEOPLE ON ZOOM. / WHY DOESN'T YOUR WIFI DIE?
+HOOK SWAP @3.8s: 3 DESIGNS. 1 SURVIVES.
+HOOK VISUAL: 100-tile Zoom grid, one tile "Uncle (muted)", wifi icon full bars at ~2s
+```
+
 **Transitions**
 - **Cut:** a hard cut, only on a beat boundary or on an emphasised word. Pair it with a 100% ↔ ~108% punch change so it also hides a jump cut.
 - **Types** every transition has: `pipeline/motion.md` (camera move, morph, match cut, vendored transition, this wipe, or a logged hard cut; no fades).
@@ -19,11 +27,11 @@
 - HEAD ↔ SPLIT and FULL ↔ SPLIT can morph shared rects (video rect, card) with the SPLIT spring; HEAD ↔ FULL is a cut or wipe.
 - Switch only where a concept starts or ends. Never mid-sentence unless the cut lands on an emphasised word.
 
-**Caption placement** (captions stay on in every state; never over a graphic's key element)
-- HEAD, 9:16: lower third on an off-white block, clear of the chin and of the bottom ~20% platform overlay. Compute from the face track (see `components/specs/Captions.md`).
+**Caption placement** (captions stay on in every state except during the hook; never over a graphic's key element; every 9:16 caption stays in the safe zone, `pipeline/hook.md`)
+- HEAD, 9:16: lower third on an off-white block ending by y 1248, clear of the chin, else above the head. Compute from the face track (see `components/specs/Captions.md`).
 - HEAD, 16:9 (long-form only): bottom centre inside the safe margin, ≤ 2 lines.
 - SPLIT, 9:16: the off-white strip between the card and the docked head.
-- FULL, 9:16: a band just below the card (or above the platform overlay), clear of the graphic's key element. 16:9 (long-form only): bottom centre, over a part of the card with no content, or on an off-white block.
+- FULL, 9:16: centred near y 1185, with y 1120–1248 kept free of key content, clear of the graphic's key element. 16:9 (long-form only): bottom centre, over a part of the card with no content, or on an off-white block.
 - Hide captions for the first ~9 frames of a morph and fade them back in.
 
 **WORLD beats** (one persistent world across beats; `pipeline/motion.md`, acts)
@@ -44,7 +52,7 @@
 - Compute every rect for the three states in one geometry module; components get rects, never invent positions.
 - A graphic that lives in both FULL and SPLIT is drawn once in card-local coordinates and scaled, never redrawn.
 - Hiding my face in FULL does not change the audio: the voice WAV keeps playing on the output timeline.
-- FULL card chrome (`vectorless-rag`, `work/remotion/src/lib/layout.tsx`): 9:16 FULL card = 972x1320 = 150 px header (small-caps kicker + serif orange title per beat) + the 972x970 scene space + a 200 px footer. The footer pins the story's question as a chat bubble beside the character's avatar, so every diagram reads as an answer to it; it also fills the "sparse FULL scene" gap without scaling the scene. Long-form 16:9 keeps the plain 972x970 card (no chrome) with me in the right panel.
+- FULL card chrome (`vectorless-rag`, `work/remotion/src/lib/layout.tsx`): 9:16 FULL card (older layout: keep its y 1120–1248 free for captions) = 972x1320 = 150 px header (small-caps kicker + serif orange title per beat) + the 972x970 scene space + a 200 px footer. The footer pins the story's question as a chat bubble beside the character's avatar, so every diagram reads as an answer to it; it also fills the "sparse FULL scene" gap without scaling the scene. Long-form 16:9 keeps the plain 972x970 card (no chrome) with me in the right panel.
 - HEAD ↔ FULL as a wipe: an off-white full-frame sheet with an orange bottom edge slides down over the head on the layout spring while the card rides in with it; once settled, the talking head is simply not rendered until the next HEAD/SPLIT (5,355 frames with 12 FULL beats rendered in 5 m 50 s at concurrency 3).
 - A dark punch shorter than ~1 s right before a HEAD beat (hook "Wrong." → credit): keep the current state and only flip it to dark (SPLIT dark) instead of cutting to FULL dark and back; two layout jumps in under a second read as a glitch.
 - Model the layout as keys `{at, mode, dark?, cut?}`; a key with the same mode and `dark` + `cut` gives the hard "it's wrong" stop inside a FULL beat.

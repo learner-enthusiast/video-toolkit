@@ -2,6 +2,19 @@
 
 **Purpose:** a big editorial headline ("How RAG really works").
 
+## Hook mode (`HookHeadline`, code: `components/code/Headline/Headline.tsx`)
+The mute-proof hook of a 9:16 reel. Rules (words, timing, swap, safe zone): `pipeline/hook.md`. The title mode below is separate and has no saved code.
+
+**Props:** `lines` (1–2), `accent` (a phrase inside one line), `swap` `{lines, accent, at}`, `end` (frames; `hookEndFrame(swapAt, wanted)`). Content only.
+
+**Look:** a theme card (surface, border, radius, shadow) spanning the safe width from its top edge; the brand's headline font in the text colour, one line per entry, auto-sized 112 → 52 px (it throws below that, and over 9 words or 2 lines). The accent follows the brand's caption highlight (theme `captionHl`: accent block, or accent text).
+
+**Motion:** none on entry (settled at frame 0) · one short spring scale on the swap · slides up and fades over the 8 frames before `end`.
+
+**Preview:** `Preview-HookHeadline`.
+
+## Title mode (spec only)
+
 **Props:** `text`, `emph` (words in italic orange), `at`, `out`, `size`.
 
 **Look**

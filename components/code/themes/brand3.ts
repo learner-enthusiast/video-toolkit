@@ -40,4 +40,5 @@ export const brand3: Theme = {
   shadow: '0 10px 28px rgba(0,0,0,.4)',
   gridStyle: 'dots',
   headlineFont: 'inter',
+  captionHl: 'text',
 };

@@ -14,6 +14,7 @@
 - Each page pops with a quick spring.
 
 **Behaviour**
+- 9:16: positions, width and the safe zone, and hiding during the hook (`hideRanges`): `pipeline/hook.md`; the box is `components/code/safeZone.ts`.
 - Move up automatically when any `avoid` rect overlaps the caption band, with a smooth spring and no jumping.
 - Leave no captions during the typing intro and the end card.
 - Use the glossary spellings from `script.md` (pgvector, tRPC, PostgreSQL…).

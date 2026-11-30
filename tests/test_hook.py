@@ -1,0 +1,129 @@
+"""Mute-proof hook (pipeline/hook.md): the cue block stays out of beats, speech and captions; Mute test rules."""
+
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools import script_marks
+from tools.qa import mute_test as mt
+from tools.script_beats import id_problems, parse_beats
+
+ROOT = Path(__file__).resolve().parents[1]
+
+SCRIPT = """## Glossary
+- Zoom, wifi
+
+`[00:00–00:04 | SPLIT | HOOK]`
+HOOK TEXT: 100 PEOPLE ON ZOOM. / WHY DOESN'T YOUR **WIFI** DIE?
+HOOK SWAP @3.8s: 3 DESIGNS. 1 SURVIVES.
+HOOK VISUAL: 100-tile Zoom grid, one tile "Uncle (muted)", wifi icon full bars at ~2s
+
+`[B01 | 00:00–00:05 | SPLIT]` · "A hundred people join one call. //" → grid
+`[B02 | 00:05–00:09 | HEAD]` · "Your wifi survives."
+"""
+
+
+def box(x0, y0, x1, y1):
+    return [x0 / 1080, y0 / 1920, x1 / 1080, y1 / 1920]
+
+
+CFG = {"lines": ["100 people on Zoom.", "Why doesn't your wifi die?"], "swap_lines": [], "swap_s": None, "end_s": 4.0}
+HEAD = [["100 people on Zoom.", 0.99, box(200, 320, 750, 390)], ["Why doesn't your wifi die?", 0.99, box(120, 400, 830, 470)]]
+WORDS = [(0.1, "A"), (0.3, "hundred"), (0.6, "people"), (0.9, "join"), (3.6, "one"), (4.0, "call.")]
+
+
+def run(cfg=CFG, ocr=None, contrast=7.0):
+    ocr = ocr if ocr is not None else {0.0: HEAD, 1.0: HEAD, 2.0: HEAD, 4.0: []}
+    return {c["check"]: c for c in mt.evaluate(cfg, ocr, WORDS, lambda t, b: contrast)}
+
+
+def failed(result):
+    return sorted(name for name, c in result.items() if not c["pass"])
+
+
+class HookCueParsingTest(unittest.TestCase):
+    def test_hook_tag_is_not_a_beat(self):
+        beats = parse_beats(SCRIPT)
+        self.assertEqual([b["id"] for b in beats], ["B01", "B02"])
+        self.assertEqual(id_problems([b["id"] for b in beats]), [])
+
+    def test_hook_lines_are_not_spoken(self):
+        parsed = script_marks.parse(SCRIPT)
+        self.assertEqual([b["beat"] for b in parsed.beats], ["B01", "B02"])
+        said = " ".join(w for b in parsed.beats for w in b["words"])
+        self.assertEqual(said, "A hundred people join one call. Your wifi survives.")
+        self.assertEqual(parsed.power, [])
+        self.assertEqual(len(parsed.pauses), 1)
+        # the cue block is left as written: no `/` read as a breath, no capitals re-cased
+        self.assertIn("HOOK TEXT: 100 PEOPLE ON ZOOM. / WHY DOESN'T YOUR **WIFI** DIE?", parsed.text)
+
+    def test_hook_lines_directly_under_a_beat_are_not_spoken(self):
+        text = '`[B01 | HEAD]` · "Hello there."\nHOOK TEXT: NOT SPOKEN\n'
+        self.assertEqual(script_marks.spoken_beats(text), [("B01", "Hello there.")])
+
+    def test_srt_keeps_the_lines_spoken_during_the_hook(self):
+        words = [{"w": w, "p": "", "s": i * 15, "e": i * 15 + 12} for i, w in enumerate("A hundred people join one call".split())]
+        with tempfile.TemporaryDirectory() as td:
+            Path(td, "t.json").write_text(json.dumps({"words": words}))
+            subprocess.run([sys.executable, str(ROOT / "tools/captions/make_srt.py"), "--timeline", f"{td}/t.json",
+                            "--out", f"{td}/o.srt"], check=True, capture_output=True)
+            srt = Path(td, "o.srt").read_text()
+        self.assertTrue(srt.startswith("1\n00:00:00,000"))
+        self.assertIn("A hundred people join one call", srt.replace("\n", " "))
+
+
+class MuteTestRulesTest(unittest.TestCase):
+    def test_a_good_hook_passes(self):
+        self.assertEqual(failed(run()), [])
+
+    def test_headline_missing_at_frame_0(self):
+        self.assertEqual(failed(run(ocr={0.0: HEAD[:1], 1.0: HEAD, 2.0: HEAD, 4.0: []})), ["headline readable from frame 0"])
+
+    def test_word_and_line_limits(self):
+        long = {**CFG, "lines": ["one two three four five", "six seven eight nine ten"]}
+        self.assertIn("word and timing limits", failed(run(cfg=long)))
+        self.assertEqual(mt.block_problems("h", ["a", "b", "c"]), ["h: 3 lines (at most 2)"])
+
+    def test_swap_timing_and_end(self):
+        swap = {**CFG, "swap_lines": ["3 designs. 1 survives."], "swap_s": 3.8, "end_s": 5.0}
+        shown = [["3 designs. 1 survives.", 0.99, box(150, 330, 800, 420)]]
+        self.assertEqual(failed(run(cfg=swap, ocr={0.0: HEAD, 1.0: HEAD, 2.0: HEAD, 4.0: shown})), [])
+        self.assertIn("word and timing limits", failed(run(cfg={**swap, "end_s": 4.2})))
+        self.assertIn("headline readable from frame 0", failed(run(cfg=swap, ocr={0.0: HEAD, 4.0: HEAD})))
+
+    def test_caption_during_the_hook(self):
+        caption = [["hundred people", 0.99, box(300, 1090, 780, 1170)]]
+        self.assertEqual(failed(run(ocr={0.0: HEAD, 1.0: HEAD + caption})), ["no captions during the hook"])
+
+    def test_graphic_text_that_is_not_spoken_is_allowed(self):
+        self.assertEqual(failed(run(ocr={0.0: HEAD + [["Uncle (muted)", 0.9, box(300, 900, 600, 950)]]})), [])
+
+    def test_headline_outside_the_safe_zone(self):
+        high = [[HEAD[0][0], 0.99, box(200, 150, 750, 220)], HEAD[1]]
+        self.assertEqual(failed(run(ocr={0.0: high})), ["headline inside the safe zone"])
+
+    def test_late_caption_outside_the_safe_zone(self):
+        low = [["one call", 0.99, box(380, 1450, 700, 1530)]]
+        self.assertEqual(failed(run(ocr={0.0: HEAD, 4.0: low})), ["captions after the hook inside the safe zone"])
+
+    def test_lower_right_cut_out(self):
+        self.assertFalse(mt.outside_safe(box(300, 1000, 880, 1100)))
+        self.assertTrue(mt.outside_safe(box(300, 1160, 880, 1240)))
+
+    def test_low_contrast(self):
+        self.assertEqual(failed(run(contrast=2.0)), ["headline contrast"])
+
+
+class SafeZoneCopyTest(unittest.TestCase):
+    def test_python_and_remotion_use_the_same_box(self):
+        text = (ROOT / "components/code/safeZone.ts").read_text()
+        body = re.search(r"SAFE = \{(.*?)\}", text)[1]
+        self.assertEqual({k: int(v) for k, v in re.findall(r"(\w+): (\d+)", body)}, mt.SAFE)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -11,12 +11,12 @@ export type SeriesTagProps = {
   at: number;
   /** shortly after its last word */
   out: number;
-  /** top-left corner, screen px. Default: inside the 5% margin, above every caption zone and my face */
+  /** top-left corner, screen px. Default: inside the platform safe zone (pipeline/hook.md) */
   x?: number;
   y?: number;
   size?: number;
 };
 
-export const SeriesTag: React.FC<SeriesTagProps> = ({series, episode, at, out, x = 54, y = 120, size = 34}) => (
+export const SeriesTag: React.FC<SeriesTagProps> = ({series, episode, at, out, x = 72, y = 300, size = 34}) => (
   <TagPop x={x} y={y} at={at} out={out} size={size} label={<span>{series} · <span style={{color: C.accent}}>#{episode}</span></span>} />
 );

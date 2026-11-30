@@ -5,7 +5,7 @@ Per-video code lives in `projects/<name>/work/`, never in the toolkit. Every vid
 ## House numbers
 The only copy of these values; other files point here.
 - **Reel length:** a reel is any video with final length ≤ 2:59 (or the prompt's limit). No shorter target, no "cut to one idea".
-- **Opener:** hook first: text hook (≤ 6 words) from frame 0, spoken hook within 3 s. Series: then the spoken **series tag** ("This is AI System Design, number seven.") + a `<Series> · #N` badge. One-offs skip it. **No greeting.** Legacy: a recorded "Namoshkar!" stays after the hook (or tag), never cut.
+- **Opener:** hook first: text hook at frame 0 (`pipeline/hook.md`), spoken hook within 3 s. Series: then the spoken **series tag** ("This is AI System Design, number seven.") + a `<Series> · #N` badge. One-offs skip it. **No greeting.** Legacy: a recorded "Namoshkar!" stays after the hook (or tag), never cut.
 - **Pauses:** 0.2–0.3 s; `//` beats 0.4–0.5 s.
 - **Close:** one-line recap, then "Bye bye, sayonara!" with a wave.
 - **Pace:** ~160 wpm. Max spoken words = 160 × minutes, minus room for clips (3 min ≈ 430–450). If over, cut points; never plan to speed up the script.

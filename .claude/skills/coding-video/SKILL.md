@@ -8,7 +8,7 @@ argument-hint: <name>
 
 **Opener, close, pace and loudness: `CLAUDE.md` → House numbers.** Read only what the current stage needs (`pipeline/stages.md`).
 
-**≤ 2:59 is a reel: 9:16 only.** Follow these stages, but frame, lay out, render, QA and thumbnail per `/reel`: no 16:9 output or `PresenterSplit`. The 16:9 steps below are long-form only.
+**≤ 2:59 is a reel: 9:16 only.** Follow these stages, but frame, lay out, render, QA and thumbnail per `/reel` (hook: `pipeline/hook.md`): no 16:9 output or `PresenterSplit`. The 16:9 steps below are long-form only.
 
 ## Brief rules (fixed for every video)
 

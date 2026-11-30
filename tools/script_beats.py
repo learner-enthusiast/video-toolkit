@@ -23,12 +23,22 @@ TAG = re.compile(
 )
 
 
+# the lines of a hook cue block: never spoken
+HOOK_LINE = re.compile(r"^[\s`>·-]*HOOK (?:TEXT|VISUAL|SWAP\b[^:]*):")
+
+
+def is_hook_tag(m: re.Match) -> bool:
+    return m["id"] is None and (m["rest"] or "").strip() == "HOOK"
+
+
 def parse_beats(text: str) -> list[dict]:
     """Every beat tag in order: {id, start, end, state, rest, line}. `rest` (cue anchors) has no teleprompter marks."""
     from tools.script_marks import strip_marks  # late: script_marks imports TAG from here
     beats = []
     for number, line in enumerate(text.splitlines(), 1):
         for m in TAG.finditer(line):
+            if is_hook_tag(m):
+                continue   # a hook cue block, not a beat (pipeline/hook.md)
             rest = m["rest"] and strip_marks(m["rest"])
             beats.append({**m.groupdict(), "rest": rest, "line": number})
     return beats

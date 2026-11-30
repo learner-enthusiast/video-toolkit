@@ -26,7 +26,7 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
   2. Tighten pauses and hold each `//` beat (House numbers; `build_cfg.py` places them from `script.md`); remove fillers and restarts; keep the deliberate pauses (`//` beats) and the pause before the sign-off.
   3. Pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap, with the sync-safe chain (`setpts=PTS/k,fps=30` + `atempo=k`).
   4. Still over at the cap: **stop and ask me.** Never cut a line.
-- **Opener and hook.** House numbers; hook style: `/scriptwriting`. A series episode shows `SeriesTag` while the tag is spoken. If the strongest line is mid-recording, move it to the very start.
+- **Opener and hook.** House numbers; the first 4 s: `pipeline/hook.md` (storyboard, stills, captions, Mute test). Hook style: `/scriptwriting`. A series episode shows `SeriesTag` while the tag is spoken. If the strongest line is mid-recording, move it to the very start.
 - **Fast pace.** The visual changes every 1.5–3 s. No beat holds still.
 - **Captions.** `components/specs/Captions.md` (reel mode): 1–3 words, ~80 px, placed per state. Text stays clear of the right ~15% and bottom ~20%.
 - **Ending.** The House numbers close (the recap pays off the hook); an `EndCard` ≤ 2 s may follow.
