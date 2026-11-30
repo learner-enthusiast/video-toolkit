@@ -15,5 +15,5 @@ Follow `pipeline/hindi-twin.md`; read only the section for the current session. 
 4. Music is inherited from the English video (`pipeline/music.md`).
 5. Never write or edit caption text, transliterations or dictionary entries; run the tools and report what they flag.
 6. Never run `/carousel`, `/text-posts` or social-copy steps: a twin ships exactly four files.
-7. Brand: the prompt's optional `Hindi brand:` line (absent: the English brand) covers the whole Hindi video. Same brand: reuse the English thumbnail. Different: recreate the covers in `out/thumbnail/hindi/` of the English project (`pipeline/thumbnail.md`, Hindi twin covers).
+7. Brand: the prompt's optional `Hindi brand:` line (absent: the English brand) covers the whole Hindi video. Same brand: reuse the English thumbnail. Different: the English project gets `out/thumbnail/english/` + `hindi/` (`pipeline/thumbnail.md`, Hindi twin covers). The four deliverables go to the English `out/` with `-hindi` names.
 8. Log every turn (`pipeline/project-log.md`).

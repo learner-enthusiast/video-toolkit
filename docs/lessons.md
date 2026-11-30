@@ -237,3 +237,8 @@ Three full-line retakes appeared once in all three source transcripts. Two surfa
 ## Tall FULL layouts (2026-11-30)
 - FULL beats looked empty: `layout-states.md` said to draw every scene once in a fixed 972x971 square (so it could also live in SPLIT) and to scale a sparse one ×1.35 from the card's top-left (`rate-limiter` AnswerGrid). A 9:16 frame is 1080x1920, so a square fills about half the height, and scaling can't change its shape. Replaced by box-aware layouts (`components/specs/BoxLayout.md`). The older FULL card chrome (`vectorless-rag`: 150 px header, 970 px scene, 200 px footer) used the footer to fill the same gap.
 - The fill check passes a tall single object: an old square phone scene scaled ×1.35 measured as full although it ran through the caption band and had no payoff. It finds emptiness, not meaning.
+
+## Twin outputs in the English out/ (2026-11-30)
+- One video's files ended up in two `out/` folders, so the twin now delivers beside the English files as `-hindi`. A twin's `render_chain.json` hand-wrote its names, so the tools now ignore those and ask `tools/twin/common.py`.
+- A twin whose `project-state.json` didn't parse was silently treated as an ordinary project and rendered into its own `out/` (found by the new render test). `is_twin` now stops on a damaged state file.
+- Moving covers would have broken the `thumbnail` entry in the English social JSON; the mover repoints that one value.
