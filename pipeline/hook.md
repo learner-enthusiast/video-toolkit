@@ -4,6 +4,7 @@
 
 ## Rules
 - **One edit for both platforms.** No separate Instagram and YouTube versions.
+- **Spoken hook:** one direct question or promise line, not a story or scene. In a series, any scene comes after the series number.
 - **Frame 1 (0.0 s) is SPLIT:** headline on top, my face below speaking the audio hook.
 - **The headline is settled at frame 0.** No word-by-word reveal, no fade-in, no entrance move.
 - **One glance:** at most 9 words per text block and at most 2 lines (about 26 characters a line). The swap is its own block.
