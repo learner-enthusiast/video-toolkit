@@ -9,7 +9,14 @@
 - **Flags:** content < 60% of the safe height, or < 25% of its area, or an empty band > 300 px (the caption band is ignored). One failing sample flags the beat. Thresholds: `tools/qa/fill_check.json`; per video, a `"fill"` object in the config.
 - **Output:** `work/qa/fill_check.json` + one line per flagged beat. A beat no video covers is reported, never passed.
 
+**Box checks** (no image reading; add `--remotion remotion`, or `--boxes <file>`; motion tests do it)
+- Components mark what must be read with `fillBox('key' | 'payoff', id)` (`layout/FillProbe.tsx`); the real on-screen rects, camera and scale included, are read from the render page (`tools/qa/layout_boxes.mjs`).
+- Add `"comp"` (the composition) and `"payoff_cues": [frames]` to each beat.
+- **(a)** at each payoff cue a visible payoff box is wholly inside the FULL safe area (a payoff listed but not measured is flagged). **(b)** no key or payoff box enters the caption band, y 1120–1248.
+- A new FULL component marks its content, or (b) reports `no marked boxes` for its beat.
+
 **A flag** goes to the `creative-director` with the motion strips: re-lay the beat out for the tall box, move it to SPLIT, or add its missing layer. **Never add decoration.** A beat meant to stay sparse is explained in `log.md`.
 
 ## Gotchas
+- The render page parks the composition at y -999999 in a fixed container: measure boxes from that container, not the viewport.
 - A pass means "not empty", not "good": one tall object can pass with no payoff. The three-layer test (`pipeline/visual-grammar.md`) still applies.

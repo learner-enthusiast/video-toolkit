@@ -89,6 +89,45 @@ class FillCheck(unittest.TestCase):
         self.assertEqual(list(map(int, safe)), [self.t["safe"][k] for k in "xywh"])
         self.assertEqual([{"y": int(band[0]), "h": int(band[1])}], self.t["ignore_bands"])
 
+    def box(self, ident, y, h, kind="key", x=100, w=800, opacity=1):
+        return {"kind": kind, "id": ident, "x": x, "y": y, "w": w, "h": h, "opacity": opacity}
+
+    def boxes(self, by_frame, cues=()):
+        return F.judge_boxes({"id": "B", "payoff_cues": list(cues)}, by_frame, self.t)
+
+    def test_old_scaled_square_fails_the_caption_band(self):
+        # the phone as measured in the old layout: the square card scene scaled x1.35 into FULL
+        reasons, _ = self.boxes({42: [self.box("phone", 240, 1161, x=243, w=594)]})
+        self.assertEqual(reasons, ["key content in the caption band: phone y 240-1401, 128 px in (f42)"])
+
+    def test_content_beside_the_band_hidden_or_off_frame_passes(self):
+        boxes = [self.box("above", 200, 920), self.box("below", 1248, 192), self.box("edge", 1000, 122),
+                 self.box("faded", 1150, 50, opacity=0.1), self.box("offscreen", 1150, 50, x=1100)]
+        self.assertEqual(self.boxes({10: boxes})[0], [])
+
+    def test_payoff_must_be_in_view_at_its_cue(self):
+        inside = self.box("bill", 1256, 184, kind="payoff", x=54, w=972)
+        self.assertEqual(self.boxes({54: [inside]}, [54]), ([], {"payoff": "checked", "caption_band": "checked"}))
+        cases = {"outside the camera view": [self.box("bill", 1700, 184, kind="payoff")],
+                 "payoff not on screen": [self.box("bill", 1256, 184, kind="payoff", opacity=0)],
+                 "no boxes": None}
+        for needle, boxes in cases.items():
+            with self.subTest(needle):
+                self.assertIn(needle, "; ".join(self.boxes({54: boxes}, [54])[0]))
+
+    def test_a_listed_payoff_never_passes_unmeasured(self):
+        cfg = {"full_beats": [{"id": "B", "from": 0, "to": 60, "payoff_cues": [30]}]}
+        report = {"beats": [{"id": "B", "reasons": [], "flagged": False}], "flagged": []}
+        F.add_box_checks(report, cfg, None, self.t)
+        self.assertEqual((report["box_checks"], report["flagged"]), ("not run", ["B"]))
+
+    def test_box_frames_and_composition(self):
+        beat = {"id": "B", "from": 0, "to": 100, "cues": [10], "payoff_cues": [70]}
+        self.assertEqual(F.box_frames(beat, self.t), [22, 50, 70])
+        self.assertEqual(F.beat_comp(beat, {"clips": [{"comp": "Main", "from": 0, "to": 200}]}), "Main")
+        with self.assertRaises(ValueError):
+            F.beat_comp(beat, {})
+
     def test_beat_picks(self):
         self.assertEqual(beat_picks(100, 200, [105, 190, 400], 12), [117, 150, 200])
 

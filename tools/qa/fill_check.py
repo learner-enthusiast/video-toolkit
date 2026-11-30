@@ -4,10 +4,15 @@
 usage (from work/):
   fill_check.py <video> --config config/motion.json [--out qa/fill_check.json]     (final QA)
   fill_check.py --config config/motion.json --clips-dir qa/motion [--out ...]      (motion tests)
+  add --remotion remotion (or --boxes <file>) for the two box checks
 
 The config's "full_beats": [{"id": "B03", "from": 90, "to": 240, "cues": [96, 150]}] are composition frames.
 Per beat it samples the middle frame and one after each cue, removes the brand's background and grid, and measures
 the content inside the FULL safe area. Thresholds: tools/qa/fill_check.json; the config's "fill" object overrides.
+Box checks use the on-screen rects components mark with fillBox() (layout_boxes.mjs, no image reading):
+(a) at each of a beat's "payoff_cues" a visible payoff box lies wholly inside the FULL safe area;
+(b) no key or payoff box overlaps the caption band (ignore_bands). A beat's composition is its "comp", else the
+config's "comp", else the covering clip's.
 A frame is 1080x1920 px here whatever the video's size. Exit 0 = ran (flags included), 1 = flags with --strict,
 2 = could not run.
 """
@@ -19,6 +24,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 import numpy as np
 
@@ -115,6 +121,83 @@ def measure(frame: np.ndarray, background: np.ndarray, t: dict) -> dict:
     }
 
 
+def judge_boxes(beat: dict, by_frame: dict[int, list | None], t: dict) -> tuple[list[str], dict]:
+    """(reasons, what ran). `by_frame`: composition frame -> marked boxes, None where no probe answered."""
+    cues = [int(c) for c in beat.get("payoff_cues", [])]
+    reasons: list[str] = []
+    safe, tol = t["safe"], t["band_tolerance_px"]
+    for cue in cues:
+        boxes = by_frame.get(cue)
+        if boxes is None:
+            reasons.append(f"payoff not checked at f{cue}: no boxes")
+            continue
+        payoffs = [b for b in boxes if b["kind"] == "payoff" and b["opacity"] >= t["payoff_min_opacity"]]
+        if not payoffs:
+            reasons.append(f"payoff not on screen at its cue (f{cue})")
+        elif not any(b["x"] >= safe["x"] - tol and b["y"] >= safe["y"] - tol and b["x"] + b["w"] <= safe["x"] + safe["w"] + tol
+                     and b["y"] + b["h"] <= safe["y"] + safe["h"] + tol for b in payoffs):
+            b = payoffs[0]
+            reasons.append(f"payoff outside the camera view at its cue (f{cue}): {b['id']} x {b['x']}-{b['x'] + b['w']}, y {b['y']}-{b['y'] + b['h']}")
+    worst: dict[str, tuple[int, int, dict]] = {}
+    for frame, boxes in sorted(by_frame.items()):
+        for b in boxes or []:
+            if b["opacity"] < t["band_min_opacity"] or b["w"] <= 0 or b["x"] >= W or b["x"] + b["w"] <= 0:
+                continue
+            for band in t["ignore_bands"]:
+                overlap = min(b["y"] + b["h"], band["y"] + band["h"]) - max(b["y"], band["y"])
+                if overlap > tol and overlap > worst.get(b["id"], (0,))[0]:
+                    worst[b["id"]] = (overlap, frame, b)
+    for ident, (overlap, frame, b) in sorted(worst.items(), key=lambda kv: -kv[1][0]):
+        reasons.append(f"key content in the caption band: {ident} y {b['y']}-{b['y'] + b['h']}, {overlap} px in (f{frame})")
+    marked = any(by_frame.get(f) for f in by_frame)
+    ran = {"payoff": "checked" if cues else "no payoff_cues listed", "caption_band": "checked" if marked else "no marked boxes"}
+    return reasons, ran
+
+
+def probe_boxes(remotion: str, jobs: list[dict]) -> dict:
+    """render the sampled frames through the probe and return {"comp:frame": boxes}"""
+    with tempfile.TemporaryDirectory() as tmp:
+        asked, got = os.path.join(tmp, "jobs.json"), os.path.join(tmp, "boxes.json")
+        with open(asked, "w", encoding="utf-8") as f:
+            json.dump(jobs, f)
+        script = os.path.join(TOOLS, "qa", "layout_boxes.mjs")
+        # gpu-run + the pinned GL backend, like every render (pipeline/gpu.md)
+        run = f'. "{TOOLS}/jobs/gl_env.sh"; export REMOTION_GL; exec gpu-run node "$0" "$@"'
+        subprocess.run(["bash", "-c", run, script, os.path.abspath(remotion), asked, got], check=True,
+                       cwd=os.path.abspath(remotion), stdin=subprocess.DEVNULL)
+        with open(got, encoding="utf-8") as f:
+            return json.load(f)
+
+
+def box_frames(beat: dict, t: dict) -> list[int]:
+    first, last = int(beat["from"]), int(beat["to"])
+    picks = set(beat_picks(first, last, [int(c) for c in beat.get("cues", [])], t["after_cue_frames"]))
+    return sorted(picks | {int(c) for c in beat.get("payoff_cues", [])})
+
+
+def beat_comp(beat: dict, cfg: dict) -> str:
+    comp = beat.get("comp") or cfg.get("comp")
+    if not comp:
+        covering = [c for c in cfg.get("clips", []) if c.get("comp") and int(c["from"]) <= int(beat["from"]) <= int(c.get("to", 10 ** 9))]
+        comp = covering[0]["comp"] if covering else None
+    if not comp:
+        raise ValueError(f'beat {beat["id"]}: no "comp" (on the beat, in the config, or on a clip covering it)')
+    return comp
+
+
+def add_box_checks(report: dict, cfg: dict, boxes: dict | None, t: dict) -> None:
+    """merge (a) and (b) into the pixel report; with no boxes, a beat that lists a payoff is flagged, never passed"""
+    report["box_checks"] = "run" if boxes is not None else "not run"
+    for beat, row in zip(cfg["full_beats"], report["beats"]):
+        by_frame = {f: (boxes or {}).get(f"{beat_comp(beat, cfg)}:{f}") for f in box_frames(beat, t)} if boxes is not None else \
+            {int(c): None for c in beat.get("payoff_cues", [])}
+        reasons, ran = judge_boxes(beat, by_frame, t)
+        row["box_checks"] = ran
+        row["reasons"] += reasons
+        row["flagged"] = bool(row["reasons"])
+    report["flagged"] = [b["id"] for b in report["beats"] if b["flagged"]]
+
+
 def judge(samples: list[dict], t: dict) -> tuple[list[str], dict]:
     """(reasons, worst numbers). One failing sample flags the beat."""
     h = min(samples, key=lambda x: x["height_frac"])
@@ -186,6 +269,8 @@ def main(argv=None) -> int:
     ap.add_argument("video", nargs="?")
     ap.add_argument("--config", required=True)
     ap.add_argument("--clips-dir")
+    ap.add_argument("--remotion", help="the project's work/remotion: measure the marked boxes there")
+    ap.add_argument("--boxes", help="boxes already measured by layout_boxes.mjs")
     ap.add_argument("--out", default="qa/fill_check.json")
     ap.add_argument("--brand", type=int, choices=(1, 2, 3))
     ap.add_argument("--strict", action="store_true", help="exit 1 when a beat is flagged")
@@ -203,7 +288,15 @@ def main(argv=None) -> int:
         else:
             sources = [(os.path.join(args.clips_dir, f"{c['name']}.mp4"), int(c["from"])) for c in cfg.get("clips", [])]
             sources = [s for s in sources if os.path.isfile(s[0])]
-        report = check(beats, sources, brand_for(args.config, cfg, args.brand), thresholds(cfg.get("fill")))
+        t = thresholds(cfg.get("fill"))
+        report = check(beats, sources, brand_for(args.config, cfg, args.brand), t)
+        boxes = None
+        if args.boxes:
+            with open(args.boxes, encoding="utf-8") as f:
+                boxes = json.load(f)
+        elif args.remotion:
+            boxes = probe_boxes(args.remotion, [{"comp": beat_comp(b, cfg), "frame": f} for b in beats for f in box_frames(b, t)])
+        add_box_checks(report, cfg, boxes, t)
     except (ValueError, RuntimeError, KeyError, OSError, subprocess.CalledProcessError) as e:
         print(f"fill_check: {e}", file=sys.stderr)
         return 2
@@ -213,6 +306,13 @@ def main(argv=None) -> int:
     for b in report["beats"]:
         if b["flagged"]:
             print(f"FILL FLAG {b['id']}: {'; '.join(b['reasons'])}")
+    if report["box_checks"] != "run":
+        print("fill_check: box checks NOT RUN (give --remotion or --boxes)")
+    else:
+        for b in report["beats"]:
+            skipped = [f"{k}: {v}" for k, v in b["box_checks"].items() if v != "checked"]
+            if skipped:
+                print(f"fill_check: {b['id']} {'; '.join(skipped)}")
     print(f"fill_check: {len(report['flagged'])}/{len(report['beats'])} FULL beats flagged -> {args.out}")
     return 1 if args.strict and report["flagged"] else 0
 
