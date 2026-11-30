@@ -8,17 +8,37 @@ Tracked rules for every episode in `projects/system-design-of-ai/<NN>-<topic>/` 
 
 **Format of every episode (3 parts, in this order)**
 1. **How the normal / traditional flow works.** The old flow gets real explanation time, not a one-line setup: walk through each step of how it works without AI.
-2. **Where it breaks with AI / LLMs.** Show the exact point of failure (latency, cost, state, size, nondeterminism…) with the same characters and the same diagram, so the break is visible.
+2. **Where it breaks with AI / LLMs.** Show the exact point of failure (latency, cost, state, size, nondeterminism…) with the same diagram, so the break is visible.
 3. **How to solve it.** The fix, shown on the same diagram.
 
 **Money rule:** Every episode carries a business case in rupees (wasted AI spend, retries, lost or churned customers) with concrete numbers, sourced or clearly marked as illustrative, and ties each fix back to what it saves. Every rupee and token number on screen must match the script and the episode's `work/facts.md`.
 
-**Story and characters**
+**Explaining style** (new episodes, English and Hindi), in this order:
+1. Hook question.
+2. "AI System Design, part N."
+3. An everyday observation: how humans do it.
+4. "Let's understand…"
+5. Why it's harder for AI: name each part in one line.
+6. A problem.
+7. Name it: "this is called X."
+8. The fix.
+9. Name it.
+10. "But": the next problem, with one concrete spoken example showing both ways it fails.
+11. The fix.
+12. Name it. Repeat steps 10–12, 2–3 times in all.
+13. What's next.
+14. A one-line recap.
+15. "Bye bye, sayonara!"
+
+It sits inside the 3-part flow above (normal → breaks with AI → fix). The money rule still applies: money goes inside a problem beat as 1–2 lines (the ₹ cost).
+
+**Story and characters (RETIRED for new episodes; kept as history)**
+Neither the Taarak Mehta avatars nor the junior-dev "you" story applies to a new episode. The rules below, and the exceptions in the Episodes table, record how earlier episodes were told.
 - **From #05 on (current rule):** no Taarak Mehta characters and no avatars of them. Each episode is a simple-product story from the perspective of a junior dev who knows a little about the topic, told to the viewer as "you" ("you're the junior dev at…"). Other people (e.g. "your lead") appear only as generic, name-less elements (an initials chip, a chat sender), never a face.
 - #01–#04 (legacy): told with Taarak Mehta Ka Ooltah Chashmah characters as role-players, only as simple, generic illustrated avatars with name labels in the brand style; no show stills, clips, logos or actor likeness, ever.
 
 **Length and hook**
-- Opener per `CLAUDE.md` → House numbers: hook → the spoken series tag "This is AI System Design, number N." with `SeriesTag` (`series="AI System Design"`, `episode={N}`) → content. The hook is an everyday app moment with a playful twist (`/scriptwriting`).
+- Opener per `CLAUDE.md` → House numbers: hook → the spoken series tag "AI System Design, part N." (new episodes; this wording replaces "number N") with `SeriesTag` (`series="AI System Design"`, `episode={N}`) → content. The hook is a question (Explaining style; `pipeline/hook.md`).
 - Legacy (older recordings only): a recorded "Namoshkar!" stays after the hook, or after a recorded tag; if it was recorded first, move that take there (`pipeline/take-selection.md`).
 - Close per `CLAUDE.md` → House numbers (the recap is the payoff of the hook), before the end card.
 - 9:16 short; length per `CLAUDE.md` → House numbers.
@@ -26,6 +46,7 @@ Tracked rules for every episode in `projects/system-design-of-ai/<NN>-<topic>/` 
 **Visuals**
 - Layout states per `brand.md` (HEAD / FULL / SPLIT); creative direction per `CLAUDE.md`.
 - Server-side code cards are tagged **"server"** (small pill on the card).
+- Every "this is called X" moment gets the `Stamp` component, and the term X is a caption accent word. The Hindi twin uses the same English term in both.
 - Official tech logos for every named technology, reused from or added to the shared `icons/` library (`icons/icons.md`).
 - Caption highlights are **orange** (`#E4572E`).
 
