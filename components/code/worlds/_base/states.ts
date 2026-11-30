@@ -34,7 +34,9 @@ export const stateLook = (s: NodeState, pulse = 0): StateLook => {
   }
 };
 
-export type StateKey = {target: string; state: NodeState; at: number; until?: number; label?: string};
+export type StateKey = {target: string; state: NodeState; at: number; until?: number; label?: string;
+  /** overload: flash once on the hit, then hold still (no looping pulse) */
+  still?: boolean};
 
 /** the latest state on `target` at frame f (a later key wins; `until` ends it) */
 export const stateAt = (f: number, keys: StateKey[], target: string): StateKey | undefined =>

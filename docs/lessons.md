@@ -233,3 +233,7 @@ Three full-line retakes appeared once in all three source transcripts. Two surfa
 - The Hindi cut was 1.15x but the composition plays `main.mp4` at 1x, so the picture was pre-cut and sped and the timeline segments pointed at it.
 - `map_cues.py` and `trailer_ranges.py` crashed when run from `work/`: `english_of("..")` lost the parent folder (fixed in `tools/twin/common.py`).
 - `trailer_ranges.py` fell back to the English trailer's beats (the Hindi list used `§` numbers) and wrote no `speed`.
+
+## Tall FULL layouts (2026-11-30)
+- FULL beats looked empty: `layout-states.md` said to draw every scene once in a fixed 972x971 square (so it could also live in SPLIT) and to scale a sparse one ×1.35 from the card's top-left (`rate-limiter` AnswerGrid). A 9:16 frame is 1080x1920, so a square fills about half the height, and scaling can't change its shape. Replaced by box-aware layouts (`components/specs/BoxLayout.md`). The older FULL card chrome (`vectorless-rag`: 150 px header, 970 px scene, 200 px footer) used the footer to fill the same gap.
+- The fill check passes a tall single object: an old square phone scene scaled ×1.35 measured as full although it ran through the caption band and had no payoff. It finds emptiness, not meaning.

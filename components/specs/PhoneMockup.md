@@ -39,5 +39,6 @@ last_used: nearest-drivers
 Saved: `components/code/PhoneMockup/PhoneMockup.tsx` (preview: `preview.png`). Import it, set props; extend with a new prop rather than copying. Brand values come from `components/code/theme.ts`.
 
 - Code props: w, h, app, variant ('plan' | 'home'), days [{title,text}], typeFrom, typeTo, prefilled, blinkFrom, emptyDays, subtitle, tagline, cta, heroA, heroB, placeholder, dark, at, out, screen.
+- `StageStack` and `OtpSpam` put `OtpScreen` in `screen`; `tagline=''` drops the small subtitle.
 - `screen` (ReactNode): any screen below the app bar, replacing the variant body (first used for a ride app on a map in `nearest-drivers`).
 - First built and rendered in `system-design-of-ai/11-max-tokens-and-truncation`.

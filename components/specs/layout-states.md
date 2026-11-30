@@ -8,8 +8,8 @@
 
 **The states**
 - **HEAD:** my face fills the frame; captions and lower-thirds on top. For story beats, emotion, reactions, transitions, punchlines.
-- **FULL:** the graphic fills the whole frame, my face is hidden, my voice continues. For flows, code, timelines, comparisons, data, anything dense. 9:16 card: ~972x1400 inside the margin; draw scenes in the fixed 972x971 space centred in it so a scene can also live in SPLIT, and scale a sparse scene up (×1.35 from the card's top-left) so it doesn't look empty.
-- **SPLIT:** graphic on top, my face below (`components/specs/ReelSplit.md`). For a simple graphic (one card, a short list, a number, a punchline pointing at a visual) while my delivery matters. Never dense code or detailed diagrams: those go FULL.
+- **FULL:** the graphic fills the whole frame, my face is hidden, my voice continues. For flows, code, timelines, comparisons, data, anything dense. A FULL beat is **either** a world act (FULL framing) **or** a dense scene laid out tall (`BoxLayout.md`), and it names its three layers or goes SPLIT / HEAD (`pipeline/visual-grammar.md`). Plan about **3–4 strong FULL moments per reel**, not FULL whenever there is a graphic. **Lay out for the box, never scale a square into FULL.** The FULL rect lives only in `components/code/worlds/_base/framing.ts` (9:16: 972x1240 from y 200).
+- **SPLIT:** graphic on top, my face below (`components/specs/ReelSplit.md`). A single card-sized graphic (one card, a short list, one number, a punchline pointing at a visual) goes here, while my face fills the bottom half. Never dense code or detailed diagrams: those go FULL.
 - Mix all three. A video that stays in one state for most of its length is wrong; HEAD is for the story, FULL for the concept, SPLIT for the reaction on a simple visual.
 
 **Hook cue** (9:16 reels; rules: `pipeline/hook.md`). A block before the first beat. It has no beat ID and nothing in it is spoken:
@@ -50,9 +50,9 @@ HOOK VISUAL: 100-tile Zoom grid, one tile "Uncle (muted)", wifi icon full bars a
 
 **Gotchas**
 - Compute every rect for the three states in one geometry module; components get rects, never invent positions.
-- A graphic that lives in both FULL and SPLIT is drawn once in card-local coordinates and scaled, never redrawn.
+- A graphic in both FULL and SPLIT is one box-aware component with a layout per box; elements move between them on the layout spring (`BoxLayout.md`), or cut on a beat boundary.
 - Hiding my face in FULL does not change the audio: the voice WAV keeps playing on the output timeline.
-- FULL card chrome (`vectorless-rag`, `work/remotion/src/lib/layout.tsx`): 9:16 FULL card (older layout: keep its y 1120–1248 free for captions) = 972x1320 = 150 px header (small-caps kicker + serif orange title per beat) + the 972x970 scene space + a 200 px footer. The footer pins the story's question as a chat bubble beside the character's avatar, so every diagram reads as an answer to it; it also fills the "sparse FULL scene" gap without scaling the scene. Long-form 16:9 keeps the plain 972x970 card (no chrome) with me in the right panel.
+- A header and a footer that pins the story's question (`vectorless-rag`) are meaning, not filler: give them slots in the tall layout.
 - HEAD ↔ FULL as a wipe: an off-white full-frame sheet with an orange bottom edge slides down over the head on the layout spring while the card rides in with it; once settled, the talking head is simply not rendered until the next HEAD/SPLIT (5,355 frames with 12 FULL beats rendered in 5 m 50 s at concurrency 3).
 - A dark punch shorter than ~1 s right before a HEAD beat (hook "Wrong." → credit): keep the current state and only flip it to dark (SPLIT dark) instead of cutting to FULL dark and back; two layout jumps in under a second read as a glitch.
 - Model the layout as keys `{at, mode, dark?, cut?}`; a key with the same mode and `dark` + `cut` gives the hard "it's wrong" stop inside a FULL beat.

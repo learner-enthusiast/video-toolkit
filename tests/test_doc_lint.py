@@ -227,7 +227,7 @@ class ComponentIndexTest(unittest.TestCase):
         self.assertIn("components/specs/<Name>.md", text)
         groups = text.split("## Find by intent", 1)[1]
         names = [
-            item.replace("✓", "").strip()
+            item.replace("✓", "").replace("⇕", "").strip()
             for line in groups.splitlines() if line.startswith("- **")
             for item in line.split(":**", 1)[1].split(" · ")
         ]

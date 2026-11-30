@@ -344,7 +344,7 @@ Every beat is in exactly one of three states, chosen for what it needs to explai
                        (your voice goes on)  + your delivery
 ```
 
-Build details: [`components/specs/layout-states.md`](components/specs/layout-states.md).
+FULL is a world or a scene laid out for the tall frame ([`BoxLayout`](components/specs/BoxLayout.md)), never a square scaled up. Build details: [`components/specs/layout-states.md`](components/specs/layout-states.md).
 
 <details>
 <summary><b>Teleprompter marks</b></summary>
@@ -459,6 +459,7 @@ A **world** is one stage that a whole section of a video lives on, with the came
 | `CodeMorph` | Code, before and after |
 | `DataStructureCanvas` | Data structures and algorithms |
 | `SequenceWorld` | Sign-in flows, webhooks, payments |
+| `StageStack` | A phone action on top, what happens behind it below |
 | `ArticleWall` | News and commentary |
 | `MapWorld` | Places and distances |
 
@@ -573,6 +574,7 @@ flowchart LR
 | Audio against picture sync | `tools/qa/qa_sync_direct.py` |
 | Voice over music | `tools/qa/voice_over_music.py` |
 | Motion across transitions | `tools/motion/motion_strip.py` |
+| Empty-looking FULL beats | `tools/qa/fill_check.py` |
 
 > [!TIP]
 > Cheap deterministic checks run first. The stronger model is saved for judging images, which a script can't do.
@@ -708,7 +710,7 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 | `tools/capture_sources.mjs` | Captures the sources in a script |
 | `tools/motion/` | Motion tests and motion strips |
 | `tools/inspect/` | Video inspection |
-| `tools/qa/` | Sync, loudness, clarity and mute checks |
+| `tools/qa/` | Sync, loudness, clarity, mute and fill checks |
 | `tools/thumbnail/` | Thumbnail mask helper |
 | `tools/twin/` | The Hindi twin steps |
 | `tools/motion_refs/` | Reference shot processing |

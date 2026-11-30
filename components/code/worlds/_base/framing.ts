@@ -1,3 +1,4 @@
+// THE framing file, for worlds and for box-aware cards (layout/box.ts): no other file holds a state's rect.
 // World framing (components/specs/WorldBase.md): a world is a large logical canvas; a "shot" says what to look at,
 // and the camera is computed from the rect the world is framed in. So a FULL -> SPLIT switch re-frames the same
 // world instead of shrinking it like a card. Pure maths: no React.
@@ -26,6 +27,9 @@ export const FRAMES_16x9: Record<WorldState, Framing> = {
   FULL: {view: {x: 0, y: 0, w: 1920, h: 1080}, safe: {x: 96, y: 54, w: 1728, h: 880}},
   SPLIT: {view: {x: 96, y: 54, w: 1100, h: 972}, safe: {x: 124, y: 82, w: 1044, h: 916}},
 };
+
+/** 9:16 FULL: the caption band, in frame px, kept free of key content (components/specs/layout-states.md) */
+export const CAPTION_KEEPOUT_9x16 = {y: 1120, h: 128};
 
 /** frames a FULL <-> SPLIT re-frame takes */
 export const REFRAME = 14;

@@ -15,7 +15,7 @@
 - The trailer composition reads its ranges from `trailerRanges` (`public/data/trailer_ranges.json`, written by `tools/twin/trailer_ranges.py --beats "B01, B02, B05–B07"` or from the cue frames), and `export_cues.ts` uses the same ones.
 - The video's one light grade is recorded in `work/config/grade.json` (`{"filter": "<ffmpeg filter>"}`) and applied to the working copy; a Hindi twin copies it.
 - After every timeline step, from `work/remotion/`: `vt-python tools/captions/resolve_cues.py --src src`. It writes `cue_frames.json` and fails on a missing or ambiguous phrase. Projects made before named cues keep `at()` and `tools/captions/check_phrases.py`.
-- The voice is one continuous WAV on the output timeline; picture segments are cut separately (easy J/L cuts).
+- The voice is one continuous WAV on the output timeline; picture segments are cut separately (J/L cuts).
 
 **Build**
 - Colors, fonts, shape and FPS come from `components/code/theme.ts` (project scenes import it). The brand is `REMOTION_BRAND=<n>` in `work/remotion/.env`: change it only there, never in `theme.ts`. The Remotion CLI and Studio read that file; `renderStill`/`renderMedia` scripts must pass `envVariables: {REMOTION_BRAND}`. Check one still against `brands/brand-<n>.md`.
@@ -43,8 +43,8 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 
 **Gotchas**
 - Code in a 972 px card is ≥ 28 px JetBrains Mono: wrap lines and drop trailing comments, don't shrink.
-- Pick still frames inside the scene's own window, not just N frames after a trigger.
-- Draw each scene once in a logical 972x900 card and scale it into every aspect.
+- Pick still frames inside the scene's own window, not N frames after a trigger.
+- Lay out for the box, never scale a square into FULL; first FULL use adds a `⇕` tall layout (`components/README.md`).
 - A typing question card starts after the kicker's words, and the kicker lands on the first spoken word (`kickerAt`).
 - `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle.
 - Dark HEAD punch: keep me full frame, dimmed (`brightness(0.38) saturate(0.6)`), graphic above my head (y ≈ 96–500).
@@ -52,7 +52,7 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Small UI slots take the official mark, not the wordmark; wide wordmarks get a wide box (`logoW`), never a square.
 - SVG `width`/`height` that don't match its `viewBox` aspect: size the tile to the declared aspect; don't edit the attributes.
 - Oversized intro lane headers overlap once three share a card: move them, keep their size.
-- Hyphenated and possessive words are one token: write cue phrases as spoken, and run `resolve_cues.py` before any still.
+- Hyphenated and possessive words are one token: write cue phrases as spoken; run `resolve_cues.py` before stills.
 - Fade a clipped scrolling list's top edge with a CSS mask, or half-chips show under the header.
 - Never spread `opacity: undefined` into a spring-animated component: wrap it in a div for extra opacity or filter.
 - A cue is scoped to its beat; a phrase repeated inside the beat needs a longer phrase or `from`.
@@ -60,8 +60,8 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Number words are digits in word data: `resolve_cues.py` maps them, and the highlight matcher needs the same map; anchor list numbers with the next word.
 - `PipelineCanvas` stations are transparent: draw connectors edge-to-edge in the gaps.
 - Put a positioning `transform` on an outer div and `enter()`/`popIn()` on an inner one, or the entrance overwrites it.
-- Bring each scene's base layout in on its first word; trigger only details on later words.
-- Overlap card scenes by 2 frames, not 10 (ghosting).
+- Bring each scene's base layout in on its first word; trigger only details later.
+- Overlap card scenes 2 frames, not 10.
 - Place the end-card links panel from the face track: top ≥ face centre y + 0.75 × face width; check the last frame.
 - Verify against CTC the first word of any sentence that triggers a dark punch or state switch.
 - Stamps are opaque: ≤ 60% of the object's width, on its lower half.

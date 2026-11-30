@@ -8,6 +8,17 @@
 - The spine is built up across acts and revisited. It is the recap's picture and, via its overview, the thumbnail or carousel scene.
 - **Default spine:** the series file's `**Default world:**` line; else the format's skill; else this table, applied to what most beats are about. The prompt's or script's `**Spine world:**` line wins.
 
+## FULL beats
+- A FULL beat is **either** a world act (SystemCanvas, SequenceWorld, CodeMorph, DataStructureCanvas, MapWorld, ArticleWall, on the FULL framing) **or** a dense scene laid out tall (`components/specs/BoxLayout.md`). One card-sized graphic (a number, a short list, a punchline) goes **SPLIT**, with my face in the bottom half.
+- About **3–4 strong FULL moments per reel**: fewer and richer.
+- **Three-layer test.** Every FULL beat names all three, or it becomes SPLIT / HEAD:
+  1. **Anchor:** the relatable everyday thing, usually from the hook: a phone screen (OTP, chat, payment, map), a familiar app moment, a real page.
+  2. **Mechanism:** what happens behind it, moving in step with my words.
+  3. **Payoff:** the result: a number, ₹ saved, "blocked", the answer coming back.
+- **Every motion moves the story forward.** No floating icons, idle pulses or decorative particles.
+- **Hook is an app moment → default to `StageStack`** (`components/specs/StageStack.md`): the phone on the front stage, the mechanism on the back stage, the payoff below.
+- A beat the fill check flags is re-laid out, moved to SPLIT, or given its missing layer. **Never** fixed by adding decoration.
+
 ## Mapping
 | The line is about | Show | Where |
 |---|---|---|
@@ -45,4 +56,6 @@ A chip or card cites only a page that supports the fact. A `blocked` or `paywall
 - A logo floating on its own.
 - A plain text card standing in for a page that didn't capture.
 - Text that only repeats what I'm saying.
+- Motion that doesn't change what the viewer understands.
+- A FULL beat with one card in it, or a square scene scaled up.
 - A world built and then thrown away after one beat.

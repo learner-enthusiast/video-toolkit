@@ -1,0 +1,12 @@
+{
+  "min_height_frac": 0.6,
+  "min_area_frac": 0.25,
+  "max_empty_band_px": 300,
+  "after_cue_frames": 12,
+  "tolerance": 12,
+  "cell_px": 24,
+  "min_cell_frac": 0.02,
+  "min_row_px": 4,
+  "safe": {"x": 54, "y": 200, "w": 972, "h": 1240},
+  "ignore_bands": [{"y": 1120, "h": 128}]
+}
