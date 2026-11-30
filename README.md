@@ -1,419 +1,788 @@
+<div align="center">
+
 # video-toolkit
 
-**Markdown instructions and shared libraries for producing coding videos with Claude Code and Cursor.**
+**A rulebook, a set of tools and a component library for making coding videos with an AI agent.**
 
-Long-form exports are **16:9** (over 3:00). Reels are **9:16 only**, start to finish, with a hard cap of **2:59**. Each video is a self-contained folder under `projects/<name>/` (gitignored on your machine). This repository holds standing rules (`CLAUDE.md`), stage workflows (`pipeline/`), reusable Remotion components (`components/`), official logos (`icons/`), deterministic Python helpers (`tools/`), and agent skills (`.claude/skills/`).
+You record. The agent cleans, cuts, composes, checks and packages. You approve at the checkpoints.
 
-**Repository:** [github.com/learner-enthusiast/video-toolkit](https://github.com/learner-enthusiast/video-toolkit)
+[![ci](https://github.com/learner-enthusiast/video-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/learner-enthusiast/video-toolkit/actions/workflows/ci.yml)
+![reels](https://img.shields.io/badge/reels-9%3A16%20%C2%B7%20%E2%89%A4%202%3A59-E4572E)
+![long-form](https://img.shields.io/badge/long--form-16%3A9%20%2B%209%3A16-111111)
+![render](https://img.shields.io/badge/render-Remotion-0B84F3)
+![transcription](https://img.shields.io/badge/transcription-local%20Whisper-3DA639)
 
----
+[**Quick start**](#quick-start) ·
+[**The pipeline**](#the-pipeline) ·
+[**Commands**](#commands) ·
+[**Script format**](#writing-a-script) ·
+[**The hook**](#the-first-four-seconds) ·
+[**QA**](#quality-checks) ·
+[**Troubleshooting**](#troubleshooting)
 
-## Table of contents
-
-1. [Who this is for](#who-this-is-for)
-2. [Quick start](#quick-start)
-3. [Per-project folder anatomy](#per-project-folder-anatomy)
-4. [Four stages and approvals](#four-stages-and-approvals)
-5. [Skills (slash commands)](#skills-slash-commands)
-6. [Model routing and tiers](#model-routing-and-tiers)
-7. [Project memory: log, state, and hooks](#project-memory-log-state-and-hooks)
-8. [Python tooling reference](#python-tooling-reference)
-9. [Caching, safety, and accounting](#caching-safety-and-accounting)
-10. [Shared Remotion libraries](#shared-remotion-libraries)
-11. [Pipeline documentation index](#pipeline-documentation-index)
-12. [Delegation and heavy jobs](#delegation-and-heavy-jobs)
-13. [GPU policy](#gpu-policy)
-14. [Inspection and QA](#inspection-and-qa)
-15. [Deliverables checklist](#deliverables-checklist)
-16. [Playlists and series](#playlists-and-series)
-17. [Layout states and creative direction](#layout-states-and-creative-direction)
-18. [Machine setup](#machine-setup)
-19. [Development, tests, and CI](#development-tests-and-ci)
-20. [Instruction hierarchy](#instruction-hierarchy)
-21. [Troubleshooting](#troubleshooting)
-22. [What this repo is not](#what-this-repo-is-not)
-23. [Further reading](#further-reading)
+</div>
 
 ---
 
-## Who this is for
+> [!NOTE]
+> This repository holds **no videos**. Each video lives in `projects/<name>/`, which is gitignored and stays on your machine. What is tracked here is everything the videos share: rules, workflows, tools, components, icons and skills.
 
-You record talking-head (and screen) takes, write a tight script, and want a **repeatable, agent-driven pipeline** that:
+## Start here
 
-- Never edits your raw camera files in place
-- Transcribes with **local Whisper on the GPU**, not a paid API
-- Cleans voice with a **fail-closed quality gate** (WPE + DeepFilterNet 3 when available)
-- Cuts jumpy takes, adds emphasis zooms, composes motion graphics in **Remotion**
-- Delivers platform-ready outputs (main video, trailer, SRT, thumbnail kit, social JSON, carousel, text posts)
-- Logs prompts, decisions, and **token usage** per turn for cost and audit
+Pick what you want to do.
 
-The default orchestration model is **Sonnet**; creative checkpoints and **final visual QA** use the **creative** tier (Opus-class vision). Heavy/ffmpeg/render jobs run under explicit commands with status files—not improvised shell in the main session.
+| I want to… | Go to | Command |
+|---|---|---|
+| Set up a new machine | [Quick start](#quick-start) | `/setup` |
+| Make a reel (up to 2:59) | [The pipeline](#the-pipeline) | `/reel <name>` |
+| Make a long tutorial or demo | [The pipeline](#the-pipeline) | `/coding-video <name>` |
+| Write or tighten a script | [Writing a script](#writing-a-script) | `/scriptwriting` |
+| Cut reels out of a long recording | [Commands](#commands) | `/clipify` |
+| Make a Hindi version | [Hindi twin](#hindi-twin) | `/hindi-twin` |
+| Add or change a component | [Components, brands and icons](#components-brands-and-icons) | |
+| Work on the toolkit itself | [Development](#development) | |
+| Fix something that broke | [Troubleshooting](#troubleshooting) | |
 
-English production only today; schemas leave room for Hindi and other languages later.
+## Contents
+
+- [What you get](#what-you-get)
+- [Quick start](#quick-start)
+- [The pipeline](#the-pipeline)
+- [Commands](#commands)
+- [Writing a script](#writing-a-script)
+- [The first four seconds](#the-first-four-seconds)
+- [House numbers](#house-numbers)
+- [Components, brands and icons](#components-brands-and-icons)
+- [Deliverables](#deliverables)
+- [Hindi twin](#hindi-twin)
+- [Quality checks](#quality-checks)
+- [Models, delegation and GPU](#models-delegation-and-gpu)
+- [Project memory](#project-memory)
+- [Tool reference](#tool-reference)
+- [Repository map](#repository-map)
+- [Documentation index](#documentation-index)
+- [Development](#development)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+
+---
+
+## What you get
+
+You bring talking-head and screen recordings plus a script. The toolkit provides a repeatable pipeline that:
+
+| | |
+|---|---|
+| **Protects your footage** | `raw/` and `assets/` are never modified; all work happens on copies. |
+| **Cleans voice first** | A [gate](pipeline/voice-cleaning.md) that fails closed must pass before any transcription of talking-head audio. |
+| **Transcribes locally** | Whisper on your GPU. The paid transcription API is never used. |
+| **Cuts takes** | Keeps your last complete, clean take of each paragraph, and never drops a script line. |
+| **Composes in Remotion** | A shared library of themed components, and "worlds" the camera moves through. |
+| **Checks its own work** | Script validators, automated video inspection, and visual QA by a stronger model. |
+| **Packages for posting** | Video, trailer, subtitles, cover, social copy, carousel and text posts. |
+| **Keeps a record** | Every project turn is logged with decisions, approvals and token usage. |
 
 ---
 
 ## Quick start
 
-| Step | Action |
-|------|--------|
-| 1 | Clone this repo. Open **Claude Code** or **Cursor** with the repo root as the workspace. |
-| 2 | Run **`/setup`** once per machine (`setup.md`, `.claude/skills/setup/SKILL.md`). Confirm `vt-python`, GPU offload (`gpu-run nvidia-smi` when NVIDIA is present), and `vt-python tools/model_verify.py --validate-only`. |
-| 3 | **`/new-video <name>`** — creates `projects/<name>/` with `raw/`, `assets/`, `script.md`, `work/`, `out/`, `log.md`, `project-state.json`. |
-| 4 | Put recordings in `projects/<name>/raw/` and private files in `assets/`. List the script’s research in its **`## Sources`** section; `tools/capture_sources.mjs` captures them in Prep (`pipeline/web-capture.md`). |
-| 5 | Fill **`script.md`** (templates in `templates/`, or **`/scriptwriting`**). |
-| 6 | **`/coding-video <name>`** (long-form) or **`/reel <name>`** (9:16). Work proceeds in **four stages** (see below). Production **stops at the rough cut** for your OK before Compose. |
-| 7 | Ship from **`projects/<name>/out/`** (and extras under `out/carousel/`, `out/text-posts/`). |
+> [!IMPORTANT]
+> The standing rules in [`CLAUDE.md`](CLAUDE.md) apply to every video. Skim them once before your first project.
 
-**Do not** build video-specific Remotion code in this repo root. Per-video code lives in `projects/<name>/work/`. Only **approved** components that survived a finished render are promoted into `components/code/`.
+### 1. Clone and open
 
----
-
-## Per-project folder anatomy
-
+```bash
+git clone https://github.com/learner-enthusiast/video-toolkit.git
+cd video-toolkit
 ```
+
+Open the folder in Claude Code, with the repository root as the workspace.
+
+### 2. Set up the machine (once)
+
+Run `/setup`. It checks what is installed, asks before installing anything missing, then checks again. Confirm these three:
+
+```bash
+gpu-run nvidia-smi                                # shows your NVIDIA card
+vt-python tools/model_verify.py --validate-only   # model routing config is valid
+vt-python tools/voice_preflight.py                # voice cleaner prints READY
+```
+
+<details>
+<summary><b>Prefer to install by hand? What <code>/setup</code> covers</b></summary>
+
+<br>
+
+Full instructions are in [`setup.md`](setup.md).
+
+- A shared Python environment at `~/video-toolkit/venv`, launched with `~/bin/vt-python`
+- A separate DeepFilterNet 3 environment (pins in `tools/deepfilternet.lock.txt`)
+- FFmpeg and Whisper with CUDA
+- The video-inspect stack: PySceneDetect, PaddleOCR (its own environment), MediaPipe, and a local vision model in Ollama
+- Playwright and Chromium, installed globally
+- `yt-dlp`, for `/motion-refs`
+- The `remotion-*` skills, installed per clone and never globally
+- Optional: `img2pdf`, for carousel PDFs
+
+CLIs and models are installed user-wide. Libraries such as Remotion are installed per project, inside `work/`.
+
+</details>
+
+### 3. Make your first video
+
+```text
+/new-video my-first-reel        creates projects/my-first-reel/
+```
+
+1. Put recordings in `raw/`, and private files in `assets/`.
+2. Write `script.md` from [a template](templates/script-reel.md).
+3. Run `/reel my-first-reel` (or `/coding-video` for long-form).
+4. Review the rough cut when the agent stops and asks.
+5. Collect the results from `out/`.
+
+<details>
+<summary><b>What a project folder looks like</b></summary>
+
+<br>
+
+```text
 projects/<name>/
-├── raw/                 # Camera/screen originals — NEVER modified by the pipeline
-├── assets/              # Private inputs you supply (logos, licensed media, logins)
-├── script.md            # Spoken lines + visual cues (source of truth for intent)
-├── brand.md             # Optional per-video overrides; defaults come from repo brand.md
-├── log.md               # Audit trail: prompts, handoffs, token footers, approvals
-├── project-state.json   # Stage, artifact paths, approval flags (tools/project_state.py)
-├── work/                # All intermediates (copies, transcripts, Remotion, jobs, caches)
-│   ├── prompts/         # Verbatim user prompts (hook)
-│   ├── logs/            # hooks.log, delegation logs, stage logs
-│   ├── transcripts/     # Whisper JSON, SRT sources, word timings
-│   ├── remotion/        # npm project; symlinks to repo icons/ and components/code/
-│   ├── jobs/            # Job batches + *.log / *.status (tools/jobs/batch.sh)
-│   ├── captures/        # manifest.json, contact.png, screenshots/clips, captures.md
-│   └── cache/           # Asset manifest, inspect cache, operation bundles
-└── out/                 # Deliverables only
-    ├── *.mp4            # Main, trailer, variants
-    ├── *.srt
-    ├── thumbnail/
-    ├── carousel/        # Reels: script-derived carousel
-    └── text-posts/      # LinkedIn hook photo + posts, X article
+├── raw/                 camera and screen originals (never modified)
+├── assets/              private files you supply
+├── script.md            spoken lines + visual cues
+├── log.md               prompts, decisions, handoffs, approvals, token use
+├── project-state.json   stage, artifacts, approval flags
+├── work/                every intermediate
+│   ├── remotion/        this video's Remotion project
+│   ├── config/          per-video settings the tools read
+│   ├── jobs/            heavy-job batches, logs and status files
+│   ├── captures/        web screenshots and clips taken from your sources
+│   ├── qa/              stills, sheets and check reports
+│   └── logs/
+└── out/                 finished deliverables only
 ```
 
-**Authoritative context** for the next session: latest **`### Handoff`** in `log.md` plus `project-state.json` (`pipeline/context-handoffs.md`). On conflict, **`log.md` wins**.
+Series episodes live in `projects/<playlist>/<NN>-<topic>/` and also follow `series/<playlist>.md`.
+
+</details>
 
 ---
 
-## Four stages and approvals
+## The pipeline
 
-Full policy: `pipeline/stages.md` and `CLAUDE.md`.
+Four stages, **one agent session per stage**. A fresh session picks up from the latest handoff in `log.md`, which keeps long videos affordable and focused.
 
-| Stage | Primary work | You approve |
-|-------|----------------|-------------|
-| **1 · Prep** | ffprobe, proxy paths, **voice-cleaning gate**, Whisper, source captures, scaffolding | Implicit via handoff; voice gate is mandatory before ASR on talking-head audio |
-| **2 · Cut** | Take selection, `/cut-video`, punch-ins (`/add-zooms`), rough-cut preview | **Rough cut** — no Compose until you OK |
-| **3 · Compose** | Storyboard (acts, worlds, camera), Remotion scenes, sound map, motion tests | **3 motion tests** (4–8 s clips, after the creative-director's motion-strip review) before the full render (`pipeline/motion.md`) |
-| **4 · Deliver** | Final render, loudness (`CLAUDE.md` → House numbers), subs, trailer, thumbnail, social, carousel, library save | **Final visual QA** (creative-tier vision subagent on contact sheets) |
+```mermaid
+flowchart TD
+    A(["Record + write script.md"]) --> P
 
-Each stage should end in `log.md` with a **`### Handoff`**: decisions, rejected options, open issues, files produced, next steps.
+    subgraph P["1 · Prep"]
+      P1["Probe footage"] --> P2{"Voice gate<br/>passes?"}
+      P2 -- yes --> P3["Whisper + capture sources"]
+    end
 
-**Quality bar (summary):** hide jump cuts; one light grade; spring/ease motion only; 5% safe margins; captions on word timestamps; no static screenshot > 3s; never cover the presenter’s face; deliver at house loudness with A/V sync spot-checks. Details in `CLAUDE.md` and `brand.md`.
+    P2 -- no --> STOP(["Stop and tell you"])
+    P3 --> C
+
+    subgraph C["2 · Cut"]
+      C1["Pick takes"] --> C2["Rough cut"]
+    end
+
+    C2 --> OK1{{"You approve<br/>the rough cut"}}
+    OK1 -- changes --> C1
+    OK1 -- OK --> M
+
+    subgraph M["3 · Compose"]
+      M1["Storyboard"] --> M2["3 motion tests"]
+    end
+
+    M2 --> OK2{{"You approve<br/>the motion tests"}}
+    OK2 -- changes --> M1
+    OK2 -- OK --> M3["Sound + full render"]
+    M3 --> D
+
+    subgraph D["4 · Deliver"]
+      D1["Subtitles + trailer"] --> D2["Final QA"]
+      D2 --> D3["Thumbnail, social, carousel"]
+    end
+
+    D3 --> Z(["out/ is ready to post"])
+```
+
+<details>
+<summary><b>Stage 1 · Prep</b></summary>
+
+<br>
+
+- Probe every original ([`pipeline/probe-and-trim.md`](pipeline/probe-and-trim.md)).
+- Pass the voice-cleaning gate ([`pipeline/voice-cleaning.md`](pipeline/voice-cleaning.md)). **No transcription of talking-head audio happens before this**, unless you explicitly approve it.
+- Transcribe with Whisper ([`pipeline/transcribe.md`](pipeline/transcribe.md)).
+- Capture the pages listed under `## Sources` in your script ([`pipeline/web-capture.md`](pipeline/web-capture.md)).
+- Export a teleprompter text with `vt-python tools/teleprompter.py projects/<name>`.
+
+</details>
+
+<details>
+<summary><b>Stage 2 · Cut</b></summary>
+
+<br>
+
+- Select takes ([`pipeline/take-selection.md`](pipeline/take-selection.md), `/cut-video`).
+- Fit the length in order: remove retakes, tighten pauses, then speed up with pitch preserved, up to the cap in your prompt. If it is still too long, the agent stops and asks. **It never cuts a line.**
+- Pick or audition background music ([`pipeline/music.md`](pipeline/music.md)). You choose the track.
+- **Checkpoint:** you watch the rough cut and say OK.
+
+</details>
+
+<details>
+<summary><b>Stage 3 · Compose</b></summary>
+
+<br>
+
+- A `creative-director` subagent writes the storyboard: worlds, acts, camera moves, 2–3 options for each key beat, and a "Creative take" list ([`pipeline/composition.md`](pipeline/composition.md)).
+- On a 9:16 reel the hook beat comes first ([`pipeline/hook.md`](pipeline/hook.md)).
+- **Checkpoint:** you watch 3 motion tests before the full render ([`pipeline/motion.md`](pipeline/motion.md)).
+- Add sound effects and the music bed ([`pipeline/sound.md`](pipeline/sound.md)), then render ([`pipeline/render.md`](pipeline/render.md)).
+
+</details>
+
+<details>
+<summary><b>Stage 4 · Deliver</b></summary>
+
+<br>
+
+- Subtitles and one trailer ([`pipeline/subtitles.md`](pipeline/subtitles.md), [`pipeline/trailer.md`](pipeline/trailer.md)).
+- A fresh final QA pass ([`pipeline/qa.md`](pipeline/qa.md)).
+- Thumbnail, social copy, carousel and text posts. The carousel and text posts have their own approval stops.
+- Save components that worked back into the shared library.
+
+</details>
+
+Full policy: [`pipeline/stages.md`](pipeline/stages.md).
 
 ---
 
-## Skills (slash commands)
+## Commands
 
-Skills live under `.claude/skills/`. They route work; they do **not** override `brand.md` or reel/long-form deliverable rules.
+Type these in Claude Code. Skills live in `.claude/skills/`. A skill decides **how** a step is done; `CLAUDE.md` and `brand.md` decide how the video looks and feels.
 
-| Skill | Role |
-|-------|------|
-| `/setup` | Machine check: venv, GPU, Whisper, inspect stack, hooks |
-| `/new-video` | Scaffold project tree |
-| `/scriptwriting` | Tighten `script.md`, hooks, timing |
-| `/coding-video` | Long-form pipeline (16:9 + portrait deliverables where applicable) |
-| `/reel` | 9:16-only pipeline ≤ 2:59 |
-| `/hindi-twin` | Hindi version of a delivered reel: same composition, Hindi voice and footage, tool-made Roman Hindi captions |
-| `/cut-video` | Take selection and tight cut (used by coding-video and reel) |
-| `/add-zooms` | Emphasis punch-ins on transcript words |
-| `/clipify` | Find clips in a long recording → per-clip `/reel` |
-| `/carousel` | Build carousel from `script.md` |
-| `/text-posts` | LinkedIn hook image + posts, X article |
-| `/motion-refs` | Process the swipe file (`motion-refs/`): fetch pending shots, write technique cards (only I start it) |
-| Remotion `/*` skills | Compose, render, captions, upgrade, etc. (`remotion-best-practices` router) |
+### Make videos
 
-| `motion-design`, `remotion-bits`, `remocn` | Motion principles; camera and Scene3D worlds; transitions, backgrounds, text reveals (vendored, repo-level) |
+| Command | What it does |
+|---|---|
+| `/new-video <name>` | Creates the project folder |
+| `/reel <name>` | The 9:16 pipeline, for anything up to 2:59 |
+| `/coding-video <name>` | The long-form pipeline, over 3:00 |
+| `/hindi-twin` | A Hindi version of a delivered English reel (only you can start it) |
+| `/clipify` | Finds clips in a long recording, to turn into reels |
 
-Vendor provenance and local patches: `SKILLS.md`. Every skill is repo-level: a fresh clone has the vendored ones, and `/setup` installs the gitignored `remotion-*` set (never with `-g`).
+### Work on one part
+
+| Command | What it does |
+|---|---|
+| `/scriptwriting` | Writes or tightens a script, a hook or on-screen text |
+| `/cut-video` | Take selection and pause tightening |
+| `/add-zooms` | Punch-ins on emphasized words, which also hide jump cuts |
+| `/carousel <name>` | A 6–8 slide Instagram carousel from the script |
+| `/text-posts <name>` | LinkedIn post and photo, X post, X article |
+
+### Maintain
+
+| Command | What it does |
+|---|---|
+| `/setup` | Machine check and install (only you can start it) |
+| `/motion-refs` | Turns saved reference shots into technique cards (only you can start it) |
+
+<details>
+<summary><b>Supporting skills the pipelines use</b></summary>
+
+<br>
+
+| Skill | Covers |
+|---|---|
+| `motion-design` | Timing, easing and choreography |
+| `remotion-bits` | Camera moves and 3D worlds |
+| `remocn` | Transitions, backgrounds and text reveals |
+| `frontend-design` | Taste, only where the brand leaves a choice open |
+| `remotion-*` | Remotion how-tos; installed by `/setup` and not tracked in git |
+
+Sources, licenses and local changes: [`SKILLS.md`](SKILLS.md).
+
+</details>
 
 ---
 
-## Model routing and tiers
+## Writing a script
 
-| Tier | Config id (example) | Use |
-|------|---------------------|-----|
-| **production** | `claude-sonnet-5-5` | Default implementation, cuts after your OK, Remotion, FFmpeg, most pipeline steps |
-| **creative** | `claude-opus-5-5` | Story direction, motion-test review, **final visual QA** (vision subagent — always creative, never main session) |
-| **worker** | `claude-haiku-5-5` | Last resort of the boilerplate chain |
-| **escalation** | (configured) | Rare escalation path (`pipeline/escalation.md`) |
+`script.md` is the source of truth for **what you say** and **what the viewer must understand**. Start from a template: [reel](templates/script-reel.md) · [tutorial](templates/script-tutorial.md) · [project demo](templates/script-project-demo.md). For an editing prompt, use [`templates/editing-prompt.md`](templates/editing-prompt.md).
 
-- **Single source of truth for model IDs:** `config/model-routing.json`
-- **Policy:** `pipeline/model-routing.md`
-- **Verify CLI vs config:** `vt-python tools/model_verify.py` (add `--validate-only` in CI)
+```text
+[00:00–00:04 | SPLIT | HOOK]
+HOOK TEXT: 100 people on Zoom. / Why doesn't your **wifi die**?
+HOOK VISUAL: a 100-tile call grid, wifi icon at full bars
 
-**Scripts before models:** run `vt-python tools/validate/vt_validate.py`, ffprobe, and read `.status` / `report.json` on disk instead of re-deriving file shapes in chat (`pipeline/job-results.md`).
+`[B01 | 00:00–00:05 | SPLIT]` · "A hundred people join **one** call. //" → the grid fills tile by tile
+`[B02 | 00:05–00:11 | FULL]`  · "Your laptop / does **not** talk to all of them." → 99 lines, then they vanish
+```
+
+This sample shows the format only. The line a cue points to can be shown in a better way than you suggested, but spoken lines, facts and code are never changed.
+
+### Layout states
+
+Every beat is in exactly one of three states, chosen for what it needs to explain.
+
+```text
+      HEAD                 FULL                 SPLIT
+  ┌───────────┐        ┌───────────┐        ┌───────────┐
+  │           │        │  ┌─────┐  │        │  graphic  │
+  │    you    │        │  │     │  │        │   card    │
+  │  (full    │        │  │graph│  │        ├───────────┤
+  │   frame)  │        │  │ -ic │  │        │    you    │
+  │  captions │        │  └─────┘  │        │  (docked) │
+  └───────────┘        └───────────┘        └───────────┘
+  story, reactions     flows, code, data    a simple graphic
+                       (your voice goes on)  + your delivery
+```
+
+Build details: [`components/specs/layout-states.md`](components/specs/layout-states.md).
+
+<details>
+<summary><b>Teleprompter marks</b></summary>
+
+<br>
+
+| Mark | Meaning | What happens in the edit |
+|---|---|---|
+| `**word**` | Power word | Highlighted in the captions |
+| `/` | Short breath | Normal pause tightening |
+| `//` | Beat before a reveal | The pause is kept |
+
+Marks never appear in captions.
+
+</details>
+
+<details>
+<summary><b>What the agent may and may not change</b></summary>
+
+<br>
+
+| May change | May **not** change |
+|---|---|
+| How a cue is visualized | Spoken lines (no cutting or rewording) |
+| Animation style and reveal order | Facts or code on screen |
+| Layout state and where it switches | `brand.md` |
+| Extra graphics, emphasis, sound effects, zooms | The length limit, or what a cue must explain |
+
+When rules conflict: `brand.md` → hard rules → your cue's intent → the agent's creative take → skill defaults.
+
+</details>
 
 ---
 
-## Project memory: log, state, and hooks
+## The first four seconds
 
-### Files
+Many viewers see a reel **with the sound off**, so every 9:16 reel has a hook that works muted. The rules live in one file, [`pipeline/hook.md`](pipeline/hook.md).
 
-| Location | Purpose |
-|----------|---------|
-| `projects/<name>/log.md` | Human-readable audit: section headers, prompts, Finished/Took/Tokens footers, handoffs |
-| `projects/<name>/project-state.json` | Machine-readable stage and artifact registry |
-| `work/prompts/*.md` | Full prompt text per turn (written by hook) |
-| `.hook-state/<session>.json` | Ephemeral turn state between UserPromptSubmit and Stop |
-| `.hook-state/checkpoints/<session>.json` | Incremental transcript scan checkpoints |
-| `work/logs/hooks.log` | Hook errors (per-project or repo `.hook-state`) |
+```mermaid
+flowchart LR
+    A["0.0 s<br/>Headline already on screen<br/>SPLIT, no captions"] --> B["3.0–4.0 s<br/>Optional single<br/>headline swap"]
+    B --> C["4.0–5.2 s<br/>Headline leaves"]
+    C --> D["Captions start<br/>at the current word"]
+```
 
-### Claude Code hooks
+- At most **9 words** and **2 lines** for each headline.
+- It **promises** (a question or stakes) rather than naming a topic.
+- The graphic shows the problem.
+- Subtitle files still contain every spoken line.
+- Headlines and captions stay inside a box that clears the Instagram and YouTube interfaces: **x 65–888, y 288–1248** on 1080×1920, with a narrower right edge (x 853) below y 1152. It comes from the platforms' ad guides.
 
-Configured in `.claude/settings.json`:
+<details>
+<summary><b>Run the Mute test</b></summary>
 
-| Event | Script | Behavior |
-|-------|--------|----------|
-| **UserPromptSubmit** | `tools/hooks/projlog.py prompt` | Resolves `projects/…` mention, writes log header + saves prompt |
-| **Stop** | `tools/hooks/projlog.py tokens` | Scans session transcript(s), appends **Finished / Took / Tokens** under the matching entry |
+<br>
 
-Hook contract (`pipeline/project-log.md`):
+Write `work/config/hook.json`:
 
-- Reads hook JSON from **stdin**; never prints to stdout (would pollute the chat); exits **0** even on failure (errors go to `hooks.log`).
-- **Lock order:** session checkpoint lock **before** `log.md` project lock when both are needed.
-- **Idempotency:** each turn has a stable key (`started_utc` + `prompt_ref`). Duplicate or concurrent Stop hooks must not replace a committed token footer with empty totals.
-- **Deduplication:** message IDs are tracked in a **session-level** ledger so the same assistant message is not counted twice across parent transcript, sidechain rows, and subagent JSONL files—or across separate Stop invocations.
-- **Incremental scans:** JSONL checkpoints store file identity, byte offset, boundary fingerprint, and content hash of processed prefix; invalid checkpoints trigger full rescan without crashing the hook.
+```json
+{"lines": ["100 people on Zoom.", "Why doesn't your wifi die?"], "end_s": 4.0}
+```
 
-Token roll-up for humans:
+Render the first 5 seconds, then from the project's `work/` folder:
+
+```bash
+gpu-run vt-python <toolkit>/tools/qa/mute_test.py <video> --config config/hook.json
+```
+
+It writes a silent clip, four stills and a report. A visual QA pass of the stills follows. Run it as a heavy job.
+
+</details>
+
+---
+
+## House numbers
+
+The values every video follows. The authoritative copy is in [`CLAUDE.md`](CLAUDE.md#house-numbers); if this table ever disagrees, `CLAUDE.md` wins.
+
+| Setting | Value |
+|---|---|
+| Reel length | 2:59 or less (or your prompt's limit) |
+| Opener | Hook first; no greeting. A series then says its tag |
+| Pauses | 0.2–0.3 s; `//` beats 0.4–0.5 s |
+| Close | One-line recap, then the sign-off |
+| Pace | About 160 words a minute |
+| Loudness | −16 ± 0.5 LUFS, true peak ≤ −1.5 dBTP |
+| Music | Instrumental, 20 dB under the voice (fails under 15 dB) |
+
+**Quality bar:** every jump cut hidden · one light grade · spring or ease motion only, never linear · 5% safe margins · visuals triggered by spoken words, not fixed times · no screenshot still for more than 3 s · your face never covered or stretched · captions always readable.
+
+---
+
+## Components, brands and icons
+
+### Three brands
+
+| No. | Name | Look | Pick it when |
+|---|---|---|---|
+| [1](brands/brand-1.md) | Notebook | Light, off-white, orange | Default |
+| [2](brands/brand-2.md) | Terminal | Dark; green interface, amber focus | Your prompt or script says `2` |
+| [3](brands/brand-3.md) | Slate | Mild dark, cyan only | Your prompt or script says `3` |
+
+Add `**Brand:** 2` to the prompt and script, and set `REMOTION_BRAND=2` in the project's `work/remotion/.env`. One component serves all three brands through theme tokens. Shared rules: [`brand.md`](brand.md).
+
+### Worlds
+
+A **world** is one stage that a whole section of a video lives on, with the camera moving across it.
+
+| World | Good for |
+|---|---|
+| `SystemCanvas` | System design and architecture |
+| `CodeMorph` | Code, before and after |
+| `DataStructureCanvas` | Data structures and algorithms |
+| `SequenceWorld` | Sign-in flows, webhooks, payments |
+| `ArticleWall` | News and commentary |
+| `MapWorld` | Places and distances |
+
+See [`components/worlds.md`](components/worlds.md) and [`pipeline/visual-grammar.md`](pipeline/visual-grammar.md).
+
+<details>
+<summary><b>Find and reuse a component</b></summary>
+
+<br>
+
+Read in this order to keep the agent's context small:
+
+1. `brand.md` and the active brand file
+2. [`components/worlds.md`](components/worlds.md)
+3. [`components/index.md`](components/index.md), grouped by what you want to show (✓ means saved code exists)
+4. One row at a time from the full table: `grep -i '^| \[<Name>\]' components/index-full.md`
+5. Only the specs in `components/specs/` that you will use
+
+Import a ✓ component as `shared/<Name>/<Name>` and set its props. Extend with a new prop before writing new code. After a successful final render, save new or extended components back with a preview, in the same commit ([rules](components/code/README.md)).
+
+</details>
+
+<details>
+<summary><b>Icons and logos</b></summary>
+
+<br>
+
+- Check first: `grep -i '<brand>' icons/icons.md` (never open the whole table).
+- Reuse a listed file. Otherwise download the **official** one into `icons/logos/` and add its source, license and date.
+- Official logos keep their colors and shapes. A styled word never stands in for a real logo.
+- In Remotion: `staticFile('icons/logos/<file>')`.
+
+</details>
+
+---
+
+## Deliverables
+
+<table>
+<tr><th>Reel (2:59 or less)</th><th>Long-form (over 3:00)</th></tr>
+<tr valign="top"><td>
+
+**9:16 only**
+
+- Main video, 1080×1920
+- Exactly one trailer
+- Subtitles for each
+- Cover + ChatGPT kit
+- Social copy (JSON)
+- Carousel
+- Text posts
+
+</td><td>
+
+**16:9 and 9:16**
+
+- Main video
+- One trailer, in both shapes
+- Subtitles for each
+- Thumbnails + ChatGPT kit
+- Social copy (JSON)
+- Text posts
+
+</td></tr>
+</table>
+
+Everything final goes in `projects/<name>/out/`.
+
+<details>
+<summary><b>A review checklist you can copy before posting</b></summary>
+
+<br>
+
+```markdown
+- [ ] Watched the first 5 seconds muted: the promise is clear
+- [ ] No caption or headline hidden under the platform interface
+- [ ] My face is never covered or stretched
+- [ ] No script line is missing
+- [ ] Subtitles match what I say
+- [ ] Final QA passed on this exact render
+- [ ] YouTube Shorts thumbnail frame set by hand
+```
+
+</details>
+
+---
+
+## Hindi twin
+
+A Hindi version of a delivered English reel, made from the **same composition**: same graphics, same English on-screen text, same sound design. Only the voice, face footage, cue timing and captions change. Captions are romanized Hindi made by tools.
+
+It ships four files: video, trailer and a subtitle file for each (plus new covers if the Hindi version uses a different brand). A gate refuses to start unless the English final is approved and passed QA. Details: [`pipeline/hindi-twin.md`](pipeline/hindi-twin.md).
+
+---
+
+## Quality checks
+
+```mermaid
+flowchart LR
+    A["Validators<br/>and ffprobe"] --> B["video-inspect<br/>report.json"]
+    B --> C["Visual QA<br/>by the vision subagent"]
+    C --> D{"Pass?"}
+    D -- no --> E["Fix + re-run"] --> A
+    D -- yes --> F["Your approval"]
+```
+
+| Check | Tool or guide |
+|---|---|
+| Project layout, stage gates, subtitles, render specs | `tools/validate/vt_validate.py` |
+| Scenes, flags, on-screen text, captions, face | [`pipeline/video-inspect.md`](pipeline/video-inspect.md) |
+| The muted first 5 seconds (reels) | `tools/qa/mute_test.py` |
+| Audio against picture sync | `tools/qa/qa_sync_direct.py` |
+| Voice over music | `tools/qa/voice_over_music.py` |
+| Motion across transitions | `tools/motion/motion_strip.py` |
+
+> [!TIP]
+> Cheap deterministic checks run first. The stronger model is saved for judging images, which a script can't do.
+
+> [!WARNING]
+> Final QA is always run fresh on the current render. Cached inspection results are refused, and a cache hit never counts as approval.
+
+---
+
+## Models, delegation and GPU
+
+<details>
+<summary><b>Which model does what</b></summary>
+
+<br>
+
+| Tier | Used for |
+|---|---|
+| Production (Sonnet) | Everyday work: most pipeline steps |
+| Creative (Opus) | Storyboard, motion review, and all visual QA, through the `creative-director` and `vision-qa` subagents |
+| Worker (Haiku) | Last resort for boilerplate only |
+
+Model IDs are set in [`config/model-routing.json`](config/model-routing.json); policy is in [`pipeline/model-routing.md`](pipeline/model-routing.md).
+
+</details>
+
+<details>
+<summary><b>Delegation and heavy jobs</b></summary>
+
+<br>
+
+- Single commands are run directly.
+- Only multi-file boilerplate with a final spec is delegated, in this order: Copilot → Codex → cursor-agent → Haiku. Results are verified.
+- **Never delegated:** the script, cuts, storyboard, layout, sound map, brand, final visuals, render settings or QA.
+- Heavy jobs (voice cleaning, renders, Whisper, final encodes, inspection, installs) run in the background through `tools/jobs/batch.sh`. It runs one job at a time and stops at the first failure.
+
+More: [`pipeline/delegation.md`](pipeline/delegation.md).
+
+</details>
+
+<details>
+<summary><b>GPU rules</b></summary>
+
+<br>
+
+- Prefix GPU work with `gpu-run`, and check first that the card and CUDA are visible.
+- **Never fall back to the CPU silently.** Fix the cause or stop and report.
+- If the GPU is busy with a heavy job, small side work such as stills may run on the CPU, and must be reported. Main renders, transcription and final encodes stay on the GPU.
+
+More: [`pipeline/gpu.md`](pipeline/gpu.md).
+
+</details>
+
+---
+
+## Project memory
+
+Sessions don't remember each other, so the project folder does.
+
+| File | Holds |
+|---|---|
+| `log.md` | Prompts, changes, decisions, handoffs, approvals and token use. It wins any conflict |
+| `project-state.json` | A machine-readable copy of stage and approvals |
+| `work/prompts/` | The full text of each prompt |
+
+<details>
+<summary><b>Automatic hooks (<code>.claude/settings.json</code>)</b></summary>
+
+<br>
+
+| When | Script | Does |
+|---|---|---|
+| A session starts | `tools/hooks/session_brief.py` | Shows the current project's state and latest handoff |
+| Before a file is read | `tools/hooks/read_guard.py` | Blocks files that should never be loaded whole |
+| You send a prompt | `tools/hooks/log_prompt.sh` | Saves the prompt and opens a log entry |
+| A turn ends | `tools/hooks/log_tokens.sh` | Adds time and token use |
+
+Contract and format: [`pipeline/project-log.md`](pipeline/project-log.md). To total token use:
 
 ```bash
 vt-python tools/vt_log.py summary projects/<name>/log.md
 ```
 
-Context diet notes: `pipeline/token-budget.md`, `docs/optimization/baseline.md`.
+</details>
 
 ---
 
-## Python tooling reference
+## Tool reference
 
-Launcher: **`vt-python`** → `~/video-toolkit/venv` (see `setup.md`). From repo root you can also use `python3` if dependencies match CI.
+Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tools are never copied into a project.
+
+<details>
+<summary><b>Project and validation</b></summary>
+
+<br>
 
 | Tool | Purpose |
-|------|---------|
-| `tools/project_state.py` | `init`, `show`, `set-stage`, `record-approval`, `set-music`, `sync-handoff` |
-| `tools/music/` | Add, restore, pick, audition and bookkeeping for background tracks (`pipeline/music.md`) |
-| `tools/sound/music_bed.py` · `tools/qa/voice_over_music.py` | Build the music bed under the voice; check gap, clarity and loudness |
-| `tools/validate/vt_validate.py` | Layout, stage gates, SRT, render specs, loudness expectations |
-| `tools/project_log_lock.py` | Exclusive lock for `log.md` (shared with hooks and approvals) |
-| `tools/hooks/projlog.py` | Prompt + token hooks |
-| `tools/hooks/transcript_ckpt.py` | Incremental transcript accounting |
-| `tools/vt_log.py` | Parse and sum token footers; compare runs |
-| `tools/job_report.py` | Compact JSON from `work/jobs/<NN>-*.status` |
-| `tools/inspect_cache.py` | Reuse video-inspect `report.json` when source MP4 unchanged (final QA **refuses** cache) |
-| `tools/asset_cache.py` | Content-addressed cache for probes and deterministic preprocess (`store`, `lookup`, `ffprobe`) |
-| `tools/path_safety.py` | JSON load helpers, bundle path resolution, symlink guards |
-| `tools/scaffold_remotion.py` | Create `work/remotion` with symlinks to shared libraries |
-| `tools/clean_audio.py` | Quality-mode voice cleaning (WPE + DeepFilterNet path) |
-| `tools/voice_preflight.py` | Quick readiness check for cleaners |
-| `tools/model_verify.py` | Validate `config/model-routing.json` against CLI hints |
-| `tools/routing_config.py` | Load routing config for tools and tests |
+|---|---|
+| `tools/project_state.py` | Stage, approvals, handoff sync |
+| `tools/validate/vt_validate.py` | Layout, stage gates, subtitles, render and loudness checks |
+| `tools/script_beats.py` | Reads beat tags from a script |
+| `tools/script_marks.py` | Reads teleprompter marks |
+| `tools/teleprompter.py` | Writes the text you read on camera |
+| `tools/scaffold_remotion.py` | Creates a project's Remotion folder, linked to the shared libraries |
 
-**Audio:** Production talking-head path requires passing `pipeline/voice-cleaning.md` before Whisper. Alternate modes exist for experiments but **do not** pass the automated gate without explicit approval.
+</details>
 
----
+<details>
+<summary><b>Audio, cutting and captions</b></summary>
 
-## Caching, safety, and accounting
+<br>
 
-Three complementary systems reduce redundant I/O and token-heavy re-analysis:
+| Tool | Purpose |
+|---|---|
+| `tools/voice_preflight.py` | Quick readiness check for the voice cleaner |
+| `tools/clean_audio.py` | Voice cleaning |
+| `tools/cut/` | Builds the edit list, adjusts edges, renders the cut |
+| `tools/captions/` | Transcription, alignment, caption timeline, subtitles |
+| `tools/music/` | Track library, selection, audition, final mix bookkeeping |
+| `tools/sound/` | Sound effect kit and music bed |
 
-| System | Location | Invariant |
-|--------|----------|-----------|
-| **Transcript checkpoints** | `.hook-state/checkpoints/` | Incremental token scan matches full-scan totals; corrupt schema → rescan, no silent trust |
-| **Inspect cache** | `work/inspect/.cache/` | Reuse reports when fingerprint matches; **no** reuse for final thorough QA |
-| **Asset cache** | `work/cache/asset-manifest.json` | ffprobe and deterministic ops keyed by input hash + identity; refuses stale results if input changed during probe |
+</details>
 
-Manifest corruption quarantines to `*.corrupt` when recovery succeeds; failed quarantine aborts the store without clobbering the original manifest (`tools/asset_cache.py`).
+<details>
+<summary><b>Composition, QA and extras</b></summary>
 
----
+<br>
 
-## Shared Remotion libraries
+| Tool | Purpose |
+|---|---|
+| `tools/compose/` | Face tracking, sound effect export, mixing |
+| `tools/worlds/` | Prepares code highlights and article captures |
+| `tools/capture_sources.mjs` | Captures the sources in a script |
+| `tools/motion/` | Motion tests and motion strips |
+| `tools/inspect/` | Video inspection |
+| `tools/qa/` | Sync, loudness, clarity and mute checks |
+| `tools/thumbnail/` | Thumbnail mask helper |
+| `tools/twin/` | The Hindi twin steps |
+| `tools/motion_refs/` | Reference shot processing |
 
-### Components (`components/`)
+</details>
 
-**World kits** (`components/worlds.md`): one reusable stage per kind of topic, which the camera moves through for a whole act: SystemCanvas, CodeMorph, DataStructureCanvas, SequenceWorld, ArticleWall, MapWorld. Content is a data file; existing components sit inside as nodes or close-ups. `pipeline/visual-grammar.md` decides which one fits a line. Shots you like from pro videos go in `motion-refs/inbox.md` (`/motion-refs`).
+<details>
+<summary><b>Jobs, caching and accounting</b></summary>
 
-**Read order (token-efficient):**
+<br>
 
-1. Repo `brand.md`, then `components/worlds.md`
-2. `components/index.md` — intent groups; **✓** means saved code exists
-3. `grep -i '^| \[<Name>\]' components/index-full.md` — one row at a time
-4. `components/specs/<Name>.md` only for scenes you are building
+| Tool | Purpose |
+|---|---|
+| `tools/jobs/batch.sh` | Runs heavy jobs one at a time, with status files |
+| `tools/job_report.py` | Summarizes job status |
+| `tools/asset_cache.py` | Reuses probe and preprocessing results when inputs match |
+| `tools/inspect_cache.py` | Reuses inspection reports between drafts (never for final QA) |
+| `tools/vt_log.py` | Totals and compares token use |
+| `tools/model_verify.py` | Validates model routing |
+| `tools/path_safety.py` | Safe path and JSON helpers |
 
-**Motion** (`pipeline/motion.md`): acts share one world and the camera moves between beats. Helpers: `camera()` / `draw()` (`code/anim.ts`), `morph()` / `FastMove` (`code/animMotion.tsx`), `MapWorld`, and adapted MIT pieces in `code/vendor/` (Scene3D, whip pan, push-through, venetian blinds, mask reveal, ZoomPanFrame). The scaffold adds the Remotion motion packages; `--maps` adds the map libraries, `--code` adds Code Hike (CodeMorph, DataStructureCanvas).
-
-**Compose rule:** if `index.md` marks a component ✓, import from `shared/<Name>/<Name>` inside the project (`src/shared` → symlink to `components/code/`). Extend via props before writing new components. After a successful final render, promote cleaned code back to `components/code/` with `preview.png` and update index rows in the **same commit**.
-
-### Icons (`icons/`)
-
-- **Never** read `icons/icons.md` whole — `grep -i '<brand>' icons/icons.md`
-- Reuse `icons/logos/` or `icons/ui/` when listed; otherwise download **official** assets, add license + date row, update **Used in**
-- Remotion: `staticFile('icons/logos/<file>')` via `public/icons` symlink
-
----
-
-## Pipeline documentation index
-
-| Topic | File |
-|-------|------|
-| Stages and handoffs | `pipeline/stages.md`, `pipeline/context-handoffs.md` |
-| Project log & hooks | `pipeline/project-log.md` |
-| Transcription | `pipeline/transcribe.md`, `pipeline/transcribe-adaptive.md` (experimental) |
-| Voice cleaning | `pipeline/voice-cleaning.md`, `pipeline/clean-audio.md` |
-| Take selection & cut | `pipeline/take-selection.md`, skill `/cut-video` |
-| Composition | `pipeline/composition.md` |
-| Motion: acts, camera, transitions, motion tests | `pipeline/motion.md`, `tools/motion/` |
-| Which visual fits a line | `pipeline/visual-grammar.md` |
-| World kits and their prep tools | `components/worlds.md`, `tools/worlds/` |
-| Swipe file | `motion-refs/README.md`, `tools/motion_refs/` |
-| Sound & SFX | `pipeline/sound.md` |
-| Background music (library, audition, mix, voice checks) | `pipeline/music.md`, `music/index.md` |
-| Subtitles | `pipeline/subtitles.md` |
-| Render & loudness | `pipeline/render.md` |
-| Trailer | `pipeline/trailer.md` |
-| Thumbnail | `pipeline/thumbnail.md` |
-| Social copy | `pipeline/social-copy.md` |
-| Carousel | `pipeline/carousel.md` |
-| Text posts | `pipeline/text-posts.md` |
-| Web capture | `pipeline/web-capture.md` |
-| Video inspect | `pipeline/video-inspect.md` |
-| QA | `pipeline/qa.md` |
-| Delegation | `pipeline/delegation.md` |
-| Heavy jobs | `pipeline/job-results.md` |
-| GPU | `pipeline/gpu.md` |
-| Model routing | `pipeline/model-routing.md` |
-| Token budget | `pipeline/token-budget.md` |
-| Instruction priority | `pipeline/instruction-hierarchy.md` |
-| Probe / trim | `pipeline/probe-and-trim.md` |
-
-Standing rules that apply to every video: **`CLAUDE.md`** (auto-loaded in Claude Code).
+</details>
 
 ---
 
-## Delegation and heavy jobs
+## Repository map
 
-Single deterministic commands are run directly. Only multi-file boilerplate from a final spec goes through **Copilot → Codex → cursor-agent → Haiku**, with timeouts and logs in `work/delegation/`; the orchestrator verifies every result.
-
-**Heavy jobs** (final renders, Whisper, encodes, video-inspect) never use that chain. The main agent writes an exact batch; `tools/jobs/batch.sh` runs it one job at a time, writes `work/jobs/<NN>-<job>.status` and stops at the first failure. Pipeline scripts live in `tools/` and read per-video settings from `work/config/`.
-
-**Never delegate:** script, storyboard, creative take, layout states, sound map, `brand.md`, final component visuals, render settings, final QA, or anything on screen not yet reviewed.
-
-Details: `pipeline/delegation.md`.
-
----
-
-## GPU policy
-
-When `nvidia-smi` exists, use **`~/bin/gpu-run`** so offloaded rendering and CUDA tools see the discrete GPU (`pipeline/gpu.md`).
-
-- Encode with **`h264_nvenc`** when FFmpeg lists it
-- **Never** fall back to CPU silently for GPU work—fix the environment or stop and report
-- Exception: if the GPU is busy with another heavy job, small CPU side work (stills, thumbnails, rembg) is allowed; **main** renders, transcription, and final encodes stay on GPU
-
-Whisper and video-inspect OCR branches expect CUDA on production machines.
-
----
-
-## Inspection and QA
-
-1. Run **video-inspect** (heavy job) per `pipeline/video-inspect.md`
-2. Read `report.json` (`summary`, `flags` first)
-3. **Creative-tier vision subagent** judges contact sheets and flagged frames; main session reads **text**, not raw frame dumps
-4. Use `--thorough` before publish
-5. Propose fixes with timestamps
-
-Cache: `vt-python tools/inspect_cache.py` for unchanged intermediates. **Final QA cache reuse is forbidden.**
+```text
+video-toolkit/
+├── CLAUDE.md          standing rules and House numbers
+├── brand.md, brands/  visual identity
+├── pipeline/          one guide per step
+├── templates/         script and prompt templates
+├── series/            rules for each playlist
+├── components/        specs, approved Remotion code, worlds
+├── icons/             official logos with sources and licenses
+├── music/             track index and licenses (audio not in git)
+├── motion-refs/       reference shots and technique cards
+├── languages/         language data for the Hindi twin
+├── config/            model routing and music settings
+├── tools/             deterministic Python, JS and shell tools
+├── tests/             unit tests
+├── docs/              lessons learned and engineering notes
+├── .claude/           skills, subagents, settings and hooks
+└── projects/          your videos (local only, gitignored)
+```
 
 ---
 
-## Deliverables checklist
+## Documentation index
 
-### Reels (≤ 2:59) — 9:16 only
+<details>
+<summary><b>All pipeline guides</b></summary>
 
-| Deliverable | Location / notes |
-|-------------|------------------|
-| Main video | `out/*.mp4` 1080×1920 |
-| One trailer | 9:16 (prompt-defined short cut or `pipeline/trailer.md` default) |
-| SRTs | Main + trailer |
-| Thumbnail kit | `out/thumbnail/` + ChatGPT kit (`pipeline/thumbnail.md`) |
-| Social JSON | `<name>_social.json` (`pipeline/social-copy.md`) |
-| Carousel | `out/carousel/` (`/carousel` or automatic in Deliver) |
-| Text posts | `out/text-posts/` (extras; video posts still use social JSON captions) |
+<br>
 
-No 16:9 reel renders.
+| Area | Guides |
+|---|---|
+| Process | [stages](pipeline/stages.md) · [context handoffs](pipeline/context-handoffs.md) · [project log](pipeline/project-log.md) · [instruction hierarchy](pipeline/instruction-hierarchy.md) |
+| Prep | [probe and trim](pipeline/probe-and-trim.md) · [voice cleaning](pipeline/voice-cleaning.md) · [cleaner internals](pipeline/clean-audio.md) · [cleaner evaluation](pipeline/audio-cleaner-evaluation.md) · [transcribe](pipeline/transcribe.md) · [adaptive transcription (experimental)](pipeline/transcribe-adaptive.md) · [web capture](pipeline/web-capture.md) |
+| Cut | [take selection](pipeline/take-selection.md) · [music](pipeline/music.md) |
+| Compose | [hook](pipeline/hook.md) · [composition](pipeline/composition.md) · [motion](pipeline/motion.md) · [visual grammar](pipeline/visual-grammar.md) · [sound](pipeline/sound.md) · [render](pipeline/render.md) |
+| Deliver | [subtitles](pipeline/subtitles.md) · [trailer](pipeline/trailer.md) · [QA](pipeline/qa.md) · [video inspect](pipeline/video-inspect.md) · [thumbnail](pipeline/thumbnail.md) · [social copy](pipeline/social-copy.md) · [carousel](pipeline/carousel.md) · [text posts](pipeline/text-posts.md) · [Hindi twin](pipeline/hindi-twin.md) |
+| Running the agent | [model routing](pipeline/model-routing.md) · [delegation](pipeline/delegation.md) · [job results](pipeline/job-results.md) · [escalation](pipeline/escalation.md) · [GPU](pipeline/gpu.md) · [token budget](pipeline/token-budget.md) |
 
-### Long-form (> 3:00)
+</details>
 
-| Deliverable | Notes |
-|-------------|--------|
-| Main 16:9 | Primary export |
-| Trailer 16:9 + 9:16 | Exactly one trailer cut each orientation |
-| SRTs, thumbnails, social JSON, text posts | As for reels where applicable |
-| 9:16 cut | Per legacy long-form rules in `CLAUDE.md` |
-
-**X Premium:** video caption ≤ 280 chars plus `post_long`; text post and article may exceed 280 (`pipeline/text-posts.md`).
+Also: [`setup.md`](setup.md) · [`SKILLS.md`](SKILLS.md) · [`docs/lessons.md`](docs/lessons.md) · [optimization report](docs/optimization/final-report.md)
 
 ---
 
-## Playlists and series
+## Development
 
-Episodes can live under `projects/<playlist>/<NN>-<topic>/` with extra rules in `series/<playlist>.md`.
-
-Example: **System Design of AI** → `series/system-design-of-ai.md`.
-
-When running `/new-video`, answer the playlist prompt or choose none.
-
----
-
-## Layout states and creative direction
-
-Every beat uses a layout state from `brand.md`:
-
-- **HEAD** — face fills frame  
-- **FULL** — graphic full frame  
-- **SPLIT** — graphic on top, face below  
-
-Script cues `[B07 | mm:ss–mm:ss | STATE]` set intent. Agents may improve **how** a cue is shown (motion, reveal order, metaphor) but **must not** change spoken lines, on-screen facts/code, `brand.md`, the 2:59 reel cap, or the pedagogical intent of a cue.
-
-Priority: `brand.md` → hard rules → script cue intent → agent creative take → skill defaults (`pipeline/instruction-hierarchy.md`).
-
----
-
-## Machine setup
-
-**Preferred:** `/setup` in Claude Code.
-
-**Manual:** `setup.md` covers:
-
-- Shared venv `~/video-toolkit/venv` and `~/bin/vt-python`
-- Isolated DeepFilterNet 3 venv and `~/bin/deep-filter`
-- FFmpeg, Whisper (faster-whisper, CUDA), inspect stack (PySceneDetect, PaddleOCR venv, MediaPipe, Ollama VLM)
-- Playwright + Chromium in `~/.cache/ms-playwright`
-- `yt-dlp` + `ffmpeg` for `/motion-refs` (global CLIs)
-- The `remotion-*` skills (per clone, project scope; `/setup` has the command)
-- Optional `img2pdf` for carousel PDFs
-
-Voice cleaner rebuild pins: `tools/deepfilternet.lock.txt`.
-
----
-
-## Development, tests, and CI
-
-### Run tests locally
+### Run the checks CI runs
 
 ```bash
 python3 -m compileall -q tools tests
@@ -421,80 +790,155 @@ python3 tools/model_verify.py --validate-only
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-Representative modules: `test_validate`, `test_clean_audio`, `test_projlog_stop`, `test_transcript_dedup`, `test_asset_cache`, `test_hook_concurrency`, `test_inspect_cache`, `test_parent_sidechain_accounting`.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these on pull requests and on pushes to `main` and two older optimization branches, with Python 3.12 and FFmpeg. Some tests are skipped where an optional tool is missing. See also [branch protection notes](.github/BRANCH_PROTECTION.md).
 
-Some tests skip when `ffmpeg` or optional ML stacks are absent (`test_loudnorm_integration`).
+### Ground rules for changes
 
-### Continuous integration
-
-GitHub Actions workflow **`.github/workflows/ci.yml`** on push/PR:
-
-1. Install FFmpeg + Python 3.12 venv from `.github/workflows/ci-requirements.txt`
-2. `compileall` on `tools/` and `tests/`
-3. `model_verify.py --validate-only`
-4. Full `unittest` discover
-
-Branch protection notes: `.github/BRANCH_PROTECTION.md`.
-
-### Optimization docs
-
-Engineering audits and benchmark protocol: `docs/optimization/` (baseline, phase reports, benchmark-protocol.md, post-hardening-status.md).
-
----
-
-## Instruction hierarchy
-
-When instructions conflict:
-
-1. **`CLAUDE.md`** and project/repo **`brand.md`**
-2. **Hard rules** (never modify `raw/`, never cut spoken lines, reel length, deliverable formats)
-3. **Script cue intent**
-4. **Agent creative take** (within rules)
-5. **Skill defaults** (lowest)
-
-Skills decide **how** to execute a step, not how the video **looks** unless `brand.md` leaves a choice open.
+- Video-specific code stays in `projects/<name>/work/`, never in the toolkit.
+- Each rule has one home; other files link to it. A [doc lint test](tests/test_doc_lint.py) checks paths, size limits and some drift.
+- When a video teaches something, add a one-line rule to that guide's "Gotchas" and the story to `docs/lessons.md`.
+- Never commit secrets. Keys load from `.env` and are never printed or logged.
 
 ---
 
 ## Troubleshooting
 
-| Symptom | What to check |
-|---------|----------------|
-| Hook did not write tokens | `work/logs/hooks.log`; session transcript path in Stop payload; `PROJLOG_INCREMENTAL=0` for forced full scan |
-| Tokens show “not available” but subagents ran | Ensure sidechain/subagent rows exist after `started_utc`; upgrade to build with session dedup + sidechain footer fix |
-| `vt-python` not found | `setup.md` — venv and `~/bin` on `PATH` |
-| Whisper fails / no CUDA | `gpu-run nvidia-smi`; torch `cuda.is_available()` inside venv |
-| Voice gate blocks Prep | `vt-python tools/voice_preflight.py`; DeepFilterNet lock file and WPE deps |
-| Validate fails stage gate | `vt-python tools/validate/vt_validate.py projects/<name>` — fix listed artifacts before advancing stage |
-| Inspect cache miss | Input fingerprint changed; for final QA, miss is **expected** |
-| Remotion cannot find icons | `public/icons` symlink in project `work/remotion` |
-| Double token counts | Stale checkpoint — delete `.hook-state/checkpoints/<session>.json` once; file bug reports go to toolkit issues |
+Open the symptom you see.
+
+<details>
+<summary><b><code>vt-python</code> is not found</b></summary>
+
+<br>
+
+Check the environment and that `~/bin` is on your `PATH` ([`setup.md`](setup.md)).
+
+</details>
+
+<details>
+<summary><b>Whisper fails, or CUDA is missing</b></summary>
+
+<br>
+
+Run `gpu-run nvidia-smi`, then confirm that `torch.cuda.is_available()` is `True` inside the environment. Don't switch to the CPU; fix the cause.
+
+</details>
+
+<details>
+<summary><b>The voice gate blocks Prep</b></summary>
+
+<br>
+
+Run `vt-python tools/voice_preflight.py` and follow the `fix:` command under each `FAIL` line.
+
+</details>
+
+<details>
+<summary><b>A stage check fails</b></summary>
+
+<br>
+
+Run `vt-python tools/validate/vt_validate.py projects/<name>` and supply the artifacts it lists.
+
+</details>
+
+<details>
+<summary><b>The inspection cache misses</b></summary>
+
+<br>
+
+An input changed. For final QA, a miss is expected.
+
+</details>
+
+<details>
+<summary><b>Remotion can't find icons or shared components</b></summary>
+
+<br>
+
+Check the `public/icons` and `src/shared` links in the project's `work/remotion/` ([`pipeline/composition.md`](pipeline/composition.md)).
+
+</details>
+
+<details>
+<summary><b>The headline component throws an error</b></summary>
+
+<br>
+
+A headline is over 9 words or 2 lines, its accent phrase isn't within one line, or a line is too long to fit at 52 px. Shorten it.
+
+</details>
+
+<details>
+<summary><b>The Mute test says captions are visible during the hook</b></summary>
+
+<br>
+
+Pass the hook's frame range to your captions' `hideRanges`. The text reader also sees words inside the graphic, so keep graphic labels different from the words being spoken.
+
+</details>
+
+<details>
+<summary><b>Token use is missing or doubled in <code>log.md</code></b></summary>
+
+<br>
+
+Check `work/logs/hooks.log`. `PROJLOG_INCREMENTAL=0` forces a full rescan. For doubled counts, delete that session's file in `.hook-state/checkpoints/` once, then report the problem.
+
+</details>
 
 ---
 
-## What this repo is not
+## FAQ
 
-- **Not** a catalog of finished videos (`projects/` is local and gitignored).
-- **Not** a hosted render farm or CI that builds your MP4s on push.
-- **Not** a multilingual/Hindi production pipeline yet (English defaults).
-- **Not** a place to commit per-video Remotion sources (only shared library promotions).
-- Instructions and `brand.md` **beat** vendored skill aesthetics and generic Remotion tutorials.
+<details>
+<summary><b>Does it post my videos?</b></summary>
+
+<br>
+
+No. It prepares files and ready-to-paste text. You upload them.
+
+</details>
+
+<details>
+<summary><b>Does CI render videos?</b></summary>
+
+<br>
+
+No. CI tests the toolkit's code and config. Rendering happens on your machine.
+
+</details>
+
+<details>
+<summary><b>Which languages are supported?</b></summary>
+
+<br>
+
+English productions, plus a Hindi twin of a delivered English reel.
+
+</details>
+
+<details>
+<summary><b>Will the agent change my script to fit the time limit?</b></summary>
+
+<br>
+
+No. It removes retakes and dead pauses, then speeds up within your cap. If that isn't enough, it asks you.
+
+</details>
+
+<details>
+<summary><b>Who chooses the music?</b></summary>
+
+<br>
+
+You do. Tools measure and enforce the mix. A track needs proof of a license that covers your platforms.
+
+</details>
 
 ---
 
-## Further reading
+<div align="center">
 
-| Topic | File |
-|-------|------|
-| Standing rules (full) | `CLAUDE.md` |
-| Visual system | `brand.md` |
-| Install & tool versions | `setup.md` |
-| Skill sources | `SKILLS.md` |
-| Token / context diet | `pipeline/token-budget.md` |
-| Optimization report | `docs/optimization/final-report.md` |
-| Voice gate | `pipeline/voice-cleaning.md` |
-| Adaptive transcription (experimental) | `pipeline/transcribe-adaptive.md` |
+[Back to top](#video-toolkit) · [Standing rules](CLAUDE.md) · [Setup](setup.md)
 
----
-
-*Maintained for the learner-enthusiast video toolchain. Issues and PRs welcome on GitHub; keep changes scoped—accounting fixes do not relax editorial or QA standards.*
+</div>
