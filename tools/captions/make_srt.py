@@ -19,7 +19,10 @@ def cues(words, offset=0):
         txt = ' '.join(x['t'] for x in cur + [w])
         prev = ' '.join(x['t'] for x in cur)
         gap = cur and w['s'] - cur[-1]['e'] > 18 and (cur[-1]['p'] or len(prev) >= 24)  # short CTC words leave fake gaps mid-phrase
-        if cur and (len(txt) > 76 or gap or (w['s'] - cur[0]['s']) > 5.5 * FPS): flush()
+        if cur and (len(txt) > 76 or gap or (w['s'] - cur[0]['s']) > 5.5 * FPS):
+            carry = []  # a cue never ends on an article or preposition: it moves to the next one
+            while len(cur) > 1 and not cur[-1]['p'] and cur[-1]['t'].lower() in ('a', 'an', 'the', 'your', 'to', 'of', 'in', 'with'): carry.insert(0, cur.pop())
+            flush(); cur.extend(carry)
         cur.append(w)
         if w['p'] in '.?!' and w['p'] and len(' '.join(x['t'] for x in cur)) > 20: flush()
         elif w['p'] == ',' and len(' '.join(x['t'] for x in cur)) > 40: flush()
@@ -51,11 +54,13 @@ def write(path, cs):
 write(args.out, cues(W))
 if args.trailer_ranges:
     # = TRAILER in remotion/src/plan.ts (the short cut mapped to recorded lines), exported as {"ranges": [[from, to], ...]} in frames
-    TR = [tuple(r) for r in json.load(open(args.trailer_ranges))['ranges']]
+    data = json.load(open(args.trailer_ranges)); speed = data.get('speed', 1)  # speed: a sped-up trailer
+    TR = [tuple(r) for r in data['ranges']]
     allc, off = [], 0
     for a, b in TR:
         seg = [w for w in W if a <= w['s'] < b]
         for s_, e, t in cues(seg, a): allc.append([max(0, s_) + off, min(e, b - a) + off, t])
         off += b - a
-    print('trailer frames (without end card):', off, f'{off/FPS:.2f}s')
+    allc = [[s / speed, e / speed, t] for s, e, t in allc]
+    print('trailer frames (without end card):', round(off / speed), f'{off/speed/FPS:.2f}s at {speed}x')
     write(args.trailer_out, allc)

@@ -25,9 +25,10 @@ run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', *ins, '-filter_comple
 if which == 'main':
     run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', 'audio/voice.wav', '-af', f'apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}', '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s24le', voice_out])
 else:
-    R = json.load(open('audio/trailer_ranges.json'))['ranges']; tail = dur - sum(b - a for a, b in R) / 30
+    T = json.load(open('audio/trailer_ranges.json')); R = T['ranges']; speed = T.get('speed', 1)
+    tempo = f',atempo={speed}' if speed != 1 else ''
     parts = [f'[0]atrim=start_sample={a * 1600}:end_sample={b * 1600},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={(b - a) / 30 - 0.012:.3f}:d=0.012[v{i}]' for i, (a, b) in enumerate(R)]
-    g = ';'.join(parts) + ';' + ''.join(f'[v{i}]' for i in range(len(R))) + f'concat=n={len(R)}:v=0:a=1,apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}[o]'
+    g = ';'.join(parts) + ';' + ''.join(f'[v{i}]' for i in range(len(R))) + f'concat=n={len(R)}:v=0:a=1{tempo},apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}[o]'
     run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', 'audio/voice.wav', '-filter_complex', g, '-map', '[o]', '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s24le', voice_out])
 # 3 · mix (fade the last 0.5 s with the picture fade)
 stems = [voice_out, sfx_out, *([music] if music else [])]   # the voice goes in unchanged; the bed is already leveled

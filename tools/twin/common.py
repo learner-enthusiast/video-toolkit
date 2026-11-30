@@ -25,7 +25,10 @@ def english_of(twin: str) -> str:
     name = read_state(twin).get("twin_of")
     if not name:
         raise SystemExit(f"{twin}: project-state.json has no twin_of (create it with tools/twin/new_twin.py)")
-    return os.path.join(os.path.dirname(os.path.normpath(twin)), name)
+    parent = os.path.dirname(os.path.normpath(twin))
+    if os.path.basename(os.path.normpath(twin)) in ("", ".", ".."):   # run from work/ as ".."
+        parent = os.path.relpath(os.path.dirname(os.path.abspath(twin)))
+    return os.path.join(parent, name)
 
 
 def english_main(english: str) -> str | None:

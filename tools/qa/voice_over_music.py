@@ -35,7 +35,9 @@ def beat_label(timeline_path: str, at_s: float, ranges_path: str | None) -> str:
     if ranges_path:                                       # trailer time -> main frame
         with open(ranges_path, encoding="utf-8") as f:
             offset = 0
-            for a, b in json.load(f)["ranges"]:
+            data = json.load(f)
+            frame *= data.get("speed", 1)
+            for a, b in data["ranges"]:
                 if frame < offset + b - a:
                     frame = a + frame - offset
                     break
