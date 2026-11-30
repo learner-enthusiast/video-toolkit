@@ -163,9 +163,53 @@ def write_header(root, project, st):
     st["prompt_ref"] = f"work/prompts/{name}"
 
 
+# What Claude Code sends through UserPromptSubmit that I never typed. Matched at the START of the text only, so
+# a prompt of mine that pastes or quotes one is still mine.
+SYSTEM_PROMPT_STARTS = ("<task-notification>", "<agent-message", "<cross-session-message", "[SYSTEM NOTIFICATION",
+                        "[Subagent hand-back", "Another Claude session sent a message")
+
+
+def is_system_prompt(prompt: str) -> bool:
+    return prompt.lstrip().startswith(SYSTEM_PROMPT_STARTS)
+
+
+def state_file(root, sid, suffix=""):
+    return os.path.join(state_dir(root), f"{sid}{suffix}.json")
+
+
+def continue_last_turn(root, sid) -> None:
+    """A turn woken by a subagent or task gets no entry. Its usage is added to my last prompt's footer, so the
+    cost stays whole. While that prompt's turn is still open there is nothing to do."""
+    sp = state_file(root, sid)
+    if os.path.exists(sp):
+        return
+    try:
+        last = read_json(state_file(root, sid, ".last"))
+    except (OSError, ValueError):
+        return  # none of my prompts was logged in this session
+    last["started_utc"] = utc_now_iso()
+    with open(sp, "w") as f:
+        json.dump(last, f)
+
+
+def add_buckets(a: dict, b: dict) -> dict:
+    out = {model: dict(t) for model, t in a.items()}
+    for model, t in b.items():
+        dst = out.setdefault(model, {key: 0 for key in t})
+        for key, n in t.items():
+            dst[key] = dst.get(key, 0) + n
+    return out
+
+
 def cmd_prompt(data, root):
     prompt = data.get("prompt") or ""
     sid = data.get("session_id") or "nosession"
+    if is_system_prompt(prompt):
+        continue_last_turn(root, sid)
+        return
+    # a new prompt of mine: later wake-ups belong to it, never to an older entry
+    with contextlib.suppress(OSError):
+        os.remove(state_file(root, sid, ".last"))
     project, mentioned = resolve_mentions(root, prompt)
     if project:
         set_current_project(root, project, data.get("session_id"))
@@ -423,13 +467,28 @@ def cmd_tokens(data, root):
         usage_msgs = (n_main or 0) + (n_side or 0) + (n_sub or 0)
         usage_tokens = sum(main.values()) + sum(sub.values())
         has_usage = usage_msgs > 0 or usage_tokens > 0
+        n_main, n_side, n_sub = n_main or 0, n_side or 0, n_sub or 0
+        main_models, sub_models_all = main_models or {}, sub_combined
+        calls_by_model = scan_stats.get("calls_by_model") or {}
+        before = st.get("totals")
+        if before:  # this turn continues an entry: the footer shows the whole of it
+            main = {k: v + before["main"].get(k, 0) for k, v in main.items()}
+            sub = {k: v + before["sub"].get(k, 0) for k, v in sub.items()}
+            main_models = add_buckets(before["main_models"], main_models)
+            sub_models_all = add_buckets(before["sub_models"], sub_models_all)
+            n_main, n_side, n_sub = (n_main + before["calls"][0], n_side + before["calls"][1], n_sub + before["calls"][2])
+            calls_by_model = {m: calls_by_model.get(m, 0) + before["by_model"].get(m, 0) for m in {*calls_by_model, *before["by_model"]}}
+            secs += before["secs"]
+            took = f"{secs // 60} m {secs % 60:02d} s" if secs >= 60 else f"{secs} s"
+            has_usage = has_usage or any(main.values()) or any(sub.values())
+        totals = {"main": main, "sub": sub, "main_models": main_models, "sub_models": sub_models_all,
+                  "calls": [n_main, n_side, n_sub], "by_model": calls_by_model, "secs": secs}
         if has_usage:
             tok = f"**Tokens:** {fmt(main)} (main session"
             tok += f"; subagents: {fmt(sub)})" if (n_sub or n_side) else "; subagents: none)"
-            tok += fmt_models_footer(main_models or {}, sub_combined)
-            tok += "\n" + fmt_calls_footer(n_main or 0, n_side or 0, n_sub or 0,
-                                           scan_stats.get("calls_by_model") or {})
-            tok += "\n" + fmt_cost_footer(main_models or {}, sub_combined)
+            tok += fmt_models_footer(main_models, sub_models_all)
+            tok += "\n" + fmt_calls_footer(n_main, n_side, n_sub, calls_by_model)
+            tok += "\n" + fmt_cost_footer(main_models, sub_models_all)
         else:
             tok = "**Tokens:** not available (no assistant usage found in the transcript)"
         stage = st.get("stage") or "unknown"
@@ -473,6 +532,10 @@ def cmd_tokens(data, root):
         rmain, rsub, _, _, _, _, _, _ = tck.collect_usage_reference(tp, sub_paths, since)
         if rmain != main or rsub != sub:
             log_err(root, project, f"incremental verify mismatch: main {rmain}!={main} sub {rsub}!={sub}")
+    # kept so a wake-up after this turn can extend the same footer
+    if footer_durable:
+        with open(state_file(root, sid, ".last"), "w") as f:
+            json.dump({**st, "totals": totals}, f)
     drop_state(sp, started_key)
 
 
