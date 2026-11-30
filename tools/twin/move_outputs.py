@@ -49,8 +49,8 @@ def report(twin: str, p: dict) -> list[str]:
     lines = [f"{twin}: brands {'differ' if common.brands_differ(twin) else 'match'}"]
     for title, moves in (("deliverables", p["deliverables"]), ("English covers", p["covers"]), ("rough cut (stays in the twin)", p["rough_cut"])):
         lines += [f"{title}:"] + ([f"  {rel(a)} -> {rel(b)}" for a, b in moves] or ["  nothing to move"])
-    if p["covers"]:
-        lines.append('  (and the "thumbnail" entry in the English *_social.json is repointed)')
+        if title == "English covers" and moves:
+            lines.append('  (and the "thumbnail" entry in the English *_social.json is repointed)')
     lines += [f"not found: {name}" for name in p["missing"]]
     lines += [f"left in place (not a deliverable): {rel(path)}" for path in p["left"]]
     lines += [f"CLASH, target exists: {rel(path)}" for path in p["clashes"]]
