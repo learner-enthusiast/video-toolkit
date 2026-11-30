@@ -316,23 +316,221 @@ class SetupRemotionTest(unittest.TestCase):
             self.assertIn("--preserve-symlinks", f.read())
 
 
-class TwinValidatorTest(unittest.TestCase):
-    SRT = "1\n00:00:00,000 --> 00:00:02,000\nchalo\n\n"
+SRT = "1\n00:00:00,000 --> 00:00:02,000\nchalo\n\n"
+NAMES = ["demo-video-hindi_9x16.mp4", "demo-video-hindi_9x16.srt",
+         "demo-video-hindi_trailer_9x16.mp4", "demo-video-hindi_trailer_9x16.srt"]
 
+
+def deliver(w):
+    """the twin writes its four files the way the tools do: claim, then write into the English out/"""
+    for path in common.claim(w.twin, common.KINDS):
+        write(path, SRT if path.endswith(".srt") else "hindi")
+
+
+def covers(folder, export, marker="english"):
+    for name in ("thumb_a.png", "thumb_b.png", "thumb_c.png", "chatgpt_prompt.md", os.path.join("assets", "01_me_cutout.png")):
+        write(os.path.join(folder, name), marker)
+    write(export, marker)
+
+
+def english_covers(w, marker="english"):
+    covers(common.cover_dir(w.english, "english", False), common.cover_export(w.english, "english", False), marker)
+
+
+def tree(root):
+    out = {}
+    for folder, _, files in os.walk(root):
+        for name in files:
+            with open(os.path.join(folder, name), "rb") as f:
+                out[os.path.relpath(os.path.join(folder, name), root)] = f.read()
+    return out
+
+
+def hindi_brand_arrives(w, brand):
+    write(os.path.join(w.twin, "script.md"), f"**Hindi brand:** {brand}\n" + HINDI_SCRIPT)
+
+
+class TwinOutputsTest(unittest.TestCase):
+    def test_deliverables_go_to_the_english_out_with_hindi_names(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            self.assertEqual(common.twin_deliverables(w.english), NAMES)
+            self.assertEqual(common.hindi_out(w.english, "trailer_srt"), os.path.join(w.english, "out", NAMES[3]))
+            with self.assertRaises(ValueError):
+                common.hindi_out(w.english, "social")
+
+    def test_the_gate_still_picks_the_english_main_beside_hindi_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            deliver(w)
+            self.assertEqual(common.english_main(w.english), os.path.join(w.english, "out", "demo-video_9x16.mp4"))
+            self.assertFalse([p for p in gate.problems(w.twin) if "main video" in p])
+            self.assertEqual(common.twin_deliverables(w.english), NAMES)
+
+    def test_a_name_clash_stops_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            foreign = os.path.join(w.english, "out", NAMES[2])
+            write(foreign, "someone else's file")
+            with self.assertRaises(SystemExit) as stop:
+                common.claim(w.twin, common.KINDS)
+            self.assertIn(NAMES[2], str(stop.exception))
+            self.assertEqual(common.owned(w.twin), set())
+            work = os.path.join(w.twin, "work")
+            r = py("twin/outputs.py", work, "render", "x_9x16", "x_trailer_9x16", cwd=td, check=False)
+            self.assertEqual(r.returncode, 1)
+            with open(foreign) as f:
+                self.assertEqual(f.read(), "someone else's file")
+
+    def test_the_twin_may_rewrite_its_own_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            deliver(w)
+            deliver(w)
+
+    def test_render_targets_for_a_twin_and_not_for_english(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            work = os.path.join(w.twin, "work")
+            got = py("twin/outputs.py", work, "render", "old-hi_9x16", "old-hi_trailer_9x16", cwd=td).stdout.split()
+            self.assertEqual([os.path.basename(p) for p in got], [NAMES[0], NAMES[2]])
+            self.assertEqual(py("twin/outputs.py", os.path.join(w.english, "work"), "render", "demo-video_9x16", cwd=td).stdout, "")
+
+    def test_srts_for_a_twin_land_in_the_english_out(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            work = os.path.join(w.twin, "work")
+            write_json(os.path.join(work, "t.json"), {"words": [{"w": "chalo", "p": ".", "s": 0, "e": 15}]})
+            write_json(os.path.join(work, "r.json"), {"ranges": [[0, 30]]})
+            py("captions/make_srt.py", "--timeline", "t.json", "--trailer-ranges", "r.json", cwd=work)
+            for name in (NAMES[1], NAMES[3]):
+                self.assertTrue(os.path.isfile(os.path.join(w.english, "out", name)), name)
+            self.assertEqual(os.listdir(os.path.join(w.twin, "out")), [])
+            r = py("captions/make_srt.py", "--timeline", "t.json", "--out", "../out/x.srt", cwd=work, check=False)
+            self.assertNotEqual(r.returncode, 0)
+
+
+class CoverLayoutTest(unittest.TestCase):
+    def test_same_brand_has_no_language_folders(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            hindi_brand_arrives(w, 2)                      # the English video is brand 2
+            english_covers(w)
+            self.assertFalse(common.brands_differ(w.twin))
+            for lang in common.COVER_LANGS:
+                self.assertEqual(common.cover_dir(w.english, lang, False), os.path.join(w.english, "out", "thumbnail"))
+            self.assertEqual(common.split_covers(w.twin), [])
+            self.assertEqual(vt_validate.check_cover_layout(w.twin), [])
+            write(os.path.join(w.english, "out", "thumbnail", "hindi", "thumb_a.png"), "x")
+            self.assertEqual([e["code"] for e in vt_validate.check_cover_layout(w.twin)], ["COVER_LAYOUT"])
+
+    def test_different_brands_use_two_folders_with_nothing_loose(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            hindi_brand_arrives(w, 1)
+            for lang in common.COVER_LANGS:
+                covers(common.cover_dir(w.english, lang, True), common.cover_export(w.english, lang, True), lang)
+            self.assertEqual(vt_validate.check_cover_layout(w.twin), [])
+            self.assertEqual(common.loose_covers(w.english), [])
+            write(os.path.join(w.english, "out", "thumbnail_9x16.png"), "loose")
+            write(os.path.join(w.english, "out", "thumbnail", "thumb_a.png"), "loose")
+            self.assertEqual([e["code"] for e in vt_validate.check_cover_layout(w.twin)], ["COVER_LAYOUT"] * 2)
+
+    def test_english_deliver_knows_from_its_own_script(self):
+        with tempfile.TemporaryDirectory() as td:
+            english = os.path.join(td, "projects", "solo")
+            write(os.path.join(english, "script.md"), "**Brand:** 1\n**Hindi brand:** 3\n")
+            self.assertTrue(common.brands_differ(english))
+            write(os.path.join(english, "script.md"), "**Brand:** 1\n")
+            self.assertFalse(common.brands_differ(english))
+
+    def test_a_late_hindi_brand_moves_the_english_covers(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            english_covers(w)
+            social = os.path.join(w.english, "out", "demo-video_social.json")
+            write(social, '{"files": {"thumbnail": "thumbnail/thumb_a.png"}}')
+            before = {k: v for k, v in tree(os.path.join(w.english, "out")).items() if "thumb" in k and not k.endswith("json")}
+            hindi_brand_arrives(w, 1)
+            moved = py("twin/outputs.py", w.twin, "split-covers", cwd=td).stdout
+            self.assertIn("MOVED", moved)
+            after = tree(os.path.join(w.english, "out", "thumbnail", "english"))
+            self.assertEqual(sorted(after), ["assets/01_me_cutout.png", "chatgpt_prompt.md", "thumb_a.png", "thumb_b.png",
+                                             "thumb_c.png", "thumbnail_9x16.png"])
+            self.assertEqual(len(before), len(after))                    # moved, not copied
+            self.assertEqual(common.loose_covers(w.english), [])
+            self.assertEqual(read_json(social)["files"]["thumbnail"], "thumbnail/english/thumb_a.png")
+            for project in (w.english, w.twin):
+                with open(os.path.join(project, "log.md"), encoding="utf-8") as f:
+                    self.assertIn("English covers moved", f.read())
+
+    def test_a_cover_clash_moves_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            english_covers(w)
+            write(os.path.join(w.english, "out", "thumbnail", "english", "thumb_b.png"), "already there")
+            hindi_brand_arrives(w, 1)
+            before = tree(os.path.join(w.english, "out"))
+            with self.assertRaises(SystemExit):
+                common.split_covers(w.twin)
+            self.assertEqual(tree(os.path.join(w.english, "out")), before)
+
+
+class MoveOutputsTest(unittest.TestCase):
+    def old_twin(self, td, brand=1):
+        w = World(td)
+        hindi_brand_arrives(w, brand)
+        english_covers(w)
+        for name in NAMES:
+            write(os.path.join(w.twin, "out", name.replace("-hindi", "-hi")), SRT if name.endswith(".srt") else name)
+        write(os.path.join(w.twin, "out", "roughcut_preview.mp4"), "rough")
+        return w
+
+    def test_dry_run_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = self.old_twin(td)
+            before = tree(td)
+            r = py("twin/move_outputs.py", w.twin, cwd=td)
+            self.assertEqual({k: v for k, v in tree(td).items() if not k.endswith(".lock")},
+                             {k: v for k, v in before.items() if not k.endswith(".lock")})
+            for needle in ("demo-video-hi_9x16.mp4 -> demo/out/demo-video-hindi_9x16.mp4", "thumbnail/english", "dry run"):
+                self.assertIn(needle, r.stdout)
+
+    def test_apply_moves_logs_and_passes_the_validator(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = self.old_twin(td, brand=2)                      # same brand as English: covers stay
+            setup_remotion.setup(w.twin)
+            py("twin/move_outputs.py", w.twin, "--apply", cwd=td)
+            self.assertEqual(os.listdir(os.path.join(w.twin, "out")), [])
+            self.assertTrue(os.path.isfile(os.path.join(w.twin, "work", "roughcut_preview.mp4")))
+            self.assertTrue(os.path.isfile(os.path.join(w.english, "out", "thumbnail", "thumb_a.png")))
+            self.assertEqual(vt_validate.check_twin(w.twin), [])
+            for project in (w.english, w.twin):
+                with open(os.path.join(project, "log.md"), encoding="utf-8") as f:
+                    self.assertIn("Hindi twin outputs moved", f.read())
+
+    def test_a_clash_stops_the_apply(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = self.old_twin(td)
+            write(os.path.join(w.english, "out", NAMES[0]), "already there")
+            before = tree(os.path.join(w.twin, "out"))
+            r = py("twin/move_outputs.py", w.twin, "--apply", cwd=td, check=False)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("CLASH", r.stdout)
+            self.assertEqual(tree(os.path.join(w.twin, "out")), before)
+
+
+class TwinValidatorTest(unittest.TestCase):
     def test_exactly_the_four_files(self):
         with tempfile.TemporaryDirectory() as td:
             w = World(td)
             setup_remotion.setup(w.twin)
-            names = common.twin_deliverables(w.english)
-            self.assertEqual(names, ["demo-video-hi_9x16.mp4", "demo-video-hi_9x16.srt",
-                                     "demo-video-hi_trailer_9x16.mp4", "demo-video-hi_trailer_9x16.srt"])
             self.assertEqual({e["code"] for e in vt_validate.check_twin(w.twin)}, {"MISSING_DELIVERABLE"})
-            for name in names:
-                write(os.path.join(w.twin, "out", name), self.SRT if name.endswith(".srt") else "x")
-            write(os.path.join(w.twin, "out", "roughcut_preview.mp4"), "x")
+            deliver(w)
             self.assertEqual(vt_validate.check_twin(w.twin), [])
-            for extra in ("demo-video-hi_social.json", "thumbnail/thumb_a.png", "carousel/01.png"):
-                write(os.path.join(w.twin, "out", extra), "x")
+            write(os.path.join(w.english, "out", "demo-video-hindi_social.json"), "x")
+            for stray in ("roughcut_preview.mp4", "carousel/01.png"):
+                write(os.path.join(w.twin, "out", stray), "x")
             codes = [e["code"] for e in vt_validate.check_twin(w.twin)]
             self.assertEqual(codes, ["UNEXPECTED_DELIVERABLE"] * 3)
             r = py("validate/vt_validate.py", w.twin, "--check", "twin", cwd=td, check=False)
