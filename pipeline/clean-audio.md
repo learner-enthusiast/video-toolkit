@@ -27,6 +27,7 @@ The report's `tone_change_db` compares the whole cleaned file's per-band tonal s
 
 ## Gotchas
 
+- `tools/inspect/` shadows stdlib `inspect` for scripts run from `tools/` (numpy import fails). Run them with `PYTHONSAFEPATH=1`.
 - **Phone audio is dual mono, and FFmpeg's `-ac 1` adds the two channels at 1/√2 each (+3 dB).** On `system-design-of-ai/07-provider-failover` each channel peaked at 0.802, and the mono fold-down hit 1.134 (+1.09 dBFS, 74,734 samples over full scale). DeepFilterNet 0.5.6 saves int16 without clamping (`df/io.py`), so every over wrapped into a loud click. The cleaned voice came out about 15 dB too bright, crackly and thin, while every report check still passed. Only listening caught it. The cleaner now scales the decoded mono to a −3 dBFS peak before WPE (`processing_headroom_gain_db`; loudnorm restores the level). It also fails the DeepFilterNet stage if its output has full-scale samples or sample jumps > 1.0.
 - For any other mono copy of a phone recording (a raw reference, a comparison file), average the channels instead: `-af "pan=mono|c0=0.5*c0+0.5*c1"`. A plain `-ac 1` to 24-bit clips those overs.
 

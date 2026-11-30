@@ -3,7 +3,7 @@ code: components/code/worlds/SystemCanvas/SystemCanvas.tsx
 props: "data (SystemData), shots, layout, frames, overview, hud"
 preview: components/code/worlds/SystemCanvas/preview.png
 variants: "hosted nodes (content), queues, counters, records, latency timers"
-last_used: world-kits-demo
+last_used: system-design-of-ai/13-voice-ai-latency
 ---
 # SystemCanvas
 

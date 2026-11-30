@@ -2,15 +2,17 @@
 # usage (from work/): tools/jobs/render_chain.sh [comp ...]   (default: every comp in the config, in order)
 # Config (config/render_chain.json): {"outputs": {"<comp>": {"name": "<file without .mp4>", "mix": "audio/mix.wav"}}}
 # Optional "out_dir" (relative to work/, default ../out): a re-compose in work/v2/ sets "../../out/v2".
+# Optional per output "speed" (a sped-up trailer, pipeline/trailer.md): the picture is retimed at the encode;
+# the mix must already be at that speed (tools/compose/mix.py reads it from audio/trailer_ranges.json).
 # Loudness targets are CLAUDE.md -> House numbers.
 # ProRes master per comp -> mux with the offline mix (audio/mix*.wav, pipeline/sound.md) + 2-pass loudnorm -> out/
 . "$(cd "$(dirname "$0")" && pwd)/gl_env.sh"
 W="$PWD"; CFG="${RENDER_CONFIG:-$W/config/render_chain.json}"
 [ -d "$W/remotion" ] || { echo "run from the project's work/ folder (no remotion/ here)" >&2; exit 2; }
 ROWS=$(python3 -c 'import json,sys
-for c, o in json.load(open(sys.argv[1]))["outputs"].items(): print(c, o["name"], o["mix"], sep="\t")' "$CFG") || { echo "bad config $CFG" >&2; exit 2; }
-declare -A NAME MIX; ALL=()
-while IFS=$'\t' read -r c name mix; do NAME[$c]=$name; case $mix in /*) MIX[$c]=$mix;; *) MIX[$c]="$W/$mix";; esac; ALL+=("$c"); done <<< "$ROWS"
+for c, o in json.load(open(sys.argv[1]))["outputs"].items(): print(c, o["name"], o["mix"], o.get("speed", 1), sep="\t")' "$CFG") || { echo "bad config $CFG" >&2; exit 2; }
+declare -A NAME MIX SPD; ALL=()
+while IFS=$'\t' read -r c name mix spd; do NAME[$c]=$name; SPD[$c]=$spd; case $mix in /*) MIX[$c]=$mix;; *) MIX[$c]="$W/$mix";; esac; ALL+=("$c"); done <<< "$ROWS"
 OUT_REL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("out_dir", "../out"))' "$CFG")
 case $OUT_REL in /*) OUT="$OUT_REL";; *) OUT="$W/$OUT_REL";; esac; mkdir -p "$OUT" "$W/render" "$W/logs"; cd "$W/remotion"
 COMPS=("$@"); [ ${#COMPS[@]} -eq 0 ] && COMPS=("${ALL[@]}")
@@ -24,7 +26,8 @@ for c in "${COMPS[@]}"; do
   M=$(ffmpeg -hide_banner -nostats -i "$A" -af alimiter=limit=0.69:level=false,loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
   g(){ echo "$M" | grep "\"$1\"" | sed 's/.*: "\(.*\)".*/\1/'; }
   LN="alimiter=limit=0.69:level=false,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true,aresample=48000"
-  timeout 1800 gpu-run ffmpeg -hide_banner -nostats -y -i "$W/render/$c.mov" -i "$A" -map 0:v -map 1:a -af "$LN" -c:v h264_nvenc -preset p6 -tune hq -rc vbr -cq 19 -b:v 0 -maxrate 20M -profile:v high -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ac 2 -shortest -movflags +faststart "$OUT/${NAME[$c]}.mp4" >> "$W/logs/render-$c.log" 2>&1
+  VF=(); [ "${SPD[$c]}" != 1 ] && VF=(-vf "setpts=PTS/${SPD[$c]},fps=30")
+  timeout 1800 gpu-run ffmpeg -hide_banner -nostats -y -i "$W/render/$c.mov" -i "$A" -map 0:v -map 1:a "${VF[@]}" -af "$LN" -c:v h264_nvenc -preset p6 -tune hq -rc vbr -cq 19 -b:v 0 -maxrate 20M -profile:v high -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ac 2 -shortest -movflags +faststart "$OUT/${NAME[$c]}.mp4" >> "$W/logs/render-$c.log" 2>&1
   rc=$?; echo "EXIT encode $c $rc $(date +%T)"; [ $rc -ne 0 ] && fail=1
   ffmpeg -hide_banner -nostats -i "$OUT/${NAME[$c]}.mp4" -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+(I|Peak):" | tr -s ' ' | tr '\n' ' '; echo
   ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,nb_frames -of compact "$OUT/${NAME[$c]}.mp4"

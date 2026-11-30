@@ -6,8 +6,13 @@
  },
  "अगर": {
   "roman": "agar",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "अच्छा": {
+  "roman": "achha",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "अपना": {
   "roman": "apna",
@@ -16,8 +21,18 @@
  },
  "अपनी": {
   "roman": "apni",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "अब": {
+  "roman": "ab",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "अभी": {
+  "roman": "abhi",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "असली": {
   "roman": "asli",
@@ -29,15 +44,30 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "आगे": {
+  "roman": "aage",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "आज": {
   "roman": "aaj",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "आटोमेटिकली": {
+  "roman": "automatically",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "आती": {
   "roman": "aati",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "आते": {
+  "roman": "aate",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "आप": {
   "roman": "aap",
@@ -54,15 +84,35 @@
   "count": 9,
   "last_project": "nearest-drivers-hi"
  },
+ "आवास": {
+  "roman": "awaaz",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "आसपास": {
   "roman": "aas-paas",
   "count": 1,
   "last_project": "nearest-drivers-hi"
  },
+ "इंस्टेंटली": {
+  "roman": "instantly",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "इतनी": {
+  "roman": "itni",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "इस": {
   "roman": "is",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "इसको": {
+  "roman": "isko",
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "इसलिए": {
   "roman": "isliye",
@@ -74,20 +124,35 @@
   "count": 27,
   "last_project": "nearest-drivers-hi"
  },
+ "उल्टा": {
+  "roman": "ulta",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "उस": {
   "roman": "us",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "उसका": {
   "roman": "uska",
   "count": 6,
   "last_project": "nearest-drivers-hi"
  },
+ "उसी": {
+  "roman": "usi",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "उसे": {
+  "roman": "use",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "एक": {
   "roman": "ek",
-  "count": 31,
-  "last_project": "nearest-drivers-hi"
+  "count": 42,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "एकदम": {
   "roman": "ekdum",
@@ -99,20 +164,40 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "एजेंट": {
+  "roman": "agent",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "एजेंट्स": {
+  "roman": "agents",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "ऑलमोस्ट": {
+  "roman": "almost",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "और": {
   "roman": "aur",
-  "count": 30,
-  "last_project": "nearest-drivers-hi"
+  "count": 44,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "कंप्लीट": {
+  "roman": "complete",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "कर": {
   "roman": "kar",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "करता": {
   "roman": "karta",
-  "count": 12,
-  "last_project": "nearest-drivers-hi"
+  "count": 14,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "करती": {
   "roman": "karti",
@@ -124,10 +209,35 @@
   "count": 9,
   "last_project": "nearest-drivers-hi"
  },
+ "करना": {
+  "roman": "karna",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "करनी": {
+  "roman": "karni",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "करने": {
+  "roman": "karne",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "करे": {
+  "roman": "kare",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "करेगा": {
+  "roman": "karega",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "करो": {
   "roman": "karo",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 11,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "करोड": {
   "roman": "crore",
@@ -159,15 +269,25 @@
   "count": 6,
   "last_project": "nearest-drivers-hi"
  },
+ "कहते": {
+  "roman": "kehte",
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "का": {
   "roman": "ka",
-  "count": 15,
-  "last_project": "nearest-drivers-hi"
+  "count": 25,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "काट": {
   "roman": "kaat",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "काम": {
+  "roman": "kaam",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "कार": {
   "roman": "car",
@@ -181,8 +301,8 @@
  },
  "कि": {
   "roman": "ki",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 11,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "किया": {
   "roman": "kiya",
@@ -199,10 +319,15 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "किसी": {
+  "roman": "kisi",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "की": {
   "roman": "ki",
-  "count": 15,
-  "last_project": "nearest-drivers-hi"
+  "count": 18,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "कुछ": {
   "roman": "kuch",
@@ -211,18 +336,38 @@
  },
  "के": {
   "roman": "ke",
-  "count": 51,
-  "last_project": "nearest-drivers-hi"
+  "count": 57,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "कैसे": {
   "roman": "kaise",
+  "count": 5,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "कॉल": {
+  "roman": "call",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "कॉलर": {
+  "roman": "caller",
   "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "कॉल्ड": {
+  "roman": "call",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "को": {
   "roman": "ko",
-  "count": 22,
-  "last_project": "nearest-drivers-hi"
+  "count": 28,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "कोई": {
+  "roman": "koi",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "कोरियर्स": {
   "roman": "couriers",
@@ -236,8 +381,8 @@
  },
  "क्या": {
   "roman": "kya",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "क्यू": {
   "roman": "kyun",
@@ -249,10 +394,20 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "क्योंकि": {
+  "roman": "kyunki",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "खड़े": {
   "roman": "khade",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "खतम": {
+  "roman": "khatam",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "खुद": {
   "roman": "khud",
@@ -264,6 +419,16 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "गई": {
+  "roman": "gayi",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "गए": {
+  "roman": "gaye",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "गया": {
   "roman": "gaya",
   "count": 3,
@@ -274,6 +439,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "घूमता": {
+  "roman": "ghoomta",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "घूमते": {
   "roman": "ghoomte",
   "count": 3,
@@ -283,6 +453,16 @@
   "roman": "chal",
   "count": 6,
   "last_project": "nearest-drivers-hi"
+ },
+ "चलते": {
+  "roman": "chalte",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "चले": {
+  "roman": "chale",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "चलो": {
   "roman": "chalo",
@@ -306,8 +486,13 @@
  },
  "चेक": {
   "roman": "check",
-  "count": 12,
-  "last_project": "nearest-drivers-hi"
+  "count": 13,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "चैलेंजिंग": {
+  "roman": "challenging",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "छूटे": {
   "roman": "chhoote",
@@ -331,18 +516,38 @@
  },
  "जब": {
   "roman": "jab",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 9,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "जबकि": {
+  "roman": "jabki",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "जवाब": {
+  "roman": "jawab",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "ज़्यादा": {
   "roman": "zyada",
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "जाएगा": {
+  "roman": "jaayega",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "जाता": {
   "roman": "jaata",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "जाती": {
+  "roman": "jaati",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "जाते": {
   "roman": "jaate",
@@ -351,23 +556,48 @@
  },
  "जादा": {
   "roman": "zyada",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "जिसमें": {
   "roman": "jismein",
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "जैसे": {
+  "roman": "jaise",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "जो": {
   "roman": "jo",
   "count": 9,
   "last_project": "nearest-drivers-hi"
  },
+ "टक्कर": {
+  "roman": "takkar",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "टर्न": {
+  "roman": "TURN",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "टाइम": {
   "roman": "time",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "टेक्स्ट": {
+  "roman": "text",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "ट्यून": {
+  "roman": "tuned",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "ट्रिप्स": {
   "roman": "trips",
@@ -384,10 +614,25 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "डिडिक्शन": {
+  "roman": "DETECTION",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "डिसकनेक्ट": {
+  "roman": "disconnect",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "डिसाइड": {
   "roman": "decide",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "डू": {
+  "roman": "do",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "ड्राइवर्स": {
   "roman": "drivers",
@@ -414,6 +659,16 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "तब": {
+  "roman": "tab",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "तभी": {
+  "roman": "tabhi",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "तरफ": {
   "roman": "taraf",
   "count": 3,
@@ -429,10 +684,30 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "तीन": {
+  "roman": "teen",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "तीनों": {
+  "roman": "teeno",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "तीसरा": {
+  "roman": "teesra",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "तुरंत": {
+  "roman": "turant",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "था": {
   "roman": "tha",
-  "count": 12,
-  "last_project": "nearest-drivers-hi"
+  "count": 13,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "थी": {
   "roman": "thi",
@@ -456,13 +731,18 @@
  },
  "दिन": {
   "roman": "din",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "दिया": {
   "roman": "diya",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "दी": {
+  "roman": "di",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "दुनिया": {
   "roman": "duniya",
@@ -474,10 +754,20 @@
   "count": 9,
   "last_project": "nearest-drivers-hi"
  },
+ "दूसरा": {
+  "roman": "doosra",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "दूसरे": {
   "roman": "doosre",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "दे": {
+  "roman": "de",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "देखता": {
   "roman": "dekhta",
@@ -489,10 +779,30 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "देखे": {
+  "roman": "dekhe",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "देगा": {
+  "roman": "dega",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "देता": {
   "roman": "deta",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 9,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "देते": {
+  "roman": "dete",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "देर": {
+  "roman": "der",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "देश": {
   "roman": "desh",
@@ -501,8 +811,13 @@
  },
  "दो": {
   "roman": "do",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "दोनों": {
+  "roman": "dono",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "दोस्त": {
   "roman": "dost",
@@ -518,6 +833,11 @@
   "roman": "number",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "नई": {
+  "roman": "nayi",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "नज़र": {
   "roman": "nazar",
@@ -536,8 +856,8 @@
  },
  "नहीं": {
   "roman": "nahi",
-  "count": 12,
-  "last_project": "nearest-drivers-hi"
+  "count": 19,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "निकलते": {
   "roman": "nikaalte",
@@ -551,13 +871,38 @@
  },
  "ने": {
   "roman": "ne",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 10,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "पड़ा": {
+  "roman": "pada",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "पता": {
+  "roman": "pata",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "पर": {
   "roman": "pe",
   "count": 9,
   "last_project": "nearest-drivers-hi"
+ },
+ "पहचानता": {
+  "roman": "pehchaanta",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "पहला": {
+  "roman": "pehla",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "पाइपलाइन": {
+  "roman": "PIPELINE",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "पाया": {
   "roman": "paaya",
@@ -579,6 +924,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "पिछले": {
+  "roman": "pichhle",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "पुराना": {
   "roman": "purana",
   "count": 3,
@@ -586,8 +936,8 @@
  },
  "पूरा": {
   "roman": "poora",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "पूरी": {
   "roman": "poori",
@@ -604,15 +954,35 @@
   "count": 24,
   "last_project": "nearest-drivers-hi"
  },
+ "पैसा": {
+  "roman": "paisa",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "फरक": {
+  "roman": "farak",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "फास्टर": {
+  "roman": "faster",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "फिर": {
   "roman": "phir",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "फून": {
   "roman": "phone",
   "count": 4,
   "last_project": "nearest-drivers-hi"
+ },
+ "फोन": {
+  "roman": "phone",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "बगल": {
   "roman": "bagal",
@@ -629,10 +999,15 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "बदलता": {
+  "roman": "badalta",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "बनाता": {
   "roman": "banata",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "बनाया": {
   "roman": "banaya",
@@ -641,18 +1016,28 @@
  },
  "बस": {
   "roman": "bas",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "बाइ": {
   "roman": "bye",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "बाकी": {
+  "roman": "baaki",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "बात": {
+  "roman": "baat",
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "बाद": {
   "roman": "baad",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "बिना": {
   "roman": "bina",
@@ -669,10 +1054,35 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "बीच": {
+  "roman": "beech",
+  "count": 3,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "बुक": {
   "roman": "book",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "बोल": {
+  "roman": "bol",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "बोलते": {
+  "roman": "bolte",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "बोलना": {
+  "roman": "bolna",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "बोलने": {
+  "roman": "bolne",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "ब्लॉक": {
   "roman": "blog",
@@ -684,15 +1094,30 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "भरोसा": {
+  "roman": "bharosa",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "भी": {
   "roman": "bhi",
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "भेज": {
+  "roman": "bhej",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "भेजता": {
   "roman": "bhejta",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "भेजते": {
+  "roman": "bhejte",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "मंगाता": {
   "roman": "maangta",
@@ -704,10 +1129,20 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "मतलब": {
+  "roman": "matlab",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "महले": {
   "roman": "mohalle",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "मान": {
+  "roman": "maan",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "मिनिट": {
   "roman": "minute",
@@ -729,10 +1164,15 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "मीनिंग": {
+  "roman": "meaning",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "में": {
   "roman": "mein",
-  "count": 33,
-  "last_project": "nearest-drivers-hi"
+  "count": 48,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "मेमोरी": {
   "roman": "memory",
@@ -764,10 +1204,25 @@
   "count": 9,
   "last_project": "nearest-drivers-hi"
  },
+ "या": {
+  "roman": "ya",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "याद": {
   "roman": "yaad",
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "यानि": {
+  "roman": "yaani",
   "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "यूज़": {
+  "roman": "use",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "रखता": {
   "roman": "rakhta",
@@ -779,10 +1234,25 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "रखो": {
+  "roman": "rakho",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "रहता": {
+  "roman": "rehta",
+  "count": 3,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "रहते": {
   "roman": "rehte",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "रहा": {
+  "roman": "raha",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "राइट्स": {
   "roman": "writes",
@@ -794,20 +1264,40 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "रिप्लाई": {
+  "roman": "reply",
+  "count": 3,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "रुपए": {
+  "roman": "rupaye",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "रैंग": {
   "roman": "rank",
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "रोक": {
+  "roman": "rok",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "रोज": {
   "roman": "roz",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "रोड": {
   "roman": "road",
   "count": 6,
   "last_project": "nearest-drivers-hi"
+ },
+ "लगता": {
+  "roman": "lagta",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "लगबख": {
   "roman": "lagbhag",
@@ -818,6 +1308,11 @@
   "roman": "lagbhag",
   "count": 6,
   "last_project": "nearest-drivers-hi"
+ },
+ "लगभग": {
+  "roman": "lagbhag",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "लाइन": {
   "roman": "line",
@@ -836,18 +1331,43 @@
  },
  "लिए": {
   "roman": "liye",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "लिख": {
+  "roman": "likh",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "लिखता": {
+  "roman": "likhta",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "लिसन": {
+  "roman": "listen",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "लिस्ट": {
   "roman": "list",
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "ले": {
+  "roman": "le",
+  "count": 3,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "लेकिन": {
   "roman": "lekin",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 14,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "लेता": {
+  "roman": "leta",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "लेते": {
   "roman": "lete",
@@ -856,23 +1376,68 @@
  },
  "लो": {
   "roman": "lo",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "लोकेशन": {
   "roman": "location",
   "count": 9,
   "last_project": "nearest-drivers-hi"
  },
+ "लोग": {
+  "roman": "log",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "वक्त": {
+  "roman": "waqt",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "वहाँ": {
+  "roman": "wahan",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "वही": {
+  "roman": "wahin",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "वाइस": {
+  "roman": "voice",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "वापस": {
+  "roman": "wapas",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "वाले": {
   "roman": "wale",
   "count": 9,
   "last_project": "nearest-drivers-hi"
  },
+ "वेट": {
+  "roman": "wait",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "वेबसाइट": {
+  "roman": "website",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "वॉइस": {
+  "roman": "voice",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "वो": {
   "roman": "woh",
-  "count": 12,
-  "last_project": "nearest-drivers-hi"
+  "count": 14,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "शहरों": {
   "roman": "shehron",
@@ -883,6 +1448,11 @@
   "roman": "shuruaat",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "शुरू": {
+  "roman": "shuru",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "सकता": {
   "roman": "sakta",
@@ -909,10 +1479,15 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "साइलेंस": {
+  "roman": "silence",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "साथ": {
   "roman": "saath",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "सायनाडा": {
   "roman": "sayonara",
@@ -931,23 +1506,38 @@
  },
  "सिर्फ": {
   "roman": "sirf",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 14,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "सिस्टेम": {
   "roman": "system",
   "count": 6,
   "last_project": "nearest-drivers-hi"
  },
+ "सिस्टेम्स": {
+  "roman": "systems",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "सीधा": {
+  "roman": "seedha",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "सीधी": {
   "roman": "seedhi",
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "सुनकर": {
+  "roman": "sunkar",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "से": {
   "roman": "se",
-  "count": 30,
-  "last_project": "nearest-drivers-hi"
+  "count": 32,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "सेकेंड": {
   "roman": "second",
@@ -966,8 +1556,8 @@
  },
  "सोचो": {
   "roman": "socho",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "स्क्वेर": {
   "roman": "square",
@@ -979,6 +1569,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "स्टेज": {
+  "roman": "stage",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "स्टेशन": {
   "roman": "station",
   "count": 3,
@@ -989,15 +1584,45 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "स्ट्रिमिंग": {
+  "roman": "STREAMING",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "स्ट्रीम": {
+  "roman": "stream",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "स्पीनर": {
+  "roman": "spinner",
+  "count": 2,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "स्मार्ट": {
+  "roman": "smart",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "स्लो": {
+  "roman": "slow",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "हटा": {
   "roman": "hata",
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "हम": {
+  "roman": "hum",
+  "count": 3,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "हर": {
   "roman": "har",
-  "count": 27,
-  "last_project": "nearest-drivers-hi"
+  "count": 33,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "हिसाब": {
   "roman": "hisaab",
@@ -1006,13 +1631,18 @@
  },
  "ही": {
   "roman": "hi",
-  "count": 7,
-  "last_project": "nearest-drivers-hi"
+  "count": 10,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "हुआ": {
   "roman": "hua",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "13-voice-ai-latency-hi"
+ },
+ "हुई": {
+  "roman": "hui",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "हुगली": {
   "roman": "Hooghly",
@@ -1024,15 +1654,20 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "हेलो": {
+  "roman": "hello",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
+ },
  "हैं": {
   "roman": "hain",
-  "count": 24,
-  "last_project": "nearest-drivers-hi"
+  "count": 35,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "हो": {
   "roman": "ho",
-  "count": 27,
-  "last_project": "nearest-drivers-hi"
+  "count": 32,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "होगा": {
   "roman": "hoga",
@@ -1041,8 +1676,8 @@
  },
  "होता": {
   "roman": "hota",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 5,
+  "last_project": "13-voice-ai-latency-hi"
  },
  "होती": {
   "roman": "hoti",
@@ -1053,5 +1688,10 @@
   "roman": "hote",
   "count": 9,
   "last_project": "nearest-drivers-hi"
+ },
+ "होने": {
+  "roman": "hone",
+  "count": 1,
+  "last_project": "13-voice-ai-latency-hi"
  }
 }

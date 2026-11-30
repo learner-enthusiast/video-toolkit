@@ -41,3 +41,6 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 - Write numbers in the Hindi script as spoken ("teen sau"); the tools show digits. A lone "ek" or "do" stays a word.
 - Anchor a cue in the script when relative timing would miss its word; `map-report.json` shows each cue's source.
 - A script word heard as two words, or an extra word before a skipped one, doubled or moved captions: fixed by `absorb`/`place_adlibs`; still read every beat once (`nearest-drivers-hi`).
+- Every full Whisper pass can hide a retake: CTC-less here, so check words > 1.5 s and scan the cut voice in 3.5–8 s chunks before the checkpoint (SDAI #13).
+- A sped Hindi cut: render `main.mp4` from `graded.mp4` at that speed, then set each segment's `srcIn/srcOut` to its `from/to`; check sync with a timeline copy at `k` 1.
+- `trailer_ranges.py` writes no `speed` and can't read a `§` beat list (it takes the English beats): check the lines, then add `speed` (cap 1.2x) before `export_sfx.sh`.

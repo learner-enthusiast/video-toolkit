@@ -169,4 +169,11 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | dennys | `logos/dennys.svg` | SVG | https://commons.wikimedia.org/wiki/File:Denny's_Logo_06.2022.svg | Wikimedia Commons copy of official 2022 mark; trademark of Denny's | 2026-11-24 | jensen-returns |
 | h3 | `logos/h3.svg` | SVG | https://h3geo.org/images/h3Logo-color.svg | Official H3 site mark; trademark of owner (license not recorded) | 2026-11-27 | nearest-drivers |
 | uber | `logos/uber.svg` | SVG | https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg | Wikimedia Commons copy of official mark (Commons: public domain); trademark of owner | 2026-11-27 | nearest-drivers |
-| wave-hand | `ui/wave-hand.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hand.svg | ISC (Lucide) | 2026-11-27 | nearest-drivers |
+| wave-hand | `ui/wave-hand.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hand.svg | ISC (Lucide) | 2026-11-27 | nearest-drivers, system-design-of-ai/13-voice-ai-latency |
+| mic (generic UI) | `ui/mic.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/mic.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
+| brain (generic UI) | `ui/brain.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/brain.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
+| volume-2 (generic UI) | `ui/volume-2.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/volume-2.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
+| phone (generic UI) | `ui/phone.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/phone.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
+| bot (generic UI) | `ui/bot.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/bot.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
+| user (generic UI) | `ui/user.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/user.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
+| hospital (generic UI) | `ui/hospital.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hospital.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |

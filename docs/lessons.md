@@ -212,3 +212,24 @@ The first `MapWorld` still failed under `gpu-run` with `--gl=angle` (no WebGL co
 - Instagram opens muted and Shorts shows no thumbnail in the feed, so the first 3–4 s must carry the promise without sound: hence `pipeline/hook.md` and the Mute test.
 - The published safe zones (YouTube and Meta, both ad guides) end text at y 1248. Earlier reels burned HEAD and FULL captions at y ≈ 1470–1484, under the platform UI.
 - The `[… | SPLIT | HOOK]` cue block looked like a beat to the parsers: no ID, `/` read as a breath, capitals re-cased. It is skipped now.
+
+## Voice AI latency reel, Prep (2026-11-30)
+- `voice_preflight.py` crashed inside numpy: `inspect.cleandoc` was missing because `tools/inspect/__init__.py` shadowed the standard library when a script in `tools/` ran. `PYTHONSAFEPATH=1` avoids it; renaming the package is the real fix and is not done yet.
+- A Soniox diagram captured at phone width had labels a few pixels tall; the same element at 1200 px was clean.
+
+## 2026-11-30 · Borrowed room tone desynced the rough cut (system-design-of-ai/13-voice-ai-latency)
+Two added pauses reused room tone from source 40 s as extra EDL segments. The voice (`atrim` branches) played them in place, but the picture (one `select` stream) put those frames back in source order and dropped the 8 overlapping ones: video 174.30 s vs audio 174.57 s. Caught by comparing stream durations. Fix in the project: `work/scripts/preview_holds.py` (picture holds the frame). `tools/cut/render_cut.py` itself is unchanged.
+
+## 2026-11-30 · Voice AI latency (#13): replay rewinds and fading world pieces
+The motion strips showed a conversation panel going blank on each replay (the rewind clipped its labels too) and a call panel cross-fading out during a camera move. Both were fixed by clipping only drawn content and sliding the panel out. Rule in pipeline/composition.md.
+
+## 2026-11-30 · Voice AI latency (#13): sped-up trailer and ghost SPLIT joins
+The 60-second cut ran 67 s at 1x. The shared tools had no speed option, so `speed` was added to the trailer ranges (mix, SRT, caption reference, voice-over-music) and to `render_chain.json` outputs; 1.17x gave 59.46 s. Final QA also found two joins showing a half-grown graphic card with no face: the head layout was cut, but the world still re-framed from SPLIT to FULL inside the segment. Its layout keys now finish 60 frames earlier in the trailer. Rules in `pipeline/trailer.md`.
+
+## SDAI #13 Hindi twin: retakes hidden from every full pass
+Three full-line retakes appeared once in all three source transcripts. Two surfaced as 2–4 s caption words ("caller", "bharosa"), one in an isolated chunk scan of the cut voice. One had first been cut as a stray sound: it was the "Lekin" of the kept take. Full and VAD passes on the sped cut voice also dropped whole sentences that chunked transcription heard.
+
+## 2026-11-30 · SDAI #13 Hindi twin, H2
+- The Hindi cut was 1.15x but the composition plays `main.mp4` at 1x, so the picture was pre-cut and sped and the timeline segments pointed at it.
+- `map_cues.py` and `trailer_ranges.py` crashed when run from `work/`: `english_of("..")` lost the parent folder (fixed in `tools/twin/common.py`).
+- `trailer_ranges.py` fell back to the English trailer's beats (the Hindi list used `§` numbers) and wrote no `speed`.

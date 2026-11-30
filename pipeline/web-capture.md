@@ -65,3 +65,4 @@ Never open every capture, and don't draw check copies of boxes. Final QA sees ev
 
 ## Gotchas
 - Some pages reflow once scrolled (Wikipedia: boxes 14 px low). Measure boxes in the state the shot is taken in: back at the top.
+- SVG figures shrink to unreadable at 430 px wide: take that element at desktop width (1200).
