@@ -37,7 +37,7 @@ done <<< "$ROWS"
 # Fill check (pipeline/video-inspect.md): flags are for the creative-director to fix; only a broken run fails here.
 if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("full_beats") else 1)' "$CFG"; then
   PY=python3; command -v vt-python > /dev/null && PY=vt-python
-  "$PY" "$TOOLS/qa/fill_check.py" --config "$CFG" --clips-dir "$OUT" --out "$W/qa/fill_check.json" < /dev/null
+  "$PY" "$TOOLS/qa/fill_check.py" --config "$CFG" --clips-dir "$OUT" --remotion "$W/remotion" --out "$W/qa/fill_check.json" < /dev/null
   rc=$?; echo "EXIT fill_check $rc"; [ $rc -ne 0 ] && fail=1
 else
   echo 'fill_check skipped: no "full_beats" in the config'

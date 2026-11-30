@@ -6,6 +6,7 @@ import {C, R, inter, whiteA} from '../theme';
 import {pop, enter} from '../anim';
 import {stackRects, type LayoutBox} from '../layout/box';
 import {useBox} from '../layout/BoxProvider';
+import {fillBox} from '../layout/FillProbe';
 
 const CARD_TILE_H = 269;
 
@@ -28,7 +29,7 @@ export const CounterPair: React.FC<{left: {label: string; to: number; from?: num
         if (f < a - 1) return null;
         const r = box.rect((b) => tile(b, i));
         return (
-          <div key={i} style={{position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h}}>
+          <div key={i} {...fillBox('key', `tile-${i}`)} style={{position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h}}>
             <div style={{width: '100%', height: '100%', ...enter(f, a)}}>
               <div style={{width: '100%', ...(box.aspect === 'tall' ? {height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center'} : {}), borderRadius: R, border: `2px solid ${i === 1 ? C.accent2 : whiteA(0.35)}`, padding: '34px 20px', textAlign: 'center', background: C.darkPanel}}>
                 <div style={{fontFamily: inter, fontWeight: 800, fontSize: box.fs(32), color: whiteA(0.7), letterSpacing: '0.06em', textTransform: 'uppercase'}}>{i === 0 ? left.label : right.label}</div>

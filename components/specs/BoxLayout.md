@@ -17,5 +17,5 @@ props: "BoxProvider: state | layout [{at, state}], frames?, keepOut?, chrome?; u
 
 **Gotchas**
 - A square layout centred in a tall box is still empty: change the arrangement (rows → columns, add the payoff in `foot`), not only the size.
-- Items that cross mid-switch pile up: let the lane that moves further step back in opacity while `box.p` is between 0 and 1 (`FlowLanes`).
+- Rows that become columns cross: move in two legs through opposite corners, so the groups are always apart in x or y (`FlowDiagram/lanes.ts`), and test it.
 - Time a switch so no cue lands inside its ~14 frames.

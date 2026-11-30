@@ -242,3 +242,9 @@ Three full-line retakes appeared once in all three source transcripts. Two surfa
 - One video's files ended up in two `out/` folders, so the twin now delivers beside the English files as `-hindi`. A twin's `render_chain.json` hand-wrote its names, so the tools now ignore those and ask `tools/twin/common.py`.
 - A twin whose `project-state.json` didn't parse was silently treated as an ordinary project and rendered into its own `out/` (found by the new render test). `is_twin` now stops on a damaged state file.
 - Moving covers would have broken the `thumbnail` entry in the English social JSON; the mover repoints that one value.
+
+## Payoff in view, box checks, prompt-only logs (2026-11-30)
+- The StageStack payoff was a world node, so a push either cut it or had to hide it. It is now drawn in screen space.
+- FlowLanes' rows crossed on the way to columns; dimming one lane only disguised it. Two legs through opposite corners keeps them apart, proved by a test.
+- The pixel fill check passed the old x1.35 square. Measured boxes (not pixels, not vision) fail it on the caption band. First run read every box at y -999000: the render page offsets the composition.
+- The log hook took subagent reports and task notices for prompts. Simply skipping them would have lost the tokens of the turns they wake, so those are added to the last entry's footer.

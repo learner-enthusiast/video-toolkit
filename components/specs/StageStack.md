@@ -13,11 +13,11 @@ last_used: full-layout-demo
 |---|---|---|
 | front | top 40% | **anchor:** the phone; `screen` shows the taps and state |
 | back | down to the caption band | **mechanism:** `data` nodes, edges, packets, states |
-| payoff | under the band | **payoff:** a running figure, then `done` on its word |
+| payoff | under the band (screen space) | **payoff:** a running figure, then `done` on its word |
 
 - The phone is node `phone`. Requests travel **down** (an edge from `phone`); replies travel **up** (`reverse: true`) and the screen changes on the landing frame.
 - **The answer is one object:** `reply` flies a pill from a back-stage node into the phone and hands over to `screen`'s own message (show it from `land`). Don't also label a reply packet.
-- **Camera:** `shots` focus `all`, `front`, `back`, `payoff` or node ids. Push into the back stage for detail, pull back to show both. The payoff steps out during a push (never cut by the frame).
+- **Camera:** `shots` focus `all`, `front`, `back`, `payoff` or node ids. Push into the back stage for detail, pull back to show both. The payoff is drawn in **screen space**: no push can move, hide or cut it; in SPLIT it takes the card's bottom strip.
 - **FULL ↔ SPLIT:** `layout`, as in any world. `keepOut={null}` only if the caption rule moves captions below the visual.
 
 **Example, OTP rate limit** (`projects/full-layout-demo`, 10 s): "Resend OTP" tapped 3× → 3 packets fall → limiter `taps: 1 of 3` → `2 of 3` → `3 of 3` + LIMIT HIT (warning state, SMS gateway dims) → "Too many attempts" flies back up and the phone shows it → payoff: SMS bill stops at ₹0.40, "3rd SMS never sent" (sample price).
