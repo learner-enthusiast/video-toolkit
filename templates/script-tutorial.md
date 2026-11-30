@@ -13,7 +13,7 @@ Spoken lines use the teleprompter marks (`**power word**`, `/`, `//`; table and 
 
 ## Hook, then series tag
 **On-screen text (from frame 0; long-form ≤ 6 words; 9:16: `pipeline/hook.md`):** <bold claim or result>
-`[B01 | 00:00–00:03 | HEAD]` · "<hook: an everyday app moment> / <with a **playful** twist>. //" → <cue>
+`[B01 | 00:00–00:03 | HEAD]` · "<hook: one direct question or promise, with a **power word**>? //" → <cue>
 `[B02 | 00:03–00:05 | HEAD]` · "This is <Series>, number N." → SeriesTag `<Series> · #N` (series episodes only: delete for a one-off)
 
 ## Intro

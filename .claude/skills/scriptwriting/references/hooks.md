@@ -10,20 +10,20 @@ Contents
 ## Hooks and retention
 
 ### Toolkit hook style (wins over the formula table)
-An **everyday app moment → a playful misreading → the engineering reveal**: funny, relatable, ≤ 2 short sentences, Indian flavour welcome. No greeting before or after it (`CLAUDE.md` → House numbers).
+**One direct question or promise line**, not a story or scene (`pipeline/hook.md`). In a series, any scene comes after the series number. No greeting before or after it (`CLAUDE.md` → House numbers). Formula-table rows that open on a scene or run past one line don't apply to the spoken hook.
 
 | Topic | Spoken hook (with delivery marks) |
 |---|---|
-| Rate limiting | "Click resend OTP three times / and the app says **too many** attempts. // That's not the app being **rude**." |
-| Caching | "You changed your profile photo an hour ago. // Your friend still sees your **college** one." |
-| Streaming | "ChatGPT types like it's **nervous**. // It's sending each word the moment it **exists**." |
-| Model routing | "You asked the **biggest** model to fix one typo. // That's a **surgeon** for a band-aid." |
-| DSA | "Time Limit Exceeded isn't **jealousy**. // Your loop checked every pair, **twice**." |
+| Rate limiting | "Why does the app block you after **three** OTP resends?" |
+| Caching | "Why does your friend still see your **old** profile photo?" |
+| Streaming | "Why does ChatGPT answer **one word** at a time?" |
+| Model routing | "How do you stop paying your **biggest** model to fix typos?" |
+| DSA | "Here's why your loop hits **Time Limit Exceeded**." |
 
 Anti-patterns (rewrite on sight):
 - A dictionary definition ("Rate limiting is a technique that…").
 - "In this video we'll…".
-- A hook that needs the topic name to be funny.
+- A story or scene before the question or promise.
 
 **A hook is three tracks written separately**:
 
