@@ -32,7 +32,9 @@ def cues(words, offset=0):
         txt = ' '.join(x['t'] for x in cur + [w])
         prev = ' '.join(x['t'] for x in cur)
         gap = cur and w['s'] - cur[-1]['e'] > 18 and (cur[-1]['p'] or len(prev) >= 24)  # short CTC words leave fake gaps mid-phrase
-        if cur and (len(txt) > 76 or gap or (w['s'] - cur[0]['s']) > 5.5 * FPS):
+        # a sentence's last word may run a little over (two 42-char lines still hold it), so it is never left alone
+        too_long = len(txt) > (82 if w['p'] in ('.', '?', '!') else 76)
+        if cur and (too_long or gap or (w['s'] - cur[0]['s']) > 5.5 * FPS):
             carry = []  # a cue never ends on an article or preposition: it moves to the next one
             while len(cur) > 1 and not cur[-1]['p'] and cur[-1]['t'].lower() in ('a', 'an', 'the', 'your', 'to', 'of', 'in', 'with'): carry.insert(0, cur.pop())
             flush(); cur.extend(carry)

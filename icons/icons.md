@@ -169,7 +169,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | dennys | `logos/dennys.svg` | SVG | https://commons.wikimedia.org/wiki/File:Denny's_Logo_06.2022.svg | Wikimedia Commons copy of official 2022 mark; trademark of Denny's | 2026-11-24 | jensen-returns |
 | h3 | `logos/h3.svg` | SVG | https://h3geo.org/images/h3Logo-color.svg | Official H3 site mark; trademark of owner (license not recorded) | 2026-11-27 | nearest-drivers |
 | uber | `logos/uber.svg` | SVG | https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg | Wikimedia Commons copy of official mark (Commons: public domain); trademark of owner | 2026-11-27 | nearest-drivers |
-| wave-hand | `ui/wave-hand.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hand.svg | ISC (Lucide) | 2026-11-27 | nearest-drivers, system-design-of-ai/13-voice-ai-latency |
+| wave-hand | `ui/wave-hand.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hand.svg | ISC (Lucide) | 2026-11-27 | nearest-drivers, system-design-of-ai/13-voice-ai-latency, zoom-system-design/01-connect-100-people |
 | mic (generic UI) | `ui/mic.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/mic.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | brain (generic UI) | `ui/brain.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/brain.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | volume-2 (generic UI) | `ui/volume-2.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/volume-2.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
@@ -177,3 +177,20 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | bot (generic UI) | `ui/bot.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/bot.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | user (generic UI) | `ui/user.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/user.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | hospital (generic UI) | `ui/hospital.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hospital.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
+| Zoom (wordmark) | `logos/zoom.svg` | SVG | https://commons.wikimedia.org/wiki/File:Zoom_Logo_2022.svg | Public domain (trademark of Zoom) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| WhatsApp | `logos/whatsapp.svg` | SVG | https://commons.wikimedia.org/wiki/File:WhatsApp.svg | Public domain (trademark of Meta) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| laptop (generic UI) | `ui/laptop.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/laptop.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| router (generic UI) | `ui/router.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/router.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| smartphone (generic UI) | `ui/smartphone.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/smartphone.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| wifi (generic UI) | `ui/wifi.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/wifi.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| server (generic UI) | `ui/server.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/server.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| user-round (generic UI) | `ui/user-round.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/user-round.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| users (generic UI) | `ui/users.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/users.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| video (generic UI) | `ui/video.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/video.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| waypoints (generic UI) | `ui/waypoints.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/waypoints.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| circle-question-mark (generic UI) | `ui/circle-question-mark.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/circle-question-mark.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| share-2 (generic UI) | `ui/share-2.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/share-2.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| loader-circle (generic UI) | `ui/loader-circle.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/loader-circle.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| check (generic UI) | `ui/check.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/check.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| x (generic UI) | `ui/x.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/x.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| hotel (generic UI, data centre) | `ui/hotel.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hotel.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |

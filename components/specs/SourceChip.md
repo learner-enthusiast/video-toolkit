@@ -3,7 +3,7 @@ code: components/code/SourceChip/SourceChip.tsx
 preview: components/code/SourceChip/preview.png
 props: "at, logo {file,w,h}, children, size"
 variants: "with/without logo"
-last_used: system-design-of-ai/13-voice-ai-latency
+last_used: zoom-system-design/01-connect-100-people
 ---
 # SourceChip
 
