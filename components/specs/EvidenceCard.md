@@ -3,7 +3,7 @@ code: components/code/EvidenceCard/EvidenceCard.tsx
 preview: "none: it would put other sites' pages in the repo"
 props: "shot {src,imgW,imgH,rects,head?,dark?}, source, date, logo, at, out, sweep [from,to], box, dim; sideMargin"
 variants: "with/without a separate headline strip"
-last_used: system-design-of-ai/12-Tokenizer-V2
+last_used: zoom-system-design/01-connect-100-people
 ---
 # EvidenceCard
 

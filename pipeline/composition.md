@@ -76,3 +76,4 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Key a dark punch that starts on a cut to the segment boundary (`TL.segments[i].from`).
 - `FootCap` is one line: ≤ 40 characters at 34 px (≤ 30 at 44 px); sample a still after each footer's trigger.
 - Rewinds clip drawn content, not labels; world pieces slide out, never fade.
+- A card scene that replaces a SPLIT world must be transparent below the card (and in `Transit`'s `background`): an opaque fill hid my face for 15 s; check SPLIT stills show it.

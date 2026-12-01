@@ -7,3 +7,4 @@ Rules for episodes in `projects/zoom-system-design/<NN>-<topic>/`. They add to `
 **Episodes**
 | # | Folder | Topic |
 |---|---|---|
+| 1 | `01-connect-100-people` | How Zoom connects 100 people (mesh → MCU → MMR/SFU) |

@@ -251,3 +251,9 @@ Three full-line retakes appeared once in all three source transcripts. Two surfa
 
 ## Hindi captions: English numbers (2026-12-01)
 - A Hinglish read with English numbers broke the captions: the number tables were Hindi only, Whisper split "40" ",000" and "GPT" "-5", and wrote 1,008,000 for "one lakh eight thousand" (B07 showed "1 008 000"). The tool now knows English numbers, joins touching pieces, and fills a number or misspelled-English slot from the script, flagged `check`. A Devanagari word is never replaced.
+
+## Beat holds without breaking sync (2026-12-01)
+- Zoom System Design #1 had four `//` beats recorded at 0.19–0.33 s. `hold_inserts` puts source silence out of order, which desyncs the `select` picture. Room tone added to the cut voice plus the same frame offset in `setpts` kept both streams at 5075 frames.
+
+## 2026-12-01 · Zoom #1: face hidden behind a SPLIT card scene
+The WhatsApp analogy scene was wrapped in an opaque full-frame fill (and `Transit` defaulted to the page background), so the docked head never showed during a SPLIT beat. Stills of that scene were looked at several times, and two vision passes missed it, because a card on a plain page looks finished. Check every SPLIT beat for the face, not only for the graphic.

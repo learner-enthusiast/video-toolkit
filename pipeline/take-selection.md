@@ -53,3 +53,4 @@
 - Long reads: Whisper drifts seconds. Snap sentence starts from the windowed CTC decode (last energy start −0.45/+0.06 s from the CTC time).
 - Legacy hook-first reorder of a first-recorded "Namoshkar!": `insert_after: [[hook_end, a, b]]` in the `build_edl` config.
 - `render_cut.py`'s `select` picture emits source order: an out-of-order segment (`insert_after`, borrowed room tone) desyncs it. Keep inserts audio-only and hold the frame; compare stream durations.
+- Short `//` beat: add room tone to the voice and shift `preview.fg` with `setpts=(N+n*gte(N,at))`; `fps=30` then holds the frame in sync. No out-of-order picture segment needed.
