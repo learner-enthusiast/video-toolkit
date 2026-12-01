@@ -46,3 +46,8 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 - A sped Hindi cut: render `main.mp4` from `graded.mp4` at that speed, then set each segment's `srcIn/srcOut` to its `from/to`; check sync with a timeline copy at `k` 1.
 - `trailer_ranges.py` writes no `speed` and can't read a `§` beat list (it takes the English beats): check the lines, then add `speed` (cap 1.2x) before `export_sfx.sh`.
 - English numbers come back as digits, split or wrong ("1,008,000"): the tool joins and repairs them; verify every flagged `check` number against the script.
+- A Hindi recording can hold a spoken line the script left out (a series tag the prompt dropped): cut it, tell me. Check the first 30 s of the source passes against the script.
+- A `//` beat shorter than 0.4 s: `scripts/holds.py` pads room tone and holds the picture; mark those segments `hold` in the timeline so the zoom doesn't flip. Re-time heard words if a hold changes.
+- Trial caption runs write `languages/hi/romanization.json` each time: `--no-learn` until the heard text is final, or `git checkout` it, so counts stay true.
+- A trailer join that shows a card from a missing beat: anchor that cue in the script tag, and end/start the range on the word (`min(last word+4, next key−10)`), then re-render both.
+- `voice_over_music` clarity can FAIL on spelling (100/सौ) or a dropped stretch of the mix pass; test the window on voice, mix and mp4 before judging, and report the tool's verdict as it is.
