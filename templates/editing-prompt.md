@@ -20,7 +20,7 @@ Everything else (quality bar, layout states, length rule, never cutting lines, c
 <paste the script: hook, business case / motifs, beats tagged `[B07 | mm:ss–mm:ss | HEAD|FULL|SPLIT]` (IDs `B01…`, unique, in order) with cues; a cue may cite a source as `[S2]`. Opener per `CLAUDE.md` → House numbers; delivery marks `**power word**`, `/`, `//` (`templates/script-reel.md`)>
 
 `[00:00–00:04 | SPLIT | HOOK]`
-HOOK TEXT: <the question or stakes, ≤ 9 words> / <second line, with one **accent phrase**>
+HOOK TEXT: <the question or stakes: clear at one muted glance, fewest complete words> / <second line, with one **accent phrase**>
 HOOK VISUAL: <the graphic that shows the problem>
 
 `[B01 | 00:00–00:03 | SPLIT]` · "Click resend OTP three times / and the app says **too many** attempts. //" → <cue>

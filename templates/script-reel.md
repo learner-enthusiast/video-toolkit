@@ -28,7 +28,7 @@ A tiny **counter** / is doing its job.
 ## Hook, then series tag
 Hook cue (`pipeline/hook.md`; add `HOOK SWAP @3.8s: …` for the one swap). No `HOOK TEXT` line: Claude writes it for your OK.
 `[00:00–00:04 | SPLIT | HOOK]`
-HOOK TEXT: <the question or stakes, ≤ 9 words> / <second line, with one **accent phrase**>
+HOOK TEXT: <the question or stakes: clear at one muted glance, fewest complete words> / <second line, with one **accent phrase**>
 HOOK VISUAL: <the graphic that shows the problem>
 `[B01 | 00:00–00:03 | HEAD]` · "<hook: one direct question or promise, with a **power word**>? //" → <cue>
 `[B02 | 00:03–00:05 | HEAD]` · "This is <Series>, number N." → SeriesTag `<Series> · #N` (series episodes only: delete for a one-off)

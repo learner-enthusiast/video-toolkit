@@ -8,7 +8,7 @@ import {ease, pop} from '../anim';
 import {SAFE} from '../safeZone';
 
 export type HookBlock = {
-  /** 1 or 2 lines, at most 9 words together */
+  /** one entry per line; no hard word or line limit (pipeline/hook.md: one glance, fewest complete words) */
   lines: string[];
   /** a phrase inside one line, drawn like an accent-highlight caption word */
   accent?: string;
@@ -20,13 +20,12 @@ export type HookHeadlineProps = HookBlock & {
   end: number;
   /** animate the swap: the old lines leave upward, the new ones spring in 5 frames apart (default: instant) */
   swapSlide?: boolean;
-  /** words allowed per block (default 9): raise it only when the shorter headline wouldn't be clear muted */
+  /** unused since the hook has no word limit; kept so older projects still compile */
   maxWords?: number;
 };
 
 const MAX_SIZE = 112;
 const MIN_SIZE = 52;
-const MAX_WORDS = 9;
 const PAD_X = 28;
 const HL_PAD = 12;
 
@@ -39,10 +38,8 @@ export const seriesTagWindow = (tagIn: number, tagOut: number, hookEnd: number) 
   return {at, out: Math.max(tagOut, at + Math.round(1.5 * FPS))};
 };
 
-const check = (b: HookBlock, maxWords = MAX_WORDS) => {
-  const words = b.lines.join(' ').split(/\s+/).filter(Boolean).length;
-  if (b.lines.length < 1 || b.lines.length > 2) throw new Error(`HookHeadline: ${b.lines.length} lines (1 or 2)`);
-  if (words > maxWords) throw new Error(`HookHeadline: ${words} words, at most ${maxWords}: "${b.lines.join(' / ')}"`);
+const check = (b: HookBlock) => {
+  if (!b.lines.join(' ').trim()) throw new Error('HookHeadline: no words');
   if (b.accent && !b.lines.some((l) => l.includes(b.accent as string))) throw new Error(`HookHeadline: accent "${b.accent}" is not inside one line`);
 };
 
@@ -74,12 +71,12 @@ const Line: React.FC<{text: string; accent?: string}> = ({text, accent}) => {
   );
 };
 
-export const HookHeadline: React.FC<HookHeadlineProps> = ({lines, accent, swap, end, swapSlide, maxWords}) => {
+export const HookHeadline: React.FC<HookHeadlineProps> = ({lines, accent, swap, end, swapSlide}) => {
   const f = useCurrentFrame();
   const swapped = !!swap && f >= swap.at;
   const block: HookBlock = swapped ? (swap as HookBlock) : {lines, accent};
-  check({lines, accent}, maxWords);
-  if (swap) check(swap, maxWords);
+  check({lines, accent});
+  if (swap) check(swap);
 
   // sizes need the loaded font: hold the frame until they are measured
   const [handle] = useState(() => delayRender('HookHeadline: measure text'));

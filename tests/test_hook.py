@@ -83,10 +83,21 @@ class MuteTestRulesTest(unittest.TestCase):
     def test_headline_missing_at_frame_0(self):
         self.assertEqual(failed(run(ocr={0.0: HEAD[:1], 1.0: HEAD, 2.0: HEAD, 4.0: []})), ["headline readable from frame 0"])
 
-    def test_word_and_line_limits(self):
+    def test_there_is_no_hard_word_or_line_limit(self):
         long = {**CFG, "lines": ["one two three four five", "six seven eight nine ten"]}
-        self.assertIn("word and timing limits", failed(run(cfg=long)))
-        self.assertEqual(mt.block_problems("h", ["a", "b", "c"]), ["h: 3 lines (at most 2)"])
+        check = {c["check"]: c for c in mt.evaluate(long, {0.0: []}, WORDS, lambda t, b: 10.0)}["word and timing limits"]
+        self.assertTrue(check["pass"])
+        self.assertNotIn("warnings", check)
+        self.assertEqual(mt.block_problems("h", ["a", "b", "c", "d"]), [])
+        self.assertEqual(mt.block_problems("h", [""]), ["h: no words"])
+
+    def test_a_very_long_headline_only_warns(self):
+        self.assertEqual(mt.block_warnings("h", ["a", "b", "c"]), [])
+        self.assertEqual(len(mt.block_warnings("h", ["a", "b", "c", "d"])), 1)
+        self.assertEqual(len(mt.block_warnings("h", [" ".join(["word"] * 15)])), 1)
+        long = {**CFG, "lines": [" ".join(["word"] * 15)]}
+        check = {c["check"]: c for c in mt.evaluate(long, {0.0: []}, WORDS, lambda t, b: 10.0)}["word and timing limits"]
+        self.assertTrue(check["pass"] and check["warnings"])
 
     def test_swap_timing_and_end(self):
         swap = {**CFG, "swap_lines": ["3 designs. 1 survives."], "swap_s": 3.8, "end_s": 5.0}

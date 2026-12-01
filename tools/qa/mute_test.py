@@ -20,7 +20,7 @@ from tools.pipeline_config import load_config  # noqa: E402
 W, H = 1080, 1920
 TIMES = (0.0, 1.0, 2.0, 4.0)
 CLIP_S = 5
-MAX_WORDS, MAX_LINES = 9, 2
+WARN_WORDS, WARN_LINES = 14, 3   # no hard limit (pipeline/hook.md): above these, vision-qa judges the headline
 MIN_CONTRAST = 3.0          # large text
 # pipeline/hook.md, Safe zones (components/code/safeZone.ts; tests/test_hook.py checks they agree)
 SAFE = {"x0": 65, "y0": 288, "x1": 888, "y1": 1248, "notchY": 1152, "notchX1": 853}
@@ -38,12 +38,16 @@ def tokens(lines: list[str]) -> list[str]:
 
 
 def block_problems(name: str, lines: list[str]) -> list[str]:
+    return [] if tokens(lines) else [f"{name}: no words"]
+
+
+def block_warnings(name: str, lines: list[str]) -> list[str]:
     out = []
-    if len(lines) > MAX_LINES:
-        out.append(f"{name}: {len(lines)} lines (at most {MAX_LINES})")
+    if len(lines) > WARN_LINES:
+        out.append(f"{name}: {len(lines)} lines (over {WARN_LINES}: can it be read at one glance?)")
     words = len(tokens(lines))
-    if not 1 <= words <= MAX_WORDS:
-        out.append(f"{name}: {words} words (1 to {MAX_WORDS})")
+    if words > WARN_WORDS:
+        out.append(f"{name}: {words} words (over {WARN_WORDS}: can it be read at one glance?)")
     return out
 
 
@@ -81,6 +85,9 @@ def evaluate(cfg: dict, ocr: dict[float, list], words: list[tuple[float, str]], 
     if cfg["end_s"] < need - 0.04:
         problems.append(f"hook ends at {cfg['end_s']} s, needs {need:.1f} s")
     add("word and timing limits", problems)
+    warnings = block_warnings("headline", cfg["lines"]) + (block_warnings("swap", swap) if swap else [])
+    if warnings:
+        checks[-1]["warnings"] = warnings
 
     missing, unsafe, faint, captions, late_unsafe = [], [], [], [], []
     for t in sorted(ocr):
@@ -175,6 +182,8 @@ def main(argv=None) -> int:
         print(f"{'PASS' if c['pass'] else 'FAIL'}  {c['check']}")
         for problem in c["problems"]:
             print(f"      {problem}")
+        for warning in c.get("warnings", []):
+            print(f"      WARN {warning}")
     print(f"mute test: {'PASS' if passed else 'FAIL'} -> {args.out}/report.json")
     return 0 if passed else 1
 

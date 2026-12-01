@@ -389,7 +389,7 @@ flowchart LR
     C --> D["Captions start<br/>at the current word"]
 ```
 
-- At most **9 words** and **2 lines** for each headline.
+- **Clear at one muted glance:** what the video explains and why it matters, in the fewest words that stay complete. No hard word limit.
 - It **promises** (a question or stakes) rather than naming a topic.
 - The graphic shows the problem.
 - Subtitle files still contain every spoken line.
@@ -863,7 +863,7 @@ Check the `public/icons` and `src/shared` links in the project's `work/remotion/
 
 <br>
 
-A headline is over 9 words or 2 lines, its accent phrase isn't within one line, or a line is too long to fit at 52 px. Shorten it.
+Its accent phrase isn't within one line, or a line is too long to fit at 52 px. Shorten the line or split it.
 
 </details>
 

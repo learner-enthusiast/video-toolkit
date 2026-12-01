@@ -7,7 +7,7 @@ The mute-proof hook of a 9:16 reel. Rules (words, timing, swap, safe zone): `pip
 
 **Props:** `lines` (1–2), `accent` (a phrase inside one line), `swap` `{lines, accent, at}`, `end` (frames; `hookEndFrame(swapAt, wanted)`). Content only.
 
-**Look:** a theme card (surface, border, radius, shadow) spanning the safe width from its top edge; the brand's headline font in the text colour, one line per entry, auto-sized 112 → 52 px (it throws below that, and over 9 words or 2 lines). The accent follows the brand's caption highlight (theme `captionHl`: accent block, or accent text).
+**Look:** a theme card (surface, border, radius, shadow) spanning the safe width from its top edge; the brand's headline font in the text colour, one line per entry, auto-sized 112 → 52 px (it throws below that; there is no word or line limit, `pipeline/hook.md`). The accent follows the brand's caption highlight (theme `captionHl`: accent block, or accent text).
 
 **Motion:** none on entry (settled at frame 0) · one short spring scale on the swap · slides up and fades over the 8 frames before `end`.
 
@@ -29,4 +29,4 @@ The mute-proof hook of a 9:16 reel. Rules (words, timing, swap, safe zone): `pip
 - Brand: no red/green; bad = dim grey #8A857C + orange warning mark, good = orange #E4572E (`brand.md`). No emojis.
 - All timings trigger on spoken-word frames (`at(phrase)`), never fixed times; every element has an exit (`out`). Motion is spring or ease-in-out only.
 
-**Added for system-design-of-ai/12-Tokenizer-V2** (old props keep working): swapSlide, maxWords.
+**Added for system-design-of-ai/12-Tokenizer-V2** (old props keep working): swapSlide; maxWords (no longer used).

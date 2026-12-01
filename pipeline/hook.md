@@ -7,7 +7,7 @@
 - **Spoken hook:** one direct question or promise line, not a story or scene. In a series, any scene comes after the series number.
 - **Frame 1 (0.0 s) is SPLIT:** headline on top, my face below speaking the audio hook.
 - **The headline is settled at frame 0.** No word-by-word reveal, no fade-in, no entrance move.
-- **One glance:** at most 9 words per text block and at most 2 lines (about 26 characters a line). The swap is its own block.
+- **One glance, no hard word or line limit:** muted, the headline makes it obvious at first glance what the video explains and why it matters, in the fewest words that stay complete; never a paragraph a viewer has to re-read. The swap is its own block.
 - **Promise, don't describe:** state the question or the stakes ("Why doesn't your wifi die?"), not the topic ("How Zoom works").
 - **One thing to read:** burned-in captions are hidden while the headline is up. They start at the word being spoken when it leaves, even mid-sentence. The SRTs still hold every line.
 - **Swap (optional, once):** at 3.0–4.0 s the headline may change to a second block ("3 designs. 1 survives.").
@@ -48,8 +48,8 @@ Format: `components/specs/layout-states.md`, Hook cue. `HOOK TEXT:` uses `/` for
 ## Mute test (QA, before the final render and again on it)
 1. Write `work/config/hook.json`: `{"lines": [..], "swap_lines": [..], "swap_s": 3.8, "end_s": 5.0}` (no swap: leave both swap keys out; `"timeline"` defaults to `remotion/public/data/timeline.json`).
 2. Render the first 5 s (a draft render is fine), then from `work/`, as a heavy job: `gpu-run vt-python tools/qa/mute_test.py <video> --config config/hook.json` (add `--brand <n>` to label the report).
-3. It writes `work/qa/mute/`: `mute_5s.mp4` (no audio), stills at 0.0, 1.0, 2.0 and 4.0 s, and `report.json`. It checks: headline readable at frame 0, ≤ 9 words and ≤ 2 lines per block, no spoken words on screen during the hook, headline inside the safe zone, and headline contrast ≥ 3:1 in the rendered brand. With `swap_s` ≤ 4.0 the 4.0 s still must show the swap.
-4. `vision-qa` then judges the four stills: is the promise clear muted, does the visual show the tension, is there one thing to read, is anything over my face.
+3. It writes `work/qa/mute/`: `mute_5s.mp4` (no audio), stills at 0.0, 1.0, 2.0 and 4.0 s, and `report.json`. It checks: headline readable at frame 0 (a block over 14 words or 3 lines is a warning for `vision-qa` to judge, not a failure), no spoken words on screen during the hook, headline inside the safe zone, and headline contrast ≥ 3:1 in the rendered brand. With `swap_s` ≤ 4.0 the 4.0 s still must show the swap.
+4. `vision-qa` then judges the four stills: can a muted viewer tell, in one glance, what costs, breaks or happens and to whom, does the visual show the tension, is there one thing to read, is anything over my face.
 
 A failure of either is fixed before the final render.
 
