@@ -20,3 +20,4 @@
 ## Gotchas
 - The render page parks the composition at y -999999 in a fixed container: measure boxes from that container, not the viewport.
 - A pass means "not empty", not "good": one tall object can pass with no payoff. The three-layer test (`pipeline/visual-grammar.md`) still applies.
+- A world node with tall designed `content`: `fillBox` its readable parts, not the node box, or every dive into it reports the caption band.

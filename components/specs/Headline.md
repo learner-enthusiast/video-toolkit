@@ -28,3 +28,5 @@ The mute-proof hook of a 9:16 reel. Rules (words, timing, swap, safe zone): `pip
 - Measure line width; wrap before the card edge, never shrink below 96 px.
 - Brand: no red/green; bad = dim grey #8A857C + orange warning mark, good = orange #E4572E (`brand.md`). No emojis.
 - All timings trigger on spoken-word frames (`at(phrase)`), never fixed times; every element has an exit (`out`). Motion is spring or ease-in-out only.
+
+**Added for system-design-of-ai/12-Tokenizer-V2** (old props keep working): swapSlide, maxWords.

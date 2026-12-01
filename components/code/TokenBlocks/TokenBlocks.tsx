@@ -26,8 +26,8 @@ export const Block: React.FC<{p: Piece; size: number; font?: Script; tone?: 'whi
 
 /** A string as the row of tokens a real tokenizer produced; blocks drop like coins with a running counter. */
 export const TokenBlocks: React.FC<{pieces: Piece[]; at: number; stagger?: number; out?: number; size?: number; font?: Script; w: number;
-  label?: React.ReactNode; counter?: 'ink' | 'orange' | false; highlight?: number[]; tone?: 'white' | 'orange'; charCount?: {value: number; at: number}; countLabel?: string; charLabel?: string; gap?: number}> =
-  ({pieces, at, stagger = 3, out = 1e9, size = 34, font = 'latin', w, label, counter = 'ink', highlight = [], tone = 'white', charCount, countLabel = 'tokens', charLabel = 'characters', gap = 8}) => {
+  label?: React.ReactNode; counter?: 'ink' | 'orange' | 'focus' | false; highlight?: number[]; tone?: 'white' | 'orange'; /** shrink to the blocks' width (`w` is ignored) */ fit?: boolean; charCount?: {value: number; at: number}; countLabel?: string; charLabel?: string; gap?: number}> =
+  ({pieces, at, stagger = 3, out = 1e9, size = 34, font = 'latin', w, label, counter = 'ink', highlight = [], tone = 'white', charCount, countLabel = 'tokens', charLabel = 'characters', gap = 8, fit}) => {
   const f = useCurrentFrame();
   if (f < at - 2) return null;
   const o = ease(f, out - 8, out, 1, 0);
@@ -35,12 +35,12 @@ export const TokenBlocks: React.FC<{pieces: Piece[]; at: number; stagger?: numbe
   const lastLand = at + (pieces.length - 1) * stagger + 6;
   const bumpV = landed === pieces.length ? 1 + 0.08 * Math.sin(Math.PI * Math.min(1, Math.max(0, (f - lastLand) / 10))) : 1;
   return (
-    <div style={{width: w, opacity: o}}>
+    <div style={{width: fit ? 'max-content' : w, opacity: o}}>
       {(label || counter) && (
         <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12, ...enter(f, at - 2, 1e9, 10)}}>
           <div style={{fontFamily: inter, fontWeight: 800, fontSize: 32, color: C.text, display: 'flex', alignItems: 'center', gap: 12}}>{label}</div>
           {counter && (
-            <div style={{fontFamily: inter, fontWeight: 900, fontSize: 52, color: counter === 'orange' ? C.accent : C.text, fontVariantNumeric: 'tabular-nums', transform: `scale(${bumpV})`, transformOrigin: 'right center'}}>
+            <div style={{fontFamily: inter, fontWeight: 900, fontSize: 52, color: counter === 'orange' ? C.accent : counter === 'focus' ? C.accent2 : C.text, fontVariantNumeric: 'tabular-nums', transform: `scale(${bumpV})`, transformOrigin: 'right center'}}>
               {landed}<span style={{fontSize: 30, fontWeight: 800, color: C.textDim, marginLeft: 10}}>{countLabel}</span>
             </div>
           )}

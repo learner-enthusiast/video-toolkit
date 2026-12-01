@@ -9,7 +9,8 @@ export type Box = {x: number; y: number; w: number; h: number};
 export type Framing = {view: Box; safe: Box};
 export type WorldState = 'FULL' | 'SPLIT';
 /** the layout state from cue frame `at` on (components/specs/layout-states.md). HEAD beats unmount or cover the world. */
-export type LayoutKey = {at: number; state: WorldState};
+/** `cut`: switch the framing on one frame (a logged hard cut), with no 14-frame re-frame */
+export type LayoutKey = {at: number; state: WorldState; cut?: boolean};
 
 /** 9:16: FULL keeps the right ~15% and bottom ~20% free of anything that must be read; SPLIT is the ReelSplit card */
 export const FRAMES_9x16: Record<WorldState, Framing> = {
@@ -114,7 +115,7 @@ export const frameWorld = (
   while (i + 1 < layout.length && layout[i + 1].at <= f) i++;
   const now = layout[i].state;
   const prev = i > 0 ? layout[i - 1].state : now;
-  const p = i > 0 ? ease(f, layout[i].at, layout[i].at + REFRAME) : 1;
+  const p = i > 0 && !layout[i].cut ? ease(f, layout[i].at, layout[i].at + REFRAME) : 1;
   if (p >= 1 || prev === now) return {cam: camIn(now), ...frames[now]};
   const a = camIn(prev);
   const b = camIn(now);

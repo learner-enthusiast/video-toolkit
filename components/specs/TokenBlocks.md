@@ -1,9 +1,9 @@
 ---
 code: components/code/TokenBlocks/TokenBlocks.tsx
 preview: components/code/TokenBlocks/preview.png
-props: "pieces [{text, byte?}], at, stagger, out, size, font (latin|deva|bengali), w, label, counter (ink|orange|false), highlight[], tone, charCount {value, at}, countLabel, charLabel, gap; also exports Block"
+props: "pieces [{text, byte?}], at, stagger, out, size, font (latin|deva|bengali), w, label, counter (ink|orange|false), highlight[], tone, charCount {value, at}, countLabel, charLabel, gap; also exports Block; fit, counter:'focus'"
 variants: "single row, stacked rows (EN vs Indic), one word per row"
-last_used: system-design-of-ai/12-tokenizers
+last_used: system-design-of-ai/12-Tokenizer-V2
 ---
 # TokenBlocks
 

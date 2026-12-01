@@ -14,6 +14,11 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "अधूरे": {
+  "roman": "adhoore",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "अपना": {
   "roman": "apna",
   "count": 6,
@@ -24,15 +29,25 @@
   "count": 4,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "अपने": {
+  "roman": "apne",
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "अब": {
   "roman": "ab",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "अभी": {
   "roman": "abhi",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "अलग": {
+  "roman": "alag",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "असली": {
   "roman": "asli",
@@ -66,18 +81,18 @@
  },
  "आते": {
   "roman": "aate",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "आप": {
   "roman": "aap",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 10,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "आपका": {
   "roman": "aapka",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "आपके": {
   "roman": "aapke",
@@ -94,10 +109,25 @@
   "count": 1,
   "last_project": "nearest-drivers-hi"
  },
+ "इंग्रिश": {
+  "roman": "english",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "इंग्लिश": {
+  "roman": "english",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "इंस्टेंटली": {
   "roman": "instantly",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "इंस्ट्रक्शन्स": {
+  "roman": "instructions",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "इतनी": {
   "roman": "itni",
@@ -116,8 +146,23 @@
  },
  "इसलिए": {
   "roman": "isliye",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "इसे": {
+  "roman": "ise",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "उतने": {
+  "roman": "utne",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "उन्हें": {
+  "roman": "unhe",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "उबर": {
   "roman": "uber",
@@ -136,8 +181,8 @@
  },
  "उसका": {
   "roman": "uska",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "उसी": {
   "roman": "usi",
@@ -151,8 +196,8 @@
  },
  "एक": {
   "roman": "ek",
-  "count": 42,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 49,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "एकदम": {
   "roman": "ekdum",
@@ -181,18 +226,28 @@
  },
  "और": {
   "roman": "aur",
-  "count": 44,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 55,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "कंप्लीट": {
   "roman": "complete",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "कई": {
+  "roman": "kai",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "कम": {
+  "roman": "kam",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "कर": {
   "roman": "kar",
-  "count": 7,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 8,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "करता": {
   "roman": "karta",
@@ -206,8 +261,8 @@
  },
  "करते": {
   "roman": "karte",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 10,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "करना": {
   "roman": "karna",
@@ -221,8 +276,8 @@
  },
  "करने": {
   "roman": "karne",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "करे": {
   "roman": "kare",
@@ -236,8 +291,8 @@
  },
  "करो": {
   "roman": "karo",
-  "count": 11,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 14,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "करोड": {
   "roman": "crore",
@@ -266,23 +321,28 @@
  },
  "कहता": {
   "roman": "kehta",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "कहते": {
   "roman": "kehte",
-  "count": 4,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 5,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "का": {
   "roman": "ka",
-  "count": 25,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 32,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "काट": {
   "roman": "kaat",
   "count": 4,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "काठता": {
+  "roman": "kaatta",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "काम": {
   "roman": "kaam",
@@ -306,8 +366,8 @@
  },
  "किया": {
   "roman": "kiya",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "किये": {
   "roman": "kiye",
@@ -321,8 +381,8 @@
  },
  "किसी": {
   "roman": "kisi",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "की": {
   "roman": "ki",
@@ -336,8 +396,13 @@
  },
  "के": {
   "roman": "ke",
-  "count": 57,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 74,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "कैप": {
+  "roman": "cap",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "कैसे": {
   "roman": "kaise",
@@ -361,13 +426,13 @@
  },
  "को": {
   "roman": "ko",
-  "count": 28,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 31,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "कोई": {
   "roman": "koi",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "कोरियर्स": {
   "roman": "couriers",
@@ -394,10 +459,15 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "क्यों": {
+  "roman": "kyun",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "क्योंकि": {
   "roman": "kyunki",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "खड़े": {
   "roman": "khade",
@@ -406,8 +476,8 @@
  },
  "खतम": {
   "roman": "khatam",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "खुद": {
   "roman": "khud",
@@ -434,6 +504,21 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "गिनता": {
+  "roman": "ginta",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "गिनने": {
+  "roman": "ginne",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "गिनो": {
+  "roman": "gino",
+  "count": 3,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "ग्रिड": {
   "roman": "grid",
   "count": 3,
@@ -459,6 +544,11 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "चलाओ": {
+  "roman": "chalao",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "चले": {
   "roman": "chale",
   "count": 1,
@@ -479,10 +569,15 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "चाहते": {
+  "roman": "chahte",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "चाहिए": {
   "roman": "chahiye",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "चेक": {
   "roman": "check",
@@ -524,10 +619,20 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "जल्दी": {
+  "roman": "jaldi",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "जवाब": {
   "roman": "jawab",
-  "count": 2,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "ज़्यादर": {
+  "roman": "zyaadatar",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "ज़्यादा": {
   "roman": "zyada",
@@ -536,13 +641,13 @@
  },
  "जाएगा": {
   "roman": "jaayega",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "जाता": {
   "roman": "jaata",
-  "count": 7,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 10,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "जाती": {
   "roman": "jaati",
@@ -559,10 +664,30 @@
   "count": 4,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "जाहिए": {
+  "roman": "chahiye",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "जिन": {
+  "roman": "jin",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "जिसका": {
+  "roman": "jiska",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "जिसमें": {
   "roman": "jismein",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "जीतना": {
+  "roman": "jeetna",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "जैसे": {
   "roman": "jaise",
@@ -589,10 +714,35 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "टाइम्स": {
+  "roman": "times",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "टुकडों": {
+  "roman": "tukdon",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "टेक्स्ट": {
   "roman": "text",
   "count": 2,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "टोकेंस": {
+  "roman": "tokens",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "टोकेन": {
+  "roman": "tokens",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "टोकेनाइजर्स": {
+  "roman": "tokenizers",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "ट्यून": {
   "roman": "tuned",
@@ -656,8 +806,8 @@
  },
  "तक": {
   "roman": "tak",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "तब": {
   "roman": "tab",
@@ -683,6 +833,11 @@
   "roman": "tareeka",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "तरीके": {
+  "roman": "tareeke",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "तीन": {
   "roman": "teen",
@@ -714,15 +869,30 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "थे": {
+  "roman": "the",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "थोड़ा": {
   "roman": "thode",
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "थ्री": {
+  "roman": "three",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "दबाते": {
   "roman": "dabate",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "दिख": {
+  "roman": "dikh",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "दिखा": {
   "roman": "dikha",
@@ -794,6 +964,11 @@
   "count": 9,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "देती": {
+  "roman": "deti",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "देते": {
   "roman": "dete",
   "count": 1,
@@ -818,6 +993,11 @@
   "roman": "dono",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "दोबारा": {
+  "roman": "dobara",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "दोस्त": {
   "roman": "dost",
@@ -849,6 +1029,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "नया": {
+  "roman": "naya",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "नस्दीक": {
   "roman": "nazdeek",
   "count": 3,
@@ -856,8 +1041,18 @@
  },
  "नहीं": {
   "roman": "nahi",
-  "count": 19,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 24,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "ना": {
+  "roman": "na",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "नापो": {
+  "roman": "naapo",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "निकलते": {
   "roman": "nikaalte",
@@ -871,13 +1066,18 @@
  },
  "ने": {
   "roman": "ne",
-  "count": 10,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 11,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "पड़ा": {
   "roman": "pada",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "पढ़ता": {
+  "roman": "padhta",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "पता": {
   "roman": "pata",
@@ -898,6 +1098,11 @@
   "roman": "pehla",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "पहले": {
+  "roman": "pehle",
+  "count": 3,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "पाइपलाइन": {
   "roman": "PIPELINE",
@@ -931,8 +1136,8 @@
  },
  "पुराना": {
   "roman": "purana",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "पूरा": {
   "roman": "poora",
@@ -951,18 +1156,33 @@
  },
  "पे": {
   "roman": "pe",
-  "count": 24,
-  "last_project": "nearest-drivers-hi"
+  "count": 29,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "पैसा": {
   "roman": "paisa",
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "प्राइजेस": {
+  "roman": "prices",
   "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "प्रोमिस": {
+  "roman": "promise",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "फरक": {
   "roman": "farak",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "फ़रक": {
+  "roman": "farak",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "फास्टर": {
   "roman": "faster",
@@ -971,13 +1191,18 @@
  },
  "फिर": {
   "roman": "phir",
-  "count": 7,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 8,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "फून": {
   "roman": "phone",
   "count": 4,
   "last_project": "nearest-drivers-hi"
+ },
+ "फेल": {
+  "roman": "fail",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "फोन": {
   "roman": "phone",
@@ -988,6 +1213,16 @@
   "roman": "bagal",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "बचाने": {
+  "roman": "bachane",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "बजे": {
+  "roman": "baje",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "बड़ा": {
   "roman": "bada",
@@ -1004,6 +1239,11 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "बदलते": {
+  "roman": "badalte",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "बनाता": {
   "roman": "banata",
   "count": 4,
@@ -1014,15 +1254,20 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "बनी": {
+  "roman": "bani",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "बस": {
   "roman": "bas",
-  "count": 7,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 8,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "बाइ": {
   "roman": "bye",
-  "count": 8,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 10,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "बाकी": {
   "roman": "baaki",
@@ -1044,6 +1289,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "बिल": {
+  "roman": "bill",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "बिलकुल": {
   "roman": "bilkul",
   "count": 3,
@@ -1054,10 +1304,15 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "बिल्ड": {
+  "roman": "bill",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "बीच": {
   "roman": "beech",
-  "count": 3,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "बुक": {
   "roman": "book",
@@ -1071,8 +1326,8 @@
  },
  "बोलते": {
   "roman": "bolte",
-  "count": 2,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 3,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "बोलना": {
   "roman": "bolna",
@@ -1101,8 +1356,8 @@
  },
  "भी": {
   "roman": "bhi",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 9,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "भेज": {
   "roman": "bhej",
@@ -1131,13 +1386,23 @@
  },
  "मतलब": {
   "roman": "matlab",
-  "count": 2,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 3,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "महले": {
   "roman": "mohalle",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "महिने": {
+  "roman": "mahine",
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "महेंगे": {
+  "roman": "mehenge",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "मान": {
   "roman": "maan",
@@ -1159,6 +1424,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "मिलते": {
+  "roman": "milte",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "मीटर": {
   "roman": "metre",
   "count": 3,
@@ -1171,8 +1441,8 @@
  },
  "में": {
   "roman": "mein",
-  "count": 48,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 60,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "मेमोरी": {
   "roman": "memory",
@@ -1188,6 +1458,11 @@
   "roman": "machine",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "मैक्स": {
+  "roman": "max",
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "मैप": {
   "roman": "map",
@@ -1216,8 +1491,8 @@
  },
  "यानि": {
   "roman": "yaani",
-  "count": 3,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "यूज़": {
   "roman": "use",
@@ -1236,8 +1511,13 @@
  },
  "रखो": {
   "roman": "rakho",
+  "count": 3,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "रश": {
+  "roman": "rush",
   "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "रहता": {
   "roman": "rehta",
@@ -1259,6 +1539,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "रात": {
+  "roman": "raat",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "रिक्वेस्ट": {
   "roman": "request",
   "count": 3,
@@ -1273,6 +1558,21 @@
   "roman": "rupaye",
   "count": 2,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "रुपे": {
+  "roman": "rupaye",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "रूख": {
+  "roman": "ruk",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "रेट": {
+  "roman": "rate",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "रैंग": {
   "roman": "rank",
@@ -1294,6 +1594,11 @@
   "count": 6,
   "last_project": "nearest-drivers-hi"
  },
+ "लंबे": {
+  "roman": "lambe",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "लगता": {
   "roman": "lagta",
   "count": 2,
@@ -1301,13 +1606,13 @@
  },
  "लगबख": {
   "roman": "lagbhag",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "लगबग": {
   "roman": "lagbhag",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 7,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "लगभग": {
   "roman": "lagbhag",
@@ -1331,8 +1636,8 @@
  },
  "लिए": {
   "roman": "liye",
-  "count": 7,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 14,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "लिख": {
   "roman": "likh",
@@ -1343,6 +1648,16 @@
   "roman": "likhta",
   "count": 2,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "लिखो": {
+  "roman": "likho",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "लिमिट्स": {
+  "roman": "limits",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "लिसन": {
   "roman": "listen",
@@ -1361,23 +1676,33 @@
  },
  "लेकिन": {
   "roman": "lekin",
-  "count": 14,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 18,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "लेता": {
   "roman": "leta",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "लेते": {
   "roman": "lete",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "लैंगुज": {
+  "roman": "language",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "लैंग्विज": {
+  "roman": "language",
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "लो": {
   "roman": "lo",
-  "count": 4,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 5,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "लोकेशन": {
   "roman": "location",
@@ -1396,8 +1721,8 @@
  },
  "वहाँ": {
   "roman": "wahan",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "वही": {
   "roman": "wahin",
@@ -1429,6 +1754,11 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "वैसे": {
+  "roman": "waise",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "वॉइस": {
   "roman": "voice",
   "count": 1,
@@ -1436,13 +1766,18 @@
  },
  "वो": {
   "roman": "woh",
-  "count": 14,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 18,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "शहरों": {
   "roman": "shehron",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "शुक्रवार": {
+  "roman": "shukravaar",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "शुरुवात": {
   "roman": "shuruaat",
@@ -1461,13 +1796,18 @@
  },
  "सच": {
   "roman": "sach",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "सब": {
+  "roman": "sab",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "सबसे": {
   "roman": "sabse",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 11,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "सर्किल": {
   "roman": "circle",
@@ -1506,8 +1846,8 @@
  },
  "सिर्फ": {
   "roman": "sirf",
-  "count": 14,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 15,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "सिस्टेम": {
   "roman": "system",
@@ -1536,13 +1876,18 @@
  },
  "से": {
   "roman": "se",
-  "count": 32,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 40,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "सेकेंड": {
   "roman": "second",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "सेट": {
+  "roman": "set",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "सेल": {
   "roman": "cell",
@@ -1621,8 +1966,13 @@
  },
  "हर": {
   "roman": "har",
-  "count": 33,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 38,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
+ "हिंदी": {
+  "roman": "hindi",
+  "count": 5,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "हिसाब": {
   "roman": "hisaab",
@@ -1631,8 +1981,8 @@
  },
  "ही": {
   "roman": "hi",
-  "count": 10,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 15,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "हुआ": {
   "roman": "hua",
@@ -1661,13 +2011,13 @@
  },
  "हैं": {
   "roman": "hain",
-  "count": 35,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 44,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "हो": {
   "roman": "ho",
-  "count": 32,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 34,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "होगा": {
   "roman": "hoga",
@@ -1676,22 +2026,27 @@
  },
  "होता": {
   "roman": "hota",
-  "count": 5,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 7,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "होती": {
   "roman": "hoti",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "12-Tokenizer-V2-hi"
  },
  "होते": {
   "roman": "hote",
   "count": 9,
   "last_project": "nearest-drivers-hi"
  },
+ "होना": {
+  "roman": "hona",
+  "count": 1,
+  "last_project": "12-Tokenizer-V2-hi"
+ },
  "होने": {
   "roman": "hone",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 3,
+  "last_project": "12-Tokenizer-V2-hi"
  }
 }

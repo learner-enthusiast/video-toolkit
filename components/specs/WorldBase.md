@@ -35,3 +35,5 @@ code: components/code/worlds/_base/WorldStage.tsx
 - A last shot equal to the framing before it is a 1 s dead hold: end on a real move or drop it.
 - A packet label that rides its dot covers the nodes at both ends and a 1 ms packet is unreadable: park it mid-wire for ≥ 24 frames.
 - An overview still at frame 0 misses everything that joins later, and `<Freeze>` inside a `<Still>` doesn't move the frame: render the last frame.
+
+**Added for system-design-of-ai/12-Tokenizer-V2** (old props keep working): bg; LayoutKey cut.

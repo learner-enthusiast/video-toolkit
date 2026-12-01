@@ -39,3 +39,4 @@
 - In a shell loop over clips, every `ffmpeg` needs `-nostdin` (or `< /dev/null`): it ate the next clip's name from the loop's input.
 - Remotion's bundler doesn't follow a symlinked media file in `public/`: copy it (folder links such as `icons` work).
 - A free tile server can stall mid-render: `MapWorld` retries a frame twice, then fails. Re-run only that comp (`render_chain.sh Main`).
+- A packet is only seen on a wire the shot frames whole: check a still mid-travel; don't route it on a side loop that leaves a close shot.

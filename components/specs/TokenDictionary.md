@@ -1,9 +1,9 @@
 ---
 code: components/code/TokenDictionary/TokenDictionary.tsx
 preview: components/code/TokenDictionary/preview.png
-props: "entries[], ids[], words [{text, found, pieces, font?}], at, entriesAt, lookAt[], footnote, footAt, out, w, vocabLabel, entriesNote, noEntry"
+props: "entries[], ids[], words [{text, found, pieces, font?}], at, entriesAt, lookAt[], footnote, footAt, out, w, vocabLabel, entriesNote, noEntry; countAfter, footTop, footSize"
 variants: "English hits vs Indic misses"
-last_used: system-design-of-ai/12-tokenizers
+last_used: system-design-of-ai/12-Tokenizer-V2
 ---
 # TokenDictionary
 

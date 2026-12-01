@@ -36,6 +36,8 @@ export type EvidenceCardProps = {
   box: {x: number; y: number; w: number; h: number};
   /** how much the world behind steps back (0..1) */
   dim?: number;
+  /** the most side margin the close-up may crop, image px (default 56): lower it when the page's text starts nearer its edge */
+  sideMargin?: number;
 };
 
 const ZOOM = 14;
@@ -48,7 +50,7 @@ const MAX_MARGIN = 56;
 const MAX_SCALE = 2;
 const CHIP_ROOM = 84;
 
-export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, logo, at, out, sweep, box, dim = 0.55}) => {
+export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, logo, at, out, sweep, box, dim = 0.55, sideMargin = MAX_MARGIN}) => {
   const f = useCurrentFrame();
   if (f < at || f >= out) return null;
   const headH = shot.head ? shot.head.imgH + TEAR : 0;
@@ -69,7 +71,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, l
   const wide = frame(wideZ, shot.imgW / 2, shown / 2);
   // the close-up keeps the page's whole text column, so no line is cut at the sides. The column's side margin is the
   // smaller gap beside the quote, at most a mobile page's usual margin
-  const margin = Math.max(0, Math.min(qx, shot.imgW - qx - qw, MAX_MARGIN));
+  const margin = Math.max(0, Math.min(qx, shot.imgW - qx - qw, sideMargin));
   const column = shot.imgW - margin * 2;
   const close = frame(Math.max(wideZ, Math.min((box.w - PAD) / column, (box.h * 0.7) / qh, MAX_SCALE)), shot.imgW / 2, qy + qh / 2);
   const zoomAt = Math.max(at, sweep[0] - ZOOM);

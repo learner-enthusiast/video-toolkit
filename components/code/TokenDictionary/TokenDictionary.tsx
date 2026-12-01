@@ -11,8 +11,8 @@ import {Block, TokenBlocks, Piece, Script} from '../TokenBlocks/TokenBlocks';
 /* ======================= TokenDictionary ======================= */
 export type DictWord = {text: string; found: boolean; pieces: Piece[]; font?: Script};
 /** a fixed vocabulary as an open book of whole (mostly English) entries; words look themselves up: found = one orange block, missing = pieces */
-export const TokenDictionary: React.FC<{entries: string[]; words: DictWord[]; at: number; entriesAt: number; lookAt: number[]; footnote: string; footAt: number; out?: number; w?: number; vocabLabel?: string; entriesNote?: string; ids?: number[]; noEntry?: string}> =
-  ({entries, words, at, entriesAt, lookAt, footnote, footAt, out = 1e9, w = 972, vocabLabel = 'Vocabulary', entriesNote = 'fixed', ids = [], noEntry = 'no entry'}) => {
+export const TokenDictionary: React.FC<{entries: string[]; words: DictWord[]; at: number; entriesAt: number; lookAt: number[]; footnote: string; footAt: number; out?: number; w?: number; vocabLabel?: string; entriesNote?: string; ids?: number[]; noEntry?: string; countAfter?: boolean; footTop?: number; footSize?: number}> =
+  ({entries, words, at, entriesAt, lookAt, footnote, footAt, out = 1e9, w = 972, vocabLabel = 'Vocabulary', entriesNote = 'fixed', ids = [], noEntry = 'no entry', countAfter, footTop = 816, footSize = 28}) => {
   const f = useCurrentFrame();
   if (f < at - 1) return null;
   const open = sp(f, at, {damping: 16, stiffness: 110});
@@ -59,14 +59,14 @@ export const TokenDictionary: React.FC<{entries: string[]; words: DictWord[]; at
             {f >= res && !wd.found && f < res + 8 && <div style={{...popIn(f, res), fontFamily: inter, fontWeight: 800, fontSize: 26, color: C.textDim, display: 'flex', alignItems: 'center', gap: 8}}><WarnMark size={30} />{noEntry}</div>}
             {f >= res && (wd.found
               ? <div style={popIn(f, res)}><Block p={{text: wd.pieces[0].text}} size={36} tone="orange" /></div>
-              : f >= res + 8 && <TokenBlocks pieces={wd.pieces} at={res + 8} stagger={3} size={36} font={wd.font} w={560} counter={false} gap={6} />)}
+              : f >= res + 8 && <TokenBlocks pieces={wd.pieces} at={res + 8} stagger={3} size={36} font={wd.font} w={560} fit={countAfter} counter={false} gap={6} />)}
             {f >= res + (wd.found ? 4 : 8 + wd.pieces.length * 3 + 4) && (
-              <div style={{marginLeft: 'auto', fontFamily: inter, fontWeight: 900, fontSize: 34, color: wd.found ? C.accent : C.text, ...popIn(f, res + (wd.found ? 4 : 8 + wd.pieces.length * 3 + 4))}}>{wd.pieces.length}</div>
+              <div style={{marginLeft: countAfter ? 0 : 'auto', fontFamily: inter, fontWeight: 900, fontSize: 34, color: wd.found ? C.accent : C.text, ...popIn(f, res + (wd.found ? 4 : 8 + wd.pieces.length * 3 + 4))}}>{wd.pieces.length}</div>
             )}
           </div>
         );
       })}
-      {f >= footAt - 1 && <div style={{position: 'absolute', left: 0, right: 0, top: 816, padding: '0 60px', textAlign: 'center', fontFamily: inter, fontWeight: 700, fontSize: 28, color: C.textDim, ...enter(f, footAt, 1e9, 10)}}>{footnote}</div>}
+      {f >= footAt - 1 && <div style={{position: 'absolute', left: 0, right: 0, top: footTop, padding: '0 60px', textAlign: 'center', fontFamily: inter, fontWeight: 700, fontSize: footSize, color: C.textDim, ...enter(f, footAt, 1e9, 10)}}>{footnote}</div>}
     </div>
   );
 };

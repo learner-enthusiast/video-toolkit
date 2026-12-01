@@ -25,11 +25,11 @@ Names below are plain: each spec is `components/specs/<Name>.md`.
 - **Rate limits, caching & races:** TokenBucket · LeakyBucket · WindowTimeline · SlidingLog · TwinPhones · TwoServerRace · UpdateRace · RaceTimeline · LeaseToken · RequestFlood · CommandPipe · OtpSpam ✓ ⇕ · CacheTiers · CountdownKey · TaskBudget · QuotaTank ✓ · QueueShield ✓
 - **Data & storage:** TableBuild · TableJoin · TableScan · TransactionBox · KafkaLog · SessionMapScale · Server3D · BitRow · DualIndex · ImageManifest · InvertedIndexBuild · RowSplit · VectorSpaceMiss · ContextOverflow · EmbeddingMap · ThresholdRing ✓ · KeyLocker
 - **Metaphors & analogies:** Buildings · DataPlanPhone · DeliveryTracker · DeskCabinet · FridgeMilk · KitchenChefs · LibraryAnalogy · ShippingContainer · SedanProp · IconMorph · HiddenThinking · PrepaidMeter · PhoneStrip ✓ · CircuitBreakerMCB ✓ · PhoneLine ✓ · TicketSlip ✓ · LaundryToGpu ✓ · TokenDictionary ✓ · KycCounter ✓
-- **Text & emphasis:** EvidenceCard ✓ · Headline · Highlight · Stamp ✓ · Badge · Tag ✓ · TagDrop · StickyNote · SourceChip ✓ · ZoomCard · Checklist ✓ · AnswerGrid · UrlAnatomy · PinnedQuestion · Captions · QuoteCard · CheckCard · TextMorph · DefinitionChip ✓ · HighlighterText ✓ · MaskRevealUp
+- **Text & emphasis:** EvidenceCard ✓ · Headline ✓ · Highlight · Stamp ✓ · Badge · Tag ✓ · TagDrop · StickyNote · SourceChip ✓ · ZoomCard · Checklist ✓ · AnswerGrid · UrlAnatomy · PinnedQuestion · Captions · QuoteCard · CheckCard · TextMorph · DefinitionChip ✓ · HighlighterText ✓ · MaskRevealUp
 - **People, avatars & chat:** TurnLanes ✓ · FaceAvatar · Avatar · ChatBubble ✓ · InterviewBubble · Bubble · LowerThird · PresenterSplit · ReelSplit · FaceTrackedCrop · AvatarRow
 - **Timing & progress:** Timeline · Timer · WindowTimeline · RaceTimeline · TableScan · DeliveryTracker · CountdownKey · CallTimeline ✓ · CalendarFlip ✓ · DeadlineLane ✓ · ExamSheet ✓ · TimerRing ✓
 - **Branding, logos & credits:** SeriesTag ✓ · IconRail · IconMorph · Thumbnail · PartBadge · UrlPill · CreditCTA
-- **Openers / hooks:** StageStack ✓ ⇕ · TypingIntro · OtpSpam ✓ ⇕ · Headline · PinnedQuestion
+- **Openers / hooks:** StageStack ✓ ⇕ · TypingIntro · OtpSpam ✓ ⇕ · Headline ✓ · PinnedQuestion
 - **Endings & CTAs:** EndCard · CreditCTA · CanvasZoomOut · AnswerGrid · VerdictBoard · Checklist ✓
 - **Frames, screenshots & transitions:** BrowserWait ✓ · ArticleWall ✓ · Card · ScreenshotKenBurns · Highlight · PhoneMockup ✓ · ProductCard · ShatterTransition · Bubble · PolaroidDrop · ReceiptStack · TicketCard ✓ · TicketSlip ✓ · CamFrame ✓ · AlertFlash ✓ · ZoomPanFrame ✓ · WhipPan ✓ · PushThrough ✓ · VenetianBlinds ✓ · Transit ✓
 - **Carousel:** Carousel

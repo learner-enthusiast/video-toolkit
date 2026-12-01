@@ -3,7 +3,7 @@ code: components/code/Stamp/Stamp.tsx
 preview: components/code/Stamp/preview.png
 props: "x, y, at, out, text, tone (orange|dim), rotate, size"
 variants: "tone x2"
-last_used: system-design-of-ai/13-voice-ai-latency
+last_used: system-design-of-ai/12-Tokenizer-V2
 ---
 # Stamp
 

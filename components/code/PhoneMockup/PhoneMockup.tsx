@@ -15,9 +15,11 @@ const PinIcon: React.FC<{size?: number; color?: string}> = ({size = 40, color = 
 export const PhoneMockup: React.FC<{
   /** any screen below the app bar (a map, a chat…); replaces the variant's body */
   screen?: React.ReactNode;
+  /** replaces the app bar's pin mark */
+  icon?: React.ReactNode;
   w: number; h: number; app?: string; variant?: 'plan' | 'home'; days?: Day[]; typeFrom?: number; typeTo?: number; blinkFrom?: number; emptyDays?: number;
   dark?: boolean; tagline?: string; cta?: string; prefilled?: number; subtitle?: string; heroA?: string; heroB?: string; placeholder?: string; emptyLabel?: string; at: number; out?: number;
-}> = ({w, h, app = 'TripMate', variant = 'plan', days = [], typeFrom = 0, typeTo = 1, blinkFrom = 1e9, emptyDays = 0, dark, prefilled = 0, tagline = 'Your AI trip planner', cta = 'Plan my trip', subtitle = '', heroA = 'Where to', heroB = 'next?', placeholder = 'Type a trip…', emptyLabel = 'DAY', at, out = 1e9, screen}) => {
+}> = ({w, h, app = 'TripMate', variant = 'plan', days = [], typeFrom = 0, typeTo = 1, blinkFrom = 1e9, emptyDays = 0, dark, prefilled = 0, tagline = 'Your AI trip planner', cta = 'Plan my trip', subtitle = '', heroA = 'Where to', heroB = 'next?', placeholder = 'Type a trip…', emptyLabel = 'DAY', at, out = 1e9, screen, icon}) => {
   const f = useCurrentFrame();
   if (f < at - 1 || f > out + 1) return null;
   const s = w / 440; // design at 440 px wide
@@ -36,7 +38,7 @@ export const PhoneMockup: React.FC<{
     <div {...fillBox('key', 'phone')} style={{position: 'relative', width: w, height: h, boxSizing: 'border-box', borderRadius: 54 * s, border: `${5 * s}px solid ${dark ? C.phoneEdge : C.border}`, background: C.inkFill, padding: 11 * s, boxShadow: dark ? 'none' : SHADOW, opacity: o}}>
       <div style={{position: 'relative', width: '100%', height: '100%', borderRadius: 42 * s, overflow: 'hidden', background: C.bg}}>
         <div style={{position: 'relative', zIndex: 2, height: 104 * s, background: C.surface, borderBottom: BORDER, display: 'flex', alignItems: 'center', gap: 12 * s, padding: `${26 * s}px ${20 * s}px 0`, boxSizing: 'border-box'}}>
-          <PinIcon size={40 * s} />
+          {icon ?? <PinIcon size={40 * s} />}
           <div>
             <div style={{fontFamily: inter, fontWeight: 900, fontSize: 26 * s, color: C.text, lineHeight: 1.05}}>{app}</div>
             <div style={{fontFamily: inter, fontWeight: 600, fontSize: 17 * s, color: C.textDim}}>{variant === 'home' || screen ? tagline : subtitle}</div>

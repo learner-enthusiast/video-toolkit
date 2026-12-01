@@ -1,9 +1,9 @@
 ---
 code: components/code/worlds/SystemCanvas/SystemCanvas.tsx
-props: "data (SystemData), shots, layout, frames, overview, hud"
+props: "data (SystemData), shots, layout, frames, overview, hud; bg (WorldStage); LayoutKey cut"
 preview: components/code/worlds/SystemCanvas/preview.png
 variants: "hosted nodes (content), queues, counters, records, latency timers"
-last_used: system-design-of-ai/13-voice-ai-latency
+last_used: system-design-of-ai/12-Tokenizer-V2
 ---
 # SystemCanvas
 

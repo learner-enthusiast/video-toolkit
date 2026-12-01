@@ -18,6 +18,10 @@ export type HookHeadlineProps = HookBlock & {
   swap?: HookBlock & {at: number};
   /** the frame the headline has left by; use hookEndFrame() */
   end: number;
+  /** animate the swap: the old lines leave upward, the new ones spring in 5 frames apart (default: instant) */
+  swapSlide?: boolean;
+  /** words allowed per block (default 9): raise it only when the shorter headline wouldn't be clear muted */
+  maxWords?: number;
 };
 
 const MAX_SIZE = 112;
@@ -35,10 +39,10 @@ export const seriesTagWindow = (tagIn: number, tagOut: number, hookEnd: number) 
   return {at, out: Math.max(tagOut, at + Math.round(1.5 * FPS))};
 };
 
-const check = (b: HookBlock) => {
+const check = (b: HookBlock, maxWords = MAX_WORDS) => {
   const words = b.lines.join(' ').split(/\s+/).filter(Boolean).length;
   if (b.lines.length < 1 || b.lines.length > 2) throw new Error(`HookHeadline: ${b.lines.length} lines (1 or 2)`);
-  if (words > MAX_WORDS) throw new Error(`HookHeadline: ${words} words, at most ${MAX_WORDS}: "${b.lines.join(' / ')}"`);
+  if (words > maxWords) throw new Error(`HookHeadline: ${words} words, at most ${maxWords}: "${b.lines.join(' / ')}"`);
   if (b.accent && !b.lines.some((l) => l.includes(b.accent as string))) throw new Error(`HookHeadline: accent "${b.accent}" is not inside one line`);
 };
 
@@ -70,12 +74,12 @@ const Line: React.FC<{text: string; accent?: string}> = ({text, accent}) => {
   );
 };
 
-export const HookHeadline: React.FC<HookHeadlineProps> = ({lines, accent, swap, end}) => {
+export const HookHeadline: React.FC<HookHeadlineProps> = ({lines, accent, swap, end, swapSlide, maxWords}) => {
   const f = useCurrentFrame();
   const swapped = !!swap && f >= swap.at;
   const block: HookBlock = swapped ? (swap as HookBlock) : {lines, accent};
-  check({lines, accent});
-  if (swap) check(swap);
+  check({lines, accent}, maxWords);
+  if (swap) check(swap, maxWords);
 
   // sizes need the loaded font: hold the frame until they are measured
   const [handle] = useState(() => delayRender('HookHeadline: measure text'));
@@ -99,11 +103,22 @@ export const HookHeadline: React.FC<HookHeadlineProps> = ({lines, accent, swap, 
   return (
     <div style={{position: 'absolute', left: SAFE.x0, top: SAFE.y0, width: SAFE.x1 - SAFE.x0, opacity: 1 - leave, transform: `translateY(${-40 * leave}px)`}}>
       <div style={{transform: `scale(${hit})`, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: `22px ${PAD_X - 2}px`, textAlign: 'center'}}>
-        {block.lines.map((l) => (
-          <div key={l} style={{...headline, fontSize: sizes[swapped ? 1 : 0], lineHeight: 1.18, color: C.text, whiteSpace: 'nowrap'}}>
-            <Line text={l} accent={block.accent} />
-          </div>
-        ))}
+        {block.lines.map((l, i) => {
+          let move: React.CSSProperties = {};
+          if (swapSlide && swap && swapped) {
+            const v = pop(f, swap.at + i * 5);
+            // full strength from the swap frame, so a still taken there is readable; only the position settles
+            move = {transform: `translateY(${(1 - v) * 16}px)`};
+          } else if (swapSlide && swap && f >= swap.at - 5) {
+            const gone = ease(f, swap.at - 5, swap.at);
+            move = {opacity: 1 - gone * 0.8, transform: `translateY(${-30 * gone}px)`};
+          }
+          return (
+            <div key={l} style={{...headline, fontSize: sizes[swapped ? 1 : 0], lineHeight: 1.18, color: C.text, whiteSpace: 'nowrap', ...move}}>
+              <Line text={l} accent={block.accent} />
+            </div>
+          );
+        })}
       </div>
     </div>
   );
