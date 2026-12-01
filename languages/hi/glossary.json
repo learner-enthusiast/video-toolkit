@@ -2,6 +2,7 @@
  "_comment": "Tech-term spelling and casing, merged with the project script.md Glossary (project wins).",
  "postgresql": "PostgreSQL",
  "redis": "Redis",
+ "gpt-five": "GPT-5",
  "api": "API",
  "server": "server"
 }

@@ -9,7 +9,7 @@ import numpy as np
 
 from tests.tool_fixtures import REPO, py, read_json, speech_wav, tool, write, write_json
 from tools.captions import hindi_numbers, hindi_text as ht
-from tools.captions.hindi_captions import place_adlibs
+from tools.captions.hindi_captions import join_digits, place_adlibs
 from tools.captions.align_mms import align_words, blank_id, forced_align
 
 TABLES = hindi_numbers.load_tables()
@@ -209,6 +209,69 @@ class NumberTest(unittest.TestCase):
         for text in ("kar do", "ek developer", "teen baar", "do teen", "saath mein chalo"):
             with self.subTest(text=text):
                 self.assertEqual(self.shown(text), [])
+
+
+class EnglishNumberTest(unittest.TestCase):
+    """Hindi speech with English numbers: Whisper writes digits, often split, sometimes wrong."""
+
+    def shown(self, text):
+        return [s for *_, s in hindi_numbers.display_runs(text.split(), TABLES)]
+
+    def run_case(self, script, heard_text):
+        with tempfile.TemporaryDirectory() as td:
+            p = Project(td, f"[B01 | HEAD] {script}\n", [(w, round(0.3 * i, 2)) for i, w in enumerate(heard_text.split())])
+            p.run()
+            report, captions = p.report(), p.captions().split("\n")[1].strip()
+            display = read_json(p.out("captions", "hi-display.json"))
+        words = captions.split()
+        return captions, " ".join(display.get(str(i), w) for i, w in enumerate(words) if display.get(str(i), w)), report
+
+    def test_english_number_words_become_digits(self):
+        for text, expected in (("one lakh eight thousand", ["1,08,000"]), ("sixty-eight thousand rupaye", ["₹68,000"]),
+                               ("forty thousand ka", ["40,000"]), ("two point seven times", ["2.7"]),
+                               ("thirty-five percent", ["35%"]), ("five hundred", ["500"]), ("number twelve", ["12"])):
+            with self.subTest(text=text):
+                self.assertEqual(self.shown(text), expected)
+
+    def test_small_english_numbers_stay_words(self):
+        for text in ("Friday one token", "six times", "raat eight baje"):
+            with self.subTest(text=text):
+                self.assertEqual(self.shown(text), [])
+
+    def test_split_digit_pieces_are_one_heard_word(self):
+        words = [{"text": t, "s": s, "e": e} for t, s, e in
+                 (("40", 1.0, 1.2), (",000", 1.2, 1.6), ("GPT", 2.0, 2.2), ("-5", 2.2, 2.4), ("2", 3.0, 3.4),
+                  (".7", 3.4, 3.8), ("6", 5.0, 5.2), (".5", 6.0, 6.2))]
+        self.assertEqual([w["text"] for w in join_digits(words)], ["40,000", "GPT-5", "2.7", "6", ".5"])
+
+    def test_split_and_percent_digits_match_the_script(self):
+        captions, shown, report = self.run_case("woh sixty-eight thousand aur thirty-five percent", "woh 68 ,000 aur 35 %")
+        self.assertEqual(captions, "woh sixty-eight thousand aur thirty-five percent")
+        self.assertEqual(shown, "woh 68,000 aur 35%")
+        self.assertEqual((report["counts"]["adlib"], report["counts"]["dropped"]), (0, 0))
+
+    def test_wrong_digits_in_a_number_slot_use_the_script_and_are_flagged(self):
+        captions, shown, report = self.run_case("bill one lakh eight thousand hai", "bill 1,008,000 hai")
+        self.assertEqual(shown, "bill 1,08,000 hai")
+        self.assertEqual((report["counts"]["adlib"], report["counts"]["dropped"], report["counts"]["check"]), (0, 0, 1))
+        self.assertIn("1,008,000", report["flags"][0]["detail"])
+
+    def test_misheard_english_words_use_the_script_and_are_flagged(self):
+        captions, _, report = self.run_case("test mein Claude three point two", "test match Clot 3.2")
+        self.assertEqual(captions, "test mein Claude three point two")
+        self.assertEqual((report["counts"]["adlib"], report["counts"]["dropped"]), (0, 0))
+        self.assertEqual([f["kind"] for f in report["flags"]], ["check", "check"])
+
+    def test_a_different_hindi_word_or_an_extra_word_still_follows_the_speech(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Project(td, "[B01 | HEAD] chalo two baar\n", heard("चलो यार baar"))
+            p.run()
+            self.assertIn("yaar", p.captions())
+            self.assertNotIn("two", p.captions())
+        captions, _, _ = self.run_case("field har language", "field per language")
+        self.assertEqual(captions, "field per language")
+        _, _, report = self.run_case("hundred real replies", "100 replies")
+        self.assertEqual([(f["kind"], f["text"]) for f in report["flags"]], [("dropped", "real")])
 
 
 class EnginePipelineTest(unittest.TestCase):

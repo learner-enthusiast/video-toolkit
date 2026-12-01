@@ -38,7 +38,7 @@ def bare(token: str) -> str:
 def number_form(token: str) -> str:
     """The form the number tables read: lower-case, no punctuation, no digit commas."""
     t = bare(token).lower()
-    return t.replace(",", "") if re.fullmatch(r"[\d,]+", t) else t
+    return t.replace(",", "") if re.fullmatch(r"[\d,]+(\.\d+)?", t) else t
 
 
 # ---------- matching
@@ -208,6 +208,56 @@ def absorb(merged: list[tuple[int | None, int | None, float]], script: list[Unit
             if p < m:
                 m -= 1
         m += 1
+    return out
+
+
+REPAIR_AT = 0.35   # an English word Whisper misspelled ("text" for "tax")
+REPAIR_FLOOR = 0.2  # in a run of two ("match Clot" for "mein Claude") one may be weaker: the mean must clear REPAIR_RUN_AT
+REPAIR_RUN_AT = 0.3
+REPAIR_RUN = 2     # longer unmatched runs are real changes: leave them as dropped + ad-lib
+
+
+def repair(merged: list[tuple[int | None, int | None, float]], script: list[Unit], heard: list[Unit],
+           said: list[str], tables: dict) -> list[tuple[int | None, int | None, float]]:
+    """Between two matches, equally many unsaid script words and extra heard words are one misheard slot when
+    every pair is either a number slot that Whisper filled with other digits ("1,008,000" for one lakh eight
+    thousand) or a close English (Latin) spelling. A Hindi word heard in Devanagari is never replaced: captions
+    follow the speech. `said` is the raw heard words. Repaired pairs score below `check_below`, so they're flagged."""
+    def pair_score(s: Unit, h: Unit) -> float | None:
+        text = " ".join(said[k] for k in h.indexes if k < len(said))
+        if DEVANAGARI.search(text):
+            return None
+        if re.search(r"\d", text):
+            number = s.value is not None or hindi_numbers.parse_run([number_form(s.forms[0])], 0, tables)
+            return 0.0 if number or re.search(r"[a-z]", text, re.I) else None
+        score = max((SequenceMatcher(None, x, y).ratio() for x in s.keys for y in h.keys), default=0.0)
+        return score if score >= REPAIR_FLOOR else None
+
+    out: list[tuple[int | None, int | None, float]] = []
+    gap: list[tuple[int | None, int | None, float]] = []
+
+    def close_gap():
+        left = [si for si, hi, _ in gap if hi is None]
+        right = [hi for si, hi, _ in gap if si is None]
+        if left and len(left) == len(right) <= REPAIR_RUN:
+            scores = [pair_score(script[a], heard[b]) for a, b in zip(left, right)]
+            words = [x for x, b in zip(scores, right) if x is not None
+                     and not any(re.search(r"\d", said[k]) for k in heard[b].indexes if k < len(said))]
+            needed = REPAIR_AT if len(left) == 1 else REPAIR_RUN_AT
+            if all(x is not None for x in scores) and (not words or sum(words) / len(words) >= needed):
+                out.extend((a, b, min(x, 0.6)) for a, b, x in zip(left, right, scores))
+                gap.clear()
+                return
+        out.extend(gap)
+        gap.clear()
+
+    for entry in merged:
+        if entry[0] is None or entry[1] is None:
+            gap.append(entry)
+        else:
+            close_gap()
+            out.append(entry)
+    close_gap()
     return out
 
 

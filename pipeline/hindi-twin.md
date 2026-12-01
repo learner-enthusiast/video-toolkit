@@ -45,3 +45,4 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 - Every full Whisper pass can hide a retake: CTC-less here, so check words > 1.5 s and scan the cut voice in 3.5–8 s chunks before the checkpoint (SDAI #13).
 - A sped Hindi cut: render `main.mp4` from `graded.mp4` at that speed, then set each segment's `srcIn/srcOut` to its `from/to`; check sync with a timeline copy at `k` 1.
 - `trailer_ranges.py` writes no `speed` and can't read a `§` beat list (it takes the English beats): check the lines, then add `speed` (cap 1.2x) before `export_sfx.sh`.
+- English numbers come back as digits, split or wrong ("1,008,000"): the tool joins and repairs them; verify every flagged `check` number against the script.

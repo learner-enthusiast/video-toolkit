@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 TABLES_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "languages", "hi", "numbers.json")
 
@@ -17,9 +18,18 @@ def load_tables(path: str = TABLES_PATH) -> dict:
         return json.load(f)
 
 
-def word_value(word: str, t: dict) -> int | None:
+DECIMAL = re.compile(r"\d+\.\d+")
+
+
+def word_value(word: str, t: dict) -> int | float | None:
     if word.isdigit():
         return int(word)
+    if DECIMAL.fullmatch(word):
+        return float(word)
+    tens, _, unit = word.partition("-")   # "sixty-eight", "thirty-five"
+    if unit:
+        a, b = t["values"].get(tens), t["values"].get(unit)
+        return a + b if a is not None and b is not None and a >= 20 and a % 10 == 0 and 0 < b <= 9 else None
     return t["values"].get(word)
 
 
@@ -105,6 +115,8 @@ def display_runs(words: list[str], t: dict) -> list[tuple[int, int, str]]:
                  or (number >= t["digits_from"] and not (len(run) == 1 and run[0].isdigit())))
         if len(run) == 1 and run[0] in t["ambiguous_alone"] and unit not in t["units_after"]:
             clear = False
+        if len(run) == 1 and run[0] in t.get("word_alone", []) and unit not in t["percent"] + t["rupee"]:
+            clear = False   # "Friday is one token"
         if clear:
             text = show(number, run, t)
             if unit in t["percent"]:

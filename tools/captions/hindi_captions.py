@@ -42,8 +42,23 @@ def heard_words(path: str) -> list[dict]:
     """Whisper JSON -> [{text, s, e}]."""
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    return [{"text": w["word"].strip(), "s": w["start"], "e": w["end"]}
-            for seg in data["segments"] for w in seg.get("words", []) if ht.bare(w["word"])]
+    return join_digits([{"text": w["word"].strip(), "s": w["start"], "e": w["end"]}
+                        for seg in data["segments"] for w in seg.get("words", []) if ht.bare(w["word"])])
+
+
+CONTINUES = re.compile(r"[,.\-]\d")
+TOUCHING_S = 0.05
+
+
+def join_digits(words: list[dict]) -> list[dict]:
+    """Whisper splits one spoken number or name ("40" ",000", "2" ".7", "GPT" "-5"): join touching pieces."""
+    out: list[dict] = []
+    for w in words:
+        if out and CONTINUES.match(w["text"]) and w["s"] - out[-1]["e"] <= TOUCHING_S:
+            out[-1] = {"text": out[-1]["text"] + w["text"], "s": out[-1]["s"], "e": w["e"]}
+        else:
+            out.append(dict(w))
+    return out
 
 
 def run_json(command: list[str], payload, suffix: str = ""):
@@ -93,6 +108,8 @@ def plan(script_text: str, heard: list[dict], dictionary: dict, glossary: dict, 
     extra = model_candidates([w["text"] for w in heard if ht.bare(w["text"]) in dictionary], translit)
 
     def candidates(word: str) -> list[str]:
+        if ht.bare(word) == "%":
+            return ["percent"]
         base = roman[ht.bare(word)]["candidates"]
         return list(dict.fromkeys(base + extra.get(ht.bare(word), [])))
 
@@ -100,6 +117,7 @@ def plan(script_text: str, heard: list[dict], dictionary: dict, glossary: dict, 
     heard_units = ht.number_units([candidates(w["text"]) for w in heard], tables)
     merged = ht.diff(script_units, heard_units, settings.get("similarity", 0.6), tables)
     merged = ht.absorb(merged, script_units, heard_units, tables)
+    merged = ht.repair(merged, script_units, heard_units, [w["text"] for w in heard], tables)
 
     captions, flags, pairs = [], [], []
     counts = dict(script_words=len(script), heard_words=len(heard), matched=0, adlib=0, dropped=0, unknown=0,

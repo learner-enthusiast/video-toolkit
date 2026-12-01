@@ -248,3 +248,6 @@ Three full-line retakes appeared once in all three source transcripts. Two surfa
 - FlowLanes' rows crossed on the way to columns; dimming one lane only disguised it. Two legs through opposite corners keeps them apart, proved by a test.
 - The pixel fill check passed the old x1.35 square. Measured boxes (not pixels, not vision) fail it on the caption band. First run read every box at y -999000: the render page offsets the composition.
 - The log hook took subagent reports and task notices for prompts. Simply skipping them would have lost the tokens of the turns they wake, so those are added to the last entry's footer.
+
+## Hindi captions: English numbers (2026-12-01)
+- A Hinglish read with English numbers broke the captions: the number tables were Hindi only, Whisper split "40" ",000" and "GPT" "-5", and wrote 1,008,000 for "one lakh eight thousand" (B07 showed "1 008 000"). The tool now knows English numbers, joins touching pieces, and fills a number or misspelled-English slot from the script, flagged `check`. A Devanagari word is never replaced.
