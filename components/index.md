@@ -33,4 +33,3 @@ Names below are plain: each spec is `components/specs/<Name>.md`.
 - **Endings & CTAs:** EndCard · CreditCTA · CanvasZoomOut · AnswerGrid · VerdictBoard · Checklist ✓
 - **Frames, screenshots & transitions:** BrowserWait ✓ · ArticleWall ✓ · Card · ScreenshotKenBurns · Highlight · PhoneMockup ✓ · ProductCard · ShatterTransition · Bubble · PolaroidDrop · ReceiptStack · TicketCard ✓ · TicketSlip ✓ · CamFrame ✓ · AlertFlash ✓ · ZoomPanFrame ✓ · WhipPan ✓ · PushThrough ✓ · VenetianBlinds ✓ · Transit ✓
 - **Carousel:** Carousel
-- **Social images (LinkedIn photo, X Article header):** LinkedInPhoto

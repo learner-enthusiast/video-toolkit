@@ -48,9 +48,8 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 18. **Social copy:** `pipeline/social-copy.md` → `out/<name>_social.json`. A ≤ 2:59 video also gets `/carousel`.
 19. **Save components:** `components/code/README.md`, Library rules; update "Used in" in `icons/icons.md`; with music, the checks and `finalize.py` in `pipeline/music.md`.
 20. **Report:** files in `out/`, durations, loudness, choices, lines worth re-recording, anything not done. Fold lessons into the toolkit.
-21. **Text posts (extra, after the report):** `/text-posts <name>` (its two approval stops).
 
 ## Deliverables (long-form)
-- Long-form (> 3:00) keeps 16:9 + 9:16 as before: every long-form video ships with the main video, exactly one trailer cut rendered in landscape 16:9 and portrait 9:16 (a short cut defined in the prompt IS the trailer; otherwise the default from `pipeline/trailer.md`; never both), an SRT for each, thumbnails in `out/thumbnail/` along with a ChatGPT kit (up to 3 static assets plus a ready prompt and a template for my own) (`pipeline/thumbnail.md`), and `<name>_social.json` with ready-to-paste titles, posts and hashtags for LinkedIn, X, Instagram, Facebook, Threads and YouTube (`pipeline/social-copy.md`), and the text posts (`pipeline/text-posts.md`). Don't wait to be asked.
+- Long-form (> 3:00) keeps 16:9 + 9:16 as before: every long-form video ships with the main video, exactly one trailer cut rendered in landscape 16:9 and portrait 9:16 (a short cut defined in the prompt IS the trailer; otherwise the default from `pipeline/trailer.md`; never both), an SRT for each, thumbnails in `out/thumbnail/` along with a ChatGPT kit (up to 3 static assets plus a ready prompt and a template for my own) (`pipeline/thumbnail.md`), and `<name>_social.json` with ready-to-paste titles, posts and hashtags for LinkedIn, X, Instagram, Facebook, Threads and YouTube (`pipeline/social-copy.md`). Don't wait to be asked.
 
 Project log every turn (`pipeline/project-log.md`).

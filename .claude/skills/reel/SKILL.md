@@ -46,5 +46,4 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
    - `out/<name>_social.json` (`pipeline/social-copy.md`; no YouTube chapters: `shorts_title` and a short description).
    - Carousel twin after final QA: `/carousel <name>` (its two approval stops).
 5. Save components (`components/code/README.md`, Library rules), update "Used in" in `icons/icons.md`, apply any series-file update the prompt asks for.
-6. Last, after reporting: text posts (extra) with `/text-posts <name>` (its approval stops).
-7. Project log every turn (`pipeline/project-log.md`).
+6. Project log every turn (`pipeline/project-log.md`).

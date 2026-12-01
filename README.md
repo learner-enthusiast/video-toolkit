@@ -79,7 +79,7 @@ You bring talking-head and screen recordings plus a script. The toolkit provides
 | **Cuts takes** | Keeps your last complete, clean take of each paragraph, and never drops a script line. |
 | **Composes in Remotion** | A shared library of themed components, and "worlds" the camera moves through. |
 | **Checks its own work** | Script validators, automated video inspection, and visual QA by a stronger model. |
-| **Packages for posting** | Video, trailer, subtitles, cover, social copy, carousel and text posts. |
+| **Packages for posting** | Video, trailer, subtitles, cover, social copy and carousel. |
 | **Keeps a record** | Every project turn is logged with decisions, approvals and token usage. |
 
 ---
@@ -253,7 +253,7 @@ flowchart TD
 
 - Subtitles and one trailer ([`pipeline/subtitles.md`](pipeline/subtitles.md), [`pipeline/trailer.md`](pipeline/trailer.md)).
 - A fresh final QA pass ([`pipeline/qa.md`](pipeline/qa.md)).
-- Thumbnail, social copy, carousel and text posts. The carousel and text posts have their own approval stops.
+- Thumbnail, social copy and carousel. The carousel has its own approval stops.
 - Save components that worked back into the shared library.
 
 </details>
@@ -284,7 +284,6 @@ Type these in Claude Code. Skills live in `.claude/skills/`. A skill decides **h
 | `/cut-video` | Take selection and pause tightening |
 | `/add-zooms` | Punch-ins on emphasized words, which also hide jump cuts |
 | `/carousel <name>` | A 6–8 slide Instagram carousel from the script |
-| `/text-posts <name>` | LinkedIn post and photo, X post, X article |
 
 ### Maintain
 
@@ -510,7 +509,6 @@ Import a ✓ component as `shared/<Name>/<Name>` and set its props. Extend with 
 - Cover + ChatGPT kit
 - Social copy (JSON)
 - Carousel
-- Text posts
 
 </td><td>
 
@@ -521,7 +519,6 @@ Import a ✓ component as `shared/<Name>/<Name>` and set its props. Extend with 
 - Subtitles for each
 - Thumbnails + ChatGPT kit
 - Social copy (JSON)
-- Text posts
 
 </td></tr>
 </table>
@@ -773,7 +770,7 @@ video-toolkit/
 | Prep | [probe and trim](pipeline/probe-and-trim.md) · [voice cleaning](pipeline/voice-cleaning.md) · [cleaner internals](pipeline/clean-audio.md) · [cleaner evaluation](pipeline/audio-cleaner-evaluation.md) · [transcribe](pipeline/transcribe.md) · [adaptive transcription (experimental)](pipeline/transcribe-adaptive.md) · [web capture](pipeline/web-capture.md) |
 | Cut | [take selection](pipeline/take-selection.md) · [music](pipeline/music.md) |
 | Compose | [hook](pipeline/hook.md) · [composition](pipeline/composition.md) · [motion](pipeline/motion.md) · [visual grammar](pipeline/visual-grammar.md) · [sound](pipeline/sound.md) · [render](pipeline/render.md) |
-| Deliver | [subtitles](pipeline/subtitles.md) · [trailer](pipeline/trailer.md) · [QA](pipeline/qa.md) · [video inspect](pipeline/video-inspect.md) · [thumbnail](pipeline/thumbnail.md) · [social copy](pipeline/social-copy.md) · [carousel](pipeline/carousel.md) · [text posts](pipeline/text-posts.md) · [Hindi twin](pipeline/hindi-twin.md) |
+| Deliver | [subtitles](pipeline/subtitles.md) · [trailer](pipeline/trailer.md) · [QA](pipeline/qa.md) · [video inspect](pipeline/video-inspect.md) · [thumbnail](pipeline/thumbnail.md) · [social copy](pipeline/social-copy.md) · [carousel](pipeline/carousel.md) · [Hindi twin](pipeline/hindi-twin.md) |
 | Running the agent | [model routing](pipeline/model-routing.md) · [delegation](pipeline/delegation.md) · [job results](pipeline/job-results.md) · [escalation](pipeline/escalation.md) · [GPU](pipeline/gpu.md) · [token budget](pipeline/token-budget.md) |
 
 </details>

@@ -88,8 +88,8 @@ The only copy of these values; other files point here.
 - Deliver at House numbers loudness with A/V sync verified at the start, middle and end.
 
 ## Deliverables
-- **Reels (see House numbers) are 9:16 only:** the main video (1080x1920), exactly one trailer (a short cut defined in the prompt IS the trailer; otherwise the default from `pipeline/trailer.md`; never both), an SRT for each, a cover/thumbnail (1080x1920) in `out/thumbnail/` plus the ChatGPT kit (`pipeline/thumbnail.md`), `<name>_social.json` (`pipeline/social-copy.md`), the carousel twin and the text posts (`pipeline/text-posts.md`). No 16:9 renders, stills or QA for a reel. Don't wait to be asked.
+- **Reels (see House numbers) are 9:16 only:** the main video (1080x1920), exactly one trailer (a short cut defined in the prompt IS the trailer; otherwise the default from `pipeline/trailer.md`; never both), an SRT for each, a cover/thumbnail (1080x1920) in `out/thumbnail/` plus the ChatGPT kit (`pipeline/thumbnail.md`), `<name>_social.json` (`pipeline/social-copy.md`) and the carousel twin. No 16:9 renders, stills or QA for a reel. Don't wait to be asked.
 - Long-form (> 3:00): the 16:9 + 9:16 set in `/coding-video`.
-- Hindi twins (`/hindi-twin`) ship only video, trailer, SRTs (+ new-brand covers). Other reels also get a carousel twin (`pipeline/carousel.md`); other videos get text posts, extras (`pipeline/text-posts.md`).
+- Hindi twins (`/hindi-twin`) ship only video, trailer, SRTs (+ new-brand covers). Other reels also get a carousel twin (`pipeline/carousel.md`).
 - X Premium: **yes**.
 - All final files go in `projects/<name>/out/`. Intermediates stay in `work/`.

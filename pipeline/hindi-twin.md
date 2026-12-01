@@ -6,7 +6,7 @@
 
 **Rules that stay the same:** `CLAUDE.md` (House numbers: opener, close, pauses, length ≤ 2:59, loudness), the voice-cleaning gate, the rough-cut stop, and a fresh final visual QA.
 
-**Deliverables, exactly four,** in the **English** project's `out/` (`<stem>` = the English main's name): `<stem>-hindi_9x16.mp4` + `.srt` and `<stem>-hindi_trailer_9x16.mp4` + `.srt`. The twin's own `out/` stays empty. Never overwrite a file the twin didn't write: the tools stop, and you tell me. `vt-python tools/twin/outputs.py <twin>` prints the paths. **No** social JSON, thumbnail, carousel, text posts, ChatGPT kit or new components: never run `/carousel`, `/text-posts` or the social-copy steps. The English thumbnail is reused when the brands match; a different Hindi brand uses `out/thumbnail/english/` + `hindi/` (`pipeline/thumbnail.md`).
+**Deliverables, exactly four,** in the **English** project's `out/` (`<stem>` = the English main's name): `<stem>-hindi_9x16.mp4` + `.srt` and `<stem>-hindi_trailer_9x16.mp4` + `.srt`. The twin's own `out/` stays empty. Never overwrite a file the twin didn't write: the tools stop, and you tell me. `vt-python tools/twin/outputs.py <twin>` prints the paths. **No** social JSON, thumbnail, carousel, ChatGPT kit or new components: never run `/carousel` or the social-copy steps. The English thumbnail is reused when the brands match; a different Hindi brand uses `out/thumbnail/english/` + `hindi/` (`pipeline/thumbnail.md`).
 
 Tool paths are relative to the toolkit root; commands run from the twin's `work/` unless shown otherwise.
 
