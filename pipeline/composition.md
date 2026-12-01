@@ -51,29 +51,28 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Whisper can put short words up to 1 s early in a pause: pin from the envelope (`pins`) and recheck trailer segments starting there.
 - Small UI slots take the official mark, not the wordmark; wide wordmarks get a wide box (`logoW`), never a square.
 - SVG `width`/`height` that don't match its `viewBox` aspect: size the tile to the declared aspect; don't edit the attributes.
-- Oversized intro lane headers overlap once three share a card: move them, keep their size.
+- Oversized intro lane headers overlap when three share a card: move them, keep size.
 - Hyphenated and possessive words are one token: write cue phrases as spoken; run `resolve_cues.py` before stills.
-- Fade a clipped scrolling list's top edge with a CSS mask, or half-chips show under the header.
-- Never spread `opacity: undefined` into a spring-animated component: wrap it in a div for extra opacity or filter.
+- Fade a clipped scrolling list's top edge with a CSS mask, or half-chips show.
+- Never spread `opacity: undefined` into a spring-animated component: wrap extra opacity or filter in a div.
 - A cue is scoped to its beat; a phrase repeated inside the beat needs a longer phrase or `from`.
-- Remotion composition ids allow only a-z, A-Z, 0-9 and `-`; an underscore fails the whole batch.
-- Number words are digits in word data: `resolve_cues.py` maps them, and the highlight matcher needs the same map; anchor list numbers with the next word.
+- Composition ids allow only a-z, A-Z, 0-9 and `-`; an underscore fails the whole batch.
+- Number words are digits in word data: `resolve_cues.py` maps them, as must the highlight matcher; anchor list numbers with the next word.
 - `PipelineCanvas` stations are transparent: draw connectors edge-to-edge in the gaps.
 - Put a positioning `transform` on an outer div and `enter()`/`popIn()` on an inner one, or the entrance overwrites it.
-- Bring each scene's base layout in on its first word; trigger only details later.
-- Overlap card scenes 2 frames, not 10.
-- Place the end-card links panel from the face track: top ≥ face centre y + 0.75 × face width; check the last frame.
+- Bring each scene's base layout in on its first word, details later; overlap card scenes 2 frames, not 10.
+- End-card links panel: top ≥ face centre y + 0.75 × face width (face track); check the last frame.
 - Verify against CTC the first word of any sentence that triggers a dark punch or state switch.
-- Stamps are opaque: ≤ 60% of the object's width, on its lower half.
+- Stamps are opaque: ≤ 60% of the object's width, lower half.
 - Anchor step badges on a short code line and highlight the long one.
-- An element dropping into a panel renders after that panel in JSX, or the opaque panel hides it.
-- Unspoken code: put it under the preceding diagram; light lines on the words naming them.
-- If a to-scale bar hides the point, show a labelled zoom, never fake proportions; check the script's on-screen arithmetic.
+- An element dropping into a panel renders after that panel in JSX, or the panel hides it.
+- Unspoken code: put it under the preceding diagram; light lines as they're named.
+- If a to-scale bar hides the point, show a labelled zoom, never fake proportions; check on-screen arithmetic.
 - A dark FULL scene waiting on a late number starts empty: show the counter at zero from its first frame.
-- Under the end card, freeze the out-point frame (`<Freeze>` at `srcOut − 1`) and dim it; never play past it.
+- Under the end card, `<Freeze>` the frame at `srcOut − 1` and dim it; never play past it.
 - Set `fontVariantLigatures: 'none'` on every code and terminal span (done in `CodeCard`).
-- `renderStill` scripts ignore `remotion.config.ts`: give `bundle()` its `webpackOverride` (`resolve.symlinks: false`).
+- `renderStill` ignores `remotion.config.ts`: give `bundle()` a `webpackOverride` (`resolve.symlinks: false`).
 - Key a dark punch that starts on a cut to the segment boundary (`TL.segments[i].from`).
 - `FootCap` is one line: ≤ 40 characters at 34 px (≤ 30 at 44 px); sample a still after each footer's trigger.
 - Rewinds clip drawn content, not labels; world pieces slide out, never fade.
-- A card scene that replaces a SPLIT world must be transparent below the card (and in `Transit`'s `background`): an opaque fill hid my face for 15 s; check SPLIT stills show it.
+- A card scene replacing a SPLIT world stays transparent below the card (and in `Transit`'s `background`), or it hides my face; check SPLIT stills.
