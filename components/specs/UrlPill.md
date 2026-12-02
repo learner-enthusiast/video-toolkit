@@ -1,3 +1,9 @@
+---
+code: components/code/UrlPill/UrlPill.tsx
+props: "url, at, out, cx, y"
+variants: ""
+last_used: uber-live-location
+---
 # UrlPill
 
 **Purpose:** show the address of the site on screen (e.g. `newsly.arnabsamanta.in`).

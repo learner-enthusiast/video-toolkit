@@ -8,7 +8,7 @@ import {pop, ease} from './anim';
 export const DarkCtx = React.createContext(false);
 
 /** official logos that are mostly near-black or dark: they get the theme's `logoTile` (transparent on light brands) */
-const DARK_LOGOS = new Set(['anthropic.svg', 'anthropic-symbol.svg', 'anthropic-wordmark.svg', 'apple.svg', 'cloudflare.svg', 'express.svg', 'github.svg', 'heroku.svg', 'kafka.svg', 'kafka-simple.svg', 'meta.svg', 'nodejs.svg', 'openai.svg', 'threads.svg', 'uber.svg', 'vercel.svg']);
+const DARK_LOGOS = new Set(['anthropic.svg', 'anthropic-symbol.svg', 'anthropic-wordmark.svg', 'apple.svg', 'cloudflare.svg', 'express.svg', 'github.svg', 'heroku.svg', 'kafka.svg', 'kafka-simple.svg', 'meta.svg', 'nodejs.svg', 'openai.svg', 'postgresql.svg', 'postgresql-simple.svg', 'threads.svg', 'uber.svg', 'vercel.svg']);
 
 /** Official logo from the shared icon library (icons/icons.md). `file` is a name under icons/logos/. Never recolour or stretch. */
 export const Logo: React.FC<{file: string; w: number; h: number; style?: React.CSSProperties}> = ({file, w, h, style}) => {

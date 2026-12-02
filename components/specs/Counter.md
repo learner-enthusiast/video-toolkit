@@ -1,3 +1,9 @@
+---
+code: components/code/Counter/Counter.tsx
+props: "from, to, at, duration, out, decimals, prefix, suffix, label, tone, size"
+variants: ""
+last_used: uber-live-location
+---
 # Counter
 
 **Purpose:** an animated number for a result ("−3s API response time", "62%").

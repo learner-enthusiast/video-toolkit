@@ -207,15 +207,26 @@ async function attempt(browser, source, url, quote) {
       await page.waitForTimeout(300);
     }
     const quoteBox = lines.length ? unionRect(lines) : null;
+    // `also-quote:` lines: more focus boxes on the same shot; found like the main quote, the shot grows to hold them
+    const extra = [];
+    for (const q of source.also ?? []) {
+      const m = findQuote(text, q);
+      if (!m) { result.reason = [result.reason, `also-quote not found: "${q}"`].filter(Boolean).join('; '); continue; }
+      const ls = lineRects(await quoteRects(page, rangeOf(map, m)));
+      if (ls.length) extra.push({sentence: m.text, kind: m.kind, lines: ls, box: unionRect(ls)});
+    }
+    const allBoxes = [quoteBox, ...extra.map((e) => e.box)].filter(Boolean);
+    const spanTop = allBoxes.length ? Math.min(...allBoxes.map((b) => b[1])) : 0;
+    const spanBottom = allBoxes.length ? Math.max(...allBoxes.map((b) => b[1] + b[3])) : 0;
     if (quoteBox && (quoteBox[0] < -1 || quoteBox[0] + quoteBox[2] > viewport.width + 1)) result.reason = 'part of the quote is outside the page width: try view: desktop';
     const headTop = read.headline ? Math.max(0, Math.floor(read.headline[1] - 110)) : 0;
     let top = 0;
     let height = Math.min(read.docH, viewport.height);
     let oneShot = true;
     if (quoteBox) {
-      const bottom = quoteBox[1] + quoteBox[3] + 240;
-      oneShot = headTop <= quoteBox[1] && bottom - headTop <= MAX_ONE_SHOT;
-      top = oneShot ? headTop : Math.max(0, Math.floor(quoteBox[1] - 300));
+      const bottom = spanBottom + 240;
+      oneShot = headTop <= spanTop && bottom - headTop <= MAX_ONE_SHOT;
+      top = oneShot ? headTop : Math.max(0, Math.floor(spanTop - 300));
       height = Math.ceil(Math.min(read.docH - top, Math.max(oneShot ? viewport.height : 0, bottom - top + (oneShot ? 0 : 60))));
     }
     const name = `${source.id}-${slug(url)}`;
@@ -232,6 +243,7 @@ async function attempt(browser, source, url, quote) {
     const headline = read.headline && read.headline[1] >= top && read.headline[1] < top + height ? px(shift(read.headline)) : null;
     const boxes = {url, title: read.title, canonical: read.canonical, capturedAt: result.captured_at, imgW: viewport.width * SCALE, imgH: height * SCALE, headline};
     if (lines.length) Object.assign(boxes, {rects: lines.map((r) => px(shift(r))), quote: px(shift(quoteBox)), sentence: match.text});
+    if (extra.length) boxes.extra = extra.map((e) => ({sentence: e.sentence, rects: e.lines.map((r) => px(shift(r))), quote: px(shift(e.box))}));
     fs.writeFileSync(path.join(outDir, `${name}.boxes.json`), JSON.stringify(boxes, null, 2) + '\n');
     result.boxes = `${name}.boxes.json`;
     return result;

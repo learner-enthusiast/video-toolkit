@@ -257,3 +257,10 @@ Three full-line retakes appeared once in all three source transcripts. Two surfa
 
 ## 2026-12-01 · Zoom #1: face hidden behind a SPLIT card scene
 The WhatsApp analogy scene was wrapped in an opaque full-frame fill (and `Transit` defaulted to the page background), so the docked head never showed during a SPLIT beat. Stills of that scene were looked at several times, and two vision passes missed it, because a card on a plain page looks finished. Check every SPLIT beat for the face, not only for the graphic.
+
+## uber-live-location (2026-12-02): Brand 2 map + canvas reel, Hindi Brand 1 twin
+- The prompt's `## 60-second cut (= trailer, both languages)` was missed until the end: read every section of `script.md` before Deliver.
+- A twin links the English `src/`: every English scene must read optional data (`HOLDS[i]?`), avoid `at('…')` string calls (the gate counts them) and branch on `BRAND` for dark-only pieces; a sped Hindi trailer also needs `speed` in the exported ranges.
+- State switches should be hard cuts when a HEAD beat covers the world, and a world that re-appears after HEAD mounts as its card (`cut: true` in its layout), or a full-frame stale canvas slides over the face.
+- Cell grids sized for one zoom leave an untinted strip when a later beat zooms out or pans: size the grid for the widest framing.
+

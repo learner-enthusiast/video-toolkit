@@ -120,6 +120,42 @@ def fades(length: int, params: dict, last_word_end_s: float, sr: int = SR) -> np
     return env
 
 
+def local_limit(voice: np.ndarray, bed: np.ndarray, spans: list, params: dict, sr: int = SR) -> tuple[np.ndarray, dict]:
+    """Dip only the music where a speaking window would fall under `local_floor_db` (quiet words, pauses
+    inside a phrase), so one soft window no longer sets the level of the whole bed. Smooth dips, measured
+    against the same 400 ms windows the QA uses; the voice is only read."""
+    floor = params.get("local_floor_db")
+    if not floor:
+        return bed, {"rounds": 0, "max_dip_db": 0.0}
+    n = min(len(voice), len(bed))
+    starts = np.array(lw.speaking_windows(spans, n / sr, params["window_s"], params["window_hop_s"],
+                                          params["window_speech_cover"]))
+    v = lw.window_levels(lw.k_weight(voice[:n]), list(starts), params["window_s"], sr)
+    heard = v > -70
+    fps = 100                                                     # dip curve resolution: 10 ms
+    total = np.zeros(int(np.ceil(n / sr * fps)) + 1)
+    rounds = 0
+    for rounds in range(1, int(params.get("local_rounds", 4)) + 1):
+        m = lw.window_levels(lw.k_weight(bed[:n]), list(starts), params["window_s"], sr)
+        need = np.where(heard, np.maximum(0.0, floor - (v - m)), 0.0)
+        if need.max() <= 0.05:
+            rounds -= 1
+            break
+        dip = np.zeros_like(total)
+        for t, d in zip(starts, need):
+            if d > 0:
+                a, b = int(t * fps), int((t + params["window_s"]) * fps) + 1
+                dip[a:b] = np.maximum(dip[a:b], d)
+        pad = int(params.get("local_pad_s", 0.15) * fps)           # reach slightly past the window, then ease in/out
+        dip = np.array([dip[max(0, i - pad): i + pad + 1].max() for i in range(len(dip))])
+        k = np.hanning(int(params.get("local_ease_s", 0.3) * fps) | 1)
+        dip = np.convolve(dip, k / k.sum(), mode="same")
+        total += dip
+        bed = bed.copy()
+        bed[:n] = bed[:n] * 10 ** (-np.interp(np.arange(n) / sr, np.arange(len(dip)) / fps, dip) / 20)
+    return bed, {"rounds": rounds, "max_dip_db": round(float(total.max()), 2)}
+
+
 def build(voice: np.ndarray, spans: list, track: np.ndarray, loop, params: dict, *, edges: bool = True,
           sr: int = SR) -> tuple[np.ndarray, dict]:
     """(music stem, report). The voice is only read. `edges` adds the fade in and out (off for excerpts)."""
@@ -132,6 +168,9 @@ def build(voice: np.ndarray, spans: list, track: np.ndarray, loop, params: dict,
         raise SystemExit("the music is silent")
     # set the level against the voice: the median gap while I speak is the House-numbers target
     gain_db = lw.gap(voice, bed, spans, params, sr)["median_db"] - params["gap_target_db"]
+    # dips for the soft windows, measured at that level (the dip keeps the bed's own shape elsewhere)
+    scaled, limit = local_limit(voice, bed * 10 ** (gain_db / 20), spans, params, sr)
+    bed = scaled * 10 ** (-gain_db / 20)
     rounds = 0
     while True:
         measured = lw.gap(voice, bed * 10 ** (gain_db / 20), spans, params, sr)
@@ -140,7 +179,7 @@ def build(voice: np.ndarray, spans: list, track: np.ndarray, loop, params: dict,
         gain_db -= params["gap_fail_db"] - measured["worst_db"] + 0.05     # only the music moves
         rounds += 1
     return bed * 10 ** (gain_db / 20), {
-        "gain_db": round(gain_db, 2), "gap": measured, "auto_level_rounds": rounds,
+        "gain_db": round(gain_db, 2), "local_limit": limit, "gap": measured, "auto_level_rounds": rounds,
         "passed": measured["worst_db"] >= params["gap_fail_db"], "loops_at_s": seams,
     }
 

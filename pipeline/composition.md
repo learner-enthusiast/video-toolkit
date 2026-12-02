@@ -76,3 +76,4 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - `FootCap` is one line: ≤ 40 characters at 34 px (≤ 30 at 44 px); sample a still after each footer's trigger.
 - Rewinds clip drawn content, not labels; world pieces slide out, never fade.
 - A card scene replacing a SPLIT world stays transparent below the card (and in `Transit`'s `background`), or it hides my face; check SPLIT stills.
+- Brand-aware pieces in project code (a white wordmark on a dark brand, `AlertFlash` vs `Stamp`) branch on `BRAND` from the theme, so the Hindi twin's other brand renders from the same code.

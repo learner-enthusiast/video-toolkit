@@ -36,7 +36,7 @@ function parseBlocks(lines) {
     const head = raw.match(/^(?:[-*]\s+)?(S\d+)\b\s*[:·]?\s+(.*)$/);
     if (head) {
       const target = stripNote(head[2]);
-      cur = {id: head[1], url: null, find: null, quote: null, backup: null, backup_quote: null, beat: null, use: null, priority: 'must', view: null};
+      cur = {id: head[1], url: null, find: null, quote: null, also: [], backup: null, backup_quote: null, beat: null, use: null, priority: 'must', view: null};
       if (FIND_SOURCE.test(target)) cur.find = target;
       else if (/^<?https?:\/\/\S+$/.test(target)) cur.url = target.replace(/^<|>$/g, '');
       else if (!placeholder(target)) errors.push(`${cur.id}: expected a URL or "find the source", got "${target}"`);
@@ -47,10 +47,14 @@ function parseBlocks(lines) {
     }
     if (!cur || !/^\s+\S/.test(raw)) continue;
     const line = raw.trim();
-    const text = line.match(/^(quote|backup[-_]quote):\s*(.*)$/i);
+    const text = line.match(/^(quote|also[-_]quote|backup[-_]quote):\s*(.*)$/i);
     if (text) {
       const value = quoted(text[2]);
-      if (!placeholder(value)) cur[text[1].toLowerCase() === 'quote' ? 'quote' : 'backup_quote'] = value;
+      const k = text[1].toLowerCase();
+      if (!placeholder(value)) {
+        if (k.startsWith('also')) cur.also.push(value); // extra focus boxes on the same shot (boxes.json `extra`)
+        else cur[k === 'quote' ? 'quote' : 'backup_quote'] = value;
+      }
       continue;
     }
     for (const part of stripNote(line).split(/\s+·\s+/)) {
