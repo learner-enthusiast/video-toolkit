@@ -1,12 +1,13 @@
 # Handoff: layout-engine-01 (delete this file before the PR is ready)
 
-### Handoff: token items done → Part 1
-**Done:** Part 0 (token audit; summary in `docs/lessons.md` → Token audit). User OK'd this order on 2026-12-04: (1) token items, (2) Part 1, (3) Part 3, (4) Part 2. Item 1 is committed on this branch: wake-up/unlogged-session fixes (`tools/hooks/projlog.py`), metrics `refresh` (`tools/stage_record.py`, `session_brief.py`), `tools/hooks/context_guard.py` + `config/context.json` (200k warn, 300k hand off), `tools/qa/stills_sheet.py` + vision-qa one-turn reads and two passes. 477 tests passed.
-**Decisions:** the guard never blocks a tool call; `tests/test_metrics.py` forbids the Stop hook from recording metrics, so records are refreshed at the next record / session start.
-**Git:** branch `layout-engine-01` from `main` @ `0390a96` (the brief's `61609df` is older; PR #41 merged since). Not pushed. `main` = `origin/main`.
-**Budgets (bytes of headroom):** `CLAUDE.md` 110, `pipeline/video-inspect.md` 2, `pipeline/composition.md` 2, `pipeline/hindi-twin.md` ~290. `pipeline/hook.md`, `pipeline/fill-check.md`: check with `wc -c` (limit 10240; Gotchas lines ≤ 200 chars).
-**Next:** Part 1, then Part 3, then Part 2, then tests/docs, PR (don't merge). Add the new token items to the PR description.
-**Open:** none.
+### Handoff: Parts 1 and 3 done, Part 2 code written (not rendered)
+**Done:** Part 1 and Part 3 committed. Part 2 (WIP commit): `layout/column.ts`, `layout/measure.ts`, `HookHeadline` rewired + `HookStack` (Headline.tsx), `@remotion/layout-utils` in the scaffold, `Preview-HookStack`, `tests/test_column.py`. 495 tests pass. Scratch scaffold + install worked; its tsc showed no error in the new files (only missing `--maps` / `timeline.json`).
+**Decisions:** `FRAMES_9x16.FULL.safe` = {x 90, w 900}. Overlays are Mark Studios' third-party 1080x1920 safe-zone PNGs (no official ones found); the overlay check ignores their right margin above y 1100. IG buttons measured there start at y 970, above the briefed 1100: tell the user. Geometry `hug` boxes are centred, not edge-matched. No balanced split → the most even one, `balanced: false`.
+**Blocked:** the auto-mode classifier denied a command with `npm i @remotion/layout-utils@4.0.541` in existing projects; not retried. Until installed, these fail to bundle HookHeadline: 13-voice-ai-latency `work/remotion`, 12-Tokenizer-V2 `work/en/remotion`, nearest-drivers `work/v2/remotion` (others, e.g. uber-live-location: tsc only). Ask the user.
+**Next:** (1) render `Preview-HookHeadline` / `Preview-HookStack` and `preview.png` from a scratch scaffold; check `validateFontIsLoaded` + `fontStyle` really work in a render; run `fill_check --remotion` once to prove the geometry probe. (2) Before/after frame 0, voice-agent and Zoom hooks (befores = frame 0 of each `out/*_9x16.mp4`; Zoom's hook is custom `src/hook.tsx`, so its "after" = HookStack with the same lines, in a scratch comp). (3) CLAUDE.md Quality bar line (110 bytes headroom); specs `BoxLayout.md`, `Headline.md`; components index; `pipeline/hook.md` Gotcha; `docs/lessons.md`. (4) Delete this file, PR (don't merge); description includes the token items.
+
+**Budgets (bytes of headroom):** `CLAUDE.md` 110, `pipeline/video-inspect.md` 2, `pipeline/composition.md` 2, `pipeline/hindi-twin.md` ~290; limit 10240.
+**Earlier:** token items committed (`a6706e7`; story in `docs/lessons.md` → Token audit). Not pushed.
 
 ## The brief (verbatim from the user)
 

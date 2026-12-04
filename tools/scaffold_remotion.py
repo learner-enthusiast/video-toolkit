@@ -15,7 +15,7 @@ BRANDS = (1, 2, 3)
 THREE_VERSION = "0.182.0"
 # Official Remotion motion packages every project gets (pipeline/motion.md), pinned to REMOTION_VERSION.
 # @remotion/sfx is deliberately left out: it links remote clips, and pipeline/sound.md uses our own kit.
-MOTION_PACKAGES = ("paths", "transitions", "motion-blur", "shapes", "noise")
+MOTION_PACKAGES = ("paths", "transitions", "motion-blur", "shapes", "noise", "layout-utils")
 # --maps only (a map world in the storyboard): MapWorld's libraries. maplibre-gl 5.x bundles its worker,
 # so a render needs no CDN worker script (6.x would).
 MAP_PACKAGES = {"maplibre-gl": "5.24.1", "@turf/turf": "7.4.0", "h3-js": "4.5.0"}
