@@ -6,6 +6,7 @@ import {cancelRender, continueRender, delayRender, useCurrentFrame} from 'remoti
 import {C, R, BORDER, SHADOW, FPS, T, headline} from '../theme';
 import {ease, pop} from '../anim';
 import {SAFE} from '../safeZone';
+import {FillProbe, fillBox} from '../layout/FillProbe';
 
 export type HookBlock = {
   /** one entry per line; no hard word or line limit (pipeline/hook.md: one glance, fewest complete words) */
@@ -99,7 +100,8 @@ export const HookHeadline: React.FC<HookHeadlineProps> = ({lines, accent, swap, 
   const hit = swapped ? 0.94 + 0.06 * Math.min(1, pop(f, (swap as {at: number}).at)) : 1;
   return (
     <div style={{position: 'absolute', left: SAFE.x0, top: SAFE.y0, width: SAFE.x1 - SAFE.x0, opacity: 1 - leave, transform: `translateY(${-40 * leave}px)`}}>
-      <div style={{transform: `scale(${hit})`, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: `22px ${PAD_X - 2}px`, textAlign: 'center'}}>
+      <FillProbe />
+      <div {...(hit >= 1 && leave === 0 ? fillBox('chrome', 'headline') : {})} style={{transform: `scale(${hit})`, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: `22px ${PAD_X - 2}px`, textAlign: 'center'}}>
         {block.lines.map((l, i) => {
           let move: React.CSSProperties = {};
           if (swapSlide && swap && swapped) {

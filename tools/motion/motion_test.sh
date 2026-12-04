@@ -34,13 +34,13 @@ while IFS=$'\t' read -r name comp from to; do
   python3 "$TOOLS/motion/motion_strip.py" "$OUT/$name.mp4" --config "$CFG" --clip "$name" --out "$OUT/strips/$name" < /dev/null
   rc=$?; echo "EXIT strips $name $rc"; [ $rc -ne 0 ] && fail=1
 done <<< "$ROWS"
-# Fill check (pipeline/video-inspect.md): flags are for the creative-director to fix; only a broken run fails here.
-if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("full_beats") else 1)' "$CFG"; then
+# Fill check + geometry lint (pipeline/fill-check.md): flags are fixed before vision-qa; only a broken run fails here.
+if python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); sys.exit(0 if c.get("full_beats") or c.get("geometry_beats") or any(x["from"] == 0 for x in c["clips"]) else 1)' "$CFG"; then
   PY=python3; command -v vt-python > /dev/null && PY=vt-python
   "$PY" "$TOOLS/qa/fill_check.py" --config "$CFG" --clips-dir "$OUT" --remotion "$W/remotion" --out "$W/qa/fill_check.json" < /dev/null
   rc=$?; echo "EXIT fill_check $rc"; [ $rc -ne 0 ] && fail=1
 else
-  echo 'fill_check skipped: no "full_beats" in the config'
+  echo 'fill_check skipped: no "full_beats", "geometry_beats" or opening clip in the config'
 fi
 echo EXIT_CHAIN
 exit $fail
