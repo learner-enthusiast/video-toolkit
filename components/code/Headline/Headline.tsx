@@ -161,7 +161,7 @@ export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
   return (
     <AbsoluteFill>
       <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, boxSizing: 'border-box', border: BORDER, borderRadius: R, boxShadow: SHADOW, ...gridBg()}} />
-      <div {...(leave === 0 ? fillBox('chrome', 'visual', {parent: 'card'}) : {})} style={{position: 'absolute', left: rest.x, top: rest.y, width: rest.w, height: rest.h, opacity: 1 - leave}}>
+      <div {...(leave === 0 ? fillBox('chrome', 'visual', {parent: 'card', slot: true}) : {})} style={{position: 'absolute', left: rest.x, top: rest.y, width: rest.w, height: rest.h, opacity: 1 - leave}}>
         <BoxContext.Provider value={{box, from: box, p: 1}}>{typeof visual === 'function' ? visual(rest) : visual}</BoxContext.Provider>
       </div>
       <HookHeadline {...head} rect={top} fit={fit} />

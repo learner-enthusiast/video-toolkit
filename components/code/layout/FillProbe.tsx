@@ -8,13 +8,15 @@ declare const process: {env: Record<string, string | undefined>};
 /**
  * spread onto an element: `key` = must not sit in the caption band; `payoff` = must also be in view at its cue;
  * `chrome` = a card, headline or panel whose geometry is linted (tools/qa/geometry.py). `parent` = the chrome id
- * it sits in, when that isn't a DOM ancestor; `hug` = shrink-wrapped, so centred but not edge-aligned.
+ * it sits in, when that isn't a DOM ancestor; `hug` = shrink-wrapped, so centred but not edge-aligned; `slot` = an
+ * undrawn layout rect: what is in it may fill it, without the bottom gap a card owes.
  */
-export const fillBox = (kind: 'key' | 'payoff' | 'chrome', id: string, {parent, hug}: {parent?: string; hug?: boolean} = {}) => ({
+export const fillBox = (kind: 'key' | 'payoff' | 'chrome', id: string, {parent, hug, slot}: {parent?: string; hug?: boolean; slot?: boolean} = {}) => ({
   'data-fill': kind,
   'data-fill-id': id,
   'data-fill-in': parent,
   'data-fill-hug': hug ? '1' : undefined,
+  'data-fill-slot': slot ? '1' : undefined,
 });
 
 const shownOpacity = (el: Element | null): number => {
@@ -52,7 +54,7 @@ export const FillProbe: React.FC = () => {
       const r = el.getBoundingClientRect();
       const o = originOf(el);
       const parent = el.getAttribute('data-fill-in') ?? el.parentElement?.closest('[data-fill="chrome"]')?.getAttribute('data-fill-id') ?? null;
-      return {kind: el.getAttribute('data-fill'), id: el.getAttribute('data-fill-id'), parent, hug: el.hasAttribute('data-fill-hug'), x: Math.round(r.x - o.x), y: Math.round(r.y - o.y), w: Math.round(r.width), h: Math.round(r.height), opacity: Math.round(shownOpacity(el) * 100) / 100};
+      return {kind: el.getAttribute('data-fill'), id: el.getAttribute('data-fill-id'), parent, hug: el.hasAttribute('data-fill-hug'), slot: el.hasAttribute('data-fill-slot'), x: Math.round(r.x - o.x), y: Math.round(r.y - o.y), w: Math.round(r.width), h: Math.round(r.height), opacity: Math.round(shownOpacity(el) * 100) / 100};
     });
     console.log(`FILLBOX ${JSON.stringify({frame, boxes})}`);
   });

@@ -42,7 +42,7 @@ Format: `components/specs/layout-states.md`, Hook cue. `HOOK TEXT:` uses `/` for
 **No `HOOK TEXT` line:** write one from the script under these rules, and list it in the storyboard's "Creative take" for my approval.
 
 ## Build
-- Component: `HookHeadline` in `components/code/Headline/Headline.tsx` (spec `components/specs/Headline.md`). Theme from `theme.ts`; no per-brand copy.
+- Component: `HookStack` (headline + visual) or `HookHeadline` alone, in `components/code/Headline/Headline.tsx` (spec `components/specs/Headline.md`). Theme from `theme.ts`; no per-brand copy.
 - `end = hookEndFrame(swapAt)`. Pass `[0, end]` to the captions' `hideRanges`.
 - **Storyboard:** the hook beat is the first row, with its HOOK TEXT, swap and visual, and is one of the 3 approval stills (frame 0). It is also a motion test (`pipeline/motion.md`).
 - **Hindi twin:** same headline and graphic, in English. Only the cue frames for swap and end move to the Hindi transcript; the end rule above still applies.
@@ -60,3 +60,4 @@ The social JSON reminds me to set the YouTube Shorts thumbnail frame by hand (`p
 
 ## Gotchas
 - OCR also reads text inside the hook graphic: keep its labels short and different from the words being spoken, or the caption check flags them.
+- The headline picks balanced lines, which can break mid-sentence and override `/`: read the frame-0 still, and reword or rebalance the HOOK TEXT.

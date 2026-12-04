@@ -60,8 +60,10 @@ def judge_geometry(boxes: list[dict]) -> list[str]:
         for n, a in enumerate(kids):
             if parent:
                 gap = box["y"] + box["h"] - (a["y"] + a["h"])
-                if gap < MIN_BOTTOM:
-                    flags.append(f"bottom gap: {a['id']} leaves {gap} px in {where} (min {MIN_BOTTOM})")
+                # a slot isn't drawn: filling it is fine, spilling out of it is not
+                need = -EDGE_TOL if box.get("slot") else MIN_BOTTOM
+                if gap < need:
+                    flags.append(f"bottom gap: {a['id']} leaves {gap} px in {where} (min {max(need, 0)})")
             for b in kids[n + 1:]:
                 ox, oy = _overlap(a, b)
                 if ox > EDGE_TOL and oy > EDGE_TOL:

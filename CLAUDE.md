@@ -81,6 +81,7 @@ The only copy of these values; other files point here.
 - Motion is spring or ease-in-out only, never linear. Stagger by 4–6 frames. Everything has an exit.
 - Acts, camera, motion tests: `pipeline/motion.md`.
 - 5% safe margins on one grid, and one radius, shadow and border everywhere (`brand.md`).
+- Scenes get rects from `layout/` (column, Stack, Grid); never hand-written x/y for cards.
 - Visuals trigger on the word timestamps of what I say, never on fixed times.
 - No screenshot stays static for more than 3 s. No dead air. Use J/L cuts where they smooth the flow.
 - Never cover my face. Never stretch me. No text cut off. Captions are always readable.

@@ -17,7 +17,7 @@
 
 **Geometry lint** (`tools/qa/geometry.py`, same run and probe; no model)
 - List SPLIT and hook beats under `geometry_beats` (`full_beats` shape, or `{"id", "comp", "frames": [..]}`); FULL beats and frame 0 of the opening clip are included. Report key `geometry`, lines `GEOM FLAG`.
-- Chrome (cards, headline, panels) is marked `fillBox('chrome', id, {parent?, hug?})`; `hug` = shrink-wrapped.
+- Chrome (cards, headline, panels) is marked `fillBox('chrome', id, {parent?, hug?})`; `hug` = shrink-wrapped; `slot` = an undrawn layout rect (what is in it may fill it).
 - **Flags:** left and right margin differ > 2 px (in its container, else the frame) · stacked siblings' edges differ > 2 px · bottom gap < 24 px · sibling overlap · a key or payoff box in a right rail (`pipeline/hook.md`).
 - Run in motion tests and final QA. **Fix every flag before calling `vision-qa`:** Opus never spends a pass on alignment.
 

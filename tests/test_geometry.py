@@ -35,6 +35,11 @@ class Geometry(unittest.TestCase):
         self.assertIn("bottom gap: b leaves 11 px", flags)
         self.assertIn("overlap: a and b", flags)
 
+    def test_a_slot_may_be_filled_but_not_spilled(self):
+        slot = {**VISUAL, "slot": True}
+        self.assertEqual(G.judge_geometry([CARD, slot, box("a", 90, 532, 900, 500, parent="visual")]), [])
+        self.assertIn("bottom gap: a leaves -20 px", G.judge_geometry([CARD, slot, box("a", 90, 532, 900, 520, parent="visual")])[0])
+
     def test_rail_zone(self):
         self.assertEqual(G.judge_geometry([box("t", 100, 900, 915, 190, kind="key")]), [])
         self.assertIn("right rail", G.judge_geometry([box("t", 100, 1250, 860, 60, kind="payoff")])[0])
