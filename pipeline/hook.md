@@ -18,17 +18,19 @@
 - **Trailer:** if it opens on the hook beat it reuses this hook; otherwise its first beat gets its own, under the same rules.
 
 ## Safe zones (1080x1920, px)
-The box for the **headline and every burned-in caption, for the whole video**. In code: `components/code/safeZone.ts`.
+For the **headline and every burned-in caption, for the whole video**. In code: `components/code/safeZone.ts`.
 
-| Edge | YouTube vertical ads | Meta Reels ads | Used (stricter) |
-|---|---|---|---|
-| Top | 288 | 14% = 269 | y ≥ **288** |
-| Bottom | 672 | 35% = 672 | y ≤ **1248** |
-| Left | 48 | 6% = 65 | x ≥ **65** |
-| Right | 192 | 6% = 65 | x ≤ **888** |
-| Lower right | none | right 21%, bottom 40% | below y 1152: x ≤ **853** |
+**Chrome is always centred on x 540** (cards, headline box, panels: left margin = right margin). The right rails limit readable content **by zone**, not the whole frame. A centred card that would put readable content in a rail shrinks on both sides; it never shifts left.
 
-Sources, read 2026-11-30: YouTube https://support.google.com/google-ads/answer/9128498 (values on its safe-zone diagram) · Meta https://www.facebook.com/business/help/980593475366490 (values on its diagram). Both are **ad** guides; I found no official guide for organic posts, so treat these as the cautious bound. Re-check them when a platform changes its UI.
+| Zone (content's bottom edge) | Readable x | Centred width |
+|---|---|---|
+| y 288–1100 | **65–1015** | 950 |
+| y 1100–1152 (action column: YouTube 192 px) | 65–**888** | 696 |
+| y 1152–1248 (Meta lower right, 21%) | 65–**853** | 626 |
+
+Nothing readable above y **288** or below y **1248**.
+
+Sources, read 2026-11-30: YouTube https://support.google.com/google-ads/answer/9128498 (values on its safe-zone diagram) · Meta https://www.facebook.com/business/help/980593475366490 (values on its diagram). Both are **ad** guides; I found no official guide for organic posts, so treat these as the cautious bound. Applying YouTube's 192 px right margin only from y 1100, where the app's action buttons are, is our decision, not the guide's. Re-check when a platform changes its UI.
 
 **Captions** (brand colours and style stay as in `brands/`):
 - Centred at x 540, at most 620 px wide, so they clear both right limits. Shrink or break the page, never overflow.
@@ -47,7 +49,7 @@ Format: `components/specs/layout-states.md`, Hook cue. `HOOK TEXT:` uses `/` for
 
 ## Mute test (QA, before the final render and again on it)
 1. Write `work/config/hook.json`: `{"lines": [..], "swap_lines": [..], "swap_s": 3.8, "end_s": 5.0}` (no swap: leave both swap keys out; `"timeline"` defaults to `remotion/public/data/timeline.json`).
-2. Render the first 5 s (a draft render is fine), then from `work/`, as a heavy job: `gpu-run vt-python tools/qa/mute_test.py <video> --config config/hook.json` (add `--brand <n>` to label the report).
+2. Render the first 5 s (a draft render is fine), then from `work/`, as a heavy job: `gpu-run vt-python tools/qa/mute_test.py <video> --config config/hook.json` (add `--brand <n>` to label the report, `--overlay` to check the 0.0 s still under both platform overlays in `icons/ui/overlays/`).
 3. It writes `work/qa/mute/`: `mute_5s.mp4` (no audio), stills at 0.0, 1.0, 2.0 and 4.0 s, and `report.json`. It checks: headline readable at frame 0 (a block over 14 words or 3 lines is a warning for `vision-qa` to judge, not a failure), no spoken words on screen during the hook, headline inside the safe zone, and headline contrast ≥ 3:1 in the rendered brand. With `swap_s` ≤ 4.0 the 4.0 s still must show the swap.
 4. `vision-qa` then judges the four stills: can a muted viewer tell, in one glance, what costs, breaks or happens and to whom, does the visual show the tension, is there one thing to read, is anything over my face.
 
