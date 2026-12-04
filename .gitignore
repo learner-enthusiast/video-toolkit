@@ -6,6 +6,8 @@ projects/*
 **/out/
 
 # Downloaded by /setup from skills-remote.json, not committed.
+# Hand-drawn ink primitives (components/specs/HandDrawn.md)
+components/code/vendor/agent-shuriken/
 # Remotion skills (no upstream license, not redistributed)
 .agents/
 .claude/skills/remotion-*

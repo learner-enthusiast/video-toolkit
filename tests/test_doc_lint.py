@@ -41,7 +41,7 @@ PATH_PREFIXES = ("pipeline/", "components/", "tools/", "templates/", "config/", 
 # Documented as per-project, so they don't exist in the toolkit.
 PER_PROJECT_PREFIXES = ("work/", "projects/")
 # Gitignored and installed per clone by /setup, so absent in CI.
-PER_CLONE_PREFIXES = (".claude/skills/remotion-",)
+PER_CLONE_PREFIXES = (".claude/skills/remotion-", "components/code/vendor/agent-shuriken")
 # Per-video tool settings, written as paths relative to a project's work/ folder.
 PER_PROJECT_CONFIGS = {f"config/{name}.json" for name in
                        ("build_cfg", "build_edl", "hook", "build_timeline", "motion", "qa_sync", "render_chain")}

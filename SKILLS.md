@@ -29,6 +29,10 @@ Hosted skills and code used **unedited** are listed in `skills-remote.json` (rep
 - Bump a pin: change `commit`, take the new `sha256` from `--hash <name>`, then fetch with `--force`.
 - Edits never open a downloaded skill's own docs: what a video needs is in a toolkit spec under `components/specs/`.
 
+| Downloaded item | Source | License | Spec |
+|---|---|---|---|
+| `components/code/vendor/agent-shuriken/` (only `InkPrimitives.tsx`; its skills and `production.json` workflow are not installed) | [cardene777/agent-shuriken](https://github.com/cardene777/agent-shuriken) @ `e2aea76` | MIT (`LICENSE`) | `components/specs/HandDrawn.md` |
+
 ## How the skills fit together
 - `/coding-video` and `/reel` use `/cut-video` as the cutting engine for take selection, and `/add-zooms` for punch-ins on emphasised words that also hide jump cuts.
 - Use `/clipify` to turn a long video into reels. Each clip then goes through `/reel`.

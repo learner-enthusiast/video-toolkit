@@ -65,6 +65,24 @@
         }
       ],
       "sha256": "0a55a7385290cc57bdf88d8896e4cf3575f0104b5089083e31d1e9a9db206934"
+    },
+    {
+      "name": "agent-shuriken-ink",
+      "repo": "https://github.com/cardene777/agent-shuriken",
+      "commit": "e2aea767303519977f26378bd5dc5edce05d73c1",
+      "license": "MIT, © 2026 cardene777 (LICENSE)",
+      "target": "components/code/vendor/agent-shuriken",
+      "take": [
+        {
+          "from": "plugins/remotion-explainer/skills/remotion/templates/InkPrimitives.tsx",
+          "as": "InkPrimitives.tsx"
+        },
+        {
+          "from": "LICENSE",
+          "as": "LICENSE"
+        }
+      ],
+      "sha256": "377ffed1aadde899d623b3a48b5194b0514927e42cfdeb9a3c3340d1854ecc4c"
     }
   ]
 }
