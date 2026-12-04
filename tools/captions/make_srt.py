@@ -73,7 +73,7 @@ if args.trailer_ranges:
     TR = [tuple(r) for r in data['ranges']]
     allc, off = [], 0
     for a, b in TR:
-        seg = [w for w in W if a <= w['s'] < b]
+        seg = [w for w in W if a - 1 < w['s'] < b]  # a cut on a cue frame is rounded: the word may start a fraction before it
         for s_, e, t in cues(seg, a): allc.append([max(0, s_) + off, min(e, b - a) + off, t])
         off += b - a
     allc = [[s / speed, e / speed, t] for s, e, t in allc]

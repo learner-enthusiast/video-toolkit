@@ -9,6 +9,7 @@ import {MergeBoxes} from '../MergeBoxes/MergeBoxes';
 import {BrowserWait} from '../BrowserWait/BrowserWait';
 import {Tag, TagPop} from '../Tag/Tag';
 import {Stamp} from '../Stamp/Stamp';
+import {LayerStack, NoteCard, layerRects} from '../MemoryLayers/MemoryLayers';
 import {Checklist} from '../Checklist/Checklist';
 import {MathStrip} from '../MathStrip/MathStrip';
 import {SourceChip} from '../SourceChip/SourceChip';
@@ -187,6 +188,7 @@ const previews: Record<string, React.FC> = {
   AlertFlash: () => <Stage><AlertFlash word="Power failure" sub="write not flushed" at={20} size={104} /></Stage>,
   NumberList: () => <Stage><At x={36} y={260}><NumberList items={['Token', 'Context', 'Embedding', 'RAG', 'Agent', 'Eval']} litAt={[10, 20, 30]} /></At></Stage>,
   TimerRing: () => <Stage><At x={276} y={275}><TimerRing from={60} at={0} size={420} /></At></Stage>,
+  MemoryLayers: () => <Stage><At x={86} y={40}><div style={{transform: 'scale(0.82)', transformOrigin: '0 0', width: 900}}><LayerStack layers={layerRects(['Logs', 'Notes', 'Wikis', 'Injected']).map((l, i) => (i === 0 ? {...l, art: 'lines' as const} : i === 2 ? {...l, art: 'pages' as const, pages: ['Billing', 'Onboarding'] as [string, string]} : l))} at={[0, 6, 12, 18]} pagesAt={24} /></div></At><At x={86} y={790}><NoteCard label="Plan" value="Free" state="wrong" w={354} /></At><At x={470} y={790}><NoteCard label="Plan" value="Pro" state="fixed" w={354} /></At></Stage>,
 };
 
 export const Root: React.FC = () => (

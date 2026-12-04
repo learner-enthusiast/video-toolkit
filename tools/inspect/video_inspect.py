@@ -5,6 +5,7 @@ import argparse, json, os, re, subprocess, sys, base64, urllib.request
 ap = argparse.ArgumentParser(); ap.add_argument('video'); ap.add_argument('--start', type=float, default=0); ap.add_argument('--end', type=float)
 ap.add_argument('--thorough', action='store_true'); ap.add_argument('--glossary', default='../script.md')
 ap.add_argument('--out-dir', default='inspect'); ap.add_argument('--cpu-test', action='store_true')
+ap.add_argument('--no-vlm', action='store_true', help='skip the per-scene VLM hint (slow on false scene cuts); no check uses it')
 ap.add_argument('--language', default='en', help='spoken language for the Whisper transcript (a Hindi twin: hi); OCR stays en')
 ap.add_argument('--captions', help='caption timeline.json: check on-screen captions against it instead of Whisper and script.md')
 ap.add_argument('--caption-ranges', help='trailer_ranges.json, when --captions is the main timeline and VIDEO is the trailer')
@@ -87,8 +88,9 @@ def face(p):
     return {'n': len(res.face_landmarks), 'box': [round(min(xs), 3), round(min(ys), 3), round(max(xs), 3), round(max(ys), 3)], 'blink': [round(bs.get('eyeBlinkLeft', 0), 2), round(bs.get('eyeBlinkRight', 0), 2)]}
 # ---- VLM (hint only)
 notes = [] if ML else ['CPU TEST MODE: Whisper, OCR, face and VLM skipped; not a QA result']
+if a.no_vlm: notes.append('VLM hints skipped (--no-vlm)')
 def vlm(p):
-    if not ML: return None
+    if not ML or a.no_vlm: return None
     small = p.replace('.jpg', '_512.jpg'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-vf', 'scale=512:-2', '-update', '1', small])
     r_ = ollama({'model': 'qwen2.5vl:3b', 'prompt': 'Describe this video frame in one short sentence.', 'images': [base64.b64encode(open(small, 'rb').read()).decode()], 'stream': False, 'keep_alive': '30s', 'options': {'temperature': 0, 'num_predict': 40, 'num_ctx': 2048}})
     return r_.get('response', '').strip() or None
@@ -97,7 +99,7 @@ scene_out = []
 for i, (t0, t1) in enumerate(scenes):
     p = f'{OUT}/keyframes/s{i:03d}_0.jpg'
     d = vlm(p)
-    if first and ML:
+    if first and ML and not a.no_vlm:
         ps = ollama({}, '/api/ps') if False else None
         try:
             ps = json.loads(urllib.request.urlopen('http://localhost:11434/api/ps', timeout=10).read())
