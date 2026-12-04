@@ -1,14 +1,21 @@
 // Spec: components/specs/Headline.md (hook mode) · rules: pipeline/hook.md.
-// The mute-proof hook headline: settled at frame 0, one optional swap, leaves at `end`.
+// The mute-proof hook headline: settled at frame 0, one optional swap, leaves at `end`. Its box is computed
+// before it is drawn (layout/column.ts): balanced lines, shrink-wrapped, centred on x 540.
 // Library rules: tokens from ../theme, text and timings come in through props.
 import React, {useEffect, useState} from 'react';
-import {cancelRender, continueRender, delayRender, useCurrentFrame} from 'remotion';
-import {C, R, BORDER, SHADOW, FPS, T, headline} from '../theme';
+import {AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame} from 'remotion';
+import {C, R, BORDER, SHADOW, FPS, T, gridBg, headline} from '../theme';
 import {ease, pop} from '../anim';
 import {SAFE} from '../safeZone';
+import {FillProbe, fillBox} from '../layout/FillProbe';
+import {BoxContext} from '../layout/BoxProvider';
+import {aspectOf, type LayoutBox} from '../layout/box';
+import {column, fitHeadline, type HeadlineFit} from '../layout/column';
+import {lineWidth} from '../layout/measure';
+import {FRAMES_9x16_TEXT, type Box} from '../worlds/_base/framing';
 
 export type HookBlock = {
-  /** one entry per line; no hard word or line limit (pipeline/hook.md: one glance, fewest complete words) */
+  /** the author's line breaks (HOOK TEXT `/`): a preference; no hard word or line limit (pipeline/hook.md) */
   lines: string[];
   /** a phrase inside one line, drawn like an accent-highlight caption word */
   accent?: string;
@@ -22,11 +29,15 @@ export type HookHeadlineProps = HookBlock & {
   swapSlide?: boolean;
   /** unused since the hook has no word limit; kept so older projects still compile */
   maxWords?: number;
+  /** where the headline goes, frame px: it is centred in it, from its top (default: the symmetric safe column) */
+  rect?: Box;
+  /** already measured by useHookFit (HookStack); else the headline measures itself */
+  fit?: HeadlineFit[];
 };
 
-const MAX_SIZE = 112;
-const MIN_SIZE = 52;
-const PAD_X = 28;
+const CARD = FRAMES_9x16_TEXT.SPLIT.view;
+const DEFAULT_RECT: Box = {x: SAFE.x0, y: SAFE.y0, w: SAFE.x1 - SAFE.x0, h: CARD.y + CARD.h - SAFE.y0};
+const LINE_HEIGHT = 1.18;
 const HL_PAD = 12;
 
 /** 4.0 s without a swap; with one, never less than 1.2 s after it. `wanted` (a mapped cue) may only make it later. */
@@ -43,16 +54,31 @@ const check = (b: HookBlock) => {
   if (b.accent && !b.lines.some((l) => l.includes(b.accent as string))) throw new Error(`HookHeadline: accent "${b.accent}" is not inside one line`);
 };
 
-/** the largest size at which every line stays on one line inside the safe width */
-const fit = (b: HookBlock) => {
-  const ctx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
-  ctx.font = `${headline.fontStyle} ${headline.fontWeight ?? 400} 100px ${headline.fontFamily}`;
-  const widest = Math.max(...b.lines.map((l) => ctx.measureText(l).width));
-  // 3% spare: italic overhang and kerning differences between canvas and DOM
-  const room = (SAFE.x1 - SAFE.x0 - 2 * PAD_X - (b.accent ? 2 * HL_PAD : 0) - 4) * 0.97;
-  const size = Math.min(MAX_SIZE, Math.floor((100 * room) / widest));
-  if (size < MIN_SIZE) throw new Error(`HookHeadline: "${b.lines.join(' / ')}" needs ${size}px; shorten the line (minimum ${MIN_SIZE}px)`);
-  return size;
+/** measure both blocks in the brand font; null until it has loaded (the frame is held meanwhile) */
+export const useHookFit = (blocks: (HookBlock | undefined)[], width: number, height: number = CARD.h): HeadlineFit[] | null => {
+  const [handle] = useState(() => delayRender('HookHeadline: measure text'));
+  const [fits, setFits] = useState<HeadlineFit[] | null>(null);
+  const key = JSON.stringify([blocks.map((b) => b && [b.lines, b.accent]), width, height]);
+  useEffect(() => {
+    const probe = `${headline.fontStyle} ${headline.fontWeight ?? 400} 100px ${headline.fontFamily}`;
+    document.fonts
+      .load(probe)
+      .then(() => {
+        const out = blocks.filter((b): b is HookBlock => !!b).map((b) =>
+          fitHeadline(b.lines, {w: width, h: height}, {
+            measure: (l) => lineWidth(l, headline),
+            extra: (l) => (T.captionHl === 'block' && b.accent && l.includes(b.accent) ? 2 * HL_PAD : 0),
+            lineHeight: LINE_HEIGHT,
+            prefer: b.lines,
+            keep: b.accent,
+          }));
+        setFits(out);
+        continueRender(handle);
+      })
+      .catch((e) => cancelRender(e));
+    // `key` stands for the blocks and the box
+  }, [key, handle]);
+  return fits;
 };
 
 const Line: React.FC<{text: string; accent?: string}> = ({text, accent}) => {
@@ -71,36 +97,31 @@ const Line: React.FC<{text: string; accent?: string}> = ({text, accent}) => {
   );
 };
 
-export const HookHeadline: React.FC<HookHeadlineProps> = ({lines, accent, swap, end, swapSlide}) => {
+export const HookHeadline: React.FC<HookHeadlineProps> = (props) =>
+  props.fit ? <Drawn {...props} fit={props.fit} /> : <SelfMeasured {...props} />;
+
+const SelfMeasured: React.FC<HookHeadlineProps> = (props) => {
+  const {lines, accent, swap, rect = DEFAULT_RECT} = props;
+  const fit = useHookFit([{lines, accent}, swap], rect.w);
+  return fit ? <Drawn {...props} fit={fit} /> : null;
+};
+
+const Drawn: React.FC<HookHeadlineProps & {fit: HeadlineFit[]}> = ({lines, accent, swap, end, swapSlide, rect = DEFAULT_RECT, fit}) => {
   const f = useCurrentFrame();
   const swapped = !!swap && f >= swap.at;
   const block: HookBlock = swapped ? (swap as HookBlock) : {lines, accent};
   check({lines, accent});
   if (swap) check(swap);
-
-  // sizes need the loaded font: hold the frame until they are measured
-  const [handle] = useState(() => delayRender('HookHeadline: measure text'));
-  const [sizes, setSizes] = useState<number[] | null>(null);
-  const key = JSON.stringify([lines, accent, swap?.lines, swap?.accent]);
-  useEffect(() => {
-    const probe = `${headline.fontStyle} ${headline.fontWeight ?? 400} 100px ${headline.fontFamily}`;
-    document.fonts
-      .load(probe)
-      .then(() => {
-        setSizes([fit({lines, accent}), swap ? fit(swap) : 0]);
-        continueRender(handle);
-      })
-      .catch((e) => cancelRender(e));
-    // `key` stands for the text props
-  }, [key, handle]);
-
-  if (!sizes || f >= end) return null;
+  if (f >= end) return null;
+  const box = fit[swapped ? 1 : 0];
   const leave = ease(f, end - 8, end, 0, 1);
   const hit = swapped ? 0.94 + 0.06 * Math.min(1, pop(f, (swap as {at: number}).at)) : 1;
+  const settled = (!swapped || hit >= 0.999) && leave === 0;
   return (
-    <div style={{position: 'absolute', left: SAFE.x0, top: SAFE.y0, width: SAFE.x1 - SAFE.x0, opacity: 1 - leave, transform: `translateY(${-40 * leave}px)`}}>
-      <div style={{transform: `scale(${hit})`, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: `22px ${PAD_X - 2}px`, textAlign: 'center'}}>
-        {block.lines.map((l, i) => {
+    <div style={{position: 'absolute', left: rect.x + (rect.w - box.w) / 2, top: rect.y, width: box.w, height: box.h, opacity: 1 - leave, transform: `translateY(${-40 * leave}px)`}}>
+      <FillProbe />
+      <div {...(settled ? fillBox('chrome', 'headline', {parent: 'card', hug: true}) : {})} style={{width: '100%', height: '100%', boxSizing: 'border-box', transform: `scale(${hit})`, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
+        {box.lines.map((l, i) => {
           let move: React.CSSProperties = {};
           if (swapSlide && swap && swapped) {
             const v = pop(f, swap.at + i * 5);
@@ -111,12 +132,39 @@ export const HookHeadline: React.FC<HookHeadlineProps> = ({lines, accent, swap, 
             move = {opacity: 1 - gone * 0.8, transform: `translateY(${-30 * gone}px)`};
           }
           return (
-            <div key={l} style={{...headline, fontSize: sizes[swapped ? 1 : 0], lineHeight: 1.18, color: C.text, whiteSpace: 'nowrap', ...move}}>
+            <div key={i} style={{...headline, fontSize: box.fontPx, lineHeight: LINE_HEIGHT, color: C.text, whiteSpace: 'nowrap', ...move}}>
               <Line text={l} accent={block.accent} />
             </div>
           );
         })}
       </div>
     </div>
+  );
+};
+
+/**
+ * The hook beat's top half: the headline and its visual in one column inside the SPLIT card (my face is below).
+ * `visual` gets its rect (frame px); a box-aware child can also just read useBox(). Gone at `end`.
+ */
+export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
+  visual: React.ReactNode | ((rect: Box) => React.ReactNode);
+}> = ({visual, ...head}) => {
+  const f = useCurrentFrame();
+  const inner = {x: CARD.x + 36, w: CARD.w - 72};
+  const fit = useHookFit([head, head.swap], inner.w);
+  if (!fit || f >= head.end) return null;
+  // the card starts under the top bar; the headline starts at the safe zone. A swap never moves the visual.
+  const space = {x: CARD.x, y: SAFE.y0, w: CARD.w, h: CARD.y + CARD.h - SAFE.y0};
+  const [top, rest] = column(space, [{h: Math.max(...fit.map((b) => b.h))}, {}], {padX: 36});
+  const box: LayoutBox = {w: rest.w, h: rest.h, safe: rest, aspect: aspectOf(rest.w, rest.h), state: 'SPLIT', textScale: 1, keepOut: null};
+  const leave = ease(f, head.end - 8, head.end, 0, 1);
+  return (
+    <AbsoluteFill>
+      <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, boxSizing: 'border-box', border: BORDER, borderRadius: R, boxShadow: SHADOW, ...gridBg()}} />
+      <div {...(leave === 0 ? fillBox('chrome', 'visual', {parent: 'card', slot: true}) : {})} style={{position: 'absolute', left: rest.x, top: rest.y, width: rest.w, height: rest.h, opacity: 1 - leave}}>
+        <BoxContext.Provider value={{box, from: box, p: 1}}>{typeof visual === 'function' ? visual(rest) : visual}</BoxContext.Provider>
+      </div>
+      <HookHeadline {...head} rect={top} fit={fit} />
+    </AbsoluteFill>
   );
 };

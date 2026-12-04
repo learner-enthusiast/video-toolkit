@@ -81,6 +81,19 @@ def resolve_mentions(root, prompt):
     return None, None
 
 
+def project_by_name(root, prompt):
+    """A project I name without its path ("Deliver stage for 12-Tokenizer-V2"): the one project whose folder
+    name is a whole word of the prompt. Short or ambiguous names match nothing."""
+    found = {}
+    for pattern in ("projects/*", "projects/*/*"):
+        for path in glob.glob(os.path.join(glob.escape(root), pattern)):
+            rel, name = os.path.relpath(path, root), os.path.basename(path)
+            if len(name) >= 8 and "-" in name and is_project(root, rel) and os.path.exists(os.path.join(path, "log.md")):
+                if re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", prompt, re.I):
+                    found[rel] = name
+    return next(iter(found)) if len(found) == 1 else None
+
+
 def read_current_project(root):
     """(project, session_id) from .current-project: path on line 1, session on line 2."""
     try:
@@ -187,6 +200,9 @@ def continue_last_turn(root, sid) -> None:
         last = read_json(state_file(root, sid, ".last"))
     except (OSError, ValueError):
         return  # none of my prompts was logged in this session
+    # A subagent that ran past my turn wrote its usage before this wake-up: the next scan still starts at my
+    # prompt, and the checkpoint's logged ids keep anything from being counted twice.
+    last["scan_since"] = last.get("scan_since") or last["started_utc"]
     last["started_utc"] = utc_now_iso()
     with open(sp, "w") as f:
         json.dump(last, f)
@@ -215,6 +231,10 @@ def cmd_prompt(data, root):
         set_current_project(root, project, data.get("session_id"))
     elif not mentioned:
         project = current_project(root, data.get("session_id"))
+        if not project:
+            project = project_by_name(root, prompt)
+            if project:
+                set_current_project(root, project, data.get("session_id"))
     now = dt.datetime.now(IST)
     st = {
         "prompt": prompt,
@@ -404,6 +424,7 @@ def cmd_tokens(data, root):
     tp = data.get("transcript_path") or ""
     since = st["started_utc"]
     inc = os.environ.get("PROJLOG_INCREMENTAL", "1") != "0"
+    scan_since = st.get("scan_since")
     sub_paths = []
     if tp:
         base = tp[:-len(".jsonl")] if tp.endswith(".jsonl") else tp
@@ -417,6 +438,8 @@ def cmd_tokens(data, root):
         if ckpt.pop("_invalid", None):
             ckpt["files"] = {}
             ckpt["logged_ids_global"] = []
+        elif scan_since and inc and ckpt.get("logged_ids_global"):
+            since = scan_since  # only safe with the ids already counted
         if tck.is_turn_committed(ckpt, idem):
             drop_state(sp, started_key)
             return
@@ -459,7 +482,7 @@ def cmd_tokens(data, root):
             main = dict(input=0, cache_write=0, cache_read=0, output=0)
         if not sub:
             sub = dict(input=0, cache_write=0, cache_read=0, output=0)
-        started = parse_iso(since)
+        started = parse_iso(st["started_utc"])
         fin_iso = max([x for x in (last, slast, sdlast) if x] or [utc_now_iso()])
         finished = parse_iso(fin_iso)
         secs = max(0, int((finished - started).total_seconds()))
@@ -529,7 +552,7 @@ def cmd_tokens(data, root):
                             "turn footer written but checkpoint not saved; retry will reconcile",
                         )
     if os.environ.get("PROJLOG_VERIFY") == "1" and tp:
-        rmain, rsub, _, _, _, _, _, _ = tck.collect_usage_reference(tp, sub_paths, since)
+        rmain, rsub, _, _, _, _, _, _ = tck.collect_usage_reference(tp, sub_paths, scan_since or since)
         if rmain != main or rsub != sub:
             log_err(root, project, f"incremental verify mismatch: main {rmain}!={main} sub {rsub}!={sub}")
     # kept so a wake-up after this turn can extend the same footer

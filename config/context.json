@@ -1,0 +1,6 @@
+{
+  "note": "tools/hooks/context_guard.py: main-session context size (tokens re-sent each call) at which to warn and to hand off. Evidence: docs/lessons.md (token audit).",
+  "warn_tokens": 200000,
+  "handoff_tokens": 300000,
+  "repeat_every_tokens": 50000
+}

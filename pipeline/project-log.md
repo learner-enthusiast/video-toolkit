@@ -4,7 +4,7 @@
 
 **Who writes what**
 - **Hooks (automatic, `.claude/settings.json`, scripts in `tools/hooks/`):**
-  - **Only my own prompts get an entry.** Subagent reports, task notices and other sessions' messages add none; the usage of a turn they wake is added to my last entry's footer.
+  - **Only my own prompts get an entry.** Subagent reports, task notices and other sessions' messages add none; the usage of a turn they wake is added to my last entry's footer, with what subagents wrote before it. A prompt that names a project folder without its path counts too.
   - `UserPromptSubmit` (`log_prompt.sh`): finds the project from a `projects/<…>/` path in the prompt, else from `.current-project` at the repo root, **only if this same Claude session set it** (the file stores the project and the session id); otherwise nothing is logged, so toolkit maintenance never lands in a video's log. In a new session, name the project path in the first prompt. Saves the prompt verbatim to `work/prompts/<YYYY-MM-DD_HHMMSS>.md` and appends the entry header to `log.md`.
   - `Stop` (`log_tokens.sh`): appends `**Finished** · **Took**`, `**Stage:**`, `**Tokens:**` (main session + subagents), `**Calls:**` (API calls: main, sidechain, subagents, and per model) and `**Cost:**` under that entry, before its handoff block if there is one. Cost is weighted by `config/model-routing.json` → `cost.weights` and each tier's input price: a comparison number, not a bill.
   - Errors go to `work/logs/hooks.log` (or `.hook-state/hooks.log`); the hooks never print into the conversation and never fail a turn.

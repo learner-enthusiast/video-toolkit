@@ -28,7 +28,7 @@
 ## Motion tests (approval, before any full render)
 - **3 clips, 4–8 s each, 540x960**, of the beats with the hardest motion: the hook and the two strongest world/camera beats (the prompt's choice wins). They replace the 3 approval stills.
 - Render through `gpu-run` from `work/` (or `work/v2/`): `tools/motion/motion_test.sh <config>` renders each clip and its **motion strips** (`tools/motion/motion_strip.py`: one frame every 3 frames across each transition and camera move, tiled, times burned in).
-- With `full_beats` in the config the run also writes the fill check (`pipeline/video-inspect.md`); give `qa/fill_check.json` to the director with the strips.
+- With `full_beats` or `geometry_beats` the run also writes the fill check and geometry lint (`pipeline/fill-check.md`): fix `GEOM FLAG`s first, then give `qa/fill_check.json` to the director with the strips.
 - The `creative-director` reviews the strips first and returns `clip · what · severity · fix` (pops, jank, overshoot, dead holds, things appearing at once). Fix the blockers, re-render, then send me the **clip paths**. I watch the clips; wait for my OK on any bigger change and before the full render.
 - A strip can't show shimmer, judder or timing against my voice: watch the clip for those, and never report a clip as smooth from its strip alone.
 

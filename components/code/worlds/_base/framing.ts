@@ -12,9 +12,10 @@ export type WorldState = 'FULL' | 'SPLIT';
 /** `cut`: switch the framing on one frame (a logged hard cut), with no 14-frame re-frame */
 export type LayoutKey = {at: number; state: WorldState; cut?: boolean};
 
-/** 9:16: FULL keeps the right ~15% and bottom ~20% free of anything that must be read; SPLIT is the ReelSplit card */
+/** 9:16: FULL's safe rect is centred on x 540 and keeps the bottom ~25% free of anything that must be read; SPLIT is the ReelSplit card.
+ *  The right rail (readable content, y >= 1100) is checked by zone: ../../safeZone.ts */
 export const FRAMES_9x16: Record<WorldState, Framing> = {
-  FULL: {view: {x: 0, y: 0, w: 1080, h: 1920}, safe: {x: 54, y: 200, w: 900, h: 1240}},
+  FULL: {view: {x: 0, y: 0, w: 1080, h: 1920}, safe: {x: 90, y: 200, w: 900, h: 1240}},
   SPLIT: {view: {x: 54, y: 96, w: 972, h: 975}, safe: {x: 82, y: 124, w: 916, h: 919}},
 };
 /** text-heavy worlds (code, DSA, sequences, articles): the full 5% margins (972 px), so type stays >= 28 px */

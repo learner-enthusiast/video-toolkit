@@ -47,11 +47,12 @@ Whenever a prompt asks to check, review, inspect, QA or "look at" a video, its f
 FULL beats: `pipeline/fill-check.md` too.
 
 ## Vision subagent (images stay out of the main session)
-Every look at stills, contact sheets, keyframes, flagged frames or carousel slides runs in a subagent; the main session reads its text report, never the images.
-- **Agent:** always the `vision-qa` subagent (`.claude/agents/vision-qa.md`). Its frontmatter pins the creative tier (Opus), whatever the main session runs (`config/model-routing.json` → `subagents.vision_qa`, `same_as_main: false`), and gives it read-only tools. Never a cheaper model for final judging (the restate test in `pipeline/qa.md` is the one exception). Final QA is always fresh: never an `inspect_cache` bundle.
+Every look at images runs in a subagent; the main session reads its text report, never the images.
+- **Agent:** always the `vision-qa` subagent (`.claude/agents/vision-qa.md`). Pinned to the creative tier, read-only (`config/model-routing.json` → `subagents.vision_qa`). Never a cheaper model for final judging (the restate test in `pipeline/qa.md` is the one exception). Final QA is always fresh: never an `inspect_cache` bundle.
 - **Its prompt:** the image paths; `report.json` `summary` + `flags` when there is one; the beat list (storyboard rows or script beats with times and layout state); and to follow `brand.md`, `CLAUDE.md` (Quality bar, Inspecting a video, Creative direction) and the checklist that applies (`pipeline/qa.md` Frames, `pipeline/composition.md` Checks, or `pipeline/carousel.md` QA). Those rules win over its own taste.
 - **It returns text only:** one line per issue, `timestamp · what · severity (blocker / fix / nit) · proposed fix`, then the OK beats listed briefly (`0:00–0:12 OK`). Flags it can't settle say "ambiguous" with the frame path.
-- **Main session:** reads the report, decides fixes, re-runs the subagent on the fixed frames. A pre-screen or report is still a lead; a pass means `vision-qa` looked at every sheet.
+- **Batch:** tile stills first (`tools/qa/stills_sheet.py <stills> --out <dir>`) and send the sheets, not one file per frame. Run script checks and fix their flags before the call.
+- **Passes:** one full run per stage, then one re-check of only the fixed frames; more needs my OK. A report is a lead; a pass means every sheet was seen.
 - **Final QA also gets motion strips** across every transition (`tools/motion/motion_strip.py <final> --config config/motion.json`).
 - **Main-session exceptions:** the **3 motion tests** (I watch the clips), the carousel slide-1 look, and one frame when a report is ambiguous.
 - Look at sheets in the stage that needs them, then hand off; don't carry sheets from an earlier stage (`pipeline/stages.md`).

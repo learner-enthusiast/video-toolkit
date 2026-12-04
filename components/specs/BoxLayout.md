@@ -1,6 +1,6 @@
 ---
 code: components/code/layout/BoxProvider.tsx
-props: "BoxProvider: state | layout [{at, state}], frames?, keepOut?, chrome?; useBox(); Stack, Compare, Flow {arrows}, Grid {minCol}, Slot {rect}"
+props: "BoxProvider: state | layout [{at, state}], frames?, keepOut?, chrome?; useBox(); Stack, Compare, Flow {arrows}, Grid {minCol}, Slot {rect}; column(container, items, opts); fitHeadline(words, box, opts); measureBlock; fillBox(kind, id, {parent, hug, slot})"
 ---
 # BoxLayout
 
@@ -12,6 +12,12 @@ props: "BoxProvider: state | layout [{at, state}], frames?, keepOut?, chrome?; u
 - `keepOut`: the FULL caption band (frame y 1120–1248). `areas(box)` gives `main` above it and `foot` below it: put the payoff in `foot`.
 
 **Primitives** (`layout/primitives.tsx`; each slot is a box of its own, so they nest and morph): `Stack` (column when tall, row otherwise) · `Compare` (two sides) · `Flow` (steps top→bottom when tall, left→right otherwise; `arrows[i]` cue draws arrow i and follows the layout) · `Grid` (columns from the box width) · `Slot` (one custom rect). Pure maths in `layout/box.ts` (tests: `tests/test_box_layout.py`).
+
+**Compute first** (`layout/column.ts`, pure maths; tests `tests/test_column.py`)
+- `column(container, items, {gap: 24, padBottom: 36, padTop, padX})` stacks top-down with one shared left/right edge. An item with `h` takes it; the rest share what is left by `grow`; `w` = shrink-wrapped and centred. It throws when they don't fit.
+- `fitHeadline(words, box, {measure, …})` tries every 1–3 line split, keeps the balanced ones (longest / shortest line ≤ 1.35) and takes the largest font that fits the width and 32% of `box.h` (112 → 52 px; throws below). `prefer` (the author's breaks) wins within 10% of that size; `keep` stays on one line.
+- Widths come from `layout/measure.ts` (`@remotion/layout-utils`, in every scaffolded project; an older project must install it at its Remotion version before using `HookHeadline`).
+- A stack of scene cards gets its rects from `column`, `Stack` or `Grid`; mark each with `fillBox('chrome', id)` so the geometry lint reads it (`pipeline/fill-check.md`).
 
 **Marking:** a component that reads the box is `⇕` in `components/index.md`. A `⇕` component hard-codes no card size (970–975): the lint fails it. When to migrate: `components/README.md`.
 

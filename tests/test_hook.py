@@ -122,11 +122,34 @@ class MuteTestRulesTest(unittest.TestCase):
         self.assertEqual(failed(run(ocr={0.0: HEAD, 4.0: low})), ["captions after the hook inside the safe zone"])
 
     def test_lower_right_cut_out(self):
-        self.assertFalse(mt.outside_safe(box(300, 1000, 880, 1100)))
+        self.assertFalse(mt.outside_safe(box(65, 1000, 1015, 1100)))   # symmetric column above the rail
+        self.assertTrue(mt.outside_safe(box(300, 1100, 900, 1140)))    # action column
+        self.assertFalse(mt.outside_safe(box(300, 1100, 880, 1140)))
         self.assertTrue(mt.outside_safe(box(300, 1160, 880, 1240)))
 
     def test_low_contrast(self):
         self.assertEqual(failed(run(contrast=2.0)), ["headline contrast"])
+
+
+class OverlayTest(unittest.TestCase):
+    ITEMS = [["Why doesn't your", 0.99, box(150, 330, 990, 420)]]
+
+    def run_overlay(self, items):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as out:
+            still = f"{out}/still.jpg"
+            Image.new("RGB", (1080, 1920)).save(still)
+            checks = mt.overlay_checks({"lines": ["Why doesn't your"]}, items, still, out)
+            return checks, sorted(p.name for p in Path(out).glob("still_0.0_*"))
+
+    def test_centred_headline_is_clear_under_both(self):
+        checks, stills = self.run_overlay(self.ITEMS)
+        self.assertEqual([c["pass"] for c in checks], [True, True])
+        self.assertEqual(stills, ["still_0.0_instagram-reels.jpg", "still_0.0_youtube-shorts.jpg"])
+
+    def test_headline_under_the_top_bar_fails(self):
+        checks, _ = self.run_overlay([["Why doesn't your", 0.99, box(150, 100, 900, 200)]])
+        self.assertEqual([c["pass"] for c in checks], [False, False])
 
 
 class SafeZoneCopyTest(unittest.TestCase):

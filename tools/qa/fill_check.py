@@ -9,6 +9,8 @@ usage (from work/):
 The config's "full_beats": [{"id": "B03", "from": 90, "to": 240, "cues": [96, 150]}] are composition frames.
 Per beat it samples the middle frame and one after each cue, removes the brand's background and grid, and measures
 the content inside the FULL safe area. Thresholds: tools/qa/fill_check.json; the config's "fill" object overrides.
+"geometry_beats" (SPLIT and hook beats, same shape, or {"id", "comp", "frames": [..]}) get the geometry lint,
+as do the FULL beats and frame 0 of the clip starting at 0 (tools/qa/geometry.py; needs --remotion or --boxes).
 Box checks use the on-screen rects components mark with fillBox() (layout_boxes.mjs, no image reading):
 (a) at each of a beat's "payoff_cues" a visible payoff box lies wholly inside the FULL safe area;
 (b) no key or payoff box overlaps the caption band (ignore_bands). A beat's composition is its "comp", else the
@@ -31,6 +33,7 @@ import numpy as np
 TOOLS = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(TOOLS))
 from tools.motion.motion_strip import beat_picks, video_info  # noqa: E402
+from tools.qa import geometry  # noqa: E402
 
 W, H = 1080, 1920
 
@@ -198,6 +201,17 @@ def add_box_checks(report: dict, cfg: dict, boxes: dict | None, t: dict) -> None
     report["flagged"] = [b["id"] for b in report["beats"] if b["flagged"]]
 
 
+def geometry_frames(beat: dict, t: dict) -> list[int]:
+    return [int(f) for f in beat["frames"]] if beat.get("frames") else box_frames(beat, t)
+
+
+def box_jobs(cfg: dict, t: dict) -> list[dict]:
+    """every (composition, frame) the box checks and the geometry lint need, once each"""
+    wanted = {(beat_comp(b, cfg), f) for b in cfg.get("full_beats", []) for f in box_frames(b, t)}
+    wanted |= {(beat_comp(b, cfg), f) for b in geometry.geometry_beats(cfg) for f in geometry_frames(b, t)}
+    return [{"comp": c, "frame": f} for c, f in sorted(wanted)]
+
+
 def judge(samples: list[dict], t: dict) -> tuple[list[str], dict]:
     """(reasons, worst numbers). One failing sample flags the beat."""
     h = min(samples, key=lambda x: x["height_frac"])
@@ -281,8 +295,8 @@ def main(argv=None) -> int:
         with open(args.config, encoding="utf-8") as f:
             cfg = json.load(f)
         beats = cfg.get("full_beats", [])
-        if not beats:
-            raise ValueError('no "full_beats" in the config')
+        if not beats and not geometry.geometry_beats(cfg):
+            raise ValueError('no "full_beats" or "geometry_beats" in the config')
         if args.video:
             sources = [(args.video, 0)]
         else:
@@ -295,8 +309,11 @@ def main(argv=None) -> int:
             with open(args.boxes, encoding="utf-8") as f:
                 boxes = json.load(f)
         elif args.remotion:
-            boxes = probe_boxes(args.remotion, [{"comp": beat_comp(b, cfg), "frame": f} for b in beats for f in box_frames(b, t)])
-        add_box_checks(report, cfg, boxes, t)
+            boxes = probe_boxes(args.remotion, box_jobs(cfg, t))
+        add_box_checks(report, {**cfg, "full_beats": beats}, boxes, t)
+        if boxes is not None:
+            report["geometry"] = geometry.check_geometry(geometry.geometry_beats(cfg), lambda b: geometry_frames(b, t),
+                                                         lambda b: beat_comp(b, cfg), boxes)
     except (ValueError, RuntimeError, KeyError, OSError, subprocess.CalledProcessError) as e:
         print(f"fill_check: {e}", file=sys.stderr)
         return 2
@@ -313,8 +330,18 @@ def main(argv=None) -> int:
             skipped = [f"{k}: {v}" for k, v in b["box_checks"].items() if v != "checked"]
             if skipped:
                 print(f"fill_check: {b['id']} {'; '.join(skipped)}")
+    lint = report.get("geometry")
+    if lint is None:
+        print("fill_check: geometry lint NOT RUN (give --remotion or --boxes)")
+    else:
+        for row in lint["beats"]:
+            for flag in row["flags"]:
+                print(f"GEOM FLAG {row['id']}: {flag}")
+            if not row["marked"]:
+                print(f"fill_check: {row['id']} geometry: no marked chrome")
+        print(f"fill_check: geometry {len(lint['flagged'])}/{len(lint['beats'])} beats flagged")
     print(f"fill_check: {len(report['flagged'])}/{len(report['beats'])} FULL beats flagged -> {args.out}")
-    return 1 if args.strict and report["flagged"] else 0
+    return 1 if args.strict and (report["flagged"] or (lint and lint["flagged"])) else 0
 
 
 if __name__ == "__main__":
