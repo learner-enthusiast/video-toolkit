@@ -121,7 +121,7 @@ Full instructions are in [`setup.md`](setup.md).
 - The video-inspect stack: PySceneDetect, PaddleOCR (its own environment), MediaPipe, and a local vision model in Ollama
 - Playwright and Chromium, installed globally
 - `yt-dlp`, for `/motion-refs`
-- The `remotion-*` skills, installed per clone and never globally
+- The skills and code in `skills-remote.json` (the `remotion-*` skills, `stickman-video`, hand-drawn ink primitives), downloaded per clone and never globally
 - Optional: `img2pdf`, for carousel PDFs
 
 CLIs and models are installed user-wide. Libraries such as Remotion are installed per project, inside `work/`.
