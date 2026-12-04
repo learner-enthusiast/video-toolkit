@@ -83,6 +83,20 @@
         }
       ],
       "sha256": "377ffed1aadde899d623b3a48b5194b0514927e42cfdeb9a3c3340d1854ecc4c"
+    },
+    {
+      "name": "stickman-video",
+      "repo": "https://github.com/nispa/stickman-video",
+      "commit": "c2ede0f707559bf9e3d207c3902d64bf3affe8ae",
+      "license": "MIT, © 2026 nispa (LICENSE)",
+      "target": ".claude/skills/stickman-video",
+      "take": [
+        {
+          "from": ".",
+          "as": "."
+        }
+      ],
+      "sha256": "7bc37c518056b24de43d663c5cee8b94233cb91166773fb7046dfe5a682a881a"
     }
   ]
 }

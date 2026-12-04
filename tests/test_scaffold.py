@@ -2,7 +2,9 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
+from tools import scaffold_remotion
 from tools.scaffold_remotion import remotion_version, scaffold
 
 
@@ -49,6 +51,24 @@ class ScaffoldTest(unittest.TestCase):
                     deps = json.load(pf)["dependencies"]
                 self.assertEqual(deps.get("@remotion/lottie"), remotion_version() if lottie else None)
                 self.assertEqual("lottie-web" in deps, lottie)
+
+    def test_stick_engine_is_copied_only_with_the_flag(self):
+        # the engine is downloaded by /setup, so CI stands in its own
+        with tempfile.TemporaryDirectory() as engine:
+            open(os.path.join(engine, "stick.tsx"), "w").close()
+            with mock.patch.object(scaffold_remotion, "STICK_ENGINE", engine):
+                for stickman in (False, True):
+                    with self.subTest(stickman=stickman), tempfile.TemporaryDirectory() as td:
+                        path = scaffold(td, "9:16", stickman=stickman)
+                        self.assertEqual(os.path.isfile(os.path.join(path, "src", "stickman", "stick.tsx")), stickman)
+                        with open(os.path.join(path, "tsconfig.json")) as cfg:
+                            self.assertEqual("src/shared/StickFigure" in json.load(cfg)["exclude"], not stickman)
+
+    def test_missing_stick_engine_fails_before_writing(self):
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(scaffold_remotion, "STICK_ENGINE", "/nowhere"):
+            with self.assertRaises(SystemExit):
+                scaffold(td, "9:16", stickman=True)
+            self.assertEqual(os.listdir(td), [])
 
     def test_brand_is_written_to_env(self):
         for brand in (1, 2, 3, 4):

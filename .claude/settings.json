@@ -1,5 +1,8 @@
 {
   "model": "claude-sonnet-5-5",
+  "skillOverrides": {
+    "stickman-video": "user-invocable-only"
+  },
   "permissions": {
     "allow": [
       "Bash(vt-python tools/*)",

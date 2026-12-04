@@ -14,8 +14,8 @@ The only copy of these values; other files point here.
 
 ## Icons
 - Before downloading any icon or logo, `grep -i '<brand>' icons/icons.md`; reuse `icons/<File>` if listed. Else download the **official** version into `icons/logos/` (generic UI: `icons/ui/`) and add a row (source URL, license, date). Never Read the table whole (a hook blocks it; to edit it or `components/index-full.md`, Read ≤ 40 lines).
-- Never save icons inside project folders (no `assets/logos/`, no `SOURCES.md`). Add the project to "Used in" every time a video uses an icon.
-- Remotion reads them through `public/icons` (a symlink to `icons/`): `staticFile('icons/logos/<file>')`.
+- Never save icons inside project folders (no `assets/logos/`, no `SOURCES.md`). Add each video that uses an icon to its "Used in".
+- Remotion reads them via the `public/icons` symlink: `staticFile('icons/logos/<file>')`.
 
 ## Components
 - Read `brand.md` + only the active `brands/brand-N.md`, then `components/index.md` (✓ = saved code), single rows with `grep -i '^| \[<Name>\]' components/index-full.md` (never Read it whole; never bulk-read `components/`), and only the specs (`components/specs/<Name>.md`) the scene table needs.
@@ -23,7 +23,7 @@ The only copy of these values; other files point here.
 - After the final render, save every new or extended component that worked, same commit (`components/code/README.md`, Library rules).
 
 ## GPU
-- Prefix GPU work with `gpu-run` (create it if missing, `pipeline/gpu.md`). Verify first: `gpu-run nvidia-smi` shows the card and torch reports `cuda.is_available() == True`.
+- Prefix GPU work with `gpu-run` (create if missing, `pipeline/gpu.md`). Verify first: `gpu-run nvidia-smi` shows the card; torch `cuda.is_available() == True`.
 - Never fall back to the CPU silently. Fix the cause, or stop and tell me.
 - Exception: when the GPU is busy with another heavy job (a render, Whisper), run small side jobs (stills, thumbnails, rembg, contact sheets) on the CPU instead of waiting (Remotion: no `gpu-run`, `--gl=swangle`). Log and report it. Never move the main render, transcription or final encodes to the CPU.
 
@@ -48,7 +48,8 @@ The only copy of these values; other files point here.
 - **Priority order:** `brand.md` → hard rules (length, never cut lines, never modify raw footage) → intent of my script cues → your creative take → skill defaults.
 
 ## Skills
-- `CLAUDE.md` and `brand.md` win over any tool's or skill's defaults: colors, fonts, caption style, pacing, motion. A skill decides how to do a step, never how the video looks or feels. How the skills fit together: `SKILLS.md`.
+- `CLAUDE.md` and `brand.md` win over any tool's or skill's defaults: colors, fonts, caption style, pacing, motion. Skills decide how a step is done, never the look or feel. See `SKILLS.md`.
+- stickman-video: use only its engine (engine/ → src/stickman/) for single stick-figure beats inside /reel or /coding-video. Never run its video workflow. Colours from theme.ts.
 
 ## OpenAI
 - Transcribe with local Whisper on the GPU. Never use the paid transcription API.
@@ -59,11 +60,11 @@ The only copy of these values; other files point here.
 - **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval.**
 
 ## Installs
-- CLIs and models are global or user-wide (apt, `npm i -g`, pipx or one shared user venv; models stay in `~/.cache`).
-- Libraries (Remotion, simple-icons) are per project, inside `work/`. Exception: Playwright + Chromium are global (`/setup`).
+- CLIs and models: global or user-wide (apt, `npm i -g`, pipx, one shared user venv; models in `~/.cache`).
+- Libraries (Remotion, simple-icons): per project, in `work/`. Playwright + Chromium: global (`/setup`).
 
 ## Web captures
-- Take every web screenshot and screen clip yourself with Playwright (`pipeline/web-capture.md`); I only supply what's private or behind my login, in `assets/`. Never alter a page's content.
+- Take web screenshots and screen clips yourself with Playwright (`pipeline/web-capture.md`); I supply only private or login-only ones, in `assets/`. Never alter a page's content.
 
 ## Workflow
 - Never modify `raw/` or `assets/`. Work on copies in `work/`.
@@ -72,8 +73,8 @@ The only copy of these values; other files point here.
 - One session per stage: Prep, Cut, Compose, Deliver (`pipeline/stages.md`). Start from the session brief, never the whole log (`log.md` wins on conflict); end with a handoff in it. `/compact` only as a fallback.
 - Stop at the rough cut (end of Cut) and wait for my OK before composing.
 - Logs go to `work/logs/`, never into the chat. Report a summary.
-- Every project turn gets a `log.md` entry (`pipeline/project-log.md`): hooks write the prompt, header, time and tokens; you write only **Changes / Decisions / Not done / Handoff**. Append only.
-- When a video teaches us something, update the toolkit, not just the project: a one-line rule (≤ 200 chars) in the pipeline file's Gotchas, merged with duplicates; the story in `docs/lessons.md`.
+- Every project turn gets a `log.md` entry (`pipeline/project-log.md`): hooks write prompt, header, time, tokens; you write only **Changes / Decisions / Not done / Handoff**. Append only.
+- Lessons from a video update the toolkit too: a one-line rule (≤ 200 chars) in the pipeline file's Gotchas, merged with duplicates; the story in `docs/lessons.md`.
 
 ## Quality bar
 - Hide every jump cut: alternate 100% / ~108% framing, or cover the cut with a screen or graphic.
@@ -93,4 +94,4 @@ The only copy of these values; other files point here.
 - Long-form (> 3:00): the 16:9 + 9:16 set in `/coding-video`.
 - Hindi twins (`/hindi-twin`) ship only video, trailer, SRTs (+ new-brand covers). Other reels also get a carousel twin (`pipeline/carousel.md`).
 - X Premium: **yes**.
-- All final files go in `projects/<name>/out/`. Intermediates stay in `work/`.
+- Final files go in `projects/<name>/out/`; intermediates stay in `work/`.
