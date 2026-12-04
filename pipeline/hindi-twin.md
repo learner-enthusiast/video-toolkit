@@ -51,4 +51,6 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 - Trial caption runs write `languages/hi/romanization.json` each time: `--no-learn` until the heard text is final, or `git checkout` it, so counts stay true.
 - A trailer join that shows a card from a missing beat: anchor that cue in the script tag, and end/start the range on the word (`min(last word+4, next key−10)`), then re-render both.
 - `voice_over_music` clarity can FAIL on spelling (100/सौ) or a dropped stretch of the mix pass; test the window on voice, mix and mp4 before judging, and report the tool's verdict as it is.
-- The gate counts `at('…')`/`end('…')` calls with string args in the English `src/`: name your own helpers anything else (`segOf`). A twin has no hold inserts: scenes read `HOLDS[i]?.from` with a cue fallback. A sped trailer needs `speed` in `audio/trailer_ranges.json` (written by `scripts/export_cues.ts` from the plan's `TRAILER_SPEED`) and trailer SFX times ÷ speed, else `-shortest` cuts the audio.
+- The gate counts string-arg `at('…')`/`end('…')` calls in the English `src/`: name your own helpers anything else (`segOf`).
+- A twin has no hold inserts: scenes read `HOLDS[i]?.from` with a cue fallback.
+- Sped trailer: `scripts/export_cues.ts` writes the plan's `TRAILER_SPEED` into `trailer_ranges.json`; SFX times ÷ speed, or `-shortest` cuts audio.

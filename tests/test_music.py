@@ -249,12 +249,24 @@ class BedTest(unittest.TestCase):
         music = self.noise.copy()
         music[int(6 * SR): int(8 * SR)] *= 4                    # 12 dB louder: 8 dB under the voice at first
         before = self.voice.copy()
-        first, _ = music_bed.build(self.voice, self.spans, music, None, {**self.params, "auto_level_rounds": 0})
+        whole_bed = {**self.params, "local_floor_db": 0}        # the whole-bed fallback, without local dips
+        first, _ = music_bed.build(self.voice, self.spans, music, None, {**whole_bed, "auto_level_rounds": 0})
         self.assertLess(lw.gap(self.voice, first, self.spans, self.params)["worst_db"], 15)
-        bed, report = music_bed.build(self.voice, self.spans, music, None, self.params)
+        bed, report = music_bed.build(self.voice, self.spans, music, None, whole_bed)
         self.assertTrue(report["passed"])
         self.assertGreaterEqual(report["auto_level_rounds"], 1)
         self.assertGreaterEqual(lw.gap(self.voice, bed, self.spans, self.params)["worst_db"], 15)
+        np.testing.assert_array_equal(self.voice, before)
+
+    def test_a_loud_stretch_is_dipped_locally_and_the_rest_keeps_its_level(self):
+        music = self.noise.copy()
+        music[int(6 * SR): int(8 * SR)] *= 4
+        before = self.voice.copy()
+        bed, report = music_bed.build(self.voice, self.spans, music, None, self.params)
+        self.assertTrue(report["passed"])
+        self.assertGreater(report["local_limit"]["max_dip_db"], 0)
+        self.assertEqual(report["auto_level_rounds"], 0)             # one loud stretch no longer sets the whole bed
+        self.assertAlmostEqual(report["gap"]["median_db"], self.params["gap_target_db"], delta=0.5)
         np.testing.assert_array_equal(self.voice, before)
 
     def test_steady_music_lands_on_the_target_and_fades(self):
