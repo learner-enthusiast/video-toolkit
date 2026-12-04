@@ -33,3 +33,4 @@ Saved: `components/code/RoutingLadder/RoutingLadder.tsx` (preview: `preview.png`
 
 - Code props: frameAt, rungs, active, drops, lanes, prices, laneNote, intake, out, layout.
 - Any number of rungs; lane names, prices and the intake label are props (no default prices).
+- Drops render under the lanes (the big lane is opaque): a request slides into its lane and vanishes behind it, never over the lane label.

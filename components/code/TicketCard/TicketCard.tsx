@@ -25,7 +25,7 @@ export const TicketCard: React.FC<{id: string; title: string; meta?: string; kic
       {done !== undefined && f >= done - 1 && (
         <div style={{position: 'absolute', right: 26, top: '50%', marginTop: -44}}>
           <div style={{...popIn(f, done), transformOrigin: 'center'}}>
-            <div style={{transform: 'rotate(-8deg)', padding: '8px 26px', border: `5px solid ${C.accent}`, borderRadius: R, color: C.accent, fontFamily: inter, fontWeight: 900, fontSize: 52, letterSpacing: '0.06em', background: surfaceA(0.9)}}>{doneText}</div>
+            <div style={{transform: 'rotate(-8deg)', padding: '8px 26px', border: `5px solid ${C.good}`, borderRadius: R, color: C.good, fontFamily: inter, fontWeight: 900, fontSize: 52, letterSpacing: '0.06em', background: surfaceA(0.9)}}>{doneText}</div>
           </div>
         </div>
       )}

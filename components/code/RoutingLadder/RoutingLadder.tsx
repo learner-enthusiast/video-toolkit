@@ -54,23 +54,7 @@ export const RoutingLadder: React.FC<{
           </div>
         );
       })}
-      {(['small', 'big'] as const).map((lane) => {
-        const big = lane === 'big';
-        const hits = drops.filter((d) => d.lane === lane && f >= d.land + 6).length;
-        const price = prices?.[lane];
-        return (
-          <div key={lane} style={{position: 'absolute', left: laneX(lane), top: L.laneY, width: laneW, height: L.laneH, boxSizing: 'border-box', borderRadius: R, border: `${big ? 5 : 3}px solid ${big ? C.accent : C.border}`, background: big ? accentA(0.07) : C.surface, display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', opacity: fr}}>
-            <ChipGlyph size={46} big={big} />
-            <span style={{fontFamily: inter, fontWeight: 900, fontSize: 36, color: big ? C.accent : C.text, whiteSpace: 'nowrap'}}>{lanes[lane]}</span>
-            <span style={{flex: 1}} />
-            {laneNote && f >= laneNote.at - 1 ? (
-              <span style={{...popIn(f, laneNote.at + (big ? 6 : 0)), fontFamily: inter, fontWeight: 900, fontSize: 38, color: big ? C.accent : C.text, whiteSpace: 'nowrap', flexShrink: 0}}>{laneNote[lane]}</span>
-            ) : (
-              (price || hits > 0) && <span style={{fontFamily: mono, fontWeight: 700, fontSize: 30, color: C.textDim, whiteSpace: 'nowrap', flexShrink: 0}}>{price ?? ''}{hits ? `${price ? ' · ' : ''}${hits}` : ''}</span>
-            )}
-          </div>
-        );
-      })}
+      {/* drops sit under the lanes: a request slides into its lane and vanishes behind it, never over the lane label */}
       {drops.map((d, k) => {
         if (f < d.at || f > out) return null;
         const yR = rungY(d.rung) + L.rh / 2;
@@ -90,6 +74,23 @@ export const RoutingLadder: React.FC<{
               <MiniPR label={d.label} tone={p2 > 0.5 && d.lane === 'big' ? 'orange' : 'ink'} />
             </div>
           </React.Fragment>
+        );
+      })}
+      {(['small', 'big'] as const).map((lane) => {
+        const big = lane === 'big';
+        const hits = drops.filter((d) => d.lane === lane && f >= d.land + 6).length;
+        const price = prices?.[lane];
+        return (
+          <div key={lane} style={{position: 'absolute', left: laneX(lane), top: L.laneY, width: laneW, height: L.laneH, boxSizing: 'border-box', borderRadius: R, border: `${big ? 5 : 3}px solid ${big ? C.accent : C.border}`, background: big ? `linear-gradient(${accentA(0.07)}, ${accentA(0.07)}), ${C.surface}` : C.surface, display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', opacity: fr}}>
+            <ChipGlyph size={46} big={big} />
+            <span style={{fontFamily: inter, fontWeight: 900, fontSize: 36, color: big ? C.accent : C.text, whiteSpace: 'nowrap'}}>{lanes[lane]}</span>
+            <span style={{flex: 1}} />
+            {laneNote && f >= laneNote.at - 1 ? (
+              <span style={{...popIn(f, laneNote.at + (big ? 6 : 0)), fontFamily: inter, fontWeight: 900, fontSize: 38, color: big ? C.accent : C.text, whiteSpace: 'nowrap', flexShrink: 0}}>{laneNote[lane]}</span>
+            ) : (
+              (price || hits > 0) && <span style={{fontFamily: mono, fontWeight: 700, fontSize: 30, color: C.textDim, whiteSpace: 'nowrap', flexShrink: 0}}>{price ?? ''}{hits ? `${price ? ' · ' : ''}${hits}` : ''}</span>
+            )}
+          </div>
         );
       })}
     </div>

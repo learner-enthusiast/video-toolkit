@@ -275,6 +275,11 @@ Four delivered videos, EN + Hindi, from transcripts: weighted USD 203; `log.md` 
 - Balanced lines are not the same as good lines: "100 people on Zoom. Why / doesn't your wifi die?" beat the author's break, whose ratio was over 1.35. A third line costs size (the 32% height cap).
 
 ## Brand 4 "Crimson" (2026-12-04): a red accent on a red room
-- When the accent is red and the punch page is red, every `accent` mark on a punch scene disappears. Semantic tokens (`accentFill`, `accentOnPunch`, `fadeOnPunch`, `good`, ...) take brands 1–3's exact old values, so a 63-preview pixel diff against main proves they did not change (0 px) while Brand 4 gets cream.
+- When the accent is red and the punch page is red, every `accent` mark on a punch scene disappears. Semantic tokens (`accentFill`, `accentOnPunch`, `fadeOnPunch`, `good`, ...) take brands 1–3's exact old values, so a 63-preview pixel diff against main proves they did not change (0 stills beyond GPU noise of ≤ 7/255, re-checked with `still_diff`; the first "0 px" came from a blind diff) while Brand 4 gets cream.
 - Which flags are new and which are old: an edge-structure diff of Brand 3 vs Brand 4 (colours ignored) separated existing clipping bugs from Brand-4-only ones (CustomerBurn's leaving figures at 1.46:1) without a model.
 - The first hook still was empty under the headline: PipelineLanes faded and grew from keys at frame 0, so at frame 0 it was invisible. Hook visuals are keyed before frame 0.
+
+## Geometry lint 01 (2026-12-04): the diff that saw nothing
+- The Brand 4 proof script diffed stills with PIL `ImageChops.difference(...).getbbox()` on RGBA. `getbbox` reads only the alpha band, so opaque stills always matched: a real fix showed "0 stills differ". Caught only because a deliberate change came back 0. `tools/qa/still_diff.py` diffs in RGB with a noise tolerance (two renders of the same code differ by up to 7/255) and has a test that an opaque colour change is caught.
+- Rule of thumb: a "nothing changed" proof needs a positive control (a known change must show up) before it is trusted.
+- Five pre-existing clips and overlaps fixed: chips anchored to the line they label (DeadlineLane), numbers fitted to their tile from the widest value so a count never changes size (CounterPair), a moving chip drawn under its target so it never covers a label (RoutingLadder), a missing colour (BrowserWait title), a bracket moved below its axis labels with a dark mode (PipelineLanes).

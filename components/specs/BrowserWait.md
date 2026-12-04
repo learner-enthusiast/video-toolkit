@@ -21,3 +21,4 @@ last_used: system-design-of-ai/13-voice-ai-latency
 ## Code
 
 Saved: `components/code/BrowserWait/BrowserWait.tsx` (preview: `preview.png`). Import it, set props; extend with a new prop rather than copying. Brand values come from `components/code/theme.ts`.
+- The title is `C.text` and the window dots are `C.textDim` rings, readable on the `tint` bar in every brand.

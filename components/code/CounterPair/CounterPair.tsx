@@ -18,7 +18,12 @@ export const CounterPair: React.FC<{left: {label: string; to: number; from?: num
     const colW = ((w ?? b.w) - 100) / 2;
     return {x: 40 + i * (colW + 20), y, w: colW, h: CARD_TILE_H};
   };
-  const numberSize = box.px((b) => (b.aspect === 'tall' ? 260 : 150));
+  const base = box.px((b) => (b.aspect === 'tall' ? 260 : 150));
+  // Inter 900 digits are ~0.66 em (measured 1,200 = 2.89 em), commas ~0.3 em: fit the longest value into the tile's inner width
+  const ems = (s: string) => [...s].reduce((a, ch) => a + (/[0-9A-Za-z?₹$%]/.test(ch) ? 0.66 : 0.3), 0);
+  const longest = Math.max(ems(left.to.toLocaleString('en-US')), ems((left.from ?? 0).toLocaleString('en-US')), typeof right.value === 'string' || typeof right.value === 'number' ? ems(String(right.value)) : 0);
+  const innerW = Math.min(...[0, 1].map((i) => box.rect((b) => tile(b, i)).w)) - 40 - 8;
+  const numberSize = Math.min(base, Math.floor(innerW / Math.max(1, longest)));
   const lv = interpolate(f, [left.countAt ?? left.at, (left.countAt ?? left.at) + (left.dur ?? 30)], [left.from ?? 0, left.to], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   return (
     <>

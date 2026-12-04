@@ -9,17 +9,17 @@ export const Icon: React.FC<{name: string; size: number; dim?: boolean; invert?:
 );
 
 /** big silence-bracket readout: the video's one measuring stick */
-export const Bracket: React.FC<{f: number; x0: number; x1: number; y: number; text: string; bad?: boolean; neutral?: boolean; at: number; landAt?: number}> = ({f, x0, x1, y, text, bad, neutral, at, landAt}) => {
+export const Bracket: React.FC<{f: number; x0: number; x1: number; y: number; text: string; bad?: boolean; neutral?: boolean; at: number; landAt?: number; gap?: number; colors?: {main: string; dim: string}}> = ({f, x0, x1, y, text, bad, neutral, at, landAt, gap = 24, colors}) => {
   if (f < at) return null;
   const v = Math.min(1, sp(f, at));
-  const col = bad || neutral ? C.textDim : C.accent;
+  const col = bad || neutral ? colors?.dim ?? C.textDim : colors?.main ?? C.accent;
   const bump = landAt === undefined ? 1 : 1 + 0.08 * Math.sin(Math.PI * Math.max(0, Math.min(1, (f - landAt) / 10)));
   const w = Math.max(14, x1 - x0);
   const mid = Math.min(800, Math.max(250, x0 + w / 2));
   return (
     <div style={{opacity: v}}>
       <div style={{position: 'absolute', left: x0, top: y, width: w, height: 18, borderLeft: `6px solid ${col}`, borderRight: `6px solid ${col}`, borderBottom: `6px solid ${col}`, boxSizing: 'border-box'}} />
-      <div style={{position: 'absolute', left: mid, top: y + 24, transform: `translateX(-50%) scale(${bump})`, display: 'flex', alignItems: 'center', gap: 14, whiteSpace: 'nowrap', fontFamily: inter, fontWeight: 900, fontSize: 60, color: col, lineHeight: 1.1}}>
+      <div style={{position: 'absolute', left: mid, top: y + gap, transform: `translateX(-50%) scale(${bump})`, display: 'flex', alignItems: 'center', gap: 14, whiteSpace: 'nowrap', fontFamily: inter, fontWeight: 900, fontSize: 60, color: col, lineHeight: 1.1}}>
         {bad && <Warn />}
         {text}
       </div>
