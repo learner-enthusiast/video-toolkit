@@ -13,11 +13,11 @@ export const IncidentCard: React.FC<{w?: number; tag: string; rows: {text: strin
   const shown = stat.to !== undefined ? `${Math.round((stat.from ?? 0) + (stat.to - (stat.from ?? 0)) * sv).toLocaleString('en-IN')}+` : stat.value;
   return (
     <div style={{width: w, boxSizing: 'border-box', background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: '26px 34px 22px', ...enter(f, at, out)}}>
-      <Tag label={<><span style={{width: 12, height: 12, borderRadius: 99, background: C.accent}} />{tag}</>} tone="ink" size={24} />
+      <Tag label={<><span style={{width: 12, height: 12, borderRadius: 99, background: C.accentFill}} />{tag}</>} tone="ink" size={24} />
       <div style={{display: 'flex', flexDirection: 'column', gap: 12, marginTop: 22}}>
         {rows.map((r) => f >= r.at - 1 && (
           <div key={r.text} style={{display: 'flex', alignItems: 'center', gap: 16, ...enter(f, r.at, 1e9, 14)}}>
-            <div style={{width: 10, height: 38, borderRadius: 4, background: C.accent}} />
+            <div style={{width: 10, height: 38, borderRadius: 4, background: C.accentFill}} />
             <span style={{fontFamily: inter, fontWeight: 700, fontSize: 42, color: C.text, whiteSpace: 'nowrap'}}>{r.text}</span>
           </div>
         ))}

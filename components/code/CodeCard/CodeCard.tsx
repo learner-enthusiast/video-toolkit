@@ -22,7 +22,7 @@ export type CodeHl = {line: number; at: number; off?: number; from?: number; to?
 
 const HeaderPill: React.FC<{children: React.ReactNode; dot?: boolean}> = ({children, dot}) => (
   <div style={{display: 'inline-flex', alignItems: 'center', gap: 8, padding: '5px 14px', borderRadius: 999, border: BORDER, background: C.surface, fontFamily: inter, fontWeight: 800, fontSize: 20, color: C.text, whiteSpace: 'nowrap'}}>
-    {dot && <span style={{width: 10, height: 10, borderRadius: 99, background: C.accent}} />}
+    {dot && <span style={{width: 10, height: 10, borderRadius: 99, background: C.accentFill}} />}
     {children}
   </div>
 );
@@ -78,7 +78,7 @@ export const CodeCard: React.FC<{lines: string[]; at: number; width: number; siz
           }
           return (
             <div key={i} style={{position: 'relative', height: lh * open, opacity: Math.min(1, open * 1.4), display: 'flex', alignItems: 'center', fontWeight: add ? 700 : undefined}}>
-              {add && <div style={{position: 'absolute', left: -18, top: 4, bottom: 4, width: 6, borderRadius: 3, background: C.accent}} />}
+              {add && <div style={{position: 'absolute', left: -18, top: 4, bottom: 4, width: 6, borderRadius: 3, background: C.accentFill}} />}
               {h && h.from === undefined && <div style={{position: 'absolute', left: -8, right: -8, top: 2, bottom: 2, borderRadius: 8, background: C.accent2, opacity: hv}} />}
               <span style={{position: 'relative', fontFamily: mono, fontWeight: add ? 700 : 500, fontSize: size, whiteSpace: 'pre', color: C.text, fontVariantLigatures: 'none'}}>{content}</span>
             </div>

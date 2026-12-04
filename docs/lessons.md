@@ -273,3 +273,8 @@ Four delivered videos, EN + Hindi, from transcripts: weighted USD 203; `log.md` 
 - Three bugs, one cause: rects were guessed. A 192 px right rail applied to the whole frame centred the hook on x 476; the headline and the graphic under it didn't know each other's height; two framings had different margins. Now chrome is centred on 540, rails apply by zone, `column` hands out rects and a geometry lint reads the real ones.
 - The first real probe flagged every `HookStack` visual for a 0 px bottom gap: the undrawn visual slot was judged like a card. Hand-written test boxes had never filled it. Slots are now marked.
 - Balanced lines are not the same as good lines: "100 people on Zoom. Why / doesn't your wifi die?" beat the author's break, whose ratio was over 1.35. A third line costs size (the 32% height cap).
+
+## Brand 4 "Crimson" (2026-12-04): a red accent on a red room
+- When the accent is red and the punch page is red, every `accent` mark on a punch scene disappears. Semantic tokens (`accentFill`, `accentOnPunch`, `fadeOnPunch`, `good`, ...) take brands 1–3's exact old values, so a 63-preview pixel diff against main proves they did not change (0 px) while Brand 4 gets cream.
+- Which flags are new and which are old: an edge-structure diff of Brand 3 vs Brand 4 (colours ignored) separated existing clipping bugs from Brand-4-only ones (CustomerBurn's leaving figures at 1.46:1) without a model.
+- The first hook still was empty under the headline: PipelineLanes faded and grew from keys at frame 0, so at frame 0 it was invisible. Hook visuals are keyed before frame 0.

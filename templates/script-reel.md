@@ -2,7 +2,7 @@
 
 **Message:** <one sentence the viewer could repeat>
 
-**Brand:** 1 <1 | 2 | 3, `brand.md`>
+**Brand:** 1 <1 | 2 | 3 | 4, `brand.md`>
 
 **Spine world:** <SystemCanvas | CodeMorph | DataStructureCanvas | SequenceWorld | ArticleWall | MapWorld, `components/worlds.md`; delete to let the storyboard choose>
 

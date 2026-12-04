@@ -1,4 +1,4 @@
-// The shape every brand theme has. Values: brand1.ts, brand2.ts, brand3.ts (docs: /brand.md, /brands/).
+// The shape every brand theme has. Values: brand1.ts … brand4.ts (docs: /brand.md, /brands/).
 export type Theme = {
   /** page + grid card background */
   bg: string;
@@ -58,6 +58,8 @@ export type Theme = {
   fade: string;
   /** dim mono text on punchBg */
   dimOnPunch: string;
+  /** a shape that has gone or left, on punchBg (dim, still visible) */
+  fadeOnPunch: string;
   /** phone edge on a dark scene */
   phoneEdge: string;
   /** chat bubble on a dark scene */
@@ -78,4 +80,26 @@ export type Theme = {
   headlineFont: 'serif' | 'inter';
   /** how an accent-highlight word is drawn (brands/, Captions): an accent2 block, or accent-coloured text */
   captionHl: 'block' | 'text';
+  /** the hook frame (pipeline/hook.md): a theme card on the page, or the red room (punchBg page, hookSurface box) */
+  hookStyle: 'card' | 'redroom';
+  /** "good" marks (ticks, success text): never the accent where the accent is red */
+  good: string;
+  /** text or tick on a `good` fill */
+  onGood: string;
+  /** an accent chip or bar that carries small text */
+  accentFill: string;
+  /** accent text and marks on punchBg / darkPanel */
+  accentOnPunch: string;
+  /** accent2 (focus) text on punchBg / darkPanel */
+  accent2OnPunch: string;
+  /** terminal card body */
+  termBg: string;
+  /** hook headline box fill */
+  hookSurface: string;
+  /** hook headline text */
+  hookText: string;
+  /** block behind the hook's accent phrase (captionHl 'block' or the red room) */
+  hookHlBg: string;
+  /** text on hookHlBg (or the accent phrase's colour with captionHl 'text') */
+  hookHlText: string;
 };

@@ -6,6 +6,7 @@ import type {Theme} from './themes/types';
 import {brand1} from './themes/brand1';
 import {brand2} from './themes/brand2';
 import {brand3} from './themes/brand3';
+import {brand4} from './themes/brand4';
 
 export {inter, serif, mono, deva, bengali} from './fonts';
 export type {Theme} from './themes/types';
@@ -13,10 +14,10 @@ export type {Theme} from './themes/types';
 // Remotion injects REMOTION_* variables into the page's process.env (declared here: no @types/node needed).
 declare const process: {env: Record<string, string | undefined>};
 
-const readBrand = (): 1 | 2 | 3 => {
+const readBrand = (): 1 | 2 | 3 | 4 => {
   try {
     const v = String(process.env.REMOTION_BRAND ?? '').trim();
-    return v === '2' ? 2 : v === '3' ? 3 : 1;
+    return v === '2' ? 2 : v === '3' ? 3 : v === '4' ? 4 : 1;
   } catch {
     return 1;
   }
@@ -24,7 +25,7 @@ const readBrand = (): 1 | 2 | 3 => {
 
 export const BRAND = readBrand();
 /** the active theme */
-export const T: Theme = {1: brand1, 2: brand2, 3: brand3}[BRAND];
+export const T: Theme = {1: brand1, 2: brand2, 3: brand3, 4: brand4}[BRAND];
 
 export const C = {
   ...T,
@@ -48,8 +49,8 @@ export const surfaceA = (a: number) => hexA(T.surface, a);
 export const bgA = (a: number) => hexA(T.bg, a);
 export const dimA = (a: number) => hexA(T.textDim, a);
 export const onAccentA = (a: number) => hexA(T.onAccent, a);
-/** lines and text on punchBg (white in every brand) */
-export const whiteA = (a: number) => hexA('#FFFFFF', a);
+/** lines and text on punchBg: onPunch (white in brands 1–3, cream in 4) at an alpha */
+export const whiteA = (a: number) => hexA(T.onPunch, a);
 /** black drop shading, the same in every brand */
 export const blackA = (a: number) => hexA('#000000', a);
 export const orangeA = accentA;

@@ -7,9 +7,13 @@ The mute-proof hook of a 9:16 reel. Rules (words, timing, swap, safe zone): `pip
 
 **Props:** `lines` (the author's breaks, a preference), `accent` (a phrase inside one line), `swap` `{lines, accent, at}`, `end` (frames; `hookEndFrame(swapAt, wanted)`), `swapSlide`, `rect` (frame px; default the symmetric safe column), `fit` (from `useHookFit`). Content only.
 
-**`HookStack`** (the hook beat's top half): the same props minus `rect` / `fit`, plus `visual` (a node, or `(rect) => node`). It draws the SPLIT card and stacks headline + visual in one `column`: headline from y 288, the visual gets the rest, 36 px kept at the bottom. A box-aware child reads `useBox()`. A swap never moves the visual.
+**`HookStack`** (the hook beat's top half): the same props minus `rect` / `fit`, plus `visual` (a node, or `(rect, {dark}) => node`; `dark` is true in the red room: draw `darkPanel` panels with `onPunch` text). It draws the SPLIT card and stacks headline + visual in one `column`: headline from y 288, the visual gets the rest, 36 px kept at the bottom. A box-aware child reads `useBox()`. A swap never moves the visual.
 
-**Look:** a theme card (surface, border, radius, shadow) shrink-wrapped to its text and centred on x 540, from the rect's top. Lines are balanced and auto-sized 112 → 52 px by `fitHeadline` (`BoxLayout.md`); it throws below that (no word or line limit, `pipeline/hook.md`). Three lines are capped by height, so they are set clearly smaller than two. The accent follows the brand's caption highlight (theme `captionHl`: accent block, or accent text).
+**`HookPage`** (`end`, `cut`): the page layer under a red-room hook. Paints `punchBg` until `end`, then springs to the brand page; `cut` switches at once (use it when the first beat is HEAD). Renders nothing in a `card` brand.
+
+**Look:** a theme card (surface, border, radius, shadow) shrink-wrapped to its text and centred on x 540, from the rect's top. Lines are balanced and auto-sized 112 → 52 px by `fitHeadline` (`BoxLayout.md`); it throws below that (no word or line limit, `pipeline/hook.md`). Three lines are capped by height, so they are set clearly smaller than two. The accent follows the brand's caption highlight (theme `captionHl`: accent block, or accent text). Colours come from the theme's `hook*` tokens.
+
+**Red room** (theme `hookStyle: 'redroom'`, Brand 4): no card on the page; a `hookSurface` box with no border or shadow, `hookText` Inter 900, the accent on a `hookHlBg` block (6 px pad, radius 5). The accent never wraps: `fitHeadline` fits it as one word and prefers a split that ends on it, and throws "ask for a shorter accent phrase" when it cannot sit whole on one line. `mute_test.py --brand N` checks the hook token contrast.
 
 **Motion:** none on entry (settled at frame 0) · one short spring scale on the swap · slides up and fades over the 8 frames before `end`.
 

@@ -51,7 +51,7 @@ export const PhoneMockup: React.FC<{
           <div style={{position: 'absolute', left: 22 * s, right: 22 * s, top: 130 * s, display: 'flex', flexDirection: 'column', gap: 18 * s}}>
             <div style={{...headline, fontSize: 52 * s, lineHeight: 1, color: C.text}}>{heroA}<br /><span style={{color: C.accent2}}>{heroB}</span></div>
             <div style={{border: BORDER, borderRadius: R, background: C.surface, padding: `${14 * s}px ${16 * s}px`, fontFamily: inter, fontWeight: 600, fontSize: 21 * s, color: C.textDim}}>{placeholder}</div>
-            <div style={{alignSelf: 'flex-start', background: C.accent, color: C.onAccent, border: BORDER, borderRadius: 99, padding: `${10 * s}px ${22 * s}px`, fontFamily: inter, fontWeight: 800, fontSize: 22 * s}}>{cta}</div>
+            <div style={{alignSelf: 'flex-start', background: C.accentFill, color: C.onAccent, border: BORDER, borderRadius: 99, padding: `${10 * s}px ${22 * s}px`, fontFamily: inter, fontWeight: 800, fontSize: 22 * s}}>{cta}</div>
             {[0, 1, 2].map((i) => <div key={i} style={{height: 64 * s, borderRadius: R, border: `2px solid ${C.grid}`, background: C.surface, opacity: 0.8 - i * 0.2}} />)}
           </div>
         ) : (
@@ -66,7 +66,7 @@ export const PhoneMockup: React.FC<{
                   <div style={{fontFamily: inter, fontWeight: 800, fontSize: 19 * s, color: C.accent, letterSpacing: '0.06em'}}>{d.title.toUpperCase()}</div>
                   <div style={{fontFamily: inter, fontWeight: 600, fontSize: 25 * s, lineHeight: 1.3, color: C.text}}>
                     {ws.slice(0, k).map((x) => x.x).join(' ')}
-                    {isLast && <span style={{display: 'inline-block', width: 4 * s, height: 24 * s, marginLeft: 3 * s, verticalAlign: 'middle', background: C.accent, opacity: cursorOn ? 1 : 0}} />}
+                    {isLast && <span style={{display: 'inline-block', width: 4 * s, height: 24 * s, marginLeft: 3 * s, verticalAlign: 'middle', background: C.accentFill, opacity: cursorOn ? 1 : 0}} />}
                   </div>
                 </div>
               );

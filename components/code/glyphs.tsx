@@ -31,15 +31,15 @@ export const WarnMark: React.FC<{size?: number; at?: number; style?: React.CSSPr
   );
 };
 
-/** orange round tick that draws itself ("good" is orange) */
+/** round tick that draws itself, in the theme's `good` */
 export const Tick: React.FC<{size?: number; at: number}> = ({size = 52, at}) => {
   const f = useCurrentFrame();
   const v = pop(f, at);
   const d = ease(f, at + 2, at + 10);
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" style={{transform: `scale(${Math.max(0, v)})`, flexShrink: 0}}>
-      <circle cx="24" cy="24" r="22" fill={C.accent} stroke={C.border} strokeWidth={2} />
-      <path d="M13 25 L21 33 L36 16" fill="none" stroke={C.onAccent} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={40} strokeDashoffset={40 * (1 - d)} />
+      <circle cx="24" cy="24" r="22" fill={C.good} stroke={C.border} strokeWidth={2} />
+      <path d="M13 25 L21 33 L36 16" fill="none" stroke={C.onGood} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={40} strokeDashoffset={40 * (1 - d)} />
     </svg>
   );
 };
@@ -94,9 +94,9 @@ export const XMark: React.FC<{size?: number; color?: string}> = ({size = 40, col
     <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke={color} strokeWidth={3.6} strokeLinecap="round" /></svg>
   </div>
 );
-/** static "good" badge: orange circle with a white tick */
+/** static "good" badge: a `good` circle with an `onGood` tick */
 export const TickMark: React.FC<{size?: number}> = ({size = 44}) => (
-  <div style={{width: size, height: size, borderRadius: 999, background: C.accent, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-    <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" stroke={C.onAccent} strokeWidth={3.6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  <div style={{width: size, height: size, borderRadius: 999, background: C.good, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+    <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" stroke={C.onGood} strokeWidth={3.6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
   </div>
 );

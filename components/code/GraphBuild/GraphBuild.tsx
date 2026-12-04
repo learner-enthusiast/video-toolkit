@@ -90,7 +90,7 @@ export const GraphBuild: React.FC<{
         if (k < 0 || k >= packet.path.length - 1) return null;
         const i = Math.floor(k), t = ease(k - i, 0.1, 0.9);
         const A = N[packet.path[i]], B = N[packet.path[i + 1]];
-        return <div style={{position: 'absolute', left: A.x + (B.x - A.x) * t - 13, top: A.y + (B.y - A.y) * t - 13, width: 26, height: 26, borderRadius: 13, background: C.accent, border: `3px solid ${C.onAccent}`, boxShadow: `0 0 0 3px ${accentA(0.35)}`}} />;
+        return <div style={{position: 'absolute', left: A.x + (B.x - A.x) * t - 13, top: A.y + (B.y - A.y) * t - 13, width: 26, height: 26, borderRadius: 13, background: C.accentFill, border: `3px solid ${C.onAccent}`, boxShadow: `0 0 0 3px ${accentA(0.35)}`}} />;
       })()}
       {/* nodes */}
       {nodes.map((n) => {

@@ -31,7 +31,7 @@ export const FallbackLadder: React.FC<{rungs: Rung[]; dropAt: number; landAt: nu
           </div>
         );
       })}
-      {f >= dropAt && f <= landAt + 6 && <div style={{position: 'absolute', left: x - 87, top: py - 18, width: 36, height: 36, borderRadius: 10, background: C.accent, border: BORDER}} />}
+      {f >= dropAt && f <= landAt + 6 && <div style={{position: 'absolute', left: x - 87, top: py - 18, width: 36, height: 36, borderRadius: 10, background: C.accentFill, border: BORDER}} />}
     </div>
   );
 };

@@ -3,8 +3,8 @@
 > **Final video ≤ <2:59>. Speed-up cap <1.4x>.** <one line: script word count / expected pace, if useful>
 
 **Project:** `projects/<name>/` (or `projects/<playlist>/<NN>-<topic>/`; create it with `/new-video` if missing).
-**Brand:** <1 | 2 | 3> (brand.md)
-**Hindi brand:** <1 | 2 | 3> (optional, for the Hindi twin; delete the line to use the same brand)
+**Brand:** <1 | 2 | 3 | 4> (brand.md)
+**Hindi brand:** <1 | 2 | 3 | 4> (optional, for the Hindi twin; delete the line to use the same brand)
 **Spine world:** <SystemCanvas | CodeMorph | DataStructureCanvas | SequenceWorld | ArticleWall | MapWorld> (`components/worlds.md`; delete the line to let the storyboard choose)
 **Raw:** <where the talking head is; never modify `raw/`>.
 **Music:** <id | music/tracks/<file> | none | audition [id1,id2,id3]> (delete the line for ★house rotation)

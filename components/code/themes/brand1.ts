@@ -31,6 +31,7 @@ export const brand1: Theme = {
   stripe: '#E7E3DC',
   fade: '#C9C4BA',
   dimOnPunch: '#A39E95',
+  fadeOnPunch: '#8A857C',
   phoneEdge: '#3A3A3A',
   bubblePunch: '#1B1B1B',
   logoTile: 'transparent',
@@ -41,4 +42,17 @@ export const brand1: Theme = {
   gridStyle: 'lines',
   headlineFont: 'serif',
   captionHl: 'block',
+  // good marks, small-text chips, accent on punch, terminal body: the accent and punchBg here
+  good: '#E4572E',
+  onGood: '#FFFFFF',
+  accentFill: '#E4572E',
+  accentOnPunch: '#E4572E',
+  accent2OnPunch: '#E4572E',
+  termBg: '#0D0D0D',
+  // hook: the theme card (surface, text, the caption highlight)
+  hookStyle: 'card',
+  hookSurface: '#FFFFFF',
+  hookText: '#111111',
+  hookHlBg: '#E4572E',
+  hookHlText: '#FFFFFF',
 };

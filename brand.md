@@ -1,6 +1,6 @@
 # Brand
 
-Three brands; each video uses one for every output. Read this file plus **only the active brand's file**. These rules apply to every video (16:9 and 9:16) unless a project says otherwise.
+Four brands; each video uses one for every output. Read this file plus **only the active brand's file**. These rules apply to every video (16:9 and 9:16) unless a project says otherwise.
 
 **Brands**
 
@@ -9,15 +9,16 @@ Three brands; each video uses one for every output. Read this file plus **only t
 | 1 | Notebook | light, off-white, orange | `brands/brand-1.md` | the default |
 | 2 | Terminal | dark; green UI, amber focus | `brands/brand-2.md` | when the prompt or script picks 2 |
 | 3 | Slate | mild dark, cyan only | `brands/brand-3.md` | when the prompt or script picks 3 |
+| 4 | Crimson | dark crimson; red-room hook and punch | `brands/brand-4.md` | when the prompt or script picks 4 |
 
 - **Brand 1 is the default.**
-- **Picking it:** a `**Brand:** 1 | 2 | 3` line in the editing prompt and in the project's `script.md`; `work/remotion/.env` holds `REMOTION_BRAND=<n>` (change it only there). Main video, trailer, thumbnail, carousel and LinkedIn photo all use it. A Hindi twin uses it too, unless a `Hindi brand:` line picks another for the whole Hindi video (`pipeline/hindi-twin.md`).
+- **Picking it:** a `**Brand:** 1 | 2 | 3 | 4` line in the editing prompt and in the project's `script.md`; `work/remotion/.env` holds `REMOTION_BRAND=<n>` (change it only there). Main video, trailer, thumbnail, carousel and LinkedIn photo all use it. A Hindi twin uses it too, unless a `Hindi brand:` line (1–4) picks another for the whole Hindi video (`pipeline/hindi-twin.md`).
 - In older specs, "orange" means the brand's accent and "off-white/white card" means the brand's background/card fill.
 
 **Components**
 - One shared component per idea in `components/code/<Name>/`; every colour, font, border, radius and shadow comes from the active theme. Never two copies.
 - Props are for content only (text, numbers, frames, rects, logos), never a brand look (existing `dark` props keep working).
-- `components/code/brand2/` and `brand3/` hold only signature pieces; if one is needed elsewhere, move it to shared, never copy.
+- `components/code/brand2/` and `brand3/` hold only signature pieces (Brand 4 has none); if one is needed elsewhere, move it to shared, never copy.
 
 **Shared shape**
 - One radius everywhere: 14 px. Safe margin 5% on all sides; the grid is 12 columns inside it.

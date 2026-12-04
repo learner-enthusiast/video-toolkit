@@ -54,7 +54,7 @@ export const TokenStream: React.FC<{w?: number; chips: string[]; cutTail: string
         {box(labels.pay, money(tok * perTok), 'orange', f >= payAt)}
       </div>
       <div style={{position: 'absolute', left: 30, right: 30, top: 590, height: 26, borderRadius: 13, background: C.fill, border: `2px solid ${C.grid}`, overflow: 'hidden'}}>
-        <div style={{width: `${(tok / cap) * 100}%`, height: '100%', background: C.accent}} />
+        <div style={{width: `${(tok / cap) * 100}%`, height: '100%', background: C.accentFill}} />
       </div>
       <div style={{position: 'absolute', left: 30, right: 30, top: 630, display: 'flex', justifyContent: 'space-between', fontFamily: mono, fontWeight: 700, fontSize: 24, color: C.textDim}}><span>0</span><span style={{color: hit ? C.text : C.textDim}}>{labels.cap} · {cap.toLocaleString('en-IN')}</span></div>
     </div>

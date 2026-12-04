@@ -183,7 +183,7 @@ export const Wire: React.FC<{calls: Call[]; travels?: Travel[]}> = ({calls, trav
 const TravelEl: React.FC<{tr: Travel; tc: number}> = ({tr, tc}) => {
   const f = useCurrentFrame();
   if (f < tr.t0 || f > tr.t1 + 40) return null;
-  const node = tr.node ?? <div style={{width: 30, height: 30, borderRadius: 99, background: C.accent, border: BORDER}} />;
+  const node = tr.node ?? <div style={{width: 30, height: 30, borderRadius: 99, background: C.accentFill, border: BORDER}} />;
   let pt: {x: number; y: number}, o = 1, grey = 0, r = 0;
   if (tr.dir === 'down' && tr.drop && tc > 0) {
     const tEnd = tr.t0 + (tr.t1 - tr.t0) * (1 - tc);
@@ -217,7 +217,7 @@ export const Tap: React.FC<{x: number; y: number; at: number}> = ({x, y, at}) =>
   return (
     <div style={{position: 'absolute', left: x, top: y, transform: 'translate(-50%,-50%)'}}>
       <div style={{width: 30 + 70 * p, height: 30 + 70 * p, borderRadius: 99, border: `5px solid ${C.accent}`, opacity: 1 - p, transform: 'translate(-50%,-50%)', position: 'absolute', left: 0, top: 0}} />
-      <div style={{width: 26, height: 26, borderRadius: 99, background: C.accent, opacity: 1 - p, transform: 'translate(-50%,-50%)', position: 'absolute', left: 0, top: 0}} />
+      <div style={{width: 26, height: 26, borderRadius: 99, background: C.accentFill, opacity: 1 - p, transform: 'translate(-50%,-50%)', position: 'absolute', left: 0, top: 0}} />
     </div>
   );
 };

@@ -164,7 +164,7 @@ const Token: React.FC<{token: NonNullable<PayloadZoom['token']>; f: number}> = (
         return (
           <div key={k} style={{position: 'absolute', left: 22, right: 22, top: 22 + k * PART_ROW, height: PART_ROW - 8, ...enter(f, at, 1e9, 16)}}>
             <div style={{height: '100%', display: 'flex', alignItems: 'center', gap: 16, borderRadius: R / 2, padding: '0 14px', background: C.tint, position: 'relative', overflow: 'hidden', transform: `scale(${lit ? bump(f, p.litAt!) : 1})`}}>
-              {lit && <div style={{position: 'absolute', inset: 0, background: C.accent, transformOrigin: 'left center', transform: `scaleX(${ease(f, p.litAt!, p.litAt! + 6)})`}} />}
+              {lit && <div style={{position: 'absolute', inset: 0, background: C.accentFill, transformOrigin: 'left center', transform: `scaleX(${ease(f, p.litAt!, p.litAt! + 6)})`}} />}
               <span style={{position: 'relative', width: 220, flexShrink: 0, fontFamily: inter, fontWeight: 900, fontSize: 30, color: lit ? C.onAccent : C.textDim, textTransform: 'uppercase'}}>{p.label}</span>
               <span style={{position: 'relative', fontFamily: mono, fontWeight: 700, fontSize: 32, color: lit ? C.onAccent : k % 2 === 0 ? C.accent : C.text, whiteSpace: 'nowrap'}}>{p.text}</span>
             </div>

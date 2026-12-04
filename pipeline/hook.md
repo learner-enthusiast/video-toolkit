@@ -49,7 +49,7 @@ Format: `components/specs/layout-states.md`, Hook cue. `HOOK TEXT:` uses `/` for
 
 ## Mute test (QA, before the final render and again on it)
 1. Write `work/config/hook.json`: `{"lines": [..], "swap_lines": [..], "swap_s": 3.8, "end_s": 5.0}` (no swap: leave both swap keys out; `"timeline"` defaults to `remotion/public/data/timeline.json`).
-2. Render the first 5 s (a draft render is fine), then from `work/`, as a heavy job: `gpu-run vt-python tools/qa/mute_test.py <video> --config config/hook.json` (add `--brand <n>` to label the report, `--overlay` to check the 0.0 s still under both platform overlays in `icons/ui/overlays/`).
+2. Render the first 5 s (a draft render is fine), then from `work/`, as a heavy job: `gpu-run vt-python tools/qa/mute_test.py <video> --config config/hook.json` (add `--brand <n>` to label the report and check the theme's hook colours ≥ 3:1; `--brand <n>` alone, without a video, runs only that token check; `--overlay` to check the 0.0 s still under both platform overlays in `icons/ui/overlays/`).
 3. It writes `work/qa/mute/`: `mute_5s.mp4` (no audio), stills at 0.0, 1.0, 2.0 and 4.0 s, and `report.json`. It checks: headline readable at frame 0 (a block over 14 words or 3 lines is a warning for `vision-qa` to judge, not a failure), no spoken words on screen during the hook, headline inside the safe zone, and headline contrast ≥ 3:1 in the rendered brand. With `swap_s` ≤ 4.0 the 4.0 s still must show the swap.
 4. `vision-qa` then judges the four stills: can a muted viewer tell, in one glance, what costs, breaks or happens and to whom, does the visual show the tension, is there one thing to read, is anything over my face.
 
@@ -61,3 +61,4 @@ The social JSON reminds me to set the YouTube Shorts thumbnail frame by hand (`p
 ## Gotchas
 - OCR also reads text inside the hook graphic: keep its labels short and different from the words being spoken, or the caption check flags them.
 - The headline picks balanced lines, which can break mid-sentence and override `/`: read the frame-0 still, and reword or rebalance the HOOK TEXT.
+- A hook visual must be settled at frame 0: key its entrance (fades, bar grows) before frame 0, or the frame-0 still shows an empty slot (Brand 4 proof).

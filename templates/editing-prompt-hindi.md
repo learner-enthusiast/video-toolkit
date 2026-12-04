@@ -4,7 +4,7 @@
 
 **Project:** `projects/<name>-hi/` · **Raw:** <where the Hindi talking head is; never modify `raw/`>
 **Music:** inherited from the English video (nothing to set).
-**Hindi brand:** <1 | 2 | 3> (optional; delete the line to use the English brand)
+**Hindi brand:** <1 | 2 | 3 | 4> (optional; delete the line to use the English brand)
 **Opener and marks:** `CLAUDE.md` → House numbers; `**power word**`, `/`, `//` as in the English script. Delete B02 for a one-off.
 **Notes:** <only what differs from the English video: extra emphasis words, spellings to force, anything unusual>
 

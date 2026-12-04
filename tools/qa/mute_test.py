@@ -2,7 +2,10 @@
 """Mute test of a 9:16 reel's hook (pipeline/hook.md): is the first 5 s clear with the sound off?
 
 usage (from work/): gpu-run vt-python tools/qa/mute_test.py <video> --config config/hook.json [--brand N] [--overlay] [--out qa/mute]
+       vt-python tools/qa/mute_test.py --brand N    (token check only, no video)
 Writes mute_5s.mp4 (no audio), still_<t>.jpg at 0.0 / 1.0 / 2.0 / 4.0 s, ocr.json and report.json.
+--brand N also checks the hook tokens of components/code/themes/brandN.ts: hookText on hookSurface, and the accent
+(hookHlText on hookHlBg when it is a block, else on hookSurface), each >= 3:1.
 Exit 1: a check failed. A pass is a lead: vision-qa still judges the stills.
 """
 from __future__ import annotations
@@ -24,6 +27,7 @@ WARN_WORDS, WARN_LINES = 14, 3   # no hard limit (pipeline/hook.md): above these
 MIN_CONTRAST = 3.0          # large text
 # pipeline/hook.md, Safe zones (components/code/safeZone.ts; tests/test_hook.py checks they agree)
 SAFE = {"x0": 65, "y0": 288, "x1": 1015, "y1": 1248, "railY": 1100, "railX1": 888, "notchY": 1152, "notchX1": 853}
+THEME_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "components", "code", "themes")
 OVERLAY_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "icons", "ui", "overlays")
 MAX_COVERED = 0.02          # share of a headline text box that may sit under platform UI
 HEADLINE_BOTTOM = 700       # matching text below this belongs to the graphic, not the headline
@@ -187,14 +191,63 @@ def contrast_of(path: str, box: list[float]) -> float:
     return (high + 0.05) / (low + 0.05)
 
 
+def hex_contrast(a: str, b: str) -> float:
+    def lum(h):
+        c = [int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    lo, hi = sorted((lum(a), lum(b)))
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def theme_tokens(brand: int, directory: str = THEME_DIR) -> dict[str, str]:
+    path = os.path.join(directory, f"brand{brand}.ts")
+    if not os.path.exists(path):
+        sys.exit(f"--brand {brand}: no {path}")
+    with open(path, encoding="utf-8") as f:
+        return dict(re.findall(r"^\s*(\w+):\s*'([^']*)'", f.read(), re.M))
+
+
+def token_checks(brand: int, directory: str = THEME_DIR) -> list[dict]:
+    """The hook headline's colour pairs from the theme (large text: >= MIN_CONTRAST)."""
+    t = theme_tokens(brand, directory)
+    block = t.get("hookStyle") == "redroom" or t.get("captionHl") == "block"
+    pairs = [("hookText", "hookSurface"), ("hookHlText", "hookHlBg" if block else "hookSurface")]
+    checks = []
+    for fg, bg in pairs:
+        ratio = hex_contrast(t[fg], t[bg])
+        checks.append({"check": f"brand {brand} token contrast {fg}/{bg}", "pass": ratio >= MIN_CONTRAST,
+                       "problems": [] if ratio >= MIN_CONTRAST else [f"{t[fg]} on {t[bg]}: {ratio:.2f}:1 < {MIN_CONTRAST}:1"],
+                       "ratio": round(ratio, 2)})
+    return checks
+
+
+def report(checks: list[dict]) -> bool:
+    for c in checks:
+        print(f"{'PASS' if c['pass'] else 'FAIL'}  {c['check']}" + (f"  ({c['ratio']}:1)" if "ratio" in c else ""))
+        for problem in c["problems"]:
+            print(f"      {problem}")
+        for warning in c.get("warnings", []):
+            print(f"      WARN {warning}")
+    return all(c["pass"] for c in checks)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("video")
+    ap.add_argument("video", nargs="?", help="omit with --brand to check only the theme's hook tokens")
     ap.add_argument("--config", default="config/hook.json")
-    ap.add_argument("--brand", type=int, help="label in the report")
+    ap.add_argument("--brand", type=int, help="label in the report; also checks the brand's hook token contrast")
     ap.add_argument("--out", default="qa/mute")
     ap.add_argument("--overlay", action="store_true", help="check the 0.0 s still under the platform UI overlays")
     args = ap.parse_args(argv)
+    tokens_only = args.video is None
+    if tokens_only and args.brand is None:
+        ap.error("give a video, or --brand N for the token check alone")
+    brand_checks = token_checks(args.brand) if args.brand is not None else []
+    if tokens_only:
+        passed = report(brand_checks)
+        print(f"mute test (tokens, brand {args.brand}): {'PASS' if passed else 'FAIL'}")
+        return 0 if passed else 1
     cfg = load_config(args.config, {"swap_lines": [], "swap_s": None, "timeline": "remotion/public/data/timeline.json"},
                       required=("lines", "end_s"))
     with open(cfg["timeline"], encoding="utf-8") as f:
@@ -224,16 +277,12 @@ def main(argv=None) -> int:
                       lambda t, box: contrast_of(stills[t], box))
     if args.overlay:
         checks += overlay_checks(cfg, raw.get(stills[0.0], []), stills[0.0], args.out)
+    checks += brand_checks
     passed = all(c["pass"] for c in checks)
     with open(f"{args.out}/report.json", "w", encoding="utf-8") as f:
         json.dump({"video": args.video, "brand": args.brand, "pass": passed, "checks": checks,
                    "stills": list(stills.values())}, f, indent=2)
-    for c in checks:
-        print(f"{'PASS' if c['pass'] else 'FAIL'}  {c['check']}")
-        for problem in c["problems"]:
-            print(f"      {problem}")
-        for warning in c.get("warnings", []):
-            print(f"      WARN {warning}")
+    report(checks)
     print(f"mute test: {'PASS' if passed else 'FAIL'} -> {args.out}/report.json")
     return 0 if passed else 1
 

@@ -19,6 +19,12 @@ console.log(JSON.stringify({
   capped: fit('one two three four five six', {maxHeightShare: 0.2}),
   kept: fit('why does your wifi never die today', {keep: 'wifi never die'}),
   small: fails(() => fit('x'.repeat(80))),
+  hook: fit('How AI voice agents reply in under 1 second', {keep: 'under 1 second'}),
+  hookAuthor: fit('How AI voice agents reply in under 1 second', {keep: 'under 1 second', prefer: ['How AI voice agents', 'reply in under 1 second']}),
+  accents: ['reply in under 1 second', 'How AI voice agents reply', 'voice agents reply in under']
+    .map((keep) => fit('How AI voice agents reply in under 1 second', {keep})),
+  longAccent: fails(() => fit('one two three four five six seven eight nine ten', {keep: 'one two three four five six seven eight nine ten', maxPx: 112, minPx: 100})),
+  missingAccent: fails(() => fit('How AI voice agents', {keep: 'under 1 second'})),
   col: C.column({x: 54, y: 288, w: 972, h: 783}, [{h: 300}, {}], {padX: 36}),
   hug: C.column({x: 54, y: 288, w: 972, h: 783}, [{h: 300, w: 700}, {grow: 2}, {}], {padX: 36}),
   full: fails(() => C.column({x: 0, y: 0, w: 100, h: 100}, [{h: 90}, {}])),
@@ -58,6 +64,23 @@ class Column(unittest.TestCase):
 
     def test_too_long_is_an_error(self):
         self.assertIn("does not fit", self.d["small"])
+
+    def test_hook_headline_splits_before_the_accent(self):
+        self.assertTrue(self.d["hook"]["lines"][-1].endswith("under 1 second"), self.d["hook"]["lines"])
+        self.assertEqual(self.d["hookAuthor"]["lines"], ["How AI voice agents", "reply in under 1 second"])
+
+    def test_accent_is_never_split(self):
+        for keep, fit in zip(["reply in under 1 second", "How AI voice agents reply", "voice agents reply in under"],
+                             self.d["accents"]):
+            with self.subTest(keep=keep):
+                self.assertEqual(sum(keep in line for line in fit["lines"]), 1, fit["lines"])
+                self.assertFalse(any(" " in line for line in fit["lines"]), "NBSP leaked into the lines")
+
+    def test_accent_too_long_asks_for_a_shorter_one(self):
+        self.assertIn("ask for a shorter accent phrase", self.d["longAccent"])
+
+    def test_accent_must_be_in_the_text(self):
+        self.assertIn("is not in", self.d["missingAccent"])
 
     def test_column_shares_edges_and_keeps_the_bottom(self):
         top, rest = self.d["col"]

@@ -34,7 +34,7 @@ export const LineChart: React.FC<{w?: number; h?: number; drawAt: number; spikeA
       </svg>
       <div style={{position: 'absolute', left: x0 + 14, top: 26, display: 'flex', gap: 22, fontFamily: inter, fontWeight: 800, fontSize: 26}}>
         <span style={{display: 'flex', alignItems: 'center', gap: 8, color: C.text}}><span style={{width: 30, height: 6, background: C.text, borderRadius: 3}} />{labels.a}</span>
-        <span style={{display: 'flex', alignItems: 'center', gap: 8, color: C.accent, fontFamily: mono, fontWeight: 700, fontSize: 24}}><span style={{width: 30, height: 6, background: C.accent, borderRadius: 3}} />{labels.b}</span>
+        <span style={{display: 'flex', alignItems: 'center', gap: 8, color: C.accent, fontFamily: mono, fontWeight: 700, fontSize: 24}}><span style={{width: 30, height: 6, background: C.accentFill, borderRadius: 3}} />{labels.b}</span>
       </div>
       {p2 > 0.3 && <div style={{position: 'absolute', left: X(v7 - 0.5) - 70, top: y0 + 18, opacity: p2}}><Tag label={labels.mark} tone="dim" size={24} monoFont /></div>}
       {f >= dotAt && <div style={{position: 'absolute', right: 70, top: Y(len[N - 1]) - 86, ...popIn(f, dotAt)}}><Tag label={labels.alert} tone="orange" size={28} /></div>}

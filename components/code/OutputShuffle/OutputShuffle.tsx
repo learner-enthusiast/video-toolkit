@@ -39,7 +39,7 @@ export const OutputShuffle: React.FC<{at: number; out: number; shuffleAt: number
         <div key={n} style={{position: 'absolute', left: 36, top: rowY(i), width: 268, height: 70, display: 'flex', alignItems: 'center', gap: 12, ...enter(f, at + 4 + i * 4)}}>
           <span style={{fontFamily: mono, fontSize: 26, color: C.textDim, width: 26}}>{i + 1}</span>
           <span style={{fontFamily: inter, fontWeight: 800, fontSize: 32, color: C.text}}>{n}</span>
-          {f >= fixAt && <span style={{fontFamily: mono, fontWeight: 700, fontSize: 18, color: C.onAccent, background: C.accent, borderRadius: 6, padding: '2px 6px', ...popIn(f, fixAt + i * 4)}}>{rows[i].id}</span>}
+          {f >= fixAt && <span style={{fontFamily: mono, fontWeight: 700, fontSize: 18, color: C.onAccent, background: C.accentFill, borderRadius: 6, padding: '2px 6px', ...popIn(f, fixAt + i * 4)}}>{rows[i].id}</span>}
         </div>
       ))}
       {/* output */}

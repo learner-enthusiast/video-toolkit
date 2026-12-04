@@ -18,7 +18,7 @@ export type FitOptions = {
   padY?: number;
   /** the author's line breaks: used when within 10% of the best size */
   prefer?: string[];
-  /** a phrase that must stay on one line (the accent) */
+  /** a phrase that is never split across lines (the accent): fitted as one word, best ending the last line */
   keep?: string;
 };
 
@@ -27,6 +27,9 @@ export const BALANCE = 1.35;
 export const AUTHOR_WITHIN = 0.9;
 /** spare for italic overhang and kerning differences between measuring and the DOM */
 const SPARE = 0.97;
+
+const NBSP = '\u00A0';
+const NBSP_ALL = /\u00A0/g;
 
 const splits = (words: string[], n: number): string[][] => {
   if (n === 1) return [[words.join(' ')]];
@@ -40,15 +43,21 @@ const splits = (words: string[], n: number): string[][] => {
 /** the largest headline over every balanced split into 1..maxLines lines that fits the box's width and height */
 export const fitHeadline = (words: string[], box: {w: number; h: number}, o: FitOptions): HeadlineFit => {
   const {measure, extra = () => 0, minPx = 52, maxPx = 112, maxLines = 3, maxHeightShare = 0.32, lineHeight = 1.18, padX = 28, padY = 24, prefer, keep} = o;
-  const all = words.join(' ').split(/\s+/).filter(Boolean);
+  // the kept phrase is one word: its inner spaces become NBSP, so no split can break it
+  let text = words.join(' ').trim().replace(/\s+/g, ' ');
+  const at = keep ? text.indexOf(keep) : -1;
+  if (keep && at < 0) throw new Error(`fitHeadline: accent "${keep}" is not in "${text}"`);
+  if (keep) text = text.slice(0, at) + keep.replace(/ /g, NBSP) + text.slice(at + keep.length);
+  const all = text.split(' ').filter(Boolean);
   if (!all.length) throw new Error('fitHeadline: no words');
+  const real = (l: string) => l.replace(NBSP_ALL, ' ');
   const room = (box.w - 2 * padX) * SPARE;
   const tall = box.h * maxHeightShare - 2 * padY;
   const author = prefer?.map((l) => l.trim().replace(/\s+/g, ' ')).join('\n');
-  const found: (HeadlineFit & {ratio: number; author: boolean})[] = [];
+  const found: (HeadlineFit & {ratio: number; author: boolean; ends: boolean})[] = [];
   for (let n = 1; n <= Math.min(maxLines, all.length); n++) {
-    for (const lines of splits(all, n)) {
-      if (keep && !lines.some((l) => l.includes(keep))) continue;
+    for (const glued of splits(all, n)) {
+      const lines = glued.map(real);
       const widths = lines.map((l) => measure(l));
       const fontPx = Math.floor(Math.min(maxPx, tall / (n * lineHeight), ...lines.map((l, i) => (100 * (room - extra(l))) / widths[i])));
       if (fontPx < minPx) continue;
@@ -57,16 +66,21 @@ export const fitHeadline = (words: string[], box: {w: number; h: number}, o: Fit
       // even widths keep the box exactly centred on 540
       const w = Math.min(box.w, 2 * Math.ceil((Math.max(...full) / SPARE + 2 * padX) / 2));
       const h = Math.ceil(n * fontPx * lineHeight) + 2 * padY;
-      found.push({lines, fontPx, w, h, ratio, balanced: ratio <= BALANCE, author: lines.join('\n') === author});
+      const last = lines[lines.length - 1];
+      found.push({lines, fontPx, w, h, ratio, balanced: ratio <= BALANCE, author: lines.join('\n') === author, ends: !!keep && last.replace(/[^\p{L}\p{N}]+$/u, '').endsWith(keep)});
     }
   }
-  if (!found.length) throw new Error(`fitHeadline: "${all.join(' ')}" does not fit ${box.w} px wide at ${minPx} px in ${maxLines} lines; shorten it`);
+  const plain = real(text);
+  if (!found.length && keep) throw new Error(`fitHeadline: the accent "${keep}" cannot sit whole on one line of "${plain}" at ${minPx} px in ${box.w} px; ask for a shorter accent phrase`);
+  if (!found.length) throw new Error(`fitHeadline: "${plain}" does not fit ${box.w} px wide at ${minPx} px in ${maxLines} lines; shorten it`);
   // balanced splits only; if none fits (a kept phrase, a very long word) the most even one is used and flagged
   const even = found.filter((c) => c.balanced);
   const pool = even.length ? even : [...found].sort((a, b) => a.ratio - b.ratio).slice(0, 1);
   const best = [...pool].sort((a, b) => b.fontPx - a.fontPx || a.lines.length - b.lines.length || a.ratio - b.ratio)[0];
-  const wanted = pool.find((c) => c.author && c.fontPx >= best.fontPx * AUTHOR_WITHIN);
-  const {ratio: _r, author: _a, ...fit} = wanted ?? best;
+  const near = (c: {fontPx: number}) => c.fontPx >= best.fontPx * AUTHOR_WITHIN;
+  // the author's breaks first; else, when the best split leaves the accent mid-text, one that ends on it
+  const wanted = pool.find((c) => c.author && near(c)) ?? (keep && !best.ends ? pool.find((c) => c.ends && near(c)) : undefined);
+  const {ratio: _r, author: _a, ends: _e, ...fit} = wanted ?? best;
   return fit;
 };
 

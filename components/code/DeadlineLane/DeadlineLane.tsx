@@ -23,7 +23,7 @@ export const DeadlineLane: React.FC<{at: number; out: number; runFrom: number; r
   return (
     <div style={{position: 'absolute', inset: 0, opacity: ease(f, out - 8, out, 1, 0)}}>
       <div style={{position: 'absolute', left: X0, top: Y, width: X1 - X0, height: 54, borderRadius: 999, border: BORDER, background: C.surface, overflow: 'hidden', ...enter(f, at)}}>
-        <div style={{width: `${p * 100}%`, height: '100%', background: C.accent}} />
+        <div style={{width: `${p * 100}%`, height: '100%', background: C.accentFill}} />
       </div>
       <div style={{position: 'absolute', left: X0 - 10, top: Y + 74, ...enter(f, at + 4)}}><Pill label={start} size={26} monoFont /></div>
       {/* deadline */}

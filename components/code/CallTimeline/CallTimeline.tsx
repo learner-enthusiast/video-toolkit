@@ -39,7 +39,7 @@ export const CallTimeline: React.FC<{
       {tag && <div style={{position: 'absolute', right: 18, top: 16}}><Tag label={tag} tone="dim" size={22} /></div>}
       {/* track */}
       <div style={{position: 'absolute', left: x0, top: by, width: x1 - x0, height: bh, borderRadius: 10, background: C.barBg, border: `2px solid ${C.grid}`, boxSizing: 'border-box'}} />
-      <div style={{position: 'absolute', left: x0, top: by, width: Math.max(0, X(Math.min(t, leaveAt)) - x0), height: bh, borderRadius: '10px 0 0 10px', background: C.accent}} />
+      <div style={{position: 'absolute', left: x0, top: by, width: Math.max(0, X(Math.min(t, leaveAt)) - x0), height: bh, borderRadius: '10px 0 0 10px', background: C.accentFill}} />
       {t > leaveAt && (
         <div style={{position: 'absolute', left: X(leaveAt), top: by, width: X(t) - X(leaveAt), height: bh, background: `repeating-linear-gradient(135deg, ${C.hatch} 0 10px, ${C.hatchLight} 10px 20px)`, borderRadius: '0 10px 10px 0'}} />
       )}

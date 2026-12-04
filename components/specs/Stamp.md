@@ -1,8 +1,8 @@
 ---
 code: components/code/Stamp/Stamp.tsx
 preview: components/code/Stamp/preview.png
-props: "x, y, at, out, text, tone (orange|dim), rotate, size"
-variants: "tone x2"
+props: "x, y, at, out, text, tone (orange|dim|alert), rotate, size, dark"
+variants: "tone x3 · dark"
 last_used: zoom-system-design/01-connect-100-people
 ---
 # Stamp
@@ -28,7 +28,9 @@ last_used: zoom-system-design/01-connect-100-people
 
 Saved: `components/code/Stamp/Stamp.tsx` (preview: `preview.png`). Import it, set props; extend with a new prop rather than copying. Brand values come from `components/code/theme.ts`.
 
-- Code props: x, y, at, out, text, tone (orange|dim), rotate, size.
+- Code props: x, y, at, out, text, tone (orange|dim|alert), rotate, size, dark.
 - Positioned by its centre (x, y).
 
 `tone="alert"` uses the brand alert colour (Brand 2 failure punch stamps only; used by `nearest-drivers-hi`).
+
+`dark` (added for Brand 4): on a punch scene (`punchBg` or `darkPanel`) the stamp is an `onPunch` (cream) outline and text with no fill, whatever the tone. Red on red disappears, so use it for every red-room punch.

@@ -12,7 +12,7 @@ export const TicketCard: React.FC<{id: string; title: string; meta?: string; kic
   return (
     <div style={{position: 'relative', width: w, opacity: Math.min(1, v * 1.4), transform: `translateY(${(1 - v) * 30}px) rotate(${(1 - v) * -2}deg)`}}>
       <div style={{display: 'flex', borderRadius: R, border: BORDER, background: C.surface, boxShadow: SHADOW, overflow: 'hidden'}}>
-        <div style={{width: 22, background: C.accent, borderRight: BORDER}} />
+        <div style={{width: 22, background: C.accentFill, borderRight: BORDER}} />
         <div style={{flex: 1, padding: '24px 30px', display: 'flex', flexDirection: 'column', gap: 12}}>
           <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
             <Tag label={id} tone="ink" size={28} monoFont />
