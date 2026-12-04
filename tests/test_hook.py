@@ -152,6 +152,35 @@ class OverlayTest(unittest.TestCase):
         self.assertEqual([c["pass"] for c in checks], [False, False])
 
 
+class BrandTokenTest(unittest.TestCase):
+    def theme(self, body):
+        d = tempfile.mkdtemp()
+        Path(d, "brand9.ts").write_text("export const brand9 = {\n" + body + "\n};\n")
+        return {c["check"].split()[-1]: c for c in mt.token_checks(9, d)}
+
+    def test_every_brand_passes(self):
+        for n in (1, 2, 3, 4):
+            with self.subTest(brand=n):
+                self.assertTrue(all(c["pass"] for c in mt.token_checks(n)))
+
+    def test_block_accent_is_checked_on_its_block(self):
+        got = self.theme("  captionHl: 'block',\n  hookSurface: '#FFFFFF',\n  hookText: '#111111',\n"
+                         "  hookHlBg: '#FFEE00',\n  hookHlText: '#FFFFFF',")
+        self.assertFalse(got["hookHlText/hookHlBg"]["pass"])
+        self.assertTrue(got["hookText/hookSurface"]["pass"])
+
+    def test_text_accent_is_checked_on_the_card(self):
+        got = self.theme("  captionHl: 'text',\n  hookSurface: '#1D2431',\n  hookText: '#F1F4F9',\n"
+                         "  hookHlBg: '#22D3EE',\n  hookHlText: '#22D3EE',")
+        self.assertIn("hookHlText/hookSurface", got)
+        self.assertTrue(got["hookHlText/hookSurface"]["pass"])
+
+    def test_tokens_only_run_needs_a_brand(self):
+        with self.assertRaises(SystemExit):
+            mt.main([])
+        self.assertEqual(mt.main(["--brand", "4"]), 0)
+
+
 class SafeZoneCopyTest(unittest.TestCase):
     def test_python_and_remotion_use_the_same_box(self):
         text = (ROOT / "components/code/safeZone.ts").read_text()

@@ -2,7 +2,7 @@
 
 **Message:** <one sentence the viewer could repeat>
 
-**Brand:** 1 <1 | 2 | 3, `brand.md`>
+**Brand:** 1 <1 | 2 | 3 | 4, `brand.md`>
 
 **URL:** <sub.domain> · **Target:** <n> min (word cap: `CLAUDE.md` → House numbers) · **Aspect:** 16:9 + 9:16 trailer if > 3:00 (long-form); 9:16 only if ≤ 2:59 (reel)
 

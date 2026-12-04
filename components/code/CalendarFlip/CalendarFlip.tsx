@@ -23,7 +23,7 @@ export const CalendarFlip: React.FC<{days: {label: string; at: number}[]; files:
           <div key={d.label} style={{position: 'absolute', left: 30 + i * (colW + gap), top: 60, width: colW}}>
             <div style={{transform: `perspective(900px) rotateX(${(1 - flip) * -85}deg)`, transformOrigin: 'top center', opacity: Math.min(1, flip * 2)}}>
               <div style={{borderRadius: R, border: BORDER, background: C.surface, boxShadow: SHADOW, overflow: 'hidden'}}>
-                <div style={{background: C.accent, borderBottom: BORDER, padding: '10px 0', textAlign: 'center', fontFamily: inter, fontWeight: 900, fontSize: 50, color: C.onAccent}}>{d.label}</div>
+                <div style={{background: C.accentFill, borderBottom: BORDER, padding: '10px 0', textAlign: 'center', fontFamily: inter, fontWeight: 900, fontSize: 50, color: C.onAccent}}>{d.label}</div>
                 <div style={{padding: '10px 0 14px', textAlign: 'center', fontFamily: inter, fontWeight: 700, fontSize: 26, color: C.textDim}}>{sub}</div>
               </div>
             </div>

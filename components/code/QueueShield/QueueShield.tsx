@@ -20,7 +20,7 @@ const Tickets: React.FC<{n: number; w: number; f: number; at: number; nudge?: nu
     {Array.from({length: n}).map((_, i) => {
       const v = sp(f, at + i * 4);
       const nd = nudge > 0 && f >= nudge ? Math.sin(Math.min(1, (f - nudge - i * 3) / 8) * Math.PI) * 6 * (f - nudge - i * 3 > 0 ? 1 : 0) : 0;
-      return <div key={i} style={{position: 'absolute', left: (i % 2) * 8 + nd, top: i * 18, width: w - 8, height: 30, boxSizing: 'border-box', borderRadius: 7, background: C.accent, border: BORDER, opacity: Math.min(1, v * 1.5), transform: `translateY(${(1 - v) * -20}px)`}} />;
+      return <div key={i} style={{position: 'absolute', left: (i % 2) * 8 + nd, top: i * 18, width: w - 8, height: 30, boxSizing: 'border-box', borderRadius: 7, background: C.accentFill, border: BORDER, opacity: Math.min(1, v * 1.5), transform: `translateY(${(1 - v) * -20}px)`}} />;
     })}
   </div>
 );

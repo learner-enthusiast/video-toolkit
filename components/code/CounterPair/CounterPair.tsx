@@ -33,7 +33,7 @@ export const CounterPair: React.FC<{left: {label: string; to: number; from?: num
             <div style={{width: '100%', height: '100%', ...enter(f, a)}}>
               <div style={{width: '100%', ...(box.aspect === 'tall' ? {height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center'} : {}), borderRadius: R, border: `2px solid ${i === 1 ? C.accent2 : whiteA(0.35)}`, padding: '34px 20px', textAlign: 'center', background: C.darkPanel}}>
                 <div style={{fontFamily: inter, fontWeight: 800, fontSize: box.fs(32), color: whiteA(0.7), letterSpacing: '0.06em', textTransform: 'uppercase'}}>{i === 0 ? left.label : right.label}</div>
-                <div style={{fontFamily: inter, fontWeight: 900, fontSize: numberSize, lineHeight: 1.05, color: i === 1 ? C.accent2 : C.onPunch, transform: i === 1 && landed ? `scale(${0.8 + 0.2 * pop(f, right.at)})` : undefined, opacity: landed ? 1 : 0.35}}>
+                <div style={{fontFamily: inter, fontWeight: 900, fontSize: numberSize, lineHeight: 1.05, color: i === 1 ? C.accent2OnPunch : C.onPunch, transform: i === 1 && landed ? `scale(${0.8 + 0.2 * pop(f, right.at)})` : undefined, opacity: landed ? 1 : 0.35}}>
                   {i === 0 ? Math.round(lv).toLocaleString('en-US') : landed ? right.value : right.pending ?? '?'}
                 </div>
               </div>

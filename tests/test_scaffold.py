@@ -43,7 +43,7 @@ class ScaffoldTest(unittest.TestCase):
                 scaffold(proj, "9:16")
 
     def test_brand_is_written_to_env(self):
-        for brand in (1, 2, 3):
+        for brand in (1, 2, 3, 4):
             with self.subTest(brand=brand), tempfile.TemporaryDirectory() as td:
                 path = scaffold(td, "9:16", brand=brand)
                 with open(os.path.join(path, ".env")) as env:
@@ -57,7 +57,7 @@ class ScaffoldTest(unittest.TestCase):
 
     def test_unknown_brand_is_rejected(self):
         with tempfile.TemporaryDirectory() as td:
-            for brand in (0, 4, "2"):
+            for brand in (0, 5, "2"):
                 with self.subTest(brand=brand), self.assertRaises(SystemExit):
                     scaffold(td, "9:16", brand=brand)
             self.assertFalse(os.path.exists(os.path.join(td, "work")))

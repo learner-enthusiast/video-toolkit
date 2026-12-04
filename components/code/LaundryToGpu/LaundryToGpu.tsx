@@ -57,7 +57,7 @@ export const GpuRow: React.FC<{x: number; y: number; at: number; out?: number; n
         return (
           <div key={i} style={{position: 'relative', opacity: Math.min(1, v * 1.4), transform: `scale(${0.7 + 0.3 * v})`}}>
             <div style={{opacity: spare ? 0.55 : 1}}><ChipGlyph size={size} color={spare ? C.textDim : C.text} big={isBusy || fill > 0.5} /></div>
-            {fill > 0.02 && <div style={{position: 'absolute', left: size * 0.27, top: size * 0.27, width: size * 0.46, height: size * 0.46 * fill, borderRadius: 6, background: C.accent, opacity: 0.9}} />}
+            {fill > 0.02 && <div style={{position: 'absolute', left: size * 0.27, top: size * 0.27, width: size * 0.46, height: size * 0.46 * fill, borderRadius: 6, background: C.accentFill, opacity: 0.9}} />}
           </div>
         );
       })}

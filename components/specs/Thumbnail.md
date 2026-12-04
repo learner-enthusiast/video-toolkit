@@ -34,6 +34,7 @@
 - Brand 1: light background with a warm accent glow; the headline block in orange.
 - Brand 2: black with a neon green and amber glow; the `CamFrame` corners are allowed as a texture.
 - Brand 3: slate with a cyan glow.
+- Brand 4: the red room (`punchBg` page, a soft cream glow); the headline in a cream `hookSurface` box in `hookText`, `hl` on the `hookHlBg` red block in `hookHlText`, not skewed.
 
 **Rules**
 - **One idea, many details:** headline, scene and face say one thing in a second; the details reward a second look.

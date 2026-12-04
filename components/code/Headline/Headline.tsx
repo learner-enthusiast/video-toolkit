@@ -5,7 +5,7 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, FPS, T, gridBg, headline} from '../theme';
-import {ease, pop} from '../anim';
+import {ease, pop, sp} from '../anim';
 import {SAFE} from '../safeZone';
 import {FillProbe, fillBox} from '../layout/FillProbe';
 import {BoxContext} from '../layout/BoxProvider';
@@ -38,7 +38,17 @@ export type HookHeadlineProps = HookBlock & {
 const CARD = FRAMES_9x16_TEXT.SPLIT.view;
 const DEFAULT_RECT: Box = {x: SAFE.x0, y: SAFE.y0, w: SAFE.x1 - SAFE.x0, h: CARD.y + CARD.h - SAFE.y0};
 const LINE_HEIGHT = 1.18;
-const HL_PAD = 12;
+/** the hook style (theme hookStyle): 'card' is the theme card; 'redroom' a cream box on a punchBg page */
+const RED = T.hookStyle === 'redroom';
+/** the red room's accent block: 6 px each side, radius 5 */
+const HL_PAD = RED ? 6 : 12;
+const HL_BLOCK = RED || T.captionHl === 'block';
+/** the hook headline's font: Inter 900 in the red room, else the brand headline */
+const hookFont = RED ? {...headline, fontWeight: 900} : headline;
+/** the hook box: the theme card, or the red room's cream box (no border, no shadow) */
+const BOX: React.CSSProperties = RED
+  ? {background: T.hookSurface, borderRadius: R}
+  : {background: T.hookSurface, border: BORDER, borderRadius: R, boxShadow: SHADOW};
 
 /** 4.0 s without a swap; with one, never less than 1.2 s after it. `wanted` (a mapped cue) may only make it later. */
 export const hookEndFrame = (swapAt?: number, wanted = 0) => Math.max(4 * FPS, swapAt === undefined ? 0 : swapAt + Math.round(1.2 * FPS), wanted);
@@ -60,14 +70,14 @@ export const useHookFit = (blocks: (HookBlock | undefined)[], width: number, hei
   const [fits, setFits] = useState<HeadlineFit[] | null>(null);
   const key = JSON.stringify([blocks.map((b) => b && [b.lines, b.accent]), width, height]);
   useEffect(() => {
-    const probe = `${headline.fontStyle} ${headline.fontWeight ?? 400} 100px ${headline.fontFamily}`;
+    const probe = `${hookFont.fontStyle} ${hookFont.fontWeight ?? 400} 100px ${hookFont.fontFamily}`;
     document.fonts
       .load(probe)
       .then(() => {
         const out = blocks.filter((b): b is HookBlock => !!b).map((b) =>
           fitHeadline(b.lines, {w: width, h: height}, {
-            measure: (l) => lineWidth(l, headline),
-            extra: (l) => (T.captionHl === 'block' && b.accent && l.includes(b.accent) ? 2 * HL_PAD : 0),
+            measure: (l) => lineWidth(l, hookFont),
+            extra: (l) => (HL_BLOCK && b.accent && l.includes(b.accent) ? 2 * HL_PAD : 0),
             lineHeight: LINE_HEIGHT,
             prefer: b.lines,
             keep: b.accent,
@@ -84,10 +94,10 @@ export const useHookFit = (blocks: (HookBlock | undefined)[], width: number, hei
 const Line: React.FC<{text: string; accent?: string}> = ({text, accent}) => {
   const i = accent ? text.indexOf(accent) : -1;
   if (!accent || i < 0) return <>{text}</>;
-  const style: React.CSSProperties =
-    T.captionHl === 'block'
-      ? {background: C.accent2, color: C.onAccent, borderRadius: R, padding: `0 ${HL_PAD}px`}
-      : {color: C.accent}; // no block, so no padding: it would read as extra spaces
+  // the phrase never wraps (fitHeadline keeps it whole too)
+  const style: React.CSSProperties = HL_BLOCK
+    ? {background: T.hookHlBg, color: T.hookHlText, borderRadius: RED ? 5 : R, padding: `0 ${HL_PAD}px`, whiteSpace: 'nowrap'}
+    : {color: T.hookHlText, whiteSpace: 'nowrap'}; // no block, so no padding: it would read as extra spaces
   return (
     <>
       {text.slice(0, i)}
@@ -120,7 +130,7 @@ const Drawn: React.FC<HookHeadlineProps & {fit: HeadlineFit[]}> = ({lines, accen
   return (
     <div style={{position: 'absolute', left: rect.x + (rect.w - box.w) / 2, top: rect.y, width: box.w, height: box.h, opacity: 1 - leave, transform: `translateY(${-40 * leave}px)`}}>
       <FillProbe />
-      <div {...(settled ? fillBox('chrome', 'headline', {parent: 'card', hug: true}) : {})} style={{width: '100%', height: '100%', boxSizing: 'border-box', transform: `scale(${hit})`, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
+      <div {...(settled ? fillBox('chrome', 'headline', {parent: 'card', hug: true}) : {})} style={{width: '100%', height: '100%', boxSizing: 'border-box', transform: `scale(${hit})`, ...BOX, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
         {box.lines.map((l, i) => {
           let move: React.CSSProperties = {};
           if (swapSlide && swap && swapped) {
@@ -132,7 +142,7 @@ const Drawn: React.FC<HookHeadlineProps & {fit: HeadlineFit[]}> = ({lines, accen
             move = {opacity: 1 - gone * 0.8, transform: `translateY(${-30 * gone}px)`};
           }
           return (
-            <div key={i} style={{...headline, fontSize: box.fontPx, lineHeight: LINE_HEIGHT, color: C.text, whiteSpace: 'nowrap', ...move}}>
+            <div key={i} style={{...hookFont, fontSize: box.fontPx, lineHeight: LINE_HEIGHT, color: T.hookText, whiteSpace: 'nowrap', ...move}}>
               <Line text={l} accent={block.accent} />
             </div>
           );
@@ -142,12 +152,30 @@ const Drawn: React.FC<HookHeadlineProps & {fit: HeadlineFit[]}> = ({lines, accen
   );
 };
 
+/** what a hook visual is told: `dark` in the red room, so it draws darkPanel panels with onPunch text */
+export type HookVisualContext = {dark: boolean};
+
+/**
+ * The hook frame's page, for the project's page layer (under my face). Card brands: the brand page (gridBg).
+ * Red room: punchBg until `end`, then the brand page comes in on a spring, or at once with `cut` (first beat HEAD).
+ */
+export const HookPage: React.FC<{end: number; cut?: boolean}> = ({end, cut}) => {
+  const f = useCurrentFrame();
+  const red = !RED ? 0 : cut ? (f < end ? 1 : 0) : 1 - Math.min(1, sp(f, end));
+  return (
+    <AbsoluteFill style={gridBg()}>
+      {red > 0.002 ? <AbsoluteFill style={{background: C.punchBg, opacity: red}} /> : null}
+    </AbsoluteFill>
+  );
+};
+
 /**
  * The hook beat's top half: the headline and its visual in one column inside the SPLIT card (my face is below).
- * `visual` gets its rect (frame px); a box-aware child can also just read useBox(). Gone at `end`.
+ * `visual` gets its rect (frame px) and `{dark}`; a box-aware child can also just read useBox(). Gone at `end`.
+ * Red room: no card; the top half is punchBg (pair it with HookPage for the whole page) and `dark` is true.
  */
 export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
-  visual: React.ReactNode | ((rect: Box) => React.ReactNode);
+  visual: React.ReactNode | ((rect: Box, ctx: HookVisualContext) => React.ReactNode);
 }> = ({visual, ...head}) => {
   const f = useCurrentFrame();
   const inner = {x: CARD.x + 36, w: CARD.w - 72};
@@ -160,9 +188,16 @@ export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
   const leave = ease(f, head.end - 8, head.end, 0, 1);
   return (
     <AbsoluteFill>
-      <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, boxSizing: 'border-box', border: BORDER, borderRadius: R, boxShadow: SHADOW, ...gridBg()}} />
+      {RED ? (
+        <>
+          <div style={{position: 'absolute', left: 0, top: 0, width: '100%', height: CARD.y + CARD.h, background: C.punchBg, opacity: 1 - leave}} />
+          <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h}} />
+        </>
+      ) : (
+        <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, boxSizing: 'border-box', border: BORDER, borderRadius: R, boxShadow: SHADOW, ...gridBg()}} />
+      )}
       <div {...(leave === 0 ? fillBox('chrome', 'visual', {parent: 'card', slot: true}) : {})} style={{position: 'absolute', left: rest.x, top: rest.y, width: rest.w, height: rest.h, opacity: 1 - leave}}>
-        <BoxContext.Provider value={{box, from: box, p: 1}}>{typeof visual === 'function' ? visual(rest) : visual}</BoxContext.Provider>
+        <BoxContext.Provider value={{box, from: box, p: 1}}>{typeof visual === 'function' ? visual(rest, {dark: RED}) : visual}</BoxContext.Provider>
       </div>
       <HookHeadline {...head} rect={top} fit={fit} />
     </AbsoluteFill>

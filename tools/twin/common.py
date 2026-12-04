@@ -219,14 +219,14 @@ def split_covers(twin: str) -> list[tuple[str, str]]:
 
 
 def hindi_brand_in(text: str) -> int | None:
-    """The `Hindi brand: <1|2|3>` line of a prompt or script.md. None if absent or still the template's <...>."""
+    """The `Hindi brand: <1|2|3|4>` line of a prompt or script.md. None if absent or still the template's <...>."""
     found = HINDI_BRAND.search(text)
     value = found.group(1).strip() if found else ""
     if not value or value.startswith("<"):
         return None
-    number = re.match(r"([123])(?![\w.|/])(?!\s*[|,/])", value)
+    number = re.match(r"([1234])(?![\w.|/])(?!\s*[|,/])", value)
     if not number:
-        raise SystemExit(f"Hindi brand must be 1, 2 or 3, not {value!r}")
+        raise SystemExit(f"Hindi brand must be 1, 2, 3 or 4, not {value!r}")
     return int(number.group(1))
 
 
@@ -240,7 +240,7 @@ def env_brand(path: str) -> int | None:
     if not os.path.isfile(path):
         return None
     with open(path, encoding="utf-8") as f:
-        found = re.search(r"^REMOTION_BRAND=[\"']?([123])", f.read(), re.M)
+        found = re.search(r"^REMOTION_BRAND=[\"']?([1234])", f.read(), re.M)
     return int(found.group(1)) if found else None
 
 

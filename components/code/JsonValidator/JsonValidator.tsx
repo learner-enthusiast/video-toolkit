@@ -38,7 +38,7 @@ export const JsonValidator: React.FC<{at: number; bad: string; good: string; rej
       )}
       {f >= rerunAt && (
         <div style={{position: 'absolute', left: goodX, top: GY - 60, ...enter(f, rerunAt, 1e9, 16)}}>
-          <div style={{position: 'absolute', left: 0, top: -54}}><span style={{fontFamily: inter, fontWeight: 800, fontSize: 26, color: C.onAccent, background: C.accent, borderRadius: 999, padding: '6px 18px'}}>{rerunLabel}</span></div>
+          <div style={{position: 'absolute', left: 0, top: -54}}><span style={{fontFamily: inter, fontWeight: 800, fontSize: 26, color: C.onAccent, background: C.accentFill, borderRadius: 999, padding: '6px 18px'}}>{rerunLabel}</span></div>
           {card(good, false)}
         </div>
       )}

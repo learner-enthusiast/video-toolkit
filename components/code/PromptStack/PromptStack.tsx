@@ -99,14 +99,14 @@ export const PromptStack: React.FC<StackProps> = (p) => {
         return (
           <div style={{position: 'absolute', left: p.w - 6, top: y0, height: y1 - y0, width: 70, display: 'flex', alignItems: 'center', opacity: Math.max(lock, pulse)}}>
             <div style={{position: 'absolute', left: 4, top: 4, bottom: 4, width: 16, borderTop: `4px solid ${C.accent}`, borderBottom: `4px solid ${C.accent}`, borderRight: `4px solid ${C.accent}`, borderRadius: '0 8px 8px 0'}} />
-            {lock > 0.01 && <div style={{position: 'absolute', left: 30, transform: `scale(${0.6 + 0.4 * lock})`, background: C.accent, borderRadius: 12, padding: 6, border: BORDER}}><IconLock size={44} color={C.onAccent} /></div>}
+            {lock > 0.01 && <div style={{position: 'absolute', left: 30, transform: `scale(${0.6 + 0.4 * lock})`, background: C.accentFill, borderRadius: 12, padding: 6, border: BORDER}}><IconLock size={44} color={C.onAccent} /></div>}
           </div>
         );
       })()}
       {p.lockLabel && lock > 0.01 && <div style={{position: 'absolute', left: PAD, right: PAD, top: -58, display: 'flex', justifyContent: 'flex-end', ...popIn(f, (p.lockAt ?? 0) + 6)}}>{p.lockLabel}</div>}
       {/* reading cursor */}
       {cur >= 0 && (
-        <div style={{position: 'absolute', left: 44, right: 8, top: PAD + cur * (total - PAD * 2) - 3, height: 6, background: C.accent, borderRadius: 3, boxShadow: `0 0 0 4px ${accentA(0.2)}`}}>
+        <div style={{position: 'absolute', left: 44, right: 8, top: PAD + cur * (total - PAD * 2) - 3, height: 6, background: C.accentFill, borderRadius: 3, boxShadow: `0 0 0 4px ${accentA(0.2)}`}}>
           <div style={{position: 'absolute', left: -34, top: -18, fontFamily: inter, fontWeight: 900, fontSize: 30, color: C.accent}}>▶</div>
         </div>
       )}

@@ -2,7 +2,7 @@
 
 **Goal:** the Hindi version of a delivered English video, made from the **same composition**: same slides, components, English on-screen text, layout states and sound design. Only the voice, the face footage, the cue times and the captions change. Captions are Roman Hindi made by tools; Claude never writes or edits caption text, transliterations or dictionary entries.
 
-**Brand:** the optional `Hindi brand: <1|2|3>` line of the editing prompt (absent: the English brand). It applies to the whole Hindi video, graphics and covers; `save_hindi_script.py` keeps the line in the twin's `script.md`.
+**Brand:** the optional `Hindi brand: <1|2|3|4>` line of the editing prompt (absent: the English brand). It applies to the whole Hindi video, graphics and covers; `save_hindi_script.py` keeps the line in the twin's `script.md`.
 
 **Rules that stay the same:** `CLAUDE.md` (House numbers: opener, close, pauses, length ≤ 2:59, loudness), the voice-cleaning gate, the rough-cut stop, and a fresh final visual QA.
 

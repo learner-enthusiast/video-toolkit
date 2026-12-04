@@ -306,8 +306,9 @@ class SetupRemotionTest(unittest.TestCase):
 
     def test_the_hindi_brand_line(self):
         self.assertEqual(common.hindi_brand_in("**Hindi brand:** 3 (brand.md)\n"), 3)
+        self.assertEqual(common.hindi_brand_in("**Hindi brand:** 4\n"), 4)
         self.assertIsNone(common.hindi_brand_in("**Brand:** 2\n"))
-        for bad in ("Hindi brand: 4", "Hindi brand: Slate", "Hindi brand: 12", "Hindi brand: 1 | 2"):
+        for bad in ("Hindi brand: 5", "Hindi brand: Crimson", "Hindi brand: Slate", "Hindi brand: 12", "Hindi brand: 1 | 2"):
             with self.subTest(line=bad), self.assertRaises(SystemExit):
                 common.hindi_brand_in(bad)
 

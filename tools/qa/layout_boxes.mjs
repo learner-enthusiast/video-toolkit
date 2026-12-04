@@ -19,7 +19,7 @@ const {openBrowser, selectComposition, renderStill} = need('@remotion/renderer')
 
 const envFile = path.join(root, '.env');
 const envText = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8') : '';
-const envVariables = {REMOTION_BRAND: /^REMOTION_BRAND=["']?([123])/m.exec(envText)?.[1] ?? '1', REMOTION_FILL_PROBE: '1'};
+const envVariables = {REMOTION_BRAND: /^REMOTION_BRAND=["']?([1234])/m.exec(envText)?.[1] ?? '1', REMOTION_FILL_PROBE: '1'};
 const chromiumOptions = {gl: process.env.REMOTION_GL || null};
 
 const jobs = JSON.parse(fs.readFileSync(jobsFile, 'utf8'));

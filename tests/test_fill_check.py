@@ -42,7 +42,7 @@ class FillCheck(unittest.TestCase):
         return F.judge([{"f": 0, **F.measure(frame, self.bg, self.t)}], self.t)
 
     def test_empty_page_and_grid_are_background(self):
-        for brand in (1, 2, 3):
+        for brand in (1, 2, 3, 4):
             m = F.measure(page(brand=brand), F.background_colours(brand), self.t)
             self.assertEqual((m["bbox"], m["area_frac"]), (None, 0.0), brand)
 

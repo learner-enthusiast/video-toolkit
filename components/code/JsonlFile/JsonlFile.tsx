@@ -42,7 +42,7 @@ export const JsonlFile: React.FC<{at: number; out: number; stackAt: number; coun
         <div style={{position: 'absolute', left: 40, top: 560, display: 'flex', alignItems: 'center', gap: 16, ...popIn(f, counterAt)}}>
           <span style={{fontFamily: inter, fontWeight: 900, fontSize: 44, color: C.text, whiteSpace: 'nowrap'}}>{counter[0]}</span>
           <span style={{fontFamily: inter, fontWeight: 900, fontSize: 44, color: C.accent}}>→</span>
-          <span style={{fontFamily: inter, fontWeight: 900, fontSize: 44, color: C.onAccent, background: C.accent, borderRadius: 10, padding: '0 14px', whiteSpace: 'nowrap'}}>{counter[1]}</span>
+          <span style={{fontFamily: inter, fontWeight: 900, fontSize: 44, color: C.onAccent, background: C.accentFill, borderRadius: 10, padding: '0 14px', whiteSpace: 'nowrap'}}>{counter[1]}</span>
         </div>
       )}
       {/* fan of files falling into OpenAI (batch lane) */}

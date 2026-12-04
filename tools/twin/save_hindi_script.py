@@ -4,7 +4,7 @@
 usage: vt-python tools/twin/save_hindi_script.py projects/<name> <prompt.md> [--force]
 Takes the `# Hindi script` section (with `## Hindi 60-second cut`) of an English prompt, or the
 `# Script (Hindi, romanized)` section of a Hindi prompt. Exit 3: the prompt has none.
-A `Hindi brand: <1|2|3>` line anywhere in the prompt is kept under the saved heading.
+A `Hindi brand: <1|2|3|4>` line anywhere in the prompt is kept under the saved heading.
 """
 import argparse
 import os

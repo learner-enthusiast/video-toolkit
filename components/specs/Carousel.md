@@ -19,7 +19,7 @@
 - Chrome (pill, topic, handle, counter): Inter 600–700, 34–38 px.
 
 **Slide types**
-- `hook`: the brand's punch style (punch background, white text, accent headline): the scroll-stopper. Kicker line + headline.
+- `hook`: the brand's punch style (punch background, white text, accent headline): the scroll-stopper. Kicker line + headline. Red-room brands (theme `hookStyle: 'redroom'`, Brand 4): the headline in a `hookSurface` box in `hookText`, the key phrase on a `hookHlBg` block, the kicker in `dimOnPunch` (an accent headline would vanish on `punchBg`).
 - `problem`: title + 1–2 lines, with the broken thing dimmed and a warning mark in the brand's focus accent.
 - `idea`: title + body, plus one optional visual: a small diagram (Card boxes + FlowArrow), a code card, or a logo tile. Step numbers only when the script itself numbers the steps.
 - `recap`: title + ≤ 3 bullets, an accent square marker on each.

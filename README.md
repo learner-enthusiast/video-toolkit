@@ -438,15 +438,16 @@ The values every video follows. The authoritative copy is in [`CLAUDE.md`](CLAUD
 
 ## Components, brands and icons
 
-### Three brands
+### Four brands
 
 | No. | Name | Look | Pick it when |
 |---|---|---|---|
 | [1](brands/brand-1.md) | Notebook | Light, off-white, orange | Default |
 | [2](brands/brand-2.md) | Terminal | Dark; green interface, amber focus | Your prompt or script says `2` |
 | [3](brands/brand-3.md) | Slate | Mild dark, cyan only | Your prompt or script says `3` |
+| [4](brands/brand-4.md) | Crimson | Dark crimson; red-room hook and punches | Your prompt or script says `4` |
 
-Add `**Brand:** 2` to the prompt and script, and set `REMOTION_BRAND=2` in the project's `work/remotion/.env`. One component serves all three brands through theme tokens. Shared rules: [`brand.md`](brand.md).
+Add `**Brand:** 2` to the prompt and script, and set `REMOTION_BRAND=2` in the project's `work/remotion/.env`. One component serves every brand through theme tokens. Contact sheets: `docs/brands/`. Shared rules: [`brand.md`](brand.md).
 
 ### Worlds
 

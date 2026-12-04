@@ -13,7 +13,7 @@ import {Checklist} from '../Checklist/Checklist';
 import {MathStrip} from '../MathStrip/MathStrip';
 import {SourceChip} from '../SourceChip/SourceChip';
 import {SeriesTag} from '../SeriesTag/SeriesTag';
-import {HookHeadline, HookStack} from '../Headline/Headline';
+import {HookHeadline, HookPage, HookStack} from '../Headline/Headline';
 import {column} from '../layout/column';
 import {CodeCard} from '../CodeCard/CodeCard';
 import {ThresholdRing} from '../ThresholdRing/ThresholdRing';
@@ -92,11 +92,12 @@ const previews: Record<string, React.FC> = {
   Stamp: () => <Stage><Stamp x={486} y={485} at={4} text="Rejected" /><Stamp x={486} y={700} at={10} text="Draft" tone="dim" rotate={4} /></Stage>,
   Checklist: () => <Stage><At x={120} y={260}><Checklist size={52} gap={26} items={[{text: 'Validate input', at: 4}, {text: 'Check the cache', at: 12}, {text: 'Write the log', at: 20}]} /></At></Stage>,
   MathStrip: () => <Stage><At x={70} y={420}><MathStrip size={50} terms={[{text: '1,200', at: 4}, {text: '30', at: 12, op: '×'}, {text: '36,000', at: 20, op: '='}]} /></At></Stage>,
-  HookHeadline: () => <div style={{width: 1080, height: 1080, ...gridBg(), position: 'relative'}}><HookHeadline lines={['100 people on Zoom.', "Why doesn't your wifi die?"]} accent="wifi die" end={1000} /></div>,
+  HookHeadline: () => <div style={{width: 1080, height: 1080, ...gridBg(), position: 'relative'}}><HookPage end={1000} /><HookHeadline lines={['100 people on Zoom.', "Why doesn't your wifi die?"]} accent="wifi die" end={1000} /></div>,
   HookStack: () => (
     <div style={{width: 1080, height: 1080, ...gridBg(), position: 'relative'}}>
+      <HookPage end={1000} />
       <HookStack lines={['100 people on Zoom.', "Why doesn't your wifi die?"]} accent="wifi die" end={1000}
-        visual={(r) => column({x: 0, y: 0, w: r.w, h: r.h}, [{}, {}], {padBottom: 0}).map((c, i) => <div key={i} style={{position: 'absolute', left: c.x, top: c.y, width: c.w, height: c.h, boxSizing: 'border-box', background: C.surface, border: BORDER, borderRadius: R}} />)} />
+        visual={(r, {dark}) => column({x: 0, y: 0, w: r.w, h: r.h}, [{}, {}], {padBottom: 0}).map((c, i) => <div key={i} style={{position: 'absolute', left: c.x, top: c.y, width: c.w, height: c.h, boxSizing: 'border-box', background: dark ? C.darkPanel : C.surface, border: dark ? 'none' : BORDER, borderRadius: R}} />)} />
     </div>
   ),
   SeriesTag: () => <Stage><SeriesTag series="AI System Design" episode={7} at={4} out={90} x={250} y={500} size={44} /></Stage>,

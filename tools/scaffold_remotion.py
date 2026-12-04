@@ -10,7 +10,7 @@ import textwrap
 TOOLKIT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REMOTION_VERSION_FILE = os.path.join(TOOLKIT, "components", "code", "REMOTION_VERSION")
 DEFAULT_VERSION = "4.0.541"
-BRANDS = (1, 2, 3)
+BRANDS = (1, 2, 3, 4)
 # three is the camera maths of the vendored Scene3D (components/code/vendor/remotion-bits).
 THREE_VERSION = "0.182.0"
 # Official Remotion motion packages every project gets (pipeline/motion.md), pinned to REMOTION_VERSION.
@@ -54,7 +54,7 @@ def safe_symlink(target: str, link: str) -> None:
 def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, maps: bool = False, work: str = "work",
              code: bool = False) -> str:
     if brand not in BRANDS:
-        raise SystemExit(f"unknown brand {brand!r}: use 1, 2 or 3")
+        raise SystemExit(f"unknown brand {brand!r}: use 1, 2, 3 or 4")
     remotion = os.path.join(project, work, "remotion")
     if os.path.isdir(remotion) and os.listdir(remotion) and not force:
         raise SystemExit(f"refusing to overwrite non-empty {remotion}")

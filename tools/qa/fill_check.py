@@ -286,7 +286,7 @@ def main(argv=None) -> int:
     ap.add_argument("--remotion", help="the project's work/remotion: measure the marked boxes there")
     ap.add_argument("--boxes", help="boxes already measured by layout_boxes.mjs")
     ap.add_argument("--out", default="qa/fill_check.json")
-    ap.add_argument("--brand", type=int, choices=(1, 2, 3))
+    ap.add_argument("--brand", type=int, choices=(1, 2, 3, 4))
     ap.add_argument("--strict", action="store_true", help="exit 1 when a beat is flagged")
     args = ap.parse_args(argv)
     if bool(args.video) == bool(args.clips_dir):
