@@ -72,7 +72,7 @@ export const wallBoxes = (data: ArticleData): Record<string, Box> => {
 };
 
 /** the highlighter: also used by EvidenceCard */
-export const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean}> = ({m, k, f, dark}) => {
+export const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean; keepText?: boolean}> = ({m, k, f, dark, keepText}) => {
   if (f < m.at) return null;
   const total = m.rects.reduce((s, r) => s + r[2], 0);
   const swept = ease(f, m.at, m.at + (m.dur ?? 10 + 9 * m.rects.length)) * total;
@@ -84,7 +84,7 @@ export const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean
         before += w;
         if (shown <= 0) return null;
         // a marker, not a box over the words: it blends by the PAGE's colours (not the brand's), so the letters stay
-        return <div key={i} style={{position: 'absolute', left: (x - 4) * k, top: y * k, width: (shown + 8) * k, height: h * k, background: accent2A(dark ? 0.45 : 0.4), mixBlendMode: dark ? 'screen' : 'multiply', borderRadius: 4}} />;
+        return <div key={i} style={{position: 'absolute', left: (x - 4) * k, top: y * k, width: (shown + 8) * k, height: h * k, background: accent2A(dark ? 0.45 : 0.4), mixBlendMode: dark ? (keepText ? 'lighten' : 'screen') : 'multiply', borderRadius: 4}} />;
       })}
     </>
   );

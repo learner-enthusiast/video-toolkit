@@ -283,3 +283,8 @@ Four delivered videos, EN + Hindi, from transcripts: weighted USD 203; `log.md` 
 - The Brand 4 proof script diffed stills with PIL `ImageChops.difference(...).getbbox()` on RGBA. `getbbox` reads only the alpha band, so opaque stills always matched: a real fix showed "0 stills differ". Caught only because a deliberate change came back 0. `tools/qa/still_diff.py` diffs in RGB with a noise tolerance (two renders of the same code differ by up to 7/255) and has a test that an opaque colour change is caught.
 - Rule of thumb: a "nothing changed" proof needs a positive control (a known change must show up) before it is trusted.
 - Five pre-existing clips and overlaps fixed: chips anchored to the line they label (DeadlineLane), numbers fitted to their tile from the widest value so a count never changes size (CounterPair), a moving chip drawn under its target so it never covers a label (RoutingLadder), a missing colour (BrowserWait title), a bracket moved below its axis labels with a dark mode (PipelineLanes).
+
+- 2026-12-04 · system-design-of-ai/14-agent-memory (Cut): the wave came between "Bye bye" and "sayonara" and the arm went to the phone right after the last word, so the usual 1.25 s tail would have shown the reach; `last_out` was set 0.27 s after the word.
+
+## 2026-12-04 · picture map of a 1.05x cut (system-design-of-ai/14-agent-memory)
+The previous episode ran at 1.00x, so its `picture_segments.py` used `edl_picture.json` frames directly. At 1.05x its end assert failed (5198 vs 4950 frames): output frames must be divided by k.

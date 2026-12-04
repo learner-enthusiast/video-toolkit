@@ -102,7 +102,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | macos | `logos/macos.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/2/21/MacOS_wordmark_%282017%29.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-06 (est.) | — |
 | masterji | `logos/masterji.png` | PNG | User-supplied (raw/masterji.png, 191x59 wordmark) | Supplied by the channel owner; owner trademark | 2026-11-14 | — |
 | mcp-dark | `logos/mcp-dark.svg` | SVG | https://modelcontextprotocol.io/logo/{light,dark}.svg | Trademark of owner (license not recorded) | 2026-11-04 | — |
-| mcp-light | `logos/mcp-light.svg` | SVG | https://modelcontextprotocol.io/logo/{light,dark}.svg | Trademark of owner (license not recorded) | 2026-11-04 | — |
+| mcp-light | `logos/mcp-light.svg` | SVG | https://modelcontextprotocol.io/logo/{light,dark}.svg | Trademark of owner (license not recorded) | 2026-11-04 | system-design-of-ai/14-agent-memory |
 | microsoft | `logos/microsoft.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-04 | — |
 | mongodb | `logos/mongodb.svg` | SVG | https://cdn.simpleicons.org/mongodb/47A248 | CC0  | 2026-11-14 | — |
 | moonshot-wordmark-white | `logos/moonshot-wordmark-white.svg` | SVG | https://statics.kimi.ai/moonshot-ai/assets/static/moonshot-ai-wordmark.DeMGOuiG.svg | Trademark of owner (license not recorded) | 2026-11-19 (est.) | — |
@@ -170,6 +170,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | h3 | `logos/h3.svg` | SVG | https://h3geo.org/images/h3Logo-color.svg | Official H3 site mark; trademark of owner (license not recorded) | 2026-11-27 | nearest-drivers |
 | uber | `logos/uber.svg` | SVG | https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg | Wikimedia Commons copy of official mark (Commons: public domain); trademark of owner | 2026-11-27 | nearest-drivers, uber-live-location |
 | wave-hand | `ui/wave-hand.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hand.svg | ISC (Lucide) | 2026-11-27 | nearest-drivers, system-design-of-ai/13-voice-ai-latency, zoom-system-design/01-connect-100-people |
+| moon | `ui/moon.svg` | SVG | https://unpkg.com/lucide-static@latest/icons/moon.svg | ISC (Lucide 1.87.0) | 2026-12-04 | system-design-of-ai/14-agent-memory |
 | mic (generic UI) | `ui/mic.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/mic.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | brain (generic UI) | `ui/brain.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/brain.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | volume-2 (generic UI) | `ui/volume-2.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/volume-2.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |

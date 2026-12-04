@@ -20,6 +20,8 @@ export type EvidenceShot = {
   head?: {src: string; imgH: number};
   /** captured in the page's dark colour scheme (sets the marker's blend) */
   dark?: boolean;
+  /** dark capture whose light text must keep its own colour under the marker */
+  keepText?: boolean;
 };
 
 export type EvidenceCardProps = {
@@ -38,6 +40,8 @@ export type EvidenceCardProps = {
   dim?: number;
   /** the most side margin the close-up may crop, image px (default 56): lower it when the page's text starts nearer its edge */
   sideMargin?: number;
+  /** image px the close-up spans, centred on the quote, for a small label inside a wide chart (default: the text column) */
+  focusW?: number;
 };
 
 const ZOOM = 14;
@@ -50,7 +54,7 @@ const MAX_MARGIN = 56;
 const MAX_SCALE = 2;
 const CHIP_ROOM = 84;
 
-export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, logo, at, out, sweep, box, dim = 0.55, sideMargin = MAX_MARGIN}) => {
+export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, logo, at, out, sweep, box, dim = 0.55, sideMargin = MAX_MARGIN, focusW}) => {
   const f = useCurrentFrame();
   if (f < at || f >= out) return null;
   const headH = shot.head ? shot.head.imgH + TEAR : 0;
@@ -73,7 +77,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, l
   // smaller gap beside the quote, at most a mobile page's usual margin
   const margin = Math.max(0, Math.min(qx, shot.imgW - qx - qw, sideMargin));
   const column = shot.imgW - margin * 2;
-  const close = frame(Math.max(wideZ, Math.min((box.w - PAD) / column, (box.h * 0.7) / qh, MAX_SCALE)), shot.imgW / 2, qy + qh / 2);
+  const close = frame(Math.max(wideZ, Math.min((box.w - PAD) / (focusW ?? column), (box.h * 0.7) / qh, MAX_SCALE)), focusW ? qx + qw / 2 : shot.imgW / 2, qy + qh / 2);
   const zoomAt = Math.max(at, sweep[0] - ZOOM);
   const backAt = Math.max(sweep[1] + 4, out - 8 - ZOOM);
   const cam = camera(f, [{at: 0, ...wide}, {at: zoomAt, ...close, dur: ZOOM}, {at: backAt, ...wide, dur: ZOOM}]);
@@ -94,7 +98,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, l
             {/* the torn edge: the page between the headline and the quote is left out, and says so */}
             {shot.head && <div style={{position: 'absolute', left: 0, top: shot.head.imgH + TEAR / 2 - 3, width: shot.imgW, borderTop: `6px dashed ${C.textDim}`}} />}
             {page(shot.src, headH, shot.imgH)}
-            <Marker m={{id: 'quote', page: 'quote', rects, at: sweep[0], dur: Math.max(8, sweep[1] - sweep[0])}} k={1} f={f} dark={shot.dark} />
+            <Marker m={{id: 'quote', page: 'quote', rects, at: sweep[0], dur: Math.max(8, sweep[1] - sweep[0])}} k={1} f={f} dark={shot.dark} keepText={shot.keepText} />
           </div>
         </div>
       </div>

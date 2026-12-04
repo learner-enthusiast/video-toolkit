@@ -7,7 +7,7 @@ The mute-proof hook of a 9:16 reel. Rules (words, timing, swap, safe zone): `pip
 
 **Props:** `lines` (the author's breaks, a preference), `accent` (a phrase inside one line), `swap` `{lines, accent, at}`, `end` (frames; `hookEndFrame(swapAt, wanted)`), `swapSlide`, `rect` (frame px; default the symmetric safe column), `fit` (from `useHookFit`). Content only.
 
-**`HookStack`** (the hook beat's top half): the same props minus `rect` / `fit`, plus `visual` (a node, or `(rect, {dark}) => node`; `dark` is true in the red room: draw `darkPanel` panels with `onPunch` text). It draws the SPLIT card and stacks headline + visual in one `column`: headline from y 288, the visual gets the rest, 36 px kept at the bottom. A box-aware child reads `useBox()`. A swap never moves the visual.
+**`HookStack`** (the hook beat's top half): the same props minus `rect` / `fit`, plus `visual` (a node, or `(rect, {dark}) => node`; `dark` is true in the red room: draw `darkPanel` panels with `onPunch` text). It draws the SPLIT card and stacks headline + visual in one `column`: headline from y 288, the visual gets the rest, 36 px kept at the bottom. `lead` `{h, node}`: a graphic (big logo) above the headline, centred; the column then starts 16 px under the card top and keeps 24 px below. A box-aware child reads `useBox()`. A swap never moves the visual.
 
 **`HookPage`** (`end`, `cut`): the page layer under a red-room hook. Paints `punchBg` until `end`, then springs to the brand page; `cut` switches at once (use it when the first beat is HEAD). Renders nothing in a `card` brand.
 

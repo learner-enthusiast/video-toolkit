@@ -77,3 +77,4 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Rewinds clip drawn content, not labels; world pieces slide out, never fade.
 - A card scene replacing a SPLIT world stays transparent below the card (also `Transit`'s `background`), or it hides my face.
 - Project pieces that differ by brand branch on theme `BRAND`, so the Hindi twin renders from the same code.
+- Sped-up cut: `edl_picture.json` is in 1x frames; divide its output frames by `k` and play clips at `playbackRate={k}`.

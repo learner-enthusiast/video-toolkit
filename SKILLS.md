@@ -12,6 +12,7 @@ Third-party skills used by this toolkit, at project level in `.claude/skills/`. 
 | `motion-design` | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) `skills/motion-design` @ `d77a9fc` | MIT (`LICENSE`) | 2026-11-28 | Yes (vendored) |
 | `remotion-bits` | [av/remotion-bits](https://github.com/av/remotion-bits) `skills/remotion-bits` @ `de35fda` | MIT per `package.json`, README and npm; upstream ships no LICENSE file (`LICENSE-NOTE.md`) | 2026-11-28 | Yes (vendored) |
 | `remocn` | [Remocn/remocn](https://github.com/Remocn/remocn) `plugins/remocn/skills/remocn` @ `f6aee74` | MIT (`LICENSE`) | 2026-11-28 | Yes (vendored) |
+| `stickman-video` (animation engine only) | [nispa/stickman-video](https://github.com/nispa/stickman-video) @ `c2ede0f` | MIT, © 2026 nispa (`LICENSE`) | 2026-12-04 | Yes (vendored). Local changes: `disable-model-invocation: true`, adaptation note; only `assets/engine/` is used |
 | `remotion-*` (14 skills: best-practices, captions, create, docs, elements, interactivity, license, maps, markup, multimedia, render, saas, studio, upgrade) | [remotion-dev/skills](https://github.com/remotion-dev/skills) @ `a3f4098` | None stated (no LICENSE file, no `license` in `package.json`) | 2026-10-27, refreshed 2026-11-28 | No. Install per clone with `/setup`'s command; gitignored |
 
 All skills are **repo-level** (`.claude/skills/`). Never install one with `-g` or into `~/.claude/skills`.

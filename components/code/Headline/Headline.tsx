@@ -176,14 +176,19 @@ export const HookPage: React.FC<{end: number; cut?: boolean}> = ({end, cut}) => 
  */
 export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
   visual: React.ReactNode | ((rect: Box, ctx: HookVisualContext) => React.ReactNode);
-}> = ({visual, ...head}) => {
+  /** a graphic above the headline (a big logo), centred, `h` px high; it may sit above the text safe zone */
+  lead?: {h: number; node: React.ReactNode};
+}> = ({visual, lead, ...head}) => {
   const f = useCurrentFrame();
   const inner = {x: CARD.x + 36, w: CARD.w - 72};
   const fit = useHookFit([head, head.swap], inner.w);
   if (!fit || f >= head.end) return null;
   // the card starts under the top bar; the headline starts at the safe zone. A swap never moves the visual.
-  const space = {x: CARD.x, y: SAFE.y0, w: CARD.w, h: CARD.y + CARD.h - SAFE.y0};
-  const [top, rest] = column(space, [{h: Math.max(...fit.map((b) => b.h))}, {}], {padX: 36});
+  const y0 = lead ? CARD.y + 16 : SAFE.y0;
+  const space = {x: CARD.x, y: y0, w: CARD.w, h: CARD.y + CARD.h - y0};
+  const items = [...(lead ? [{h: lead.h}] : []), {h: Math.max(...fit.map((b) => b.h))}, {}];
+  const rects = column(space, items, {padX: 36, padBottom: lead ? 24 : 36});
+  const [top, rest] = rects.slice(-2);
   const box: LayoutBox = {w: rest.w, h: rest.h, safe: rest, aspect: aspectOf(rest.w, rest.h), state: 'SPLIT', textScale: 1, keepOut: null};
   const leave = ease(f, head.end - 8, head.end, 0, 1);
   return (
@@ -199,6 +204,7 @@ export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
       <div {...(leave === 0 ? fillBox('chrome', 'visual', {parent: 'card', slot: true}) : {})} style={{position: 'absolute', left: rest.x, top: rest.y, width: rest.w, height: rest.h, opacity: 1 - leave}}>
         <BoxContext.Provider value={{box, from: box, p: 1}}>{typeof visual === 'function' ? visual(rest, {dark: RED}) : visual}</BoxContext.Provider>
       </div>
+      {lead ? <div style={{position: 'absolute', left: rects[0].x, top: rects[0].y, width: rects[0].w, height: rects[0].h, display: 'flex', justifyContent: 'center', alignItems: 'center', opacity: 1 - leave}}>{lead.node}</div> : null}
       <HookHeadline {...head} rect={top} fit={fit} />
     </AbsoluteFill>
   );

@@ -48,7 +48,7 @@
 - Phone/home-room setup: use `thresh_db` −29 (breaths at −29…−34 dB survive −32); check the cut-voice Whisper for words > 0.9 s.
 - Onset snapping uses the EDL's speech threshold and searches up to +0.9 s after Whisper's start (it puts sentence starts on the breath).
 - CTC parks the first and last words early: pin them from the 10 ms envelope (`pins` in `work/config/build_timeline.json`) before anchoring the opener hold or end card.
-- Keep `end` at `last_out` (sayonara + ~1.25 s). After every EDL, assert no segment has `end <= start` and frame sum = rendered voice length.
+- Keep `end` at `last_out` (sayonara + ~1.25 s; check end frames, stop earlier if I reach for the camera). After every EDL, assert no segment has `end <= start` and frame sum = rendered voice length.
 - Run the windowed CTC source decode (8 s / 7 s hop) before choosing takes: Whisper can merge a short retake into one sentence.
 - Long reads: Whisper drifts seconds. Snap sentence starts from the windowed CTC decode (last energy start −0.45/+0.06 s from the CTC time).
 - Legacy hook-first reorder of a first-recorded "Namoshkar!": `insert_after: [[hook_end, a, b]]` in the `build_edl` config.
