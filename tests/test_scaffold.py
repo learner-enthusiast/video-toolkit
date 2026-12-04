@@ -1,5 +1,7 @@
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -33,6 +35,18 @@ class ScaffoldTest(unittest.TestCase):
             # the copy sits in src/lib/, so its theme import must resolve through the src/shared symlink
             self.assertIn("from '../shared/theme'", code)
             self.assertTrue(os.path.isfile(os.path.join(lib, "..", "shared", "theme.ts")))
+
+    @unittest.skipUnless(shutil.which("npm"), "needs Node")
+    def test_a_project_without_flags_type_checks(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = scaffold(td, "9:16")
+            # src/lib/cues.ts imports the timeline, which the Cut stage writes, not the scaffold
+            with open(os.path.join(path, "public", "data", "timeline.json"), "w") as tf:
+                tf.write('{"words": []}\n')
+            for cmd in (["npm", "install", "--prefer-offline", "--ignore-scripts", "--no-audit", "--no-fund"],
+                        ["npx", "--no-install", "tsc", "--noEmit", "-p", "."]):
+                run = subprocess.run(cmd, cwd=path, capture_output=True, text=True, timeout=600)
+                self.assertEqual(run.returncode, 0, f"{' '.join(cmd)}\n{run.stdout}{run.stderr}")
 
     def test_refuse_non_empty(self):
         with tempfile.TemporaryDirectory() as td:
@@ -125,6 +139,7 @@ class ScaffoldTest(unittest.TestCase):
                 with open(os.path.join(scaffold(td, "9:16", maps=maps, code=code), "tsconfig.json")) as tf:
                     excluded = set(json.load(tf)["exclude"])
                 self.assertEqual("src/shared/MapWorld" in excluded, not maps)
+                self.assertEqual("src/shared/MapView" in excluded, not maps)
                 self.assertEqual("src/shared/worlds/CodeMorph" in excluded, not code)
         for path in ("MapWorld", "worlds/CodeMorph", "worlds/DataStructureCanvas"):
             self.assertTrue(os.path.isdir(os.path.join("components", "code", path)), path)
