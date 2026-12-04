@@ -36,3 +36,4 @@ Saved: `components/code/PhoneLine/PhoneLine.tsx` (preview: `preview.png`). Impor
 
 - Code props: AppTile {at,label,screen,dark,ring} · SrvTile {at,label,glow,dim,logos,children} · Wire {calls [{drawAt,pulseTo,silentAt,closeAt,snipAt,snipX,marks,greyAt}], travels [{t0,t1,dir,node,drop}]} · Booths {booths [{x,logo,lw,lh,label,at,limit,limitAt,timer,scissorsAt,scissorsDimAt,lockAt,badge,dimAt}]} · Tap {x,y,at} · GEO.
 - First built and rendered in `system-design-of-ai/08-long-running-requests`.
+- The hot/locked limit pill fills with `C.accentFill` (small cream text never sits on Brand 4's bright accent).

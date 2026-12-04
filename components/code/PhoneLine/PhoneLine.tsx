@@ -69,7 +69,7 @@ const BoothTile: React.FC<{b: Booth}> = ({b}) => {
       {/* limit / timer pill above */}
       {(b.timer && f >= b.timer.t0 - 1) || (b.limit && f >= (b.limitAt ?? 1e9)) ? (
         <div style={{position: 'absolute', left: 58, top: -62, transform: `translateX(-50%) scale(${b.timer ? 1 + (hot ? 0.12 * Math.sin(Math.PI * clamp01((f - b.timer.hotAt!) / 10)) : 0) : 0.8 + 0.2 * Math.min(1, pop(f, b.limitAt!))})`, opacity: b.timer ? Math.min(1, pop(f, b.timer.t0) * 1.5) : Math.min(1, pop(f, b.limitAt!) * 1.5)}}>
-          <div style={{padding: '6px 14px', borderRadius: 99, border: BORDER, background: hot || (!b.timer && lock) ? C.accent : C.surface, color: hot || (!b.timer && lock) ? C.onAccent : C.text, fontFamily: mono, fontWeight: 700, fontSize: 26, whiteSpace: 'nowrap'}}>{b.timer ? `${tv} s` : b.limit}</div>
+          <div style={{padding: '6px 14px', borderRadius: 99, border: BORDER, background: hot || (!b.timer && lock) ? C.accentFill : C.surface, color: hot || (!b.timer && lock) ? C.onAccent : C.text, fontFamily: mono, fontWeight: 700, fontSize: 26, whiteSpace: 'nowrap'}}>{b.timer ? `${tv} s` : b.limit}</div>
         </div>
       ) : null}
       <div style={{width: 116, height: 84, boxSizing: 'border-box', background: C.surface, border: lock ? `4px solid ${C.accent}` : BORDER, borderRadius: R, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>

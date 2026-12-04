@@ -17,8 +17,8 @@ export const BrowserWait: React.FC<{at: number; request: number; full: number; r
   return (
     <div style={{position: 'absolute', left: x, top: y, width: 860, height: 372, opacity: o * ease(f, dimAt, dimAt + 10, 1, 0.38), transform: `translateY(${(1 - sp(f, at)) * -60}px)`, filter: f >= dimAt ? 'grayscale(1)' : undefined, borderRadius: R, border: BORDER, background: C.surface, boxShadow: SHADOW, overflow: 'hidden'}}>
       <div style={{height: 62, borderBottom: BORDER, display: 'flex', alignItems: 'center', gap: 10, padding: '0 18px', background: C.tint}}>
-        {[0, 1, 2].map((i) => <div key={i} style={{width: 18, height: 18, borderRadius: 99, border: BORDER}} />)}
-        <span style={{marginLeft: 20, fontFamily: inter, fontWeight: 900, fontSize: 34}}>{title}</span>
+        {[0, 1, 2].map((i) => <div key={i} style={{width: 18, height: 18, borderRadius: 99, border: `3px solid ${C.textDim}`}} />)}
+        <span style={{marginLeft: 20, fontFamily: inter, fontWeight: 900, fontSize: 34, color: C.text}}>{title}</span>
         {f >= request && <span style={{marginLeft: 'auto', fontFamily: mono, fontWeight: 700, fontSize: 30, color: C.accent, ...enter(f, request)}}>{requestLabel}</span>}
       </div>
       {waiting && (

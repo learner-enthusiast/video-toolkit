@@ -32,3 +32,4 @@ Saved: `components/code/DeadlineLane/DeadlineLane.tsx` (preview: `preview.png`).
 
 - Code props: DeadlineLane {at,out,runFrom,runTo,deadlineAt,peelAt,laneAt,start,deadline,deadlineNote,leftover,lane}.
 - First built and rendered in `system-design-of-ai/10-batch-inference`.
+- The deadline chip and its note are centred on the dashed line, so a chip up to ~360 px wide stays inside the 972 px card.

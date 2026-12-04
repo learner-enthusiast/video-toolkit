@@ -30,10 +30,10 @@ export const DeadlineLane: React.FC<{at: number; out: number; runFrom: number; r
       <svg width={972} height={970} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
         {f >= at + 6 && <line x1={X1 + 30} y1={Y - 120} x2={X1 + 30} y2={Y + 170} stroke={C.text} strokeWidth={4} strokeDasharray="12 10" opacity={ease(f, at + 6, at + 14)} />}
       </svg>
-      <div style={{position: 'absolute', left: X1 - 40, top: Y - 190, ...popIn(f, at + 8)}}>
+      <div style={{position: 'absolute', left: X1 + 30, top: Y - 190, transform: 'translateX(-50%)'}}><div style={{...popIn(f, at + 8)}}>
         <div style={{transform: `scale(${f >= deadlineAt ? 1 + 0.12 * Math.sin(Math.PI * clamp01((f - deadlineAt) / 10)) : 1})`}}><Pill label={deadline} tone={f >= deadlineAt ? 'orange' : 'ink'} size={34} monoFont /></div>
-      </div>
-      <div style={{position: 'absolute', left: X1 - 36, top: Y + 186, fontFamily: inter, fontWeight: 800, fontSize: 24, color: C.textDim, ...enter(f, at + 10)}}>{deadlineNote}</div>
+      </div></div>
+      <div style={{position: 'absolute', left: X1 + 30, top: Y + 186, transform: 'translateX(-50%)'}}><div style={{fontFamily: inter, fontWeight: 800, fontSize: 24, color: C.textDim, whiteSpace: 'nowrap', ...enter(f, at + 10)}}>{deadlineNote}</div></div>
       {/* leftovers */}
       {Array.from({length: 4}).map((_, i) => {
         const a = peelAt + i * 4;

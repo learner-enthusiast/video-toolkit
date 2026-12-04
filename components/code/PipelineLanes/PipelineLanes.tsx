@@ -29,7 +29,7 @@ export const PipelineLanes: React.FC<{
   marker?: Span[];
   bracket?: {vis: [number, number][]; keys: Span[]; readouts: {at: number; text: string; bad?: boolean}[]; countDown?: [number, number]};
   example?: [number, number][];
-  /** on a punch scene (the red-room hook): a darkPanel card, no border or shadow, cream bars and text. The bracket keeps its colours. */
+  /** on a punch scene (the red-room hook): a darkPanel card, no border or shadow, cream bars, text and bracket (dim readouts in dimOnPunch). */
   dark?: boolean;
 }> = ({vis, bars, axis, guide, zero, zeroLabel, marker, bracket, example, exampleLabel = 'example', dark}) => {
   const f = useCurrentFrame();
@@ -81,7 +81,7 @@ export const PipelineLanes: React.FC<{
         <div style={{position: 'absolute', left: X(0) + 10, top: 2, fontFamily: inter, fontWeight: 800, fontSize: 24, color: P.text, whiteSpace: 'nowrap'}}>{zeroLabel}</div>
       </div>}
       {mk && brOp > 0.01 && <div style={{position: 'absolute', left: X(mk.to) - 3, top: 270, width: 6, height: 92, background: P.mark, opacity: brOp}} />}
-      {br && read && brOp > 0.01 && <div style={{opacity: brOp}}><Bracket f={f} x0={X(br.from)} x1={X(br.to)} y={398} text={bracket!.countDown && f >= bracket!.countDown[0] && f < bracket!.countDown[1] ? `${br.to.toFixed(1)} s` : read.text} bad={read.bad && !(bracket!.countDown && f >= bracket!.countDown[0] && br.to < 2)} at={bracket!.keys[0].at} landAt={read.at} /></div>}
+      {br && read && brOp > 0.01 && <div style={{opacity: brOp}}><Bracket f={f} x0={X(br.from)} x1={X(br.to)} y={408} gap={18} colors={dark ? {main: C.onPunch, dim: C.dimOnPunch} : undefined} text={bracket!.countDown && f >= bracket!.countDown[0] && f < bracket!.countDown[1] ? `${br.to.toFixed(1)} s` : read.text} bad={read.bad && !(bracket!.countDown && f >= bracket!.countDown[0] && br.to < 2)} at={bracket!.keys[0].at} landAt={read.at} /></div>}
       {example && fadeKeys(f, example, 0) > 0.01 && <div style={{position: 'absolute', right: 14, bottom: 14, opacity: fadeKeys(f, example, 0) * Math.min(1, sp(f, example[0][0])), fontFamily: inter, fontWeight: 800, fontSize: 24, color: P.dim, border: `2px solid ${P.dim}`, borderRadius: 999, padding: '3px 14px'}}>{exampleLabel}</div>}
     </div>
   );

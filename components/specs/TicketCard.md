@@ -21,3 +21,4 @@ last_used: system-design-of-ai/12-tokenizers
 ## Code
 
 Saved: `components/code/TicketCard/TicketCard.tsx` (preview: `preview.png`).
+- The DONE stamp uses `C.good` (Brand 4: cream, since red never means good there).
