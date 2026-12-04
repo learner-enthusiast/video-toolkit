@@ -1,8 +1,12 @@
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
+from tools import scaffold_remotion
 from tools.scaffold_remotion import remotion_version, scaffold
 
 
@@ -32,6 +36,18 @@ class ScaffoldTest(unittest.TestCase):
             self.assertIn("from '../shared/theme'", code)
             self.assertTrue(os.path.isfile(os.path.join(lib, "..", "shared", "theme.ts")))
 
+    @unittest.skipUnless(shutil.which("npm"), "needs Node")
+    def test_a_project_without_flags_type_checks(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = scaffold(td, "9:16")
+            # src/lib/cues.ts imports the timeline, which the Cut stage writes, not the scaffold
+            with open(os.path.join(path, "public", "data", "timeline.json"), "w") as tf:
+                tf.write('{"words": []}\n')
+            for cmd in (["npm", "install", "--prefer-offline", "--ignore-scripts", "--no-audit", "--no-fund"],
+                        ["npx", "--no-install", "tsc", "--noEmit", "-p", "."]):
+                run = subprocess.run(cmd, cwd=path, capture_output=True, text=True, timeout=600)
+                self.assertEqual(run.returncode, 0, f"{' '.join(cmd)}\n{run.stdout}{run.stderr}")
+
     def test_refuse_non_empty(self):
         with tempfile.TemporaryDirectory() as td:
             proj = os.path.join(td, "p")
@@ -41,6 +57,32 @@ class ScaffoldTest(unittest.TestCase):
                 kf.write("x")
             with self.assertRaises(SystemExit):
                 scaffold(proj, "9:16")
+
+    def test_lottie_packages_only_with_the_flag(self):
+        for lottie in (False, True):
+            with self.subTest(lottie=lottie), tempfile.TemporaryDirectory() as td:
+                with open(os.path.join(scaffold(td, "9:16", lottie=lottie), "package.json")) as pf:
+                    deps = json.load(pf)["dependencies"]
+                self.assertEqual(deps.get("@remotion/lottie"), remotion_version() if lottie else None)
+                self.assertEqual("lottie-web" in deps, lottie)
+
+    def test_stick_engine_is_copied_only_with_the_flag(self):
+        # the engine is downloaded by /setup, so CI stands in its own
+        with tempfile.TemporaryDirectory() as engine:
+            open(os.path.join(engine, "stick.tsx"), "w").close()
+            with mock.patch.object(scaffold_remotion, "STICK_ENGINE", engine):
+                for stickman in (False, True):
+                    with self.subTest(stickman=stickman), tempfile.TemporaryDirectory() as td:
+                        path = scaffold(td, "9:16", stickman=stickman)
+                        self.assertEqual(os.path.isfile(os.path.join(path, "src", "stickman", "stick.tsx")), stickman)
+                        with open(os.path.join(path, "tsconfig.json")) as cfg:
+                            self.assertEqual("src/shared/StickFigure" in json.load(cfg)["exclude"], not stickman)
+
+    def test_missing_stick_engine_fails_before_writing(self):
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(scaffold_remotion, "STICK_ENGINE", "/nowhere"):
+            with self.assertRaises(SystemExit):
+                scaffold(td, "9:16", stickman=True)
+            self.assertEqual(os.listdir(td), [])
 
     def test_brand_is_written_to_env(self):
         for brand in (1, 2, 3, 4):
@@ -97,6 +139,7 @@ class ScaffoldTest(unittest.TestCase):
                 with open(os.path.join(scaffold(td, "9:16", maps=maps, code=code), "tsconfig.json")) as tf:
                     excluded = set(json.load(tf)["exclude"])
                 self.assertEqual("src/shared/MapWorld" in excluded, not maps)
+                self.assertEqual("src/shared/MapView" in excluded, not maps)
                 self.assertEqual("src/shared/worlds/CodeMorph" in excluded, not code)
         for path in ("MapWorld", "worlds/CodeMorph", "worlds/DataStructureCanvas"):
             self.assertTrue(os.path.isdir(os.path.join("components", "code", path)), path)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import textwrap
 
 TOOLKIT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -21,8 +22,14 @@ MOTION_PACKAGES = ("paths", "transitions", "motion-blur", "shapes", "noise", "la
 MAP_PACKAGES = {"maplibre-gl": "5.24.1", "@turf/turf": "7.4.0", "h3-js": "4.5.0"}
 # --code only (CodeMorph or DataStructureCanvas in the storyboard): Code Hike (MIT), pinned.
 CODE_PACKAGES = {"codehike": "1.1.0"}
-# Shared code that needs a flag's packages. Without the flag tsc skips it (a scene that imports it is still checked).
-MAP_ONLY = ("src/shared/MapWorld",)
+# --lottie only (LottieClip in the storyboard): @remotion/lottie at REMOTION_VERSION and its peer, pinned.
+LOTTIE_WEB_VERSION = "5.13.0"
+# --stickman only (StickFigure in the storyboard): the downloaded engine (skills-remote.json), copied to src/stickman.
+STICK_ENGINE = os.path.join(TOOLKIT, ".claude", "skills", "stickman-video", "assets", "engine")
+STICK_ONLY = ("src/shared/StickFigure",)
+# Shared code that needs a flag's packages. Without the flag tsc skips it (a scene that imports it is still checked),
+# so list every shared folder that imports a skipped one too.
+MAP_ONLY = ("src/shared/MapWorld", "src/shared/MapView")
 CODE_ONLY = ("src/shared/worlds/CodeMorph", "src/shared/worlds/DataStructureCanvas")
 
 
@@ -52,9 +59,11 @@ def safe_symlink(target: str, link: str) -> None:
 
 
 def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, maps: bool = False, work: str = "work",
-             code: bool = False) -> str:
+             code: bool = False, lottie: bool = False, stickman: bool = False) -> str:
     if brand not in BRANDS:
         raise SystemExit(f"unknown brand {brand!r}: use 1, 2, 3 or 4")
+    if stickman and not os.path.isdir(STICK_ENGINE):
+        raise SystemExit("stick engine not downloaded: run vt-python tools/fetch_remote_skills.py stickman-video")
     remotion = os.path.join(project, work, "remotion")
     if os.path.isdir(remotion) and os.listdir(remotion) and not force:
         raise SystemExit(f"refusing to overwrite non-empty {remotion}")
@@ -89,6 +98,8 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
         pkg["dependencies"].update(MAP_PACKAGES)
     if code:
         pkg["dependencies"].update(CODE_PACKAGES)
+    if lottie:
+        pkg["dependencies"].update({"@remotion/lottie": rv, "lottie-web": LOTTIE_WEB_VERSION})
     write(os.path.join(remotion, "package.json"), json.dumps(pkg, indent=2) + "\n")
     # the video's brand (brand.md): change it only here
     write(os.path.join(remotion, ".env"), f"REMOTION_BRAND={brand}\n")
@@ -108,7 +119,8 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
             """
         ),
     )
-    exclude = [*([] if maps else MAP_ONLY), *([] if code else CODE_ONLY)]
+    exclude = [*([] if maps else MAP_ONLY), *([] if code else CODE_ONLY),
+               *([] if stickman else STICK_ONLY)]
     write(
         os.path.join(remotion, "tsconfig.json"),
         textwrap.dedent(
@@ -141,6 +153,8 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
         os.path.abspath(os.path.join(TOOLKIT, "components", "code")),
         os.path.join(src, "shared"),
     )
+    if stickman:
+        shutil.copytree(STICK_ENGINE, os.path.join(src, "stickman"), dirs_exist_ok=True)
     write(
         os.path.join(src, "theme.ts"),
         f"// Fill from brand.md\nexport const FPS = 30;\nexport const WIDTH = {w};\nexport const HEIGHT = {h};\n",
@@ -204,9 +218,12 @@ def main():
     ap.add_argument("--brand", type=int, choices=BRANDS, default=1)
     ap.add_argument("--maps", action="store_true", help="add maplibre-gl, turf and h3-js (a map world)")
     ap.add_argument("--code", action="store_true", help="add codehike (CodeMorph or DataStructureCanvas)")
+    ap.add_argument("--lottie", action="store_true", help="add @remotion/lottie (LottieClip)")
+    ap.add_argument("--stickman", action="store_true", help="copy the stick engine to src/stickman (StickFigure)")
     ap.add_argument("--work", default="work", help="work folder inside the project (a re-compose uses work/v2)")
     args = ap.parse_args()
-    print(scaffold(args.project, args.aspect, args.force, args.brand, args.maps, args.work, args.code))
+    print(scaffold(args.project, args.aspect, args.force, args.brand, args.maps, args.work, args.code,
+                   args.lottie, args.stickman))
 
 
 if __name__ == "__main__":
