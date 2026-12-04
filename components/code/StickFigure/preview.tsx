@@ -9,15 +9,15 @@ import {StickFigure, StickSleeper} from './StickFigure';
 
 const Preview: React.FC = () => (
   <AbsoluteFill style={gridBg()}>
-    <div style={{position: 'absolute', left: 65, top: 24}}>
+    <div style={{position: 'absolute', left: 65, top: 48}}>
       <StickSleeper w={920} h={520}>
         <div style={{fontFamily: inter, fontWeight: 800, fontSize: 48, color: C.text, textAlign: 'center', lineHeight: '96px'}}>an idea</div>
       </StickSleeper>
     </div>
     <svg width={1080} height={1080} style={{position: 'absolute'}}>
-      <StickFigure x={230} y={840} scale={1.7} pose={{...P.shrug, head: 14}} seed={1} />
-      <StickFigure x={540} y={840} scale={1.7} pose={{...P.cheer, la1: -135, la2: -15, ra1: 135, ra2: 15}} seed={2} />
-      <StickFigure x={800} y={840} scale={1.7} pose={P.pointR} seed={3} />
+      <StickFigure x={230} y={852} scale={1.7} pose={{...P.shrug, head: 14}} seed={1} />
+      <StickFigure x={540} y={852} scale={1.7} pose={{...P.cheer, la1: -135, la2: -15, ra1: 135, ra2: 15}} seed={2} />
+      <StickFigure x={800} y={852} scale={1.7} pose={P.pointR} seed={3} />
     </svg>
   </AbsoluteFill>
 );
