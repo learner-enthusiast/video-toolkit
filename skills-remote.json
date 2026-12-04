@@ -1,0 +1,70 @@
+{
+  "items": [
+    {
+      "name": "remotion-skills",
+      "repo": "https://github.com/remotion-dev/skills",
+      "commit": "a3f4098a2afd0e13f6a6f8c8760e275f75457ea9",
+      "license": "None stated (no LICENSE file, no `license` in package.json): download only, never redistributed",
+      "target": ".claude/skills",
+      "take": [
+        {
+          "from": "skills/remotion-best-practices",
+          "as": "remotion-best-practices"
+        },
+        {
+          "from": "skills/remotion-captions",
+          "as": "remotion-captions"
+        },
+        {
+          "from": "skills/remotion-create",
+          "as": "remotion-create"
+        },
+        {
+          "from": "skills/remotion-docs",
+          "as": "remotion-docs"
+        },
+        {
+          "from": "skills/remotion-elements",
+          "as": "remotion-elements"
+        },
+        {
+          "from": "skills/remotion-interactivity",
+          "as": "remotion-interactivity"
+        },
+        {
+          "from": "skills/remotion-license",
+          "as": "remotion-license"
+        },
+        {
+          "from": "skills/remotion-maps",
+          "as": "remotion-maps"
+        },
+        {
+          "from": "skills/remotion-markup",
+          "as": "remotion-markup"
+        },
+        {
+          "from": "skills/remotion-multimedia",
+          "as": "remotion-multimedia"
+        },
+        {
+          "from": "skills/remotion-render",
+          "as": "remotion-render"
+        },
+        {
+          "from": "skills/remotion-saas",
+          "as": "remotion-saas"
+        },
+        {
+          "from": "skills/remotion-studio",
+          "as": "remotion-studio"
+        },
+        {
+          "from": "skills/remotion-upgrade",
+          "as": "remotion-upgrade"
+        }
+      ],
+      "sha256": "0a55a7385290cc57bdf88d8896e4cf3575f0104b5089083e31d1e9a9db206934"
+    }
+  ]
+}

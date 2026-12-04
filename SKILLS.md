@@ -13,7 +13,7 @@ Third-party skills used by this toolkit, at project level in `.claude/skills/`. 
 | `remotion-bits` | [av/remotion-bits](https://github.com/av/remotion-bits) `skills/remotion-bits` @ `de35fda` | MIT per `package.json`, README and npm; upstream ships no LICENSE file (`LICENSE-NOTE.md`) | 2026-11-28 | Yes (vendored) |
 | `remocn` | [Remocn/remocn](https://github.com/Remocn/remocn) `plugins/remocn/skills/remocn` @ `f6aee74` | MIT (`LICENSE`) | 2026-11-28 | Yes (vendored) |
 | `stickman-video` (animation engine only) | [nispa/stickman-video](https://github.com/nispa/stickman-video) @ `c2ede0f` | MIT, © 2026 nispa (`LICENSE`) | 2026-12-04 | Yes (vendored). Local changes: `disable-model-invocation: true`, adaptation note; only `assets/engine/` is used |
-| `remotion-*` (14 skills: best-practices, captions, create, docs, elements, interactivity, license, maps, markup, multimedia, render, saas, studio, upgrade) | [remotion-dev/skills](https://github.com/remotion-dev/skills) @ `a3f4098` | None stated (no LICENSE file, no `license` in `package.json`) | 2026-10-27, refreshed 2026-11-28 | No. Install per clone with `/setup`'s command; gitignored |
+| `remotion-*` (14 skills: best-practices, captions, create, docs, elements, interactivity, license, maps, markup, multimedia, render, saas, studio, upgrade) | [remotion-dev/skills](https://github.com/remotion-dev/skills) @ `a3f4098` | None stated (no LICENSE file, no `license` in `package.json`) | 2026-10-27, refreshed 2026-11-28 | No. Downloaded by `/setup` (`skills-remote.json`); gitignored |
 
 All skills are **repo-level** (`.claude/skills/`). Never install one with `-g` or into `~/.claude/skills`.
 
@@ -22,6 +22,12 @@ Component **code** from remotion-bits, remocn and RemotionUI is vendored separat
 Upstream license files are kept inside each vendored skill folder.
 
 **Toolkit skills** (written here, not third-party): `/setup`, `/new-video`, `/coding-video`, `/reel`, `/carousel` (turns a reel's `script.md` into a 6–8 slide 1080x1350 Instagram carousel with PDF, caption and alt text), `/hindi-twin` (the Hindi twin of a delivered reel, `pipeline/hindi-twin.md`; `disable-model-invocation: true`), and `/motion-refs` (the swipe file, `motion-refs/README.md`; `disable-model-invocation: true`).
+
+## Downloaded, not committed
+Hosted skills and code used **unedited** are listed in `skills-remote.json` (repo, pinned commit, paths taken, target folder, license, content hash). `/setup` runs `vt-python tools/fetch_remote_skills.py`, and every target is gitignored, like `node_modules`.
+- **Once I edit a hosted skill, it moves to vendored-in-git:** remove its manifest entry and `.gitignore` line, commit the folder with its license, and record the change under "What I changed".
+- Bump a pin: change `commit`, take the new `sha256` from `--hash <name>`, then fetch with `--force`.
+- Edits never open a downloaded skill's own docs: what a video needs is in a toolkit spec under `components/specs/`.
 
 ## How the skills fit together
 - `/coding-video` and `/reel` use `/cut-video` as the cutting engine for take selection, and `/add-zooms` for punch-ins on emphasised words that also hide jump cuts.

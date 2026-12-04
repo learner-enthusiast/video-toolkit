@@ -5,7 +5,8 @@ projects/*
 **/work/
 **/out/
 
-# Remotion skills: installed per clone by /setup (no upstream license, not redistributed)
+# Downloaded by /setup from skills-remote.json, not committed.
+# Remotion skills (no upstream license, not redistributed)
 .agents/
 .claude/skills/remotion-*
 # ...except this one: MIT, vendored (SKILLS.md)

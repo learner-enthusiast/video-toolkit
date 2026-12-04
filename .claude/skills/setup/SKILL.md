@@ -20,14 +20,14 @@ disable-model-invocation: true
    - Music (`setup.md` → Background music): `yt-dlp --version` (my own uploads and `/motion-refs` study shots only, never music), and `vt-python tools/music/restore.py` lists no missing track
    - `img2pdf` on PATH (for `/carousel` PDFs; install with `pipx install img2pdf`)
    - `praatio` in the shared venv, and `~/bin/mfa` with the `english_mfa` acoustic model and dictionary (for `/cut-video`)
-   - The Remotion skills: all 14 `.claude/skills/remotion-*/SKILL.md` listed in `SKILLS.md` resolve, including `remotion-maps` (they're gitignored, so a fresh clone lacks them)
+   - Downloaded skills and code (`skills-remote.json`; gitignored, so a fresh clone lacks them): `vt-python tools/fetch_remote_skills.py --check` prints `ok` for every item
    - The vendored motion skills came with the clone: `.claude/skills/{motion-design,remotion-bits,remocn}/SKILL.md` (committed; nothing to install)
    - World kits and swipe file (committed; nothing to install): `components/worlds.md`, `components/code/worlds/`, `tools/worlds/`, `.claude/skills/motion-refs/SKILL.md`, `motion-refs/inbox.md`. Code Hike installs per project (`tools/scaffold_remotion.py --code` + `npm i`), never globally
    - Swipe file CLIs (global): `yt-dlp --version` (missing: `pipx install yt-dlp`) and `ffmpeg` with the `drawtext` filter; `vt-python tools/motion_refs/refs.py status` runs
    - Video inspection (`pipeline/video-inspect.md`): `scenedetect version`; `~/bin/vt-ocr-python` and `gpu-run vt-ocr-python -c "import paddle, paddleocr; print(paddle.device.get_device())"` prints `gpu:0`; `~/.cache/mediapipe/face_landmarker.task`; `ollama list` shows `qwen2.5vl:3b` (default; the 7b on cards with ≥ 8 GB) and `moondream` (fallback); `systemctl cat ollama` shows the drop-in with the PRIME variables; `/usr/share/dict/american-english`
 2. **Ask me.** Show one table of what is missing and the proposed install method for each (see the Installs rule in `CLAUDE.md`). Wait for my answer.
 3. **Install** only what I approved. Delegation CLIs install **globally**, never per project: `npm i -g @github/copilot`, `npm i -g @openai/codex`, `curl https://cursor.com/install -fsS | bash`. Logins (`copilot login`, `codex login`, `cursor-agent login`) are interactive: print them for me to run with `!`. On Ubuntu 24.04, `pip install --user` is blocked (PEP 668): use one shared user-level venv with small launcher scripts in `~/bin`, not a venv per project.
-   - **Remotion skills** (no license upstream, so not committed; install per clone, from the repo root, project scope only, never `-g`): `npx skills add remotion-dev/skills --agent claude-code --skill '*' -y`. They land in `.claude/skills/remotion-*` (14; check the list in `SKILLS.md` and update it if upstream's changed).
+   - **Downloaded skills and code** (project scope only, never `-g`): `vt-python tools/fetch_remote_skills.py`, from the repo root. It's safe to re-run and names any item that fails: report it, don't work around it. Local files that differ from the pin are kept; `--force` replaces them, so ask me first.
    - **praatio:** `vt-pip install praatio`
    - **MFA** (Montreal Forced Aligner; there's no apt package, conda-forge is the supported route). Install Miniforge in batch mode, which doesn't touch `~/.bashrc`:
      ```bash
