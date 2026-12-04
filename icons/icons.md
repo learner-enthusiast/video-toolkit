@@ -168,7 +168,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | nasdaq | `logos/nasdaq.svg` | SVG | https://commons.wikimedia.org/wiki/File:NASDAQ_Logo.svg (Author: Nasdaq) | Wikimedia Commons, trademark (Nasdaq) | 2026-11-24 | jensen-returns |
 | dennys | `logos/dennys.svg` | SVG | https://commons.wikimedia.org/wiki/File:Denny's_Logo_06.2022.svg | Wikimedia Commons copy of official 2022 mark; trademark of Denny's | 2026-11-24 | jensen-returns |
 | h3 | `logos/h3.svg` | SVG | https://h3geo.org/images/h3Logo-color.svg | Official H3 site mark; trademark of owner (license not recorded) | 2026-11-27 | nearest-drivers |
-| uber | `logos/uber.svg` | SVG | https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg | Wikimedia Commons copy of official mark (Commons: public domain); trademark of owner | 2026-11-27 | nearest-drivers |
+| uber | `logos/uber.svg` | SVG | https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg | Wikimedia Commons copy of official mark (Commons: public domain); trademark of owner | 2026-11-27 | nearest-drivers, uber-live-location |
 | wave-hand | `ui/wave-hand.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hand.svg | ISC (Lucide) | 2026-11-27 | nearest-drivers, system-design-of-ai/13-voice-ai-latency, zoom-system-design/01-connect-100-people |
 | mic (generic UI) | `ui/mic.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/mic.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | brain (generic UI) | `ui/brain.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/brain.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
@@ -194,3 +194,9 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | check (generic UI) | `ui/check.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/check.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
 | x (generic UI) | `ui/x.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/x.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
 | hotel (generic UI, data centre) | `ui/hotel.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hotel.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| vault (generic UI) | `ui/vault.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/vault.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
+| memory-stick (generic UI) | `ui/memory-stick.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/memory-stick.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
+| shield (generic UI) | `ui/shield.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/shield.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
+| receipt (generic UI) | `ui/receipt.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/receipt.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
+| chart-column (generic UI) | `ui/chart-column.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/chart-column.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
+| siren (generic UI) | `ui/siren.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/siren.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |

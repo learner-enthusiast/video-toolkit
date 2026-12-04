@@ -4,6 +4,7 @@
 # Optional "out_dir" (relative to work/, default ../out): a re-compose in work/v2/ sets "../../out/v2".
 # Optional per output "speed" (a sped-up trailer, pipeline/trailer.md): the picture is retimed at the encode;
 # the mix must already be at that speed (tools/compose/mix.py reads it from audio/trailer_ranges.json).
+# ENCODE_ONLY=1: skip the Remotion render and re-encode from the existing render/<comp>.mov (a new audio mix only).
 # Loudness targets are CLAUDE.md -> House numbers.
 # A Hindi twin ignores the config's names: tools/twin/outputs.py puts its two videos in the ENGLISH out/
 # (-hindi names) and stops before any render if one exists that this twin didn't write.
@@ -34,8 +35,13 @@ fail=0
 for c in "${COMPS[@]}"; do
   D="${DEST[$c]}"
   echo "=== $c render start $(date +%T)"
+  if [ "${ENCODE_ONLY:-}" = 1 ]; then
+    [ -s "$W/render/$c.mov" ] || { echo "ENCODE_ONLY: no $W/render/$c.mov" >&2; fail=1; continue; }
+    echo "ENCODE_ONLY: reusing render/$c.mov"; : > "$W/logs/render-$c.log"
+  else
   timeout 3600 gpu-run npx remotion render src/index.ts "$c" "$W/render/$c.mov" --codec=prores --prores-profile=standard --gl="$REMOTION_GL" --concurrency=3 --offthreadvideo-cache-size-in-bytes=2000000000 --timeout=120000 --muted > "$W/logs/render-$c.log" 2>&1
   rc=$?; echo "EXIT render $c $rc $(date +%T)"; [ $rc -ne 0 ] && { fail=1; continue; }
+  fi
   A="${MIX[$c]}"
   M=$(ffmpeg -hide_banner -nostats -i "$A" -af alimiter=limit=0.69:level=false,loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
   g(){ echo "$M" | grep "\"$1\"" | sed 's/.*: "\(.*\)".*/\1/'; }

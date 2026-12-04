@@ -1,3 +1,9 @@
+---
+code: components/code/EndCard/EndCard.tsx
+props: "at, end, title, tagline, links"
+variants: ""
+last_used: uber-live-location
+---
 # EndCard
 
 **Purpose:** a 5 s close after my last word, with my links from `brand.md`.
