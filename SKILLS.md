@@ -52,6 +52,16 @@ Hosted skills and code used **unedited** are listed in `skills-remote.json` (rep
 - `/scriptwriting` writes and tightens `script.md` (hooks, AI-phrase scan, timing). The template format and series rules win over it.
 - Sources, licenses and local changes are listed in `SKILLS.md`.
 
+## Considered, not added (2026-12-04)
+
+| Candidate | Why not |
+|---|---|
+| animated-diagram | SystemCanvas, FlowDiagram and PromptStack cover it |
+| animate / cut-paper | The cut-paper look fights our brands |
+| digitalsamba toolkit | CompareSplit, Bubble and ChoicePills cover it |
+| Manim | Not now; revisit for DSA videos |
+| remotion-maps | Already installed; use MapWorld (`--maps`) |
+
 ## What I changed
 
 **All three video skills (add-zooms, cut-video, clipify)** now start with a "Linux adaptation (video-toolkit)" section, and the commands below it were rewritten:
