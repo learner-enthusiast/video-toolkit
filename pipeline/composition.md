@@ -4,7 +4,7 @@
 
 **Setup**
 - Scaffold with `vt-python tools/scaffold_remotion.py projects/<name> --aspect 9:16` (reel) or `--aspect 16:9` (long-form), with `--brand <n>` from `script.md` → `**Brand:**` (default 1), then `npm i` inside `work/remotion/`. Or create manually with `npx create-video@latest` if the scaffold is insufficient.
-- The official Remotion skills must be installed (`/setup`: `npx skills add remotion-dev/skills --agent claude-code`, never `-g`). Follow them for APIs (`OffthreadVideo`, `Sequence`, `spring`, fonts, `staticFile`).
+- Install the official Remotion skills (`/setup`: `npx skills add remotion-dev/skills --agent claude-code`, never `-g`). Follow them for APIs (`OffthreadVideo`, `Sequence`, `spring`, fonts, `staticFile`).
 - The scaffold adds Google fonts, simple-icons and the motion packages. Only if the storyboard uses them: `--maps` (MapWorld), `--code` (CodeMorph, DataStructureCanvas).
 - Copy media into `public/` (clips, screenshots, voice WAV); never point at `raw/` or `assets/`.
 
@@ -23,36 +23,35 @@
 - Wire the shared libraries when creating the Remotion project: symlink `public/icons` → `icons/` and `src/shared` → `components/code/` (relative links), add `Config.overrideWebpackConfig((c) => ({...c, resolve: {...c.resolve, symlinks: false}}))` to `remotion.config.ts` and `"preserveSymlinks": true` to `tsconfig.json`, so shared code resolves `remotion` from the project's `node_modules`. Use the Remotion version in `components/code/REMOTION_VERSION`.
 - **Storyboard first.** At Compose start, spawn the `creative-director` subagent with the project path; this session keeps producing. It writes `work/storyboard.md`: the spine world and acts, 2–3 options per key beat with its pick, the **Creative take** list, the 3 motion-test beats, and one row per beat: `beat · length · state · world · camera / primary motion · transition in · components inside the world · evidence · ref card` (`pipeline/visual-grammar.md`, `components/worlds.md`). Build from it: don't re-decide visuals. If a world can't do what a row asks, tell me. It reviews the motion tests' strips before I see the clips.
 - Write the punch/ratchet map with `/add-zooms` from the word timestamps: it places the ~108% framing that hides each jump cut, applied in the composition. No Ken Burns from add-zooms; slow pushes are Remotion ease-in-out. For long-form HEAD framing, say whether you crop or use `PresenterSplit` (`components/specs/layout-states.md`) and why.
-- Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel (≤ 2:59) is laid out for 9:16 only: no 16:9 layout, no dual-aspect geometry, no landscape variant. Long-form (> 3:00) only: 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states the same way. Components get rects, never invent positions.
+- Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel (≤ 2:59) is 9:16 only: no 16:9, dual-aspect or landscape layout. Long-form (> 3:00) only: 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states the same way. Components get rects, never invent positions.
 - Use one composition per deliverable sharing the beats. Reel: main 9:16 and trailer 9:16. Long-form: main 16:9, trailer 16:9, trailer 9:16.
 - Sound: follow `pipeline/sound.md`.
 
 ## Creative direction process
 What may and may not change: `CLAUDE.md` → Creative direction.
-- Bring your own take wherever it explains better or keeps viewers watching: a sharper metaphor animation, a better reveal order, a cleaner diagram, a stronger transition, sound design, pacing, a visual callback, a punchier end card.
+- Bring your take wherever it explains better or holds viewers: a sharper metaphor animation, a better reveal order, a cleaner diagram, a stronger transition, sound design, pacing, a visual callback, a punchier end card.
 - **Process:**
   1. In the storyboard step, add a **"Creative take"** list: each idea, the beat it touches, and one line on why it helps the explanation or retention.
   2. Small improvements (polish, timing, SFX, transitions): just do them and list them in the project log.
   3. Bigger changes (a different visual concept for a whole beat, reordering beats, a new recurring motif): show them in the 3 motion tests and wait for my OK.
   4. If my cue and your idea are close, use yours and mention mine as the fallback.
-- Don't ask permission for every small choice. Be opinionated, then show me.
+- Don't ask about every small choice. Be opinionated, then show me.
 
 **Checks**
-- Every stills or sheet check here runs through the vision subagent (`pipeline/video-inspect.md`, Vision subagent). The 3 motion tests are my clips to watch (`pipeline/motion.md`).
+- Every stills or sheet check runs through the vision subagent (`pipeline/video-inspect.md`, Vision subagent). The 3 motion tests are my clips to watch (`pipeline/motion.md`).
 - `npx tsc --noEmit` passes. Motion tests (`pipeline/motion.md`) are approved before any full render.
 
 **Gotchas**
 - Code in a 972 px card is ≥ 28 px JetBrains Mono: wrap lines and drop trailing comments, don't shrink.
-- Pick still frames inside the scene's window, not N frames after a trigger.
 - Lay out for the box, never scale a square into FULL; first FULL use adds a `⇕` tall layout (`components/README.md`).
 - A typing question card starts after the kicker's words, and the kicker lands on the first spoken word (`kickerAt`).
-- `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle.
+- `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle, picked inside its window, not N frames after a trigger.
 - Dark HEAD punch: me full frame, dimmed (`brightness(0.38) saturate(0.6)`), graphic above my head (y ≈ 96–500).
 - Whisper can put short words up to 1 s early in a pause: pin from the envelope (`pins`) and recheck trailer segments starting there.
 - Small UI slots take the official mark, not the wordmark; wide wordmarks get a wide box (`logoW`), never a square.
 - SVG `width`/`height` that don't match its `viewBox` aspect: size the tile to the declared aspect; don't edit the attributes.
 - Three oversized intro lane headers overlap in one card: move them, keep size.
-- Hyphenated and possessive words are one token: write cue phrases as spoken; run `resolve_cues.py` before stills.
+- Hyphenated and possessive words are one token: write cue phrases as spoken.
 - Fade a clipped scrolling list's top edge with a CSS mask, or half-chips show.
 - Never spread `opacity: undefined` into a sprung component: wrap extra opacity or filter in a div.
 - A cue is scoped to its beat; a phrase repeated inside the beat needs a longer phrase or `from`.
