@@ -264,3 +264,7 @@ The WhatsApp analogy scene was wrapped in an opaque full-frame fill (and `Transi
 - State switches should be hard cuts when a HEAD beat covers the world, and a world that re-appears after HEAD mounts as its card (`cut: true` in its layout), or a full-frame stale canvas slides over the face.
 - Cell grids sized for one zoom leave an untinted strip when a later beat zooms out or pans: size the grid for the widest framing.
 
+
+## Token audit (2026-12-04): long sessions and vision-qa, not code writing
+
+Four delivered videos, EN + Hindi, from transcripts: weighted USD 203; `log.md` footers showed 100. Cache read was 62%. Two multi-stage sessions (context to ~700k) were 55% of the total; `vision-qa` 29% (56 runs, 642 Opus calls); reading docs 15%; layout fix loop 12%; scene TSX writing 1%. Footers lost subagent usage written before a wake-up (the scan restarted there) and whole sessions whose first prompt had no `projects/` path; `work/metrics` records were empty because each was made inside the stage's only turn. Fixes: `context_guard.py` (200k warn, 300k hand off), `stills_sheet.py` + one-turn reads + two passes for `vision-qa`, wake-up scans from my prompt, project matched by folder name, records refreshed later. Capping context at 200k would have saved at most 25%.

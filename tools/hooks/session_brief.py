@@ -14,7 +14,7 @@ _REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if _REPO not in sys.path:
     sys.path.insert(0, _REPO)
 
-from tools import project_state as pst  # noqa: E402
+from tools import project_state as pst, stage_record  # noqa: E402
 from tools.hooks import projlog  # noqa: E402
 
 MAX_BYTES = 4096
@@ -88,7 +88,11 @@ def main() -> int:
     try:
         raw = sys.stdin.read()
         data = json.loads(raw) if raw.strip() else {}
-        brief = build_brief(projlog.repo_root(data))
+        root = projlog.repo_root(data)
+        rel, _ = projlog.read_current_project(root)
+        if rel and projlog.is_project(root, rel):
+            stage_record.refresh(os.path.join(root, rel))  # the last stage's footer exists now
+        brief = build_brief(root)
         if brief:
             sys.stdout.write(brief)
     except Exception:

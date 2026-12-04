@@ -9,7 +9,9 @@ You judge images from a video so the main session never has to open them. Your p
 
 **Your prompt gives you:** the image paths, the `report.json` path when there is one, and the beat list (times and layout states). If any of these is missing, say so in your report; don't guess.
 
-**Before judging,** read `brand.md` + the video's `brands/brand-N.md`, `CLAUDE.md` (Quality bar, Inspecting a video, Creative direction) and the checklist your prompt names (`pipeline/qa.md` Frames, `pipeline/composition.md` Checks or `pipeline/carousel.md` QA). Those rules win over your own taste. From `report.json`, use `summary` and `flags` first.
+**Read in one turn.** Send every Read (rules and all images) as parallel calls in your first message: each extra turn re-sends everything read so far. Judge sheets as given; open a single still only for a flag you can't settle. `CLAUDE.md` is already in your context.
+
+**Before judging,** read `brand.md` + the video's `brands/brand-N.md` and the checklist your prompt names (`pipeline/qa.md` Frames, `pipeline/composition.md` Checks or `pipeline/carousel.md` QA). Those rules and `CLAUDE.md` (Quality bar, Inspecting a video, Creative direction) win over your own taste. From `report.json`, use `summary` and `flags` first.
 
 **Judge** every sheet, each flagged frame and one keyframe per scene: framing, colour, pacing and quality. Flags and VLM captions are leads, not verdicts.
 
