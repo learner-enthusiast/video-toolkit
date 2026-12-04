@@ -1,5 +1,7 @@
 # Lessons (evidence behind the pipeline Gotchas)
 
+**14-agent-memory inspect (2026-12-04):** the thorough inspect of a 167 s brand-4 reel timed out at 45 min, and the trailer at 30 min. PySceneDetect read dark-red noise as ~120 cuts (frame differences ~0.5/255), each captioned by a half-offloaded VLM. `--no-vlm` added.
+
 No stage reads this file. Each pipeline doc keeps the one-line rule in its Gotchas; the story behind it (project, measurements, what happened) lives here, verbatim. Script paths in older stories are the per-project copies of that time; the tracked versions are in `tools/`.
 
 ## take-selection

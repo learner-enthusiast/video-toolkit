@@ -23,6 +23,7 @@
 - The SRT's last cue ends before the video ends.
 
 **Gotchas**
+- A trailer range that starts on a cue frame sits a fraction after the word: read the first words of every trailer SRT cue at each join.
 - Unpunctuated Whisper stretches break cues: add the punctuation to the caption words and capitalise after `.?!`; never patch cues.
 - Lower-case terms: `word_fix` capitalises, a `~` prefix in `display` stays literal. Scope recurring highlights as `'an [image] is'`.
 - Captions show script tokens on spoken times (`tools/captions/build_timeline.py`): read its replace/drop report.

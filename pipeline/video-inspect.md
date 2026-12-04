@@ -61,13 +61,14 @@ Every look at images runs in a subagent; the main session reads its text report,
 - The job's batch or log includes `nvidia-smi --query-compute-apps=pid,used_memory --format=csv` sampled during the Whisper and OCR stages, and the Ollama log line `offloaded N/N layers to GPU`. Any stage on the CPU (except MediaPipe) is a failure, not a pass (`pipeline/gpu.md`).
 
 **Gotchas**
+- Dark brands give 100+ false scenes (VLM ~50 min): pass `--no-vlm`.
 - Never name a script `inspect.py` (shadows the stdlib; numpy import fails).
 - Phone footage has a 90° rotation flag: read rotation and swap width/height.
-- Use `qwen2.5vl:3b` (7b on ≥ 8 GB), not moondream; partial GPU offload on 4 GB is a stated limit, not a silent fallback.
+- Use `qwen2.5vl:3b` (7b on ≥ 8 GB), not moondream; partial offload on 4 GB is a stated limit.
 - Unload Ollama models before Whisper (kept-alive VRAM causes OOM); the tool does it.
 - Never `ollama run` from a non-TTY with open stdin (hangs): use the HTTP API or `< /dev/null`.
 - `pip check` on scenedetect's `opencv-python` is expected (headless).
-- The first PaddleOCR run downloads its models (~30 s).
+- First PaddleOCR run downloads models (~30 s).
 - B-roll needs a manual quality pass per scene (sharpness, luma, camera shake, motion); no tracked tool does it yet.
 - Reels also run the Mute test (`pipeline/hook.md`).
 - Shake measures: zero the jitter within 0.4 s of each scene boundary (hard cuts read as shake).
@@ -76,7 +77,7 @@ Every look at images runs in a subagent; the main session reads its text report,
 - No flag catches an unbuilt scene: match every storyboard row to a component and look for blank SPLIT cards.
 - `text_over_face` on tiny strings like `ATX3` is the wall sticker: false positive.
 - `caption_desync` can match an earlier short word, and `misspelling` fires on code/tokens: check the timeline time first.
-- Spring-morph reels give few scenes: view the 48-tile sheet too.
+- Spring-morph reels give few scenes: view the 48-tile sheet.
 - With CTC captions, `caption_desync` +0.5–1.4 s is usually Whisper bias or footer text: check 2–3 against the envelope before touching the timeline.
 - Between back-to-back inspect runs, wait for an empty `--query-compute-apps` (OOM).
-- `--thorough` keyframes stop at `DUR − 0.1` (an end frame comes back empty); keep that in the tool.
+- `--thorough` keyframes stop at `DUR − 0.1` (end frames are empty).

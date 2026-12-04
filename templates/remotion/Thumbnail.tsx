@@ -3,7 +3,10 @@
 // Register it as: <Composition id="Thumb" component={MyCover} width={1080} height={1920} fps={FPS} durationInFrames={1} />
 import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
-import {BORDER, C, CANVAS, R, SHADOW, accentA, accent2A, blackA, gridBg, inter} from '../shared/theme';
+import {BORDER, C, CANVAS, R, SHADOW, T, accentA, accent2A, blackA, gridBg, inter, whiteA} from '../shared/theme';
+
+/** theme hookStyle 'redroom' (brand 4): a punchBg page with a cream glow, the headline in a cream box, a cream rim on me */
+const RED = T.hookStyle === 'redroom';
 
 export type Texture = 'none' | 'globe' | 'circuit' | 'document' | 'map' | 'planes';
 
@@ -54,7 +57,9 @@ const layoutFor = ({w, h}: Size) =>
     : {badgeTop: 110, head: {top: 194, left: 0, width: w, align: 'center' as const}, font: [104, 124], faceAt: w / 2, headY: 1000, scale: 0.65};
 
 /** spread into the one focal element of the scene: the brand's ring and glow */
-export const focal: React.CSSProperties = {border: `4px solid ${C.accent2}`, borderColor: C.accent2, boxShadow: `0 0 0 8px ${accent2A(0.18)}, 0 0 56px 10px ${accent2A(0.45)}`};
+const ring = RED ? C.onPunch : C.accent2;
+const ringA = RED ? whiteA : accent2A;
+export const focal: React.CSSProperties = {border: `4px solid ${ring}`, borderColor: ring, boxShadow: `0 0 0 8px ${ringA(0.18)}, 0 0 56px 10px ${ringA(0.45)}`};
 
 const range = (n: number) => Array.from({length: n}, (_, i) => i);
 
@@ -115,7 +120,7 @@ const TextureArt: React.FC<{texture: Texture; size: Size}> = ({texture, size: {w
     ),
   };
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none" stroke={C.textDim} strokeWidth={3} style={{position: 'absolute', opacity: 0.16}}>
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none" stroke={RED ? C.onPunch : C.textDim} strokeWidth={3} style={{position: 'absolute', opacity: RED ? 0.13 : 0.16}}>
       {art[texture]}
     </svg>
   );
@@ -123,9 +128,9 @@ const TextureArt: React.FC<{texture: Texture; size: Size}> = ({texture, size: {w
 
 /** never flat, full-bleed from y 0: the brand's page pattern, the texture at low contrast, a soft accent glow from the top and a vignette */
 export const Background: React.FC<{texture?: Texture; size?: Size}> = ({texture = 'none', size = CANVAS}) => (
-  <AbsoluteFill style={gridBg()}>
+  <AbsoluteFill style={RED ? {background: C.punchBg} : gridBg()}>
     <TextureArt texture={texture} size={size} />
-    <AbsoluteFill style={{background: `radial-gradient(ellipse 90% 40% at 50% 0%, ${accentA(0.2)}, transparent 100%)`}} />
+    <AbsoluteFill style={{background: `radial-gradient(ellipse 90% 40% at 50% 0%, ${RED ? whiteA(0.2) : accentA(0.2)}, transparent 100%)`}} />
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, transparent 58%, ${blackA(0.16)} 100%)`}} />
   </AbsoluteFill>
 );
@@ -136,20 +141,20 @@ export const Badge: React.FC<{text: string; ep?: string; top: number; left?: num
     <div style={{display: 'flex', alignItems: 'center', gap: 16, height: 66, padding: ep ? '0 10px 0 26px' : '0 28px', background: C.surface, border: BORDER, borderColor: C.line, borderRadius: R, boxShadow: SHADOW, fontFamily: inter, fontWeight: 800, fontSize: 30, letterSpacing: '0.06em', textTransform: 'uppercase', color: C.text, whiteSpace: 'nowrap'}}>
       <span style={{width: 18, height: 18, borderRadius: 999, background: C.accent}} />
       {text}
-      {ep && <span style={{background: C.accent, color: C.onAccent, borderRadius: R - 4, padding: '7px 16px'}}>{ep}</span>}
+      {ep && <span style={{background: RED ? C.accent2 : C.accent, color: C.onAccent, borderRadius: R - 4, padding: '7px 16px'}}>{ep}</span>}
     </div>
   </div>
 );
 
 const Sparks: React.FC = () => (
-  <svg width={70} height={70} viewBox="0 0 70 70" fill="none" stroke={C.accent2} strokeWidth={6} strokeLinecap="round" style={{position: 'absolute', left: '100%', top: -4, marginLeft: 8}}>
+  <svg width={70} height={70} viewBox="0 0 70 70" fill="none" stroke={ring} strokeWidth={6} strokeLinecap="round" style={{position: 'absolute', left: '100%', top: -4, marginLeft: RED ? -17 : 8}}>
     <path d="M10 28 L18 7" />
     <path d="M26 40 L50 22" />
     <path d="M32 58 L60 54" />
   </svg>
 );
 
-/** up to three heavy lines; `hl` sits on a tilted accent2 block; the sparks go beside the shortest line */
+/** up to three heavy lines; `hl` sits on a tilted accent2 block (red room: a cream box, `hl` on a straight red block); the sparks go beside the shortest line */
 export const Headline: React.FC<{lines: string[]; hl: string; sparks?: boolean; fontSize?: number; size?: Size}> = ({lines, hl, sparks = true, fontSize, size = CANVAS}) => {
   if (lines.length > 3) throw new Error('Thumbnail headline: at most 3 lines');
   const hlLine = lines.findIndex((l) => l.includes(hl));
@@ -159,24 +164,36 @@ export const Headline: React.FC<{lines: string[]; hl: string; sparks?: boolean; 
   // 0.6 em is about one Inter 900 character; 120 px keeps the side margins and the block's padding
   const px = fontSize ?? Math.round(Math.max(font[0], Math.min(font[1], (head.width - 120) / (longest * 0.6))));
   const sparkAt = lines.reduce((best, l, i) => (l.length < lines[best].length ? i : best), 0);
-  return (
-    <div style={{position: 'absolute', top: head.top, left: head.left, width: head.width, display: 'flex', flexDirection: 'column', alignItems: head.align, fontFamily: inter, fontWeight: 900, fontSize: px, lineHeight: 0.98, letterSpacing: '-0.025em', color: C.text}}>
+  const rows = (
+    <>
       {lines.map((line, i) => {
         const [before, after] = i === hlLine ? [line.slice(0, line.indexOf(hl)).trim(), line.slice(line.indexOf(hl) + hl.length).trim()] : [line, ''];
         return (
-          <div key={i} style={{position: 'relative', display: 'flex', alignItems: 'center', gap: '0.24em', whiteSpace: 'nowrap', margin: i === hlLine ? '14px 0' : 0}}>
+          <div key={i} style={{position: 'relative', display: 'flex', alignItems: 'center', gap: RED ? '0.1em' : '0.24em', whiteSpace: 'nowrap', margin: i === hlLine ? '14px 0' : 0}}>
             {before && <span>{before}</span>}
             {i === hlLine && (
               <span style={{position: 'relative', padding: '0 24px', lineHeight: 1.18}}>
-                <span style={{position: 'absolute', inset: 0, background: C.accent2, borderRadius: R, transform: 'skewX(-5deg)'}} />
-                <span style={{position: 'relative', fontStyle: 'italic', color: C.onAccent}}>{hl}</span>
+                <span style={{position: 'absolute', inset: 0, background: RED ? T.hookHlBg : C.accent2, borderRadius: RED ? 5 : R, transform: RED ? undefined : 'skewX(-5deg)'}} />
+                <span style={{position: 'relative', fontStyle: RED ? 'normal' : 'italic', color: RED ? T.hookHlText : C.onAccent}}>{hl}</span>
               </span>
             )}
             {after && <span>{after}</span>}
-            {sparks && i === sparkAt && <Sparks />}
+            {sparks && !RED && i === sparkAt && <Sparks />}
           </div>
         );
       })}
+    </>
+  );
+  const column = {display: 'flex', flexDirection: 'column' as const, alignItems: head.align};
+  return (
+    <div style={{position: 'absolute', top: head.top, left: head.left, width: head.width, ...column, fontFamily: inter, fontWeight: 900, fontSize: px, lineHeight: 0.98, letterSpacing: '-0.025em', color: RED ? T.hookText : C.text}}>
+      {RED ? (
+        // the sparks sit on the page, outside the box: wine strokes would vanish on red
+        <div style={{position: 'relative', ...column, alignItems: 'center', background: T.hookSurface, borderRadius: R, padding: '30px 44px'}}>
+          {rows}
+          {sparks && <Sparks />}
+        </div>
+      ) : rows}
     </div>
   );
 };
@@ -191,23 +208,27 @@ const placeCutout = (cutout: CutoutSource, place: CutoutPlacement, size: Size) =
 };
 
 /** me: a soft accent glow behind my shoulders and a thin rim light. Placed from the hair top, never stretched. */
-export const Cutout: React.FC<{cutout: CutoutSource; place?: CutoutPlacement; size?: Size}> = ({cutout, place = {}, size = CANVAS}) => {
+export const Cutout: React.FC<{cutout: CutoutSource; place?: CutoutPlacement; size?: Size; /** 'only' draws the glow without me, 'none' me without it */ glow?: 'both' | 'only' | 'none'}> = ({cutout, place = {}, size = CANVAS, glow = 'both'}) => {
   const p = placeCutout(cutout, place, size);
   const glowY = p.headY + (size.w > size.h ? 330 : 500);
   // a side of the photo that ends inside the canvas is feathered; a side that reaches the canvas edge is left alone
   const fadeL = p.left > 1 ? 'transparent 0, black 70px' : 'black 0';
   const fadeR = p.left + p.width < size.w - 1 ? 'black calc(100% - 70px), transparent 100%' : 'black 100%';
   const mask = `linear-gradient(90deg, ${fadeL}, ${fadeR})`;
-  const rim = [[2.5, 0], [-2.5, 0], [0, -2.5]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${C.accent})`).join(' ');
+  const rimPx = RED ? 3 : 2.5;
+  const rim = [[rimPx, 0], [-rimPx, 0], [0, -rimPx]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${RED ? C.onPunch : C.accent})`).join(' ');
   return (
     <>
-      <AbsoluteFill style={{background: [
-        `radial-gradient(ellipse 380px 360px at ${p.faceAt}px ${glowY}px, ${accent2A(0.34)}, transparent 100%)`,
-        `radial-gradient(ellipse 680px 640px at ${p.faceAt}px ${glowY}px, ${accentA(0.46)}, transparent 100%)`,
-      ].join(', ')}} />
-      <div style={{position: 'absolute', left: p.left, top: p.top, width: p.width, height: p.height, WebkitMaskImage: mask, maskImage: mask}}>
+      {glow !== 'none' && <AbsoluteFill style={{background: (RED
+        // a darker panel behind the shoulders: a red shirt on a red page needs the contrast
+        ? [`radial-gradient(ellipse 760px 720px at ${p.faceAt}px ${glowY}px, ${C.darkPanel} 30%, transparent 100%)`]
+        : [
+          `radial-gradient(ellipse 380px 360px at ${p.faceAt}px ${glowY}px, ${accent2A(0.34)}, transparent 100%)`,
+          `radial-gradient(ellipse 680px 640px at ${p.faceAt}px ${glowY}px, ${accentA(0.46)}, transparent 100%)`,
+        ]).join(', ')}} />}
+      {glow !== 'only' && <div style={{position: 'absolute', left: p.left, top: p.top, width: p.width, height: p.height, WebkitMaskImage: mask, maskImage: mask}}>
         <Img src={staticFile(cutout.src)} style={{width: '100%', height: '100%', filter: rim}} />
-      </div>
+      </div>}
     </>
   );
 };
@@ -218,8 +239,10 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({cutout, place, badge, headl
   return (
     <AbsoluteFill>
       <Background texture={texture} size={size} />
+      {/* the red room's darker panel is solid enough to veil the scene, so it goes underneath */}
+      {RED && <Cutout cutout={cutout} place={place} size={size} glow="only" />}
       <AbsoluteFill>{scene}</AbsoluteFill>
-      <Cutout cutout={cutout} place={place} size={size} />
+      <Cutout cutout={cutout} place={place} size={size} glow={RED ? 'none' : 'both'} />
       <AbsoluteFill>{front}</AbsoluteFill>
       <Badge text={badge.text} ep={badge.ep} top={layout.badgeTop} left={size.w > size.h ? layout.head.left : undefined} />
       <Headline lines={headline} hl={hl} sparks={sparks} fontSize={headlineSize} size={size} />
