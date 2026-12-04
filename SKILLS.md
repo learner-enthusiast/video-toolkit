@@ -44,6 +44,7 @@ Hosted skills and code used **unedited** are listed in `skills-remote.json` (rep
 | Package | Flag | Version | License | Used by |
 |---|---|---|---|---|
 | `codehike` ([code-hike/codehike](https://github.com/code-hike/codehike)); brings `@code-hike/lighter`, `diff` | `--code` | 1.1.0 | MIT (npm `license`; repo license MIT) | CodeMorph, DataStructureCanvas |
+| `@remotion/lottie`; peer `lottie-web` 5.13.0 (MIT) | `--lottie` | `REMOTION_VERSION` | Remotion's own license | LottieClip |
 | `@remotion/paths` | always | `REMOTION_VERSION` | Remotion's own license | packets, edges |
 
   `remotion-dev/template-code-hike` (@ `9e47d09`) was **not** used or copied: its `package.json` says `UNLICENSED` and it has no LICENSE file (2026-11-28).

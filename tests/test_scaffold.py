@@ -42,6 +42,14 @@ class ScaffoldTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 scaffold(proj, "9:16")
 
+    def test_lottie_packages_only_with_the_flag(self):
+        for lottie in (False, True):
+            with self.subTest(lottie=lottie), tempfile.TemporaryDirectory() as td:
+                with open(os.path.join(scaffold(td, "9:16", lottie=lottie), "package.json")) as pf:
+                    deps = json.load(pf)["dependencies"]
+                self.assertEqual(deps.get("@remotion/lottie"), remotion_version() if lottie else None)
+                self.assertEqual("lottie-web" in deps, lottie)
+
     def test_brand_is_written_to_env(self):
         for brand in (1, 2, 3, 4):
             with self.subTest(brand=brand), tempfile.TemporaryDirectory() as td:

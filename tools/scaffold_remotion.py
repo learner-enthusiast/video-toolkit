@@ -21,6 +21,8 @@ MOTION_PACKAGES = ("paths", "transitions", "motion-blur", "shapes", "noise", "la
 MAP_PACKAGES = {"maplibre-gl": "5.24.1", "@turf/turf": "7.4.0", "h3-js": "4.5.0"}
 # --code only (CodeMorph or DataStructureCanvas in the storyboard): Code Hike (MIT), pinned.
 CODE_PACKAGES = {"codehike": "1.1.0"}
+# --lottie only (LottieClip in the storyboard): @remotion/lottie at REMOTION_VERSION and its peer, pinned.
+LOTTIE_WEB_VERSION = "5.13.0"
 # Shared code that needs a flag's packages. Without the flag tsc skips it (a scene that imports it is still checked).
 MAP_ONLY = ("src/shared/MapWorld",)
 CODE_ONLY = ("src/shared/worlds/CodeMorph", "src/shared/worlds/DataStructureCanvas")
@@ -52,7 +54,7 @@ def safe_symlink(target: str, link: str) -> None:
 
 
 def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, maps: bool = False, work: str = "work",
-             code: bool = False) -> str:
+             code: bool = False, lottie: bool = False) -> str:
     if brand not in BRANDS:
         raise SystemExit(f"unknown brand {brand!r}: use 1, 2, 3 or 4")
     remotion = os.path.join(project, work, "remotion")
@@ -89,6 +91,8 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
         pkg["dependencies"].update(MAP_PACKAGES)
     if code:
         pkg["dependencies"].update(CODE_PACKAGES)
+    if lottie:
+        pkg["dependencies"].update({"@remotion/lottie": rv, "lottie-web": LOTTIE_WEB_VERSION})
     write(os.path.join(remotion, "package.json"), json.dumps(pkg, indent=2) + "\n")
     # the video's brand (brand.md): change it only here
     write(os.path.join(remotion, ".env"), f"REMOTION_BRAND={brand}\n")
@@ -204,9 +208,11 @@ def main():
     ap.add_argument("--brand", type=int, choices=BRANDS, default=1)
     ap.add_argument("--maps", action="store_true", help="add maplibre-gl, turf and h3-js (a map world)")
     ap.add_argument("--code", action="store_true", help="add codehike (CodeMorph or DataStructureCanvas)")
+    ap.add_argument("--lottie", action="store_true", help="add @remotion/lottie (LottieClip)")
     ap.add_argument("--work", default="work", help="work folder inside the project (a re-compose uses work/v2)")
     args = ap.parse_args()
-    print(scaffold(args.project, args.aspect, args.force, args.brand, args.maps, args.work, args.code))
+    print(scaffold(args.project, args.aspect, args.force, args.brand, args.maps, args.work, args.code,
+                   args.lottie))
 
 
 if __name__ == "__main__":

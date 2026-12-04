@@ -5,7 +5,7 @@
 **Setup**
 - Scaffold with `vt-python tools/scaffold_remotion.py projects/<name> --aspect 9:16` (reel) or `--aspect 16:9` (long-form), with `--brand <n>` from `script.md` → `**Brand:**` (default 1), then `npm i` inside `work/remotion/`. Or create manually with `npx create-video@latest` if the scaffold is insufficient.
 - Install the official Remotion skills (`/setup` downloads them, `skills-remote.json`). Follow them for APIs (`OffthreadVideo`, `Sequence`, `spring`, fonts, `staticFile`).
-- The scaffold adds Google fonts, simple-icons and the motion packages. Only if the storyboard uses them: `--maps` (MapWorld), `--code` (CodeMorph, DataStructureCanvas).
+- The scaffold adds Google fonts, simple-icons and the motion packages. Only if the storyboard uses them: `--maps` (MapWorld), `--code` (CodeMorph, DataStructureCanvas), `--lottie` (LottieClip).
 - Copy media into `public/` (clips, screenshots, voice WAV); never point at `raw/` or `assets/`.
 
 **Data in, not hard-coded**

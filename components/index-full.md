@@ -122,6 +122,7 @@ Row lookup only: `grep -i '^| \[<Name>\]' components/index-full.md`. Never read 
 | [LoadMeter](specs/LoadMeter.md) | Gauge: problems push a database into overload, fixes recover | `events`, `shakeAbove`, `rect`. | spec-only | — | — |
 | [LocalSeal](specs/LocalSeal.md) | One shared key encrypts and seals, so one server creates and verifies | `at`, `out`, `optionsAt`, `localAt`, `keyAt`, `encAt`, `sealAt`, `tagsAt`, `loopAt`, `rect`. | needs-cleanup | — | — |
 | [LockDrawer](specs/LockDrawer.md) | Drawer of mismatched locks versus one fitted lock per version | `at`, `out`, `jwtAt`, `pickAt`, `pasetoAt`, `fittedAt`, `rect`. | needs-cleanup | — | — |
+| [LottieClip](specs/LottieClip.md) | A ≤ 2 s ready-made animation for an icon, accent or reaction (licensed, recoloured) | `file`, `rect`, `at`, `playbackRate` | spec-only (`--lottie`) | — | — |
 | [LowerThird](specs/LowerThird.md) | Names and titles the presenter on first appearance | `name`, `title`, `at`, `out`, `side`. | spec-only | — | — |
 | [LucideIcon](specs/LucideIcon.md) | One generic icon set in brand colours; wifi bars that drain | name, size, color, stroke · WifiBars: bars, size, color | ✓ | brands: 1 | zoom-system-design/01-connect-100-people |
 | [MapPins](specs/MapPins.md) | Generic car, rider pin, ping dot, worker chips, RingTimer for map acts | CarGlyph, RiderPin, Dot, WorkerChip, RingTimer | ✓ | brands: 2 | uber-live-location |
