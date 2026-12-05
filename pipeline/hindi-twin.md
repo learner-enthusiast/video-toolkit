@@ -54,5 +54,5 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 - The gate counts string-arg `at('…')`/`end('…')` calls in the English `src/`: name your own helpers anything else (`segOf`).
 - A twin has no hold inserts: scenes read `HOLDS[i]?.from` with a cue fallback.
 - Sped trailer: `scripts/export_cues.ts` writes the plan's `TRAILER_SPEED` into `trailer_ranges.json`; SFX times ÷ speed, or `-shortest` cuts audio.
-- A pre-sped `main.mp4` needs `k` 1 in the twin's `timeline.json` (set in `picture_segments.py`), or the composition plays it sped twice and lips drift (SDAI #14).
-- Anchored cues must keep the English order inside a beat (`interpolate` throws mid-render), and a moved cue can stretch a red-room punch past 2 s: check both first.
+- Pre-sped `main.mp4`: set timeline `k` 1 (`picture_segments.py`), else it is sped twice (SDAI #14).
+- Anchors keep English cue order in a beat (else the render throws); recheck red punches stay ≤ 2 s.
