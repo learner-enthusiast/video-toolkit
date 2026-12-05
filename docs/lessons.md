@@ -296,3 +296,4 @@ The previous episode ran at 1.00x, so its `picture_segments.py` used `edl_pictur
 
 ## 2026-12-05 · stale flag stills and a red mark on red text (system-design-of-ai/15-ai-math)
 A paper printed the quoted sentence in red, so the red evidence marker hid it; `EvidenceCard` got `shot.underline`. After the fix, visual QA failed the new render because `keyframes/` still held flag stills from the previous one.
+CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the scaffold type check: `scaffold_remotion.py` now skips it (and `_preview`) until they are fetched.

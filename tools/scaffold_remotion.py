@@ -31,6 +31,9 @@ STICK_ONLY = ("src/shared/StickFigure",)
 # so list every shared folder that imports a skipped one too.
 MAP_ONLY = ("src/shared/MapWorld", "src/shared/MapView")
 CODE_ONLY = ("src/shared/worlds/CodeMorph", "src/shared/worlds/DataStructureCanvas")
+# Shared code on the downloaded ink strokes (skills-remote.json): skipped by tsc until they are fetched.
+INK_ENGINE = os.path.join(TOOLKIT, "components", "code", "vendor", "agent-shuriken", "InkPrimitives.tsx")
+INK_ONLY = ("src/shared/RoughPaper", "src/shared/_preview")
 
 
 def remotion_version() -> str:
@@ -120,7 +123,8 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
         ),
     )
     exclude = [*([] if maps else MAP_ONLY), *([] if code else CODE_ONLY),
-               *([] if stickman else STICK_ONLY)]
+               *([] if stickman else STICK_ONLY),
+               *([] if os.path.exists(INK_ENGINE) else INK_ONLY)]
     write(
         os.path.join(remotion, "tsconfig.json"),
         textwrap.dedent(
