@@ -9,6 +9,8 @@ import {MergeBoxes} from '../MergeBoxes/MergeBoxes';
 import {BrowserWait} from '../BrowserWait/BrowserWait';
 import {Tag, TagPop} from '../Tag/Tag';
 import {Stamp} from '../Stamp/Stamp';
+import {RoughPaper, Ink} from '../RoughPaper/RoughPaper';
+import {LockKeys, KeyGlyph} from '../LockKeys/LockKeys';
 import {LayerStack, NoteCard, layerRects} from '../MemoryLayers/MemoryLayers';
 import {Checklist} from '../Checklist/Checklist';
 import {MathStrip} from '../MathStrip/MathStrip';
@@ -173,6 +175,8 @@ const previews: Record<string, React.FC> = {
   BarCompare: () => <Stage><At x={36} y={380}><BarCompare w={900} max={14000} rows={[{label: 'all calls', value: 14000, tone: 'ink', at: 0}, {label: 'wasted', value: 6000, tone: 'orange', at: 8}]} /></At></Stage>,
   FlowDiagram: () => <Stage><At x={36} y={80}><FlowLanes aAt={0} failAt={10} bAt={14} retryAt={40} at={0} /></At></Stage>,
   LineChart: () => <Stage><At x={36} y={120}><LineChart w={900} h={740} drawAt={0} spikeAt={20} dotAt={44} at={0} /></At></Stage>,
+  RoughPaper: () => <Stage><At x={240} y={240}><RoughPaper w={600} h={560} lines={[{text: '4,738 × 29', at: 0, y: 130, size: 56, strikeAt: 30}, {text: '4,738 × 30', at: 2, y: 240, size: 52}, {text: '= 137,402', at: 8, y: 380, size: 60, tone: 'good'}]}><Ink d="M150 460 L450 460" at={20} accent /></RoughPaper></At></Stage>,
+  LockKeys: () => <Stage><At x={120} y={280}><LockKeys w={420} h={440} at={0} openAt={30} /></At><At x={640} y={440}><KeyGlyph size={300} color="#888888" /></At></Stage>,
   ChatBubble: () => <Stage><div style={{position: 'absolute', left: 300, right: 40, top: 200}}><ChatBubble role="user" text="Five days in Goa." at={0} size={46} /></div><div style={{position: 'absolute', left: 40, right: 200, top: 420}}><ChatBubble role="bot" text="Here's a day-by-day plan." at={6} size={46} /></div></Stage>,
   // sample data = real Llama 3 output (llama3-tokenizer-js 1.2.0)
   TokenBlocks: () => <Stage><At x={110} y={160}><TokenBlocks w={800} at={0} stagger={3} size={40} label="English" counter="ink" pieces={[{text: 'Your'}, {text: ' order'}, {text: ' reaches'}, {text: ' you'}, {text: ' by'}, {text: ' Friday'}]} highlight={[5]} charCount={{value: 31, at: 20}} /></At><At x={110} y={520}><TokenBlocks w={800} at={10} stagger={3} size={48} font="deva" label="Hindi" counter="orange" pieces={[{text: 'श'}, {text: 'ुक'}, {text: '्रव'}, {text: 'ार'}, {text: '', byte: true}, {text: '', byte: true}, {text: 'र'}, {text: '्ड'}, {text: 'र'}]} charCount={{value: 13, at: 30}} /></At></Stage>,

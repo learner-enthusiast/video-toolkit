@@ -59,3 +59,13 @@ export const BudgetBar: React.FC<{x: number; y: number; w: number; h: number; se
     </div>
   );
 };
+
+/** one thin vertical bar in flow layout (a thinking budget, a skill level): `value` 0..1 eased by the caller, label under it */
+export const ColumnBar: React.FC<{w?: number; h: number; value: number; label: string}> = ({w = 38, h, value, label}) => (
+  <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8}}>
+    <div style={{width: w, height: h, borderRadius: R, border: BORDER, background: C.barBg, position: 'relative', overflow: 'hidden', boxSizing: 'border-box'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: `${Math.min(1, value) * 100}%`, background: `linear-gradient(0deg, ${C.accent}, ${C.gradientEnd})`}} />
+    </div>
+    <div style={{fontFamily: mono, fontSize: 40, fontWeight: 700, color: C.textDim, whiteSpace: 'nowrap'}}>{label}</div>
+  </div>
+);

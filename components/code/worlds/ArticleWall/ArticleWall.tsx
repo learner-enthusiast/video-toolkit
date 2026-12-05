@@ -72,7 +72,7 @@ export const wallBoxes = (data: ArticleData): Record<string, Box> => {
 };
 
 /** the highlighter: also used by EvidenceCard */
-export const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean; keepText?: boolean}> = ({m, k, f, dark, keepText}) => {
+export const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean; keepText?: boolean; underline?: boolean}> = ({m, k, f, dark, keepText, underline}) => {
   if (f < m.at) return null;
   const total = m.rects.reduce((s, r) => s + r[2], 0);
   const swept = ease(f, m.at, m.at + (m.dur ?? 10 + 9 * m.rects.length)) * total;
@@ -83,6 +83,8 @@ export const Marker: React.FC<{m: WallMark; k: number; f: number; dark?: boolean
         const shown = Math.max(0, Math.min(w, swept - before));
         before += w;
         if (shown <= 0) return null;
+        // for text printed in the marker's own hue: a line under the words, so the letters keep their contrast
+        if (underline) return <div key={i} style={{position: 'absolute', left: (x - 4) * k, top: (y + h - 6) * k, width: (shown + 8) * k, height: 6 * k, background: C.text, borderRadius: 3}} />;
         // a marker, not a box over the words: it blends by the PAGE's colours (not the brand's), so the letters stay
         return <div key={i} style={{position: 'absolute', left: (x - 4) * k, top: y * k, width: (shown + 8) * k, height: h * k, background: accent2A(dark ? 0.45 : 0.4), mixBlendMode: dark ? (keepText ? 'lighten' : 'screen') : 'multiply', borderRadius: 4}} />;
       })}

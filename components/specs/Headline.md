@@ -36,3 +36,5 @@ The mute-proof hook of a 9:16 reel. Rules (words, timing, swap, safe zone): `pip
 - All timings trigger on spoken-word frames (`at(phrase)`), never fixed times; every element has an exit (`out`). Motion is spring or ease-in-out only.
 
 **Added for system-design-of-ai/12-Tokenizer-V2** (old props keep working): swapSlide; maxWords (no longer used).
+
+**Added for system-design-of-ai/15-ai-math** (old props keep working): `hardExit` (leave on a cut); `maxLines` (cap the headline lines, the font shrinks).
