@@ -290,3 +290,6 @@ Four delivered videos, EN + Hindi, from transcripts: weighted USD 203; `log.md` 
 
 ## 2026-12-04 · picture map of a 1.05x cut (system-design-of-ai/14-agent-memory)
 The previous episode ran at 1.00x, so its `picture_segments.py` used `edl_picture.json` frames directly. At 1.05x its end assert failed (5198 vs 4950 frames): output frames must be divided by k.
+
+## 2026-12-05 · Hindi twin picture speed and cue anchors (system-design-of-ai/14-agent-memory-hi)
+`picture_segments.py` repointed the segments to the pre-sped picture but left `k` at 1.1; the composition played each segment at 1.1x again. Only the direct sync check showed it (offsets of 3-4 frames instead of a constant 1). Two anchored cues in reversed order also stopped a render, `backdrop.jpg` was missing for the first one, and an anchor on a later word stretched a red-room punch to 3 s.
