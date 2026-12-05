@@ -48,11 +48,13 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 - English numbers come back as digits, split or wrong ("1,008,000"): the tool joins and repairs them; verify every flagged `check` number against the script.
 - A Hindi recording can hold a spoken line the script left out (a series tag the prompt dropped): cut it, tell me. Check the first 30 s of the source passes against the script.
 - A `//` beat shorter than 0.4 s: `scripts/holds.py` pads room tone and holds the picture; mark those segments `hold` in the timeline so the zoom doesn't flip. Re-time heard words if a hold changes.
-- Trial caption runs write `languages/hi/romanization.json` each time: `--no-learn` until the heard text is final, or `git checkout` it, so counts stay true.
-- A trailer join that shows a card from a missing beat: anchor that cue in the script tag, and end/start the range on the word (`min(last word+4, next key−10)`), then re-render both.
+- Trial caption runs: `--no-learn` (or `git checkout` `romanization.json`), so counts stay true.
+- A trailer join showing a missing beat's card: anchor the cue, cut the range on the word (`min(last word+4, next key−10)`), re-render.
 - `voice_over_music` clarity can FAIL on spelling (100/सौ) or a dropped stretch of the mix pass; test the window on voice, mix and mp4 before judging, and report the tool's verdict as it is.
 - The gate counts string-arg `at('…')`/`end('…')` calls in the English `src/`: name your own helpers anything else (`segOf`).
 - A twin has no hold inserts: scenes read `HOLDS[i]?.from` with a cue fallback.
 - Sped trailer: `scripts/export_cues.ts` writes the plan's `TRAILER_SPEED` into `trailer_ranges.json`; SFX times ÷ speed, or `-shortest` cuts audio.
 - Pre-sped `main.mp4`: set timeline `k` 1 (`picture_segments.py`), else it is sped twice (SDAI #14).
 - Anchors keep English cue order in a beat (else the render throws); recheck red punches stay ≤ 2 s.
+- Copy English `config/hook.json` into the twin (not linked; SDAI #15).
+- No Hindi cut at a trailer range's `cutBefore` sentence: add a segment edge (`picture_segments.py`).

@@ -297,3 +297,6 @@ The previous episode ran at 1.00x, so its `picture_segments.py` used `edl_pictur
 ## 2026-12-05 · stale flag stills and a red mark on red text (system-design-of-ai/15-ai-math)
 A paper printed the quoted sentence in red, so the red evidence marker hid it; `EvidenceCard` got `shot.underline`. After the fix, visual QA failed the new render because `keyframes/` still held flag stills from the previous one.
 CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the scaffold type check: `scaffold_remotion.py` now skips it (and `_preview`) until they are fetched.
+
+## 2026-12-05 · Hindi twin config and trailer joins (system-design-of-ai/15-ai-math-hi)
+`tsc` failed on a missing `config/hook.json`. The English trailer's last range uses `cutBefore(B15.so)`; the Hindi cut had no picture cut there, so it opened two seconds early, inside the previous sentence, until a segment edge was added at the sentence start. Amounts heard as "black" for "lakh" were fixed by taking those two words from the chunked Whisper pass, not by editing captions.
