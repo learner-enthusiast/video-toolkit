@@ -25,12 +25,16 @@ export type HookHeadlineProps = HookBlock & {
   swap?: HookBlock & {at: number};
   /** the frame the headline has left by; use hookEndFrame() */
   end: number;
+  /** leave on a cut at `end`: no fade or lift in the last 8 frames */
+  hardExit?: boolean;
   /** animate the swap: the old lines leave upward, the new ones spring in 5 frames apart (default: instant) */
   swapSlide?: boolean;
   /** unused since the hook has no word limit; kept so older projects still compile */
   maxWords?: number;
   /** where the headline goes, frame px: it is centred in it, from its top (default: the symmetric safe column) */
   rect?: Box;
+  /** cap on the headline's lines; the font shrinks to fit (default: fitHeadline's 3) */
+  maxLines?: number;
   /** already measured by useHookFit (HookStack); else the headline measures itself */
   fit?: HeadlineFit[];
 };
@@ -65,10 +69,10 @@ const check = (b: HookBlock) => {
 };
 
 /** measure both blocks in the brand font; null until it has loaded (the frame is held meanwhile) */
-export const useHookFit = (blocks: (HookBlock | undefined)[], width: number, height: number = CARD.h): HeadlineFit[] | null => {
+export const useHookFit = (blocks: (HookBlock | undefined)[], width: number, height: number = CARD.h, maxLines?: number): HeadlineFit[] | null => {
   const [handle] = useState(() => delayRender('HookHeadline: measure text'));
   const [fits, setFits] = useState<HeadlineFit[] | null>(null);
-  const key = JSON.stringify([blocks.map((b) => b && [b.lines, b.accent]), width, height]);
+  const key = JSON.stringify([blocks.map((b) => b && [b.lines, b.accent]), width, height, maxLines]);
   useEffect(() => {
     const probe = `${hookFont.fontStyle} ${hookFont.fontWeight ?? 400} 100px ${hookFont.fontFamily}`;
     document.fonts
@@ -81,6 +85,7 @@ export const useHookFit = (blocks: (HookBlock | undefined)[], width: number, hei
             lineHeight: LINE_HEIGHT,
             prefer: b.lines,
             keep: b.accent,
+            ...(maxLines ? {maxLines} : {}),
           }));
         setFits(out);
         continueRender(handle);
@@ -112,11 +117,11 @@ export const HookHeadline: React.FC<HookHeadlineProps> = (props) =>
 
 const SelfMeasured: React.FC<HookHeadlineProps> = (props) => {
   const {lines, accent, swap, rect = DEFAULT_RECT} = props;
-  const fit = useHookFit([{lines, accent}, swap], rect.w);
+  const fit = useHookFit([{lines, accent}, swap], rect.w, undefined, props.maxLines);
   return fit ? <Drawn {...props} fit={fit} /> : null;
 };
 
-const Drawn: React.FC<HookHeadlineProps & {fit: HeadlineFit[]}> = ({lines, accent, swap, end, swapSlide, rect = DEFAULT_RECT, fit}) => {
+const Drawn: React.FC<HookHeadlineProps & {fit: HeadlineFit[]}> = ({lines, accent, swap, end, swapSlide, hardExit, rect = DEFAULT_RECT, fit}) => {
   const f = useCurrentFrame();
   const swapped = !!swap && f >= swap.at;
   const block: HookBlock = swapped ? (swap as HookBlock) : {lines, accent};
@@ -124,7 +129,7 @@ const Drawn: React.FC<HookHeadlineProps & {fit: HeadlineFit[]}> = ({lines, accen
   if (swap) check(swap);
   if (f >= end) return null;
   const box = fit[swapped ? 1 : 0];
-  const leave = ease(f, end - 8, end, 0, 1);
+  const leave = hardExit ? 0 : ease(f, end - 8, end, 0, 1);
   const hit = swapped ? 0.94 + 0.06 * Math.min(1, pop(f, (swap as {at: number}).at)) : 1;
   const settled = (!swapped || hit >= 0.999) && leave === 0;
   return (
@@ -181,7 +186,7 @@ export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
 }> = ({visual, lead, ...head}) => {
   const f = useCurrentFrame();
   const inner = {x: CARD.x + 36, w: CARD.w - 72};
-  const fit = useHookFit([head, head.swap], inner.w);
+  const fit = useHookFit([head, head.swap], inner.w, undefined, head.maxLines);
   if (!fit || f >= head.end) return null;
   // the card starts under the top bar; the headline starts at the safe zone. A swap never moves the visual.
   const y0 = lead ? CARD.y + 16 : SAFE.y0;
@@ -190,7 +195,7 @@ export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
   const rects = column(space, items, {padX: 36, padBottom: lead ? 24 : 36});
   const [top, rest] = rects.slice(-2);
   const box: LayoutBox = {w: rest.w, h: rest.h, safe: rest, aspect: aspectOf(rest.w, rest.h), state: 'SPLIT', textScale: 1, keepOut: null};
-  const leave = ease(f, head.end - 8, head.end, 0, 1);
+  const leave = head.hardExit ? 0 : ease(f, head.end - 8, head.end, 0, 1);
   return (
     <AbsoluteFill>
       {RED ? (

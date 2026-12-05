@@ -67,11 +67,11 @@ Every look at images runs in a subagent; the main session reads its text report,
 - Use `qwen2.5vl:3b` (7b on ≥ 8 GB), not moondream; partial offload on 4 GB is a stated limit.
 - Unload Ollama models before Whisper (kept-alive VRAM causes OOM); the tool does it.
 - Never `ollama run` from a non-TTY with open stdin (hangs): use the HTTP API or `< /dev/null`.
-- `pip check` on scenedetect's `opencv-python` is expected (headless).
+- scenedetect `pip check` on `opencv-python` is expected.
 - First PaddleOCR run downloads models (~30 s).
 - B-roll needs a manual quality pass per scene (sharpness, luma, camera shake, motion); no tracked tool does it yet.
 - Reels also run the Mute test (`pipeline/hook.md`).
-- Shake measures: zero the jitter within 0.4 s of each scene boundary (hard cuts read as shake).
+- Shake: zero jitter within 0.4 s of scene cuts.
 - `freezedetect` omits `freeze_end` at end of file: close it at the duration (the tool does).
 - Desk footage can show private screens: check monitors on the sheet before any punch-in, and blur when unsure.
 - No flag catches an unbuilt scene: match every storyboard row to a component and look for blank SPLIT cards.
@@ -80,4 +80,4 @@ Every look at images runs in a subagent; the main session reads its text report,
 - Spring-morph reels give few scenes: view the 48-tile sheet.
 - With CTC captions, `caption_desync` +0.5–1.4 s is usually Whisper bias or footer text: check 2–3 against the envelope before touching the timeline.
 - Between back-to-back inspect runs, wait for an empty `--query-compute-apps` (OOM).
-- `--thorough` keyframes stop at `DUR − 0.1` (end frames are empty).
+- `--thorough` keyframes stop at `DUR − 0.1`; delete old `keyframes/` before re-inspecting.

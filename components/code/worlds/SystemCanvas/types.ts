@@ -69,6 +69,8 @@ export type SystemPacket = {
 export type SystemTimer = {edge: string; at: number; land: number; ms: number; until?: number; dx?: number; dy?: number};
 
 export type SystemData = {
+  /** packet label size, world px (raise it for a wide shot so the label stays >= 28 px on screen); default 31 */
+  packetLabelSize?: number;
   nodes: SystemNode[];
   edges: SystemEdge[];
   packets?: SystemPacket[];

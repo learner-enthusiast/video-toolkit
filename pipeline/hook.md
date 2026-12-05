@@ -62,3 +62,4 @@ The social JSON reminds me to set the YouTube Shorts thumbnail frame by hand (`p
 - OCR also reads text inside the hook graphic: keep its labels short and different from the words being spoken, or the caption check flags them.
 - The headline picks balanced lines, which can break mid-sentence and override `/`: read the frame-0 still, and reword or rebalance the HOOK TEXT.
 - A hook visual must be settled at frame 0: key its entrance (fades, bar grows) before frame 0, or the frame-0 still shows an empty slot (Brand 4 proof).
+- `mute_test.py` OCR can read "AI" as "Al" and fail "headline readable": confirm in `qa/mute/ocr.json` and the stills before changing the headline.

@@ -191,7 +191,7 @@ export const SystemCanvas: React.FC<SystemCanvasProps> = ({data, hud, ...world})
             const m = pointAt(e.d, 0.5, e.length);
             return (
               <div key={`l${i}`} style={{position: 'absolute', left: m.x + (p.labelDx ?? 0), top: m.y - 46 + (p.labelDy ?? 0), transform: 'translateX(-50%)'}}>
-                <div {...fillBox('key', `packet-label-${i}`)} style={popIn(f, p.at, end + 4)}><Badge bg={C.surface} text={p.tone === 'bad' ? C.textDim : C.text} border={p.tone === 'bad' ? C.textDim : C.accent} size={31} style={{fontFamily: mono}}>{p.label}</Badge></div>
+                <div {...fillBox('key', `packet-label-${i}`)} style={popIn(f, p.at, end + 4)}><Badge bg={C.surface} text={p.tone === 'bad' ? C.textDim : C.text} border={p.tone === 'bad' ? C.textDim : C.accent} size={data.packetLabelSize ?? 31} style={{fontFamily: mono}}>{p.label}</Badge></div>
               </div>
             );
           })}

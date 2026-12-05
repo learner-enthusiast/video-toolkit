@@ -293,3 +293,6 @@ The previous episode ran at 1.00x, so its `picture_segments.py` used `edl_pictur
 
 ## 2026-12-05 · Hindi twin picture speed and cue anchors (system-design-of-ai/14-agent-memory-hi)
 `picture_segments.py` repointed the segments to the pre-sped picture but left `k` at 1.1; the composition played each segment at 1.1x again. Only the direct sync check showed it (offsets of 3-4 frames instead of a constant 1). Two anchored cues in reversed order also stopped a render, `backdrop.jpg` was missing for the first one, and an anchor on a later word stretched a red-room punch to 3 s.
+
+## 2026-12-05 · stale flag stills and a red mark on red text (system-design-of-ai/15-ai-math)
+A paper printed the quoted sentence in red, so the red evidence marker hid it; `EvidenceCard` got `shot.underline`. After the fix, visual QA failed the new render because `keyframes/` still held flag stills from the previous one.
