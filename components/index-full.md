@@ -253,6 +253,6 @@ Row lookup only: `grep -i '^| \[<Name>\]' components/index-full.md`. Never read 
 | [ModelBlock](specs/ModelBlock.md) | The glowing AI-model block: value, label, logo | `value`, `label`, `sub`, `logo`, `size`, `x`, `y` (centre), `at`, `out`, `settled` | ✓ | brands: 1 | amazon-ergo |
 | [GpuRack](specs/GpuRack.md) | Server rack: 8 GPU slots light up, a cost counter rolls | `w`, `h`, `slotAt`, `cost` {at, to, dur}, `logoFile`, `label` | ✓ | brands: 1 | amazon-ergo |
 | [CloudZone](specs/CloudZone.md) | Dashed zone around nodes; its label flips to a logo | `at`, `flipAt`, `label`, `flipLogo`, `flipLabel` | ✓ | brands: 1 | amazon-ergo |
-| [TrainiumNode](specs/SystemCanvas.md) | Chip node with a rolling throughput counter (400 to turbo) | `at`, `push`, `turbo`, `name`, `tagline`, `unit` | ✓ | brands: 1 | amazon-ergo |
-| [Recap](specs/ModelBlock.md) | Recap card above a HEAD layout: model block to chip | `at`, `out`, `title`, `blockValue`, `blockLabel`, `chipName`, `chipLogo` | ✓ | brands: 1 | amazon-ergo |
-| [TweetHook](specs/EvidenceCard.md) | Hook visual: a captured post with two marker sweeps and a `$0 FREE` stamp | `rect`, `end`, `src`, `imgW`, `marks`, `markKeys`, `sweepAt`, `stampAt` | ✓ | brands: 1 | amazon-ergo |
+| [TrainiumNode](specs/TrainiumNode.md) | Chip node with a rolling throughput counter (400 to turbo) | `at`, `push`, `turbo`, `name`, `tagline`, `unit` | ✓ | brands: 1 | amazon-ergo |
+| [Recap](specs/Recap.md) | Recap card above a HEAD layout: model block to chip | `at`, `out`, `title`, `blockValue`, `blockLabel`, `chipName`, `chipLogo` | ✓ | brands: 1 | amazon-ergo |
+| [TweetHook](specs/TweetHook.md) | Hook visual: a captured post with two marker sweeps and a `$0 FREE` stamp | `rect`, `end`, `src`, `imgW`, `marks`, `markKeys`, `sweepAt`, `stampAt` | ✓ | brands: 1 | amazon-ergo |

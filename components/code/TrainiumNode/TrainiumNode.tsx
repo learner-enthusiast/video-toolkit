@@ -1,4 +1,4 @@
-// Chip-with-throughput node (generalises the Trainium card; counter 400 -> turbo). Spec: components/specs/SystemCanvas.md (node `content`).
+// Chip-with-throughput node (generalises the Trainium card; counter 400 -> turbo). Spec: components/specs/TrainiumNode.md.
 import React from 'react';
 import {Img, staticFile, useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, inter, mono, accentA} from '../theme';

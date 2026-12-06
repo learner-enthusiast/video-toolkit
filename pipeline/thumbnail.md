@@ -86,4 +86,4 @@ Also give me what I need to make my own thumbnail in ChatGPT (image generation),
 - Rasterise SVG logos with `cairosvg` (ImageMagick can output blank) and check alpha mean > 0.
 - Design the full 9:16: keeping a reel cover inside a centre crop left the top ~250 px as flat background (`nearest-drivers`).
 - Over 2 MB: re-save the PNG lossless (PIL `optimize=True`); 256-colour quantising speckles the skin and bands the glows.
-- A Root that imports `public/thumb/cut.json` breaks every render bundle until the cutout exists: cut first. Hair top = first row with ≥ 10% alpha coverage (the boom arm reaches the top edge); measure, don't trust the bbox.
+- Cut first: a Root importing `thumb/cut.json` breaks every bundle until it exists. Hair top = first row ≥ 10% alpha (the boom arm touches the top edge), not the bbox.

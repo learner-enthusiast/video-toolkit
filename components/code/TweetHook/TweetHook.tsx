@@ -1,4 +1,4 @@
-// Hook visual: a captured post card with two marker sweeps and a $0 FREE stamp. Spec: components/specs/TweetHook.md (to be added with the first reuse).
+// Hook visual: a captured post card with two marker sweeps and a $0 FREE stamp. Spec: components/specs/TweetHook.md.
 // Hook visual (replaces GiftDrop, user request 2026-12-06): the real Bezos post fills the band between the headline card and the face card.
 import React from 'react';
 import {Img, staticFile, useCurrentFrame} from 'remotion';

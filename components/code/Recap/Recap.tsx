@@ -1,4 +1,4 @@
-// Recap card above a HEAD layout: model block -> chip. Spec: components/specs/Recap.md (to be added with the first reuse).
+// Recap card above a HEAD layout: model block -> chip. Spec: components/specs/Recap.md.
 import React from 'react';
 import {Img, staticFile, useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, headline, inter} from '../theme';
