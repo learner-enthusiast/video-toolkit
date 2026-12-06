@@ -25,7 +25,7 @@ The only copy of these values; other files point here.
 ## GPU
 - Prefix GPU work with `gpu-run` (create if missing, `pipeline/gpu.md`). Verify first: `gpu-run nvidia-smi` shows the card; torch `cuda.is_available() == True`.
 - Never fall back to the CPU silently. Fix the cause, or stop and tell me.
-- Exception: when the GPU is busy with another heavy job (a render, Whisper), run small side jobs (stills, thumbnails, rembg, contact sheets) on the CPU instead of waiting (Remotion: no `gpu-run`, `--gl=swangle`). Log and report it. Never move the main render, transcription or final encodes to the CPU.
+- Exception: when the GPU is busy with another heavy job, run small side jobs (stills, thumbnails, rembg, contact sheets) on the CPU without waiting (Remotion: no `gpu-run`, `--gl=swangle`). Log and report it. Never move the main render, transcription or final encodes to the CPU.
 
 ## Model routing
 - **Sonnet** by default. **Opus** only at creative checkpoints and visual QA, via the `creative-director` and `vision-qa` subagents; **Haiku** only as the boilerplate chain's last resort (`pipeline/model-routing.md`).
@@ -34,15 +34,16 @@ The only copy of these values; other files point here.
 ## Delegation
 - `pipeline/delegation.md`. Run single commands yourself; only multi-file boilerplate from a final spec goes to the chain Copilot → Codex → cursor-agent → Haiku (check usage first, verify and log results).
 - **Never delegate:** script, cuts, storyboard, creative take, layout states, sound map, `brand.md`, final component visuals, render settings, QA, anything on screen that hasn't been reviewed.
-- **Heavy jobs** (voice cleaning, renders, Whisper, final encodes, video-inspect, installs): `tools/jobs/batch.sh` as a background command; no runner subagent, no polling, no changed settings.
+- **Heavy jobs** (voice cleaning, renders, Whisper, final encodes, video-inspect, installs): `tools/jobs/batch.sh` in the background; no runner subagent, no polling, no changed settings.
 - Pipeline scripts live in `tools/` and read `work/config/`; never copy or rewrite one in a project.
+- Send independent tool calls (reads, probes, greps) together in one turn; fewer turns = fewer tokens.
 
 ## Inspecting a video
-- Any request to check, review, QA or "look at" a video, frames, captions or cuts: follow `pipeline/video-inspect.md`. Run video-inspect first, never dump frames as images, and let `vision-qa` judge the images.
+- Any request to check, review, QA or "look at" a video, frames, captions or cuts: follow `pipeline/video-inspect.md`. Run video-inspect first, never dump frames as images, and let `vision-qa` judge them.
 - Flags and VLM captions are leads, not verdicts.
 
 ## Creative direction
-- My script's visual cues say **what the viewer must understand**. They are the baseline, not a limit: bring your own take where it explains better or holds attention (process: `pipeline/composition.md`).
+- My script's visual cues say **what the viewer must understand**. They are the baseline, not a limit: bring your own take where it explains better or holds attention (`pipeline/composition.md`).
 - **You may change:** how a cue is visualised, animation style, reveal order within a beat, the layout state of a beat (HEAD / FULL / SPLIT, `brand.md`) and its switch points (within a beat or two), extra graphics, emphasis, SFX, zooms.
 - **You may NOT change:** spoken lines (never cut or reword any line), the facts or code shown, `brand.md`, the length limit, or the intent of a cue (what the viewer must understand).
 - **Priority order:** `brand.md` → hard rules (length, never cut lines, never modify raw footage) → intent of my script cues → your creative take → skill defaults.
@@ -90,8 +91,8 @@ The only copy of these values; other files point here.
 - Deliver at House numbers loudness with A/V sync verified at the start, middle and end.
 
 ## Deliverables
-- **Reels (see House numbers) are 9:16 only:** the main video (1080x1920), exactly one trailer (a short cut defined in the prompt IS the trailer; otherwise the default from `pipeline/trailer.md`; never both), an SRT for each, a cover/thumbnail (1080x1920) in `out/thumbnail/` plus the ChatGPT kit (`pipeline/thumbnail.md`), `<name>_social.json` (`pipeline/social-copy.md`) and the carousel twin. No 16:9 renders, stills or QA for a reel. Don't wait to be asked.
+- **Reels (see House numbers) are 9:16 only:** the main video (1080x1920), exactly one trailer (the prompt's short cut IS the trailer, else the default in `pipeline/trailer.md`; never both), an SRT for each, a 1080x1920 cover/thumbnail in `out/thumbnail/` plus the ChatGPT kit (`pipeline/thumbnail.md`), `<name>_social.json` (`pipeline/social-copy.md`) and the carousel twin (`pipeline/carousel.md`). No 16:9 renders, stills or QA for a reel. Don't wait to be asked.
 - Long-form (> 3:00): the 16:9 + 9:16 set in `/coding-video`.
-- Hindi twins (`/hindi-twin`) ship only video, trailer, SRTs (+ new-brand covers). Other reels also get a carousel twin (`pipeline/carousel.md`).
+- Hindi twins (`/hindi-twin`) ship only video, trailer, SRTs (+ new-brand covers).
 - X Premium: **yes**.
 - Final files go in `projects/<name>/out/`; intermediates stay in `work/`.

@@ -3,7 +3,7 @@
 **Goal:** a ProRes master per composition, then a delivery MP4 at House numbers loudness (`CLAUDE.md`).
 
 **Master**
-- Render through `gpu-run` to `work/render/<comp>.mov` with ProRes standard, ANGLE (`render_chain.sh` sets the flag through `gl_env.sh`), and concurrency of about cores/2. A re-compose in `work/v2/` writes to `out/v2/` (set `"out_dir": "../../out/v2"` in its `config/render_chain.json`).
+- Render through `gpu-run` to `work/render/<comp>.mov` with ProRes standard, ANGLE (`render_chain.sh` sets the flag through `gl_env.sh`), and `remotion_concurrency` from `config/machine.json` (`pipeline/delegation.md` §5; fallback 3; one OOM retry at −2, logged). A re-compose in `work/v2/` writes to `out/v2/` (set `"out_dir": "../../out/v2"` in its `config/render_chain.json`).
 - Render a 10 s range first (`--frames`) and look at it before committing to the full length.
 - Logs go to `work/logs/render-<comp>.log`.
 
@@ -14,7 +14,9 @@
 - Audio: AAC 192k. Add `-movflags +faststart`.
 - Name outputs in `projects/<name>/out/`. Reel (≤ 2:59): render only 1080x1920: `<name>_9x16.mp4` and `<name>_trailer_9x16.mp4`; no 16:9 render or encode. Long-form (> 3:00): `<name>_16x9.mp4`, `<name>_trailer_16x9.mp4`, `<name>_trailer_9x16.mp4`.
 
-**Tool:** `tools/jobs/render_chain.sh [comp ...]` from `work/` does both steps for every comp in `config/render_chain.json` (`{"outputs": {"Main": {"name": "<name>_9x16", "mix": "audio/mix.wav"}}}`), prints loudness, probe and decode checks, and exits non-zero if a render or encode failed. Run it in a batch (`pipeline/delegation.md` §5). `tools/jobs/gpu_wait.sh <cmd>` waits for a shared GPU and retries on OOM.
+**Tool:** `tools/jobs/render_chain.sh [comp ...]` from `work/` does both steps for every comp in `config/render_chain.json` (`{"outputs": {"Main": {"name": "<name>_9x16", "mix": "audio/mix.wav"}}}`), measures every mix first, runs the loudness, probe and decode checks on the CPU beside the next comp, and exits non-zero if a render or encode failed. Run it in a batch (`pipeline/delegation.md` §5).
+
+**Fix loops:** after the first full render, `render_chain.sh --segments --dirty B07,B12 [comp]` re-renders only the ~20–30 s segments (cut at beat starts from `timeline.json`, cached in `work/render/seg/<comp>/`) those beats touch, and joins them with `-c copy`. Before the encode it renders every segment's middle frame from the current code and re-renders any segment that differs; a join whose frame count is off falls back to a full render. Both are logged in `logs/render-segments.log`. `tools/jobs/gpu_wait.sh <cmd>` waits for a shared GPU and retries on OOM.
 
 **Checks**
 - `ffprobe` the output: codec, size, fps, duration matching the composition, audio present.
@@ -27,6 +29,6 @@
 - A `-loop 1` input never ends: add `shortest=1` to every framesync filter and cap with `-frames:v`.
 - Never edit a script while a job is running it (bash reads as it goes): edit a copy or wait.
 - Project folders may be renamed with shell characters: derive paths, never hard-code them, and quote every path.
-- Many `OffthreadVideo` segments can OOM: `--offthreadvideo-cache-size-in-bytes=2000000000`, `--concurrency=3`, check `free -h` for other renders.
+- Many `OffthreadVideo` segments can OOM: `--offthreadvideo-cache-size-in-bytes=2000000000`, `machine.json` concurrency (the chain retries an OOM at −2), check `free -h` for other renders.
 - Run render chains only through `tools/jobs/batch.sh`; before any manual re-run `pgrep -f <chain>`; decode-check every delivery (`ffmpeg -v error … -f null -`).
 - Pass `--timeout=120000` (stills: `timeoutInMilliseconds`): seeking a large working copy can exceed the 28 s default.

@@ -106,6 +106,13 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
     write(os.path.join(remotion, "package.json"), json.dumps(pkg, indent=2) + "\n")
     # the video's brand (brand.md): change it only here
     write(os.path.join(remotion, ".env"), f"REMOTION_BRAND={brand}\n")
+    # concurrency: remotion_concurrency from config/machine.json (tools/jobs/machine_probe.py), else 3
+    conc = 3
+    try:
+        with open(os.environ.get("MACHINE_JSON") or os.path.join(TOOLKIT, "config", "machine.json")) as f:
+            conc = int(json.load(f).get("remotion_concurrency", 3))
+    except (OSError, ValueError, TypeError):
+        pass
     write(
         os.path.join(remotion, "remotion.config.ts"),
         textwrap.dedent(
@@ -114,12 +121,12 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
 
             Config.setVideoImageFormat('jpeg');
             Config.setOverwriteOutput(true);
-            Config.setConcurrency(4);
+            Config.setConcurrency(CONCURRENCY);
             Config.overrideWebpackConfig((c) => ({
               ...c,
               resolve: {...c.resolve, symlinks: false},
             }));
-            """
+            """.replace("CONCURRENCY", str(conc))
         ),
     )
     exclude = [*([] if maps else MAP_ONLY), *([] if code else CODE_ONLY),

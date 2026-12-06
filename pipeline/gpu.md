@@ -15,7 +15,7 @@
   ```
 - Three.js / `@remotion/three` scenes: render with `--gl=angle` (or `Config.setChromiumOpenGlRenderer('angle')` in `remotion.config.ts`) and confirm with `gpu-run npx remotion gpu` that the NVIDIA card is the renderer. If ANGLE runs out of memory on a full render (likely on a 4 GB card), render in parts with `--frames` and concat.
 - `npx remotion gpu` fails in the default headless shell (it can't open chrome://gpu). Prove the renderer instead with a 1-frame still that prints WebGL's `UNMASKED_RENDERER_WEBGL`: it must name the NVIDIA card (e.g. "ANGLE (NVIDIA … GTX 1650 …)"), not SwiftShader.
-- A 4 GB GTX 1650 renders a 3:23 1080x1920 composition with Three.js scenes at `--concurrency=6` with ANGLE in ~12 min, no split needed. Don't run a second Chrome/ANGLE job at the same time.
+- Render concurrency comes from `remotion_concurrency` in `config/machine.json` (`pipeline/delegation.md` §5). A 4 GB GTX 1650 rendered a 3:23 1080x1920 composition with Three.js scenes at 6 with ANGLE in ~12 min, no split needed. Never two Chrome/ANGLE jobs at once (the `gpu` lane has one slot).
 - If the Python env ships its own cuBLAS/cuDNN wheels, the launcher must also put those lib dirs on `LD_LIBRARY_PATH`, or CTranslate2 fails to load them.
 
 - WebGL scenes (`MapWorld`, `Scene3DWorld`): render scripts source `tools/jobs/gl_env.sh` (NVIDIA EGL + `--gl=angle-egl`). For a manual `npx remotion still/render` of a map, source it and pass `--gl="$REMOTION_GL"`.

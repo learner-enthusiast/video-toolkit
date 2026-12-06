@@ -25,15 +25,22 @@ for c in clips:
     print(c["name"], c["comp"], c["from"], c["to"], sep="\t")
 PY
 ) || { echo "bad config $CFG" >&2; exit 2; }
-OUT="$W/qa/motion"; mkdir -p "$OUT/strips" "$W/logs"; cd "$W/remotion"; fail=0
+OUT="$W/qa/motion"; mkdir -p "$OUT/strips" "$W/logs"; cd "$W/remotion"; fail=0; STRIPPED=()
 while IFS=$'\t' read -r name comp from to; do
   echo "=== $name render $(date +%T)"
   timeout 1800 gpu-run npx remotion render src/index.ts "$comp" "$OUT/$name.mp4" --frames="$from-$to" --scale=0.5 --gl="$REMOTION_GL" --concurrency=2 --codec=h264 --crf=18 --offthreadvideo-cache-size-in-bytes=1000000000 --timeout=120000 > "$W/logs/motion-$name.log" 2>&1 < /dev/null
   rc=$?; echo "EXIT render $name $rc $(date +%T)"; [ $rc -ne 0 ] && { fail=1; tail -15 "$W/logs/motion-$name.log"; continue; }
   rm -rf "$OUT/strips/$name"
-  python3 "$TOOLS/motion/motion_strip.py" "$OUT/$name.mp4" --config "$CFG" --clip "$name" --out "$OUT/strips/$name" < /dev/null
-  rc=$?; echo "EXIT strips $name $rc"; [ $rc -ne 0 ] && fail=1
+  # the strip is CPU work: build it while the next clip renders (pipeline/delegation.md §5, cpu lane)
+  ( python3 "$TOOLS/motion/motion_strip.py" "$OUT/$name.mp4" --config "$CFG" --clip "$name" --out "$OUT/strips/$name" < /dev/null > "$W/logs/motion-strips-$name.log" 2>&1
+    echo $? > "$W/logs/motion-strips-$name.rc" ) &
+  STRIPPED+=("$name")
 done <<< "$ROWS"
+wait
+for name in "${STRIPPED[@]}"; do
+  cat "$W/logs/motion-strips-$name.log"; rc=$(cat "$W/logs/motion-strips-$name.rc")
+  echo "EXIT strips $name $rc"; [ "$rc" != 0 ] && fail=1
+done
 # Fill check + geometry lint (pipeline/fill-check.md): flags are fixed before vision-qa; only a broken run fails here.
 if python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); sys.exit(0 if c.get("full_beats") or c.get("geometry_beats") or any(x["from"] == 0 for x in c["clips"]) else 1)' "$CFG"; then
   PY=python3; command -v vt-python > /dev/null && PY=vt-python

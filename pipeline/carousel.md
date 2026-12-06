@@ -2,7 +2,7 @@
 
 **Goal:** a 6–8 slide Instagram carousel twin of every 9:16 reel, in `out/carousel/`. The steps are in `/carousel` (`.claude/skills/carousel/SKILL.md`), the slide layout in `components/specs/Carousel.md`.
 
-**When:** Stage 4 · Deliver, after the final render and its QA, before the report. Also on its own for older projects (`/carousel <project>`).
+**When:** Stage 4 · Deliver: plan the outline and `slides.json` while the final render runs (it needs only `script.md`); render the stills after the final render and its QA, before the report. Also on its own for older projects (`/carousel <project>`).
 
 **Build**
 - Source is `script.md` only (plus logos from `icons/`), never the transcript: the slides show the intended words.

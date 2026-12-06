@@ -4,10 +4,10 @@
 
 | Stage | Steps (`/coding-video` numbering) | Ends with |
 |---|---|---|
-| 1 · Prep | Inspect/probe originals, identify talking-head recordings, mandatory voice-cleaning gate, then transcribe, then `tools/capture_sources.mjs` on the script's `## Sources` (`pipeline/web-capture.md`) (1–9) | handoff |
+| 1 · Prep | Inspect/probe originals, identify talking-head recordings, mandatory voice-cleaning gate, then transcribe; `tools/capture_sources.mjs` on the script's `## Sources` (`pipeline/web-capture.md`) runs in the `net` lane beside cleaning and Whisper; a Hindi recording in `raw/` joins the same batches after the English (1–9) | handoff |
 | 2 · Cut | take selection, rough cut (10–11); music pick, and the audition if asked (`pipeline/music.md`) | handoff + **CHECKPOINT: wait for my OK** |
-| 3 · Compose | storyboard with Creative take (9:16: hook beat first, `pipeline/hook.md`), composition, sound (`pipeline/sound.md`: sound map, cues, offline mix with the music bed), 3 motion tests (`pipeline/motion.md`: **wait for my OK**), render (12–13) | handoff |
-| 4 · Deliver | subtitles, trailer (reels ≤ 2:59: 9:16 only, no 16:9 render, QA or stills; long-form: 16:9 + 9:16), QA with the voice-over-music checks and `tools/music/finalize.py` (`pipeline/music.md`), thumbnail, social copy, carousel (reels: `pipeline/carousel.md`, two approval stops), **save components** to `components/code/` (`CLAUDE.md`, Components), report (14–20) | handoff + final report |
+| 3 · Compose | storyboard with Creative take (9:16: hook beat first, `pipeline/hook.md`), composition, sound (`pipeline/sound.md`: sound map, cues, offline mix with the music bed), 3 motion tests (`pipeline/motion.md`: **wait for my OK**), render (12–13): launch the final render batch in the background, **then** write the handoff (naming the batch and its `work/jobs/` folder) and end the stage without waiting | handoff |
+| 4 · Deliver | first, while the render runs: SRTs from the timeline, thumbnail plan and covers (Remotion stills on `--gl=swangle` while the GPU is busy), social copy, the carousel plan; then, on the final file: subtitles check, trailer (reels ≤ 2:59: 9:16 only, no 16:9 render, QA or stills; long-form: 16:9 + 9:16), QA with the voice-over-music checks, mute test and video-inspect, `tools/music/finalize.py` (`pipeline/music.md`), carousel stills (reels: `pipeline/carousel.md`, two approval stops), **save components** to `components/code/` (`CLAUDE.md`, Components), report (14–20) | handoff + final report |
 
 In Compose, be a creative co-director: script cues are the baseline, not a limit; improve them within the rules in `CLAUDE.md` (Creative direction), and list every creative change in `log.md`.
 
@@ -19,7 +19,7 @@ In Compose, be a creative co-director: script cues are the baseline, not a limit
 
 ## Delegation
 
-**Delegation in every stage** (`pipeline/delegation.md`): Claude runs single commands directly; only multi-file boilerplate from a final spec goes to the CLI chain; heavy jobs (voice cleaning, renders, Whisper, final encodes, video-inspect, installs) run through `tools/jobs/batch.sh` as a background command, one batch per stage step, read when it ends (no polling, no runner subagent). Creative and QA work stays with Claude; the sound map is yours.
+**Delegation in every stage** (`pipeline/delegation.md`): Claude runs single commands directly; only multi-file boilerplate from a final spec goes to the CLI chain; heavy jobs (voice cleaning, renders, Whisper, final encodes, video-inspect, installs) run through `tools/jobs/batch.sh` as a background command, one batch per stage step (lanes run independent jobs side by side, `pipeline/delegation.md` §5), read when it ends with one `job_report.py` table (no polling, no runner subagent). If Compose's render batch is still running, Deliver does the render-independent work first and reads its table when notified. Creative and QA work stays with Claude; the sound map is yours.
 
 ## Starting a stage
 

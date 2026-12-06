@@ -42,7 +42,8 @@ PATH_PREFIXES = ("pipeline/", "components/", "tools/", "templates/", "config/", 
 PER_PROJECT_PREFIXES = ("work/", "projects/")
 # Gitignored and installed per clone by /setup, so absent in CI.
 PER_CLONE_PREFIXES = (".claude/skills/remotion-", "components/code/vendor/agent-shuriken",
-                      ".claude/skills/stickman-video/")
+                      ".claude/skills/stickman-video/",
+                      "config/machine.json")   # written by tools/jobs/machine_probe.py on the first batch
 # Per-video tool settings, written as paths relative to a project's work/ folder.
 PER_PROJECT_CONFIGS = {f"config/{name}.json" for name in
                        ("build_cfg", "build_edl", "hook", "build_timeline", "motion", "qa_sync", "render_chain")}

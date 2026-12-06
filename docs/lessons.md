@@ -300,3 +300,10 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 
 ## 2026-12-05 · Hindi twin config and trailer joins (system-design-of-ai/15-ai-math-hi)
 `tsc` failed on a missing `config/hook.json`. The English trailer's last range uses `cutBefore(B15.so)`; the Hindi cut had no picture cut there, so it opened two seconds early, inside the previous sentence, until a segment edge was added at the sentence start. Amounts heard as "black" for "lakh" were fixed by taking those two words from the chunked Whisper pass, not by editing captions.
+
+## 2026-12-06 · Parallel job lanes (`toolkit/parallel-jobs`, unproven)
+`batch.sh` lanes, `machine.json` concurrency, the overlapped render chain and the `--segments` cache shipped without a proof run. **First run with lanes**, the next edit's sessions check and log here:
+- [ ] Two `gpu` jobs never overlap: `nvidia-smi` during the batch shows one compute or Chrome job (the status files' `started=` and `seconds=` agree).
+- [ ] No OOM: no `logs/render-oom.log`, no OOM line in a `.log`, `dmesg` quiet.
+- [ ] Delivery `ffprobe` (codec, size, fps, duration) and loudness look like earlier videos.
+- [ ] A `--segments` join's frame count matches the composition (no fallback line in `logs/render-segments.log`).
