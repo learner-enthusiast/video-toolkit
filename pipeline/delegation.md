@@ -41,10 +41,41 @@ Non-interactive, in the background, with a hard timeout, output to `projects/<na
 
 ## 5. Heavy jobs: `batch.sh`
 
-1. Claude writes the exact batch to `work/jobs/<stage>.batch`, one job per line: `NN-name | timeout-seconds | output-path | command`. Every GPU command is wrapped in `gpu-run`, with all flags and paths. Commands run from `work/`.
-2. Launch it with the **Bash tool in the background** (`run_in_background: true`): `tools/jobs/batch.sh projects/<name>/work/jobs/<stage>.batch` (toolkit-root path). Jobs run strictly one at a time; the first failure or timeout stops the batch.
-3. **Don't poll.** You are notified when it ends. Then read `vt-python tools/job_report.py <status>` per job and verify outputs (ffprobe streams and duration, size). Read a `.log` only on a failure or an odd number (duration off by > 1 frame, wrong fps/resolution, loudness outside House numbers, tiny file).
+1. Claude writes the exact batch to `work/jobs/<stage>.batch`, one job per line: `NN-name | timeout-seconds | output-path | [lane |] command`. Every GPU command is wrapped in `gpu-run`, with all flags and paths. Commands run from `work/`.
+2. Launch it with the **Bash tool in the background** (`run_in_background: true`): `tools/jobs/batch.sh projects/<name>/work/jobs/<stage>.batch` (toolkit-root path).
+3. **Don't poll.** You are notified when it ends. Then read **one** table: `vt-python tools/job_report.py projects/<name>/work/jobs` (one job: its `.status`), and verify outputs (ffprobe streams and duration, size). Read a `.log` only on a failure or an odd number (duration off by > 1 frame, wrong fps/resolution, loudness outside House numbers, tiny file).
 4. Change settings only for a diagnosed reason. Installs are global.
+
+**Lanes (optional field).** A batch without one runs as always: one job at a time, in file order. With lanes, jobs run side by side when the machine has room; same commands, same outputs.
+
+| Lane | Slots | Jobs |
+|---|---|---|
+| `gpu` | 1 | Whisper, MMS/CTC align, CUDA voice cleaning, every Remotion/ANGLE render or still batch, torch, CUDA rembg |
+| `enc` | shares the `gpu` slot unless `nvenc_beside_render` | NVENC encodes |
+| `cpu` | `max(1, cores/2 − 1)` beside a `gpu` job, else `cores − 1` | ffmpeg CPU work (loudness, decode checks, motion strips, contact sheets), OCR video-inspect, `fill_check`, python checks, `--gl=swangle` stills |
+| `net` | 2 | downloads, Playwright web captures, logo fetches |
+
+- Options after the lane: `mem=6G` (default 1G), `after=02-clean+03-whisper` (earlier jobs only), `excl` (runs alone). rembg/birefnet: `gpu,mem=9G,excl` (never beside a render).
+- A job starts when its lane has a slot, its `after` jobs are done, `MemAvailable` > mem + 1 GB and the 1-min load < cores × 0.9. A line without a lane in a laned batch runs alone after every earlier line.
+- The first failure stops new starts; running jobs finish; the rest are `skipped`. Exit codes: 0 done · 1 failed · 2 bad file · 3 another batch here. Each job still writes `<id>.log` and `<id>.status` (now with `lane=`, `started=`, `waited=`).
+- `config/machine.json` (gitignored; `tools/jobs/machine_probe.py` writes it on the first batch; see `config/machine.example.json`) holds `cores`, `ram_gb`, `vram_gb`, `gpu_name`, `remotion_concurrency` and `nvenc_beside_render` (false until proven). `flock` (one batch per folder) and `gpu_wait.sh` (shared card) stay.
+
+Prep (cleaning, then a second batch for Whisper once the gate in `pipeline/voice-cleaning.md` has passed; a Hindi recording in `raw/` joins both, after the English):
+```
+01-clean    | 3600 | audio/clean/recording-01.wav | gpu        | gpu-run vt-python <toolkit>/tools/clean_audio.py …
+02-clean-hi | 3600 | audio/clean/recording-02.wav | gpu,after=01-clean | gpu-run vt-python <toolkit>/tools/clean_audio.py …
+03-capture  | 1800 | assets-web/                  | net        | node <toolkit>/tools/capture_sources.mjs …
+```
+Render chain (Compose end; the chain overlaps its own CPU checks):
+```
+01-render   | 7200 | ../out/<name>_9x16.mp4       | gpu        | bash <toolkit>/tools/jobs/render_chain.sh
+```
+Deliver (beside a running render, nothing here needs the final file):
+```
+01-srt      | 300  | ../out/<name>_9x16.srt       | cpu        | vt-python <toolkit>/tools/captions/make_srt.py …
+02-covers   | 1800 | ../out/thumbnail/            | cpu,mem=3G | REMOTION_GL=swangle bash … (stills, --gl=swangle)
+03-logos    | 300  | <toolkit>/icons/logos/x.svg  | net        | curl -fsSL … -o …
+```
 
 `tools/jobs/run.sh` writes each `<NN>-<job>.log` and, only when the job ends, its `.status`. `batch.sh` clears old results and won't start beside another batch in the same folder.
 

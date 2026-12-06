@@ -33,3 +33,6 @@ docs/thumbnail-refs/
 
 # Swipe file frames: study only, never committed (motion-refs/README.md)
 motion-refs/frames/
+
+# Written by tools/jobs/machine_probe.py on first batch (example: config/machine.example.json)
+config/machine.json

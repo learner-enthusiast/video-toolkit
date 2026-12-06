@@ -1,0 +1,8 @@
+{
+  "cores": 12,
+  "ram_gb": 30.7,
+  "vram_gb": 4.0,
+  "gpu_name": "NVIDIA GeForce GTX 1650",
+  "remotion_concurrency": 6,
+  "nvenc_beside_render": false
+}

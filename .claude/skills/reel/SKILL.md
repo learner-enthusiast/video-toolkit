@@ -36,14 +36,14 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 - **Music.** `pipeline/music.md`: pick (and audition) at the end of Cut, mix in Compose, voice checks and `finalize.py` in Deliver. Never choose a track yourself.
 
 ## Checkpoints
-1. One session per stage: Prep · Cut (take selection + rough cut; report length and speed-up; **stop for my OK**) · Compose · Deliver.
+1. One session per stage: Prep · Cut (take selection + rough cut; report length and speed-up; **stop for my OK**) · Compose (ends once the final render batch is launched) · Deliver.
 2. Storyboard by the `creative-director` subagent (`pipeline/composition.md`): spine world and acts, 2–3 options per key beat, a table (`beat · length · state · layers · world · camera / primary motion · transition in · components inside the world · evidence · ref card`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats; `pipeline/motion.md`): the director reviews their motion strips, then I watch the clips. **Wait for my OK** on any bigger change and before the full render.
 3. Build scene by scene, render through `gpu-run`, then the fill check (`pipeline/fill-check.md`), video-inspect (`--thorough` on the final) and QA (`pipeline/qa.md`), with a motion strip across every transition.
-4. Deliver, **9:16 only** (never build, still, QA or render 16:9):
+4. Deliver, **9:16 only** (never build, still, QA or render 16:9). While the render runs: SRTs, cover plan + covers (`--gl=swangle`), social copy, carousel plan; then QA, mute test, video-inspect, carousel stills (`pipeline/stages.md`):
    - `out/<name>_9x16.mp4` + SRT at House numbers loudness.
    - Exactly one trailer, `out/<name>_trailer_9x16.mp4` + SRT: the prompt's `## 60-second cut` if given, else the default 15–20 s one (`pipeline/trailer.md`).
    - Cover 1080x1920 + ChatGPT kit (`pipeline/thumbnail.md`).
    - `out/<name>_social.json` (`pipeline/social-copy.md`; no YouTube chapters: `shorts_title` and a short description).
-   - Carousel twin after final QA: `/carousel <name>` (its two approval stops).
+   - Carousel twin: `/carousel <name>` (its two approval stops); stills after final QA.
 5. Save components (`components/code/README.md`, Library rules), update "Used in" in `icons/icons.md`, apply any series-file update the prompt asks for.
 6. Project log every turn (`pipeline/project-log.md`).

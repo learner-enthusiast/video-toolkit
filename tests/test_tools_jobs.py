@@ -100,7 +100,8 @@ ffmpeg -hide_banner -loglevel error -y -f lavfi -i color=s=64x64:d=1 -f lavfi -i
 ''', executable=True)
         for name in ("curl", "nvidia-smi", "sleep"):
             write(os.path.join(bin_, name), "#!/bin/bash\nexit 0\n", executable=True)
-        return {"PATH": bin_ + os.pathsep + os.environ["PATH"]}
+        # no machine.json: render_chain.sh falls back to --concurrency=3
+        return {"PATH": bin_ + os.pathsep + os.environ["PATH"], "MACHINE_JSON": os.path.join(td, "machine.json")}
 
     def log(self, td):
         with open(os.path.join(td, "gpu.log")) as f:
