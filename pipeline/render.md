@@ -16,7 +16,7 @@
 
 **Tool:** `tools/jobs/render_chain.sh [comp ...]` from `work/` does both steps for every comp in `config/render_chain.json` (`{"outputs": {"Main": {"name": "<name>_9x16", "mix": "audio/mix.wav"}}}`), measures every mix first, runs the loudness, probe and decode checks on the CPU beside the next comp, and exits non-zero if a render or encode failed. Run it in a batch (`pipeline/delegation.md` §5).
 
-**Fix loops:** after the first full render, `render_chain.sh --segments --dirty B07,B12 [comp]` re-renders only the ~20–30 s segments (cut at beat starts from `timeline.json`, cached in `work/render/seg/<comp>/`) those beats touch, and joins them with `-c copy`. Before the encode it renders every segment's middle frame from the current code and re-renders any segment that differs; a join whose frame count is off falls back to a full render. Both are logged in `logs/render-segments.log`. `tools/jobs/gpu_wait.sh <cmd>` waits for a shared GPU and retries on OOM.
+**Fix loops:** after the first full render, `render_chain.sh --segments --dirty B07,B12 [comp]` re-renders only the ~20–30 s segments (cut at beat starts from `timeline.json`, cached in `work/render/seg/<comp>/`) those beats touch, and joins them with `-c copy`. Before the encode it renders 3 frames of every segment (start+12, middle, end−12) from the current code and re-renders any segment that differs; a join whose frame count is off falls back to a full render. Both are logged in `logs/render-segments.log`. `tools/jobs/gpu_wait.sh <cmd>` waits for a shared GPU and retries on OOM.
 
 **Checks**
 - `ffprobe` the output: codec, size, fps, duration matching the composition, audio present.
