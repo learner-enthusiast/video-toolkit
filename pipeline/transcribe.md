@@ -40,3 +40,4 @@
 - `timeline.json` times are fractional frames: round them for cues (`resolve_cues.py` does) and `renderStill`.
 - Whisper drops short Hindi phrases: check each `MISSING`/`FILLED` line from `build_timeline`, decode the window with `ctc_window.py` and pin the words (`pins`).
 - After `fix_starts.py`, compare every caption word with a CTC decode of the cut voice: a whole opening hook once sat 0.4 s early; move words > 0.2 s off.
+- Hindi: Whisper (VAD too) can swallow 20+ s in one segment: re-transcribe segments > 14 s alone and merge (`amazon-ergo-hi/work/scripts/hi_win.py`).
