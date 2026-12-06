@@ -61,3 +61,5 @@ ffmpeg -nostdin -v error -y -sseof -1 -i remotion/public/main.mp4 -update 1 remo
 - Sped trailer: `export_cues.ts` writes `TRAILER_SPEED` to `trailer_ranges.json`; SFX times ÷ speed, or `-shortest` cuts audio.
 - Copy English `config/hook.json` into the twin.
 - No Hindi cut at a trailer range's `cutBefore` sentence: add a segment edge (`picture_segments.py`).
+- Whisper can swallow 20+ s into one long segment (VAD pass too): re-transcribe any segment > 14 s alone and merge (`amazon-ergo-hi/work/scripts/hi_win.py`) before `hindi_captions.py`.
+- The English `src` imports `../../captures/*.boxes.json`: symlink the twin's `work/captures` to the English project's, or the bundle fails in 10 s.

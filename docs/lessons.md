@@ -349,3 +349,5 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 - Stage sessions opened 57 made images (31 in Compose); each stays in context and is re-sent every turn. read_guard.py now blocks images in work/ and out/ in the main session; subagents (agent_id set, proven live) still read them.
 - CPU fallback measured on the same machine: Whisper large-v3 int8 words identical (44 s vs 16 s per minute of audio), PaddleOCR 30/30 frames identical, CTC identical.
 - video-inspect VLM hints only on flagged scenes: English final 20.7 → 11.5 min, all 155 flags identical. gpu_or_cpu.sh first counted warp-terminal (215 MB) as a busy GPU; busy now means < 2000 MB free.
+
+
