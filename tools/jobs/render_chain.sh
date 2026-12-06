@@ -15,7 +15,7 @@
 # --segments (fix loops, after the first full render): render/seg/<comp>/<from>-<to>.mov at beat starts from the
 # timeline (~20-30 s; optional per output "timeline", default remotion/public/data/timeline.json), joined with
 # the concat demuxer (-c copy). Only missing segments and those --dirty beats touch are rendered. Before the encode
-# every segment's middle frame is rendered from the current code (one bundle, half scale) and diffed against the
+# 3 frames per segment (start+12, middle, end-12) are rendered from the current code (one bundle, half scale) and diffed against the
 # join; a stale segment re-renders. A join whose frame count differs from the comp's falls back to a full render.
 . "$(cd "$(dirname "$0")" && pwd)/gl_env.sh"
 TOOLS="$(cd "$(dirname "$0")/.." && pwd)"
@@ -98,17 +98,19 @@ seg_render() {  # <comp>: the segment cache path of one comp (header)
       master "$c" "$W/render/$c.mov" "$LOG"; return
     fi
     [ $pass = 2 ] && break
-    # safety net: the middle frame of every segment, from the current code, against the join
+    # safety net: 3 frames of every segment (start+12, middle, end-12, clamped), from the current code, against the join
     stale=0
     while read -r a b; do
-      mid=$(( (a + b) / 2 ))
-      timeout 600 gpu-run npx remotion still "$B" "$c" "$S/.check/$mid-code.png" --frame=$mid --scale=0.5 --gl="$REMOTION_GL" --timeout=120000 >> "$LOG" 2>&1 || return 1
-      ffmpeg -hide_banner -nostdin -v error -y -i "$W/render/$c.mov" -vf "select=eq(n\,$mid),scale=iw/2:ih/2" -frames:v 1 "$S/.check/$mid-join.png" || return 1
-      share=$(python3 "$SEGPY" diff "$S/.check/$mid-code.png" "$S/.check/$mid-join.png") || return 1
-      if python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) > 0.002 else 1)" "$share"; then
-        echo "SEGMENT $c $a-$b stale (frame $mid differs on $share of pixels): re-render" | tee -a "$W/logs/render-segments.log"
-        master "$c" "$S/$a-$b.mov" "$S/$a-$b.log" --frames="$a-$b" || return 1; stale=1
-      fi
+      for f in $(printf '%s\n' $(( a + 12 < b ? a + 12 : b )) $(( (a + b) / 2 )) $(( b - 12 > a ? b - 12 : a )) | awk '!seen[$0]++'); do
+        timeout 600 gpu-run npx remotion still "$B" "$c" "$S/.check/$f-code.png" --frame=$f --scale=0.5 --gl="$REMOTION_GL" --timeout=120000 >> "$LOG" 2>&1 || return 1
+        ffmpeg -hide_banner -nostdin -v error -y -i "$W/render/$c.mov" -vf "select=eq(n\,$f),scale=iw/2:ih/2" -frames:v 1 "$S/.check/$f-join.png" || return 1
+        share=$(python3 "$SEGPY" diff "$S/.check/$f-code.png" "$S/.check/$f-join.png") || return 1
+        if python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) > 0.002 else 1)" "$share"; then
+          echo "SEGMENT $c $a-$b stale (frame $f differs on $share of pixels): re-render" | tee -a "$W/logs/render-segments.log"
+          master "$c" "$S/$a-$b.mov" "$S/$a-$b.log" --frames="$a-$b" || return 1; stale=1
+          break
+        fi
+      done
     done <<< "$RANGES"
     [ $stale = 0 ] && break
   done
