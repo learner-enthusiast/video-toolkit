@@ -8,7 +8,7 @@ import type {GlyphName, LogoRef} from '../_base/bits';
 export type ValueKey = {at: number; value: number; dur?: number};
 
 /** a live number on a node (₹ cost, req/s) */
-export type NodeCounter = {label?: string; prefix?: string; suffix?: string; decimals?: number; keys: ValueKey[]};
+export type NodeCounter = {/** number format, default en-IN */ locale?: string; label?: string; prefix?: string; suffix?: string; decimals?: number; keys: ValueKey[]};
 
 export type SystemNode = {
   id: string;
@@ -25,6 +25,8 @@ export type SystemNode = {
   glyph?: GlyphName;
   /** cue frame the node joins the architecture (omit = there from the start) */
   at?: number;
+  /** cue frame the node leaves (omit = stays), so a later camera shot shows no fragments of it */
+  out?: number;
   counters?: NodeCounter[];
   /** the value the node holds ("name: Sam"), changing at cue frames */
   record?: {keys: {at: number; text: string; tone?: Tone}[]};
@@ -40,6 +42,8 @@ export type SystemEdge = {
   to: string;
   /** cue frame the line starts to draw (omit = drawn from the start) */
   at?: number;
+  /** cue frame the line leaves (omit = stays) */
+  out?: number;
   drawFrames?: number;
   sides?: [Side, Side];
   bend?: number;

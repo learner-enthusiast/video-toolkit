@@ -15,3 +15,5 @@
 
 **Gotchas**
 - Indian grouping everywhere (₹79,999; 5,00,000). Format from one helper, never typed by hand per scene.
+
+**Added for amazon-ergo (2026-12-06; old props keep working):** `currency` (`'₹' | '$'`; default ₹), `locale` (`'en-IN' | 'en-US'`; `$370,000` uses en-US), `hang` (draw as a hanging tag: a small hole + string up to a pin), `swing` (frame; damped rotation ≤ 14° decaying over 40 f), `tone` (`'neutral' | 'free' | 'dim'`; Brand 1: free = accent fill + onAccent text, dim = grey #8A857C text on surface; never red/green).

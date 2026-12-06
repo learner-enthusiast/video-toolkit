@@ -307,3 +307,9 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 - [ ] No OOM: no `logs/render-oom.log`, no OOM line in a `.log`, `dmesg` quiet.
 - [ ] Delivery `ffprobe` (codec, size, fps, duration) and loudness look like earlier videos.
 - [ ] A `--segments` join's frame count matches the composition (no fallback line in `logs/render-segments.log`).
+
+## amazon-ergo (news short, Deliver)
+- `render_chain.sh --segments` re-renders everything when a global caption/head change makes every segment stale, and its re-render crashed once: render in full (4.5 min) instead.
+- HEAD captions at y 1200 sat on the chin of a face spanning y 800-1225: put captions below the face box from `inspect` (`face.box`) and keep FULL captions below the graphic (y 1400).
+- SystemCanvas nodes can now `out` at a frame (also edges): hide off-frame nodes before a later camera shot instead of fighting slivers at the card edge.
+- Whisper word starts run ~0.2 s earlier than CTC timeline starts, constant start/middle/end: that is bias, not drift.

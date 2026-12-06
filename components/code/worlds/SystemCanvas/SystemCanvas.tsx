@@ -27,7 +27,7 @@ const valueAt = (f: number, keys: ValueKey[]) =>
 
 const Counter: React.FC<{c: NodeCounter; f: number}> = ({c, f}) => {
   if (!c.keys.length || f < c.keys[0].at) return null;
-  const text = valueAt(f, c.keys).toLocaleString('en-IN', {minimumFractionDigits: c.decimals ?? 0, maximumFractionDigits: c.decimals ?? 0});
+  const text = valueAt(f, c.keys).toLocaleString(c.locale ?? 'en-IN', {minimumFractionDigits: c.decimals ?? 0, maximumFractionDigits: c.decimals ?? 0});
   const landed = [...c.keys].reverse().find((k) => f >= k.at + (k.dur ?? 18));
   return (
     <div style={{...enter(f, c.keys[0].at, 1e9, 10), display: 'flex', alignItems: 'baseline', gap: 8, whiteSpace: 'nowrap'}}>
@@ -74,7 +74,7 @@ const Node: React.FC<{n: SystemNode; f: number; states: StateKey[]}> = ({n, f, s
   const pulse = state === 'overload' ? (key?.still ? Math.max(0, 1 - since / 18) : 0.5 + 0.5 * Math.sin(since / 3)) : state === 'hit' ? Math.max(0, 1 - since / 18) : 0;
   const look = stateLook(state, pulse);
   const appear = popIn(f, n.at ?? -100);
-  if (n.at !== undefined && f < n.at) return null;
+  if ((n.at !== undefined && f < n.at) || (n.out !== undefined && f >= n.out)) return null;
   const jolt = key && state === 'failure' ? shake(f, key.at, 12) : 0;
   const scale = key ? bump(f, key.at) : 1;
   return (
@@ -118,7 +118,7 @@ const resolveEdges = (data: SystemData) => {
 
 const Wire: React.FC<{e: SystemEdge & {d: string; length: number}; f: number; states: StateKey[]}> = ({e, f, states}) => {
   const at = e.at ?? -100;
-  if (f < at) return null;
+  if (f < at || (e.out !== undefined && f >= e.out)) return null;
   const line = draw(f, at, at + (e.drawFrames ?? 16), e.length);
   const state = stateAt(f, states, e.id)?.state;
   const stroke = state === 'hit' || state === 'active' ? (state === 'hit' ? C.accent : C.accent2) : state ? C.textDim : C.line;
