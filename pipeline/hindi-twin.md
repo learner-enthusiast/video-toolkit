@@ -58,3 +58,5 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 - Anchors keep English cue order in a beat (else the render throws); recheck red punches stay ≤ 2 s.
 - Copy English `config/hook.json` into the twin (not linked; SDAI #15).
 - No Hindi cut at a trailer range's `cutBefore` sentence: add a segment edge (`picture_segments.py`).
+- Whisper can swallow 20+ s into one long segment (VAD pass too): re-transcribe any segment > 14 s alone and merge (`amazon-ergo-hi/work/scripts/hi_win.py`) before `hindi_captions.py`.
+- The English `src` imports `../../captures/*.boxes.json`: symlink the twin's `work/captures` to the English project's, or the bundle fails in 10 s.

@@ -313,3 +313,7 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 - HEAD captions at y 1200 sat on the chin of a face spanning y 800-1225: put captions below the face box from `inspect` (`face.box`) and keep FULL captions below the graphic (y 1400).
 - SystemCanvas nodes can now `out` at a frame (also edges): hide off-frame nodes before a later camera shot instead of fighting slivers at the card edge.
 - Whisper word starts run ~0.2 s earlier than CTC timeline starts, constant start/middle/end: that is bias, not drift.
+
+## amazon-ergo-hi (first twin of a news short)
+- Hindi recording had 6 retake zones; cut ranges came from Whisper word times + 10 ms energy runs (quiet >= 80 ms), then verified with a second Whisper pass on the cut voice: it found a missed duplicate (B11).
+- `voice_over_music` clarity FAIL on Hindi was spelling variance (same words from voice, mix and mp4); report the verdict and the evidence.
