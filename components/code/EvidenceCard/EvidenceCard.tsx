@@ -44,6 +44,8 @@ export type EvidenceCardProps = {
   sideMargin?: number;
   /** image px the close-up spans, centred on the quote, for a small label inside a wide chart (default: the text column) */
   focusW?: number;
+  /** limit the dim scrim to this rect (e.g. the world card), so a docked head stays clear; default: the whole frame */
+  scrimRect?: {x: number; y: number; w: number; h: number};
 };
 
 const ZOOM = 14;
@@ -56,7 +58,7 @@ const MAX_MARGIN = 56;
 const MAX_SCALE = 2;
 const CHIP_ROOM = 84;
 
-export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, logo, at, out, sweep, box, dim = 0.55, sideMargin = MAX_MARGIN, focusW}) => {
+export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, logo, at, out, sweep, box, dim = 0.55, sideMargin = MAX_MARGIN, focusW, scrimRect}) => {
   const f = useCurrentFrame();
   if (f < at || f >= out) return null;
   const headH = shot.head ? shot.head.imgH + TEAR : 0;
@@ -88,7 +90,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, l
   const page = (src: string, top: number, h: number) => <Img src={staticFile(src)} style={{position: 'absolute', left: 0, top, width: shot.imgW, height: h}} />;
   return (
     <>
-      <div style={{position: 'absolute', inset: 0, background: bgA(dim * Math.min(ease(f, at, at + 8), leaving))}} />
+      <div style={{position: 'absolute', ...(scrimRect ? {left: scrimRect.x, top: scrimRect.y, width: scrimRect.w, height: scrimRect.h, borderRadius: R} : {inset: 0}), background: bgA(dim * Math.min(ease(f, at, at + 8), leaving))}} />
       <div style={{position: 'absolute', left: box.x, top: box.y - CHIP_ROOM, width: box.w, ...enter(f, at, out, 40)}}>
         <div style={{height: CHIP_ROOM, display: 'flex', alignItems: 'center', gap: 14}}>
           {logo && <Logo file={logo.file} w={logo.w} h={logo.h} />}
