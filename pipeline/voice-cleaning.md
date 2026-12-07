@@ -6,11 +6,11 @@ Every talking-head source recording must pass this gate before any Whisper trans
 
 1. Probe the originals (`pipeline/probe-and-trim.md`); never modify `raw/` or `assets/`.
 2. Inventory every talking-head recording/audio stream; give each a stable ID and record its source and intended cleaned path.
-3. Preflight (below). 4. Clean each recording once (below). 5. Inspect every report and 6. confirm the required stages (Required report checks). 7. Listening gate (or the approved-setup exemption).
+3. Preflight (below). 4. Clean each recording once (below). 5. Inspect every report and 6. confirm the required stages (Required report checks). 7. Listening gate (automated, no stop).
 8. Only then transcribe, from each verified cleaned WAV (`pipeline/transcribe.md`; GPU preflight from `pipeline/gpu.md` right before Whisper if it hasn't passed). Never a raw source, proxy/video audio extraction or unverified cleaned file, for any ASR: full transcripts, candidate scans, caption timestamps, cut windows.
 9. Review each transcript and its word timestamps, then write the per-recording table (Handoff, below). Cut (stage 2) may not start on a recording missing from that table; no reel candidate search or edit may use a transcription that bypassed this gate.
 
-Applies to `/coding-video`, `/reel`, `/cut-video`, `/add-zooms` and `/clipify` dialogue/hybrid modes (action mode runs no Whisper; a Hybrid's dialogue portion is gated). Skills invoked inside a production reuse the Prep-verified WAVs; they run the gate themselves only when invoked standalone. Cleaning runs and Whisper are heavy jobs (`pipeline/delegation.md`); report inspection, listening and the gate decision stay with Claude, and Whisper is not launched until Claude has recorded that every source passed.
+Applies to `/coding-video`, `/reel`, `/cut-video`, `/add-zooms` and `/clipify` dialogue/hybrid modes (action mode runs no Whisper; a Hybrid's dialogue portion is gated). Skills invoked inside a production reuse the Prep-verified WAVs; they run the gate themselves only when invoked standalone. Cleaning runs and Whisper are heavy jobs (`pipeline/delegation.md`); report inspection and the gate decision stay with Claude, and Whisper is not launched until Claude has recorded that every source passed.
 
 ## Preflight first
 
@@ -24,7 +24,7 @@ vt-python tools/asset_cache.py voice-lookup projects/<name> <raw recording> <cle
 ```
 A hit (exit 0) means the same source, `clean_audio.py`, preset and mode (and `--config`, if used), with the cached WAV and report still in place: reuse it, and don't clean again into a skill-specific folder. Any miss: clean that recording and run the whole gate again.
 
-**Only after a recording passes the whole gate, listening included,** cache it with `voice-store` (same arguments). It refuses a report that failed, belongs to another recording or WAV, or used another preset or mode.
+**Only after a recording passes the whole gate,** cache it with `voice-store` (same arguments). It refuses a report that failed, belongs to another recording or WAV, or used another preset or mode.
 
 ## Run once for each recording
 
@@ -54,37 +54,21 @@ A non-zero exit means the gate failed: read the `*.run-<run_id>.failed.json` nex
 - `output_measurements`: integrated LUFS about −16 (±1), true peak ≤ −1.0 dBTP; `input_clipping_suspected` and `output_clipping_suspected` false.
 - `warnings` is empty, or each warning is explained in the handoff.
 
-Stop if the cleaner fails, if a stage is `failed`, `disabled` or `not_attempted`, or if a report is missing, unparsable, mismatched or fails any check above. Report the recording ID, failed stage, report/error and the next blocking action. Do not change modes, bypass the cleaner, route around the gate through another skill, use another pipeline, transcribe original audio, reinstall dependencies or edit the cleaner's settings without the user's explicit approval. `balanced` and `performance` never pass this gate.
+Stop (autopilot: `FAIL`) if the cleaner fails, if a stage is `failed`, `disabled` or `not_attempted`, or if a report is missing, unparsable, mismatched or fails any check above. Report the recording ID, failed stage, report/error and the next blocking action. Do not change modes, bypass the cleaner, route around the gate through another skill, use another pipeline, transcribe original audio, reinstall dependencies or edit the cleaner's settings without the user's explicit approval. `balanced` and `performance` never pass this gate.
 
-## Listening gate
+## Listening gate (no stop)
 
-**Approved-setup exemption (saves a stop per video).** Skip the listening stop and go straight to Whisper only when all of these hold:
-- the recording matches a row in **Approved setups** below (same device, same audio-stream signature, same room), and the user hasn't said anything changed;
-- the report passes every check above, its only warning is the headroom note (`applied … dB headroom`), and every `tone_change_db` band is within ±6 dB (the cleaner warns past that).
+Passing the automated checks above is the gate: go straight to Whisper and record "listening: automated pass (<setup or new setup>), tone change max <x> dB" in the handoff. Check also that every `tone_change_db` band is within ±6 dB (the cleaner warns past that) and that the only warning is the headroom note (`applied … dB headroom`); anything else is a failed gate. A failed gate is a real error, never an approval question: stop (autopilot: `FAIL <recording> <check>`, `pipeline/autopilot.md`).
 
-Record "listening: approved-setup exemption (<setup>), tone change max <x> dB" in the handoff. Otherwise do the full listening stop below. A new phone, mic, room or mic placement means a new setup: listen once, then add a row when the user approves.
+A recording that matches no row in **Known setups** (new phone, mic, room or placement) still passes on the checks: flag it in the summary (`work/autopilot/flags.md`) with both file paths, so I can listen later, and add a row once I say it sounds right.
 
-**Approved setups**
+**Known setups**
 
 | Setup | Signature (ffprobe + check) | Approved |
 |---|---|---|
 | Phone talking head, home room (Maono on boom in frame) | MP4, H.264 1920x1080 + 90° rotation, VFR ~29.9; AAC 48 kHz stereo with L = R (dual mono: channel correlation ≈ 1.000) | 2026-11-19, `system-design-of-ai/07-provider-failover`: original and cleaned "almost similar, either is fine" (tone change max +2.8 dB) |
 
-**Full listening stop**
-
-Listen to the original and the cleaned recording at matched loudness: the cleaned file sits at −16 LUFS, so level-match the original (`loudnorm` on a scratch copy in `work/`) before comparing. Louder is not better. Listen at the start, middle and end, including a consonant-rich sentence, a sustained vowel and a pause. Check:
-
-- room echo and reverberant tails
-- background hiss
-- speech clarity
-- natural voice identity: pitch, timbre, dynamics
-- metallic, phasey or robotic artifacts
-- clipping and distortion
-- start/middle/end sync against the original
-
-If the output sounds worse, investigate: lower the blend in a `--config` override or try the `natural` preset, and re-run in quality mode. Don't accept it just because the command succeeded.
-
-If the environment cannot play audio for you to listen to (the usual case for Claude Code), say so plainly. List the checks that could not be done, give the user both file paths and the matched-loudness scratch copy, and wait for explicit approval before transcription. A report, waveform, spectrogram, metric or successful run does not replace listening. Resume transcription only after the required stages pass and listening is done, or the user explicitly approves a documented exception.
+**When I ask for a listen** (or a flagged new setup): compare the original and the cleaned recording at matched loudness (`loudnorm` on a scratch copy in `work/`; louder is not better) at the start, middle and end, for echo, hiss, clarity, natural voice, artifacts, clipping and sync. If it sounds worse, lower the blend in a `--config` override or try the `natural` preset, and re-run in quality mode.
 
 ## Presets and comparisons
 
@@ -92,6 +76,6 @@ If the environment cannot play audio for you to listen to (the usual case for Cl
 
 ## Handoff
 
-Record a table in the Prep handoff with one row per recording: ID, source path, cleaned WAV, report, run_id, stage statuses, LUFS/true peak/duration delta, warnings, listening result (or the user's approval of the exception), and transcript path. Only recordings with a passed gate may be used for Whisper or editing.
+Record a table in the Prep handoff with one row per recording: ID, source path, cleaned WAV, report, run_id, stage statuses, LUFS/true peak/duration delta, warnings, listening result (automated pass, known or new setup), and transcript path. Only recordings with a passed gate may be used for Whisper or editing.
 
 **Files:** Originals in `raw/` stay untouched; each recording gets its own cleaned WAV and report (`--mode quality` only).

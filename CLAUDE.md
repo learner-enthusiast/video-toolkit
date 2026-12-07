@@ -5,6 +5,7 @@ Per-video code lives in `projects/<name>/work/`, never in the toolkit. Every vid
 ## House numbers
 The only copy of these values; other files point here.
 - **Reel length:** a reel is any video with final length ≤ 2:59 (or the prompt's limit). No shorter target, no "cut to one idea".
+- **Length:** final always under 2:59: cuts, then speed-up to 1.3x, then more until it fits; no stop (`pipeline/take-selection.md`).
 - **Opener:** hook first: text hook at frame 0 (`pipeline/hook.md`), spoken hook within 3 s. Series: then the spoken **series tag** ("This is AI System Design, number seven.") + a `<Series> · #N` badge. One-offs skip it. **No greeting.** Legacy: a recorded "Namoshkar!" stays after the hook (or tag), never cut.
 - **Pauses:** 0.2–0.3 s; `//` beats 0.4–0.5 s.
 - **Close:** one-line recap, then "Bye bye, sayonara!" with a wave.
@@ -25,7 +26,7 @@ The only copy of these values; other files point here.
 ## GPU
 - Prefix GPU work with `gpu-run` (create if missing, `pipeline/gpu.md`). Verify first: `gpu-run nvidia-smi` shows the card; torch `cuda.is_available() == True`.
 - Never fall back to the CPU silently. Fix the cause, or stop and tell me.
-- Exception: when the GPU is busy with another heavy job, run small side jobs (stills, thumbnails, rembg, contact sheets) on the CPU without waiting (Remotion: no `gpu-run`, `--gl=swangle`). Log and report it. Never move the main render, transcription or final encodes to the CPU.
+- Exception: small side jobs on the CPU while the GPU is busy (`pipeline/gpu.md`).
 
 ## Model routing
 - **Sonnet** by default. **Opus** only at creative checkpoints and visual QA, via the `creative-director` and `vision-qa` subagents; **Haiku** only as the boilerplate chain's last resort (`pipeline/model-routing.md`).
@@ -34,7 +35,7 @@ The only copy of these values; other files point here.
 ## Delegation
 - `pipeline/delegation.md`. Run single commands yourself; only multi-file boilerplate from a final spec goes to the chain Copilot → Codex → cursor-agent → Haiku (check usage first, verify and log results).
 - **Never delegate:** script, cuts, storyboard, creative take, layout states, sound map, `brand.md`, final component visuals, render settings, QA, anything on screen that hasn't been reviewed.
-- **Heavy jobs** (voice cleaning, renders, Whisper, final encodes, video-inspect, installs): `tools/jobs/batch.sh` in the background; no runner subagent, no polling, no changed settings.
+- **Heavy jobs:** `tools/jobs/batch.sh` (`pipeline/delegation.md` §5).
 - Pipeline scripts live in `tools/` and read `work/config/`; never copy or rewrite one in a project.
 - Send independent tool calls (reads, probes, greps) together in one turn; fewer turns = fewer tokens.
 
@@ -72,7 +73,8 @@ The only copy of these values; other files point here.
 - For each paragraph, keep my LAST complete, clean take. Captions follow my actual words, not the script.
 - Series episodes live in `projects/<playlist>/<NN>-<topic>/` and also obey `series/<playlist>.md`.
 - One session per stage: Prep, Cut, Compose, Deliver (`pipeline/stages.md`). Start from the session brief, never the whole log (`log.md` wins on conflict); end with a handoff in it. `/compact` only as a fallback.
-- Stop at the rough cut (end of Cut) and wait for my OK before composing.
+- Rough cut: script match passes → go on, else wait for my OK (`pipeline/take-selection.md`).
+- Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); stops only at the rough cut (when the script match fails) and the motion tests (10-min auto-OK).
 - Logs go to `work/logs/`, never into the chat. Report a summary.
 - Every project turn gets a `log.md` entry (`pipeline/project-log.md`): hooks write prompt, header, time, tokens; you write only **Changes / Decisions / Not done / Handoff**. Append only.
 - Lessons from a video update the toolkit too: a one-line rule (≤ 200 chars) in the pipeline file's Gotchas, merged with duplicates; the story in `docs/lessons.md`.

@@ -21,11 +21,11 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 - **Teleprompter (Prep).** `vt-python tools/teleprompter.py projects/<name>` writes `work/teleprompter.txt` (+ `_hi` with a Hindi script); run it as soon as `script.md` is saved and report its warnings. Marks never reach captions; `**power words**` are highlighted.
 - **Sources (Prep).** Save the prompt's `## Sources` into `script.md` (cues cite `[S2]`) and capture them with `tools/capture_sources.mjs` (`pipeline/web-capture.md`, mobile viewport). Search only for a source marked `find the source`.
 - **Never cut any script line**, including one-word lines, the series tag, a recorded greeting (legacy), the recap and the sign-off. Only retakes, fillers and dead pauses go.
-- **HARD RULE: length (final ≤ 2:59, or the prompt's limit).** In this order, stop at the first step that fits:
+- **HARD RULE: length (final under 2:59, or the prompt's limit).** In this order, stop at the first step that fits:
   1. Cut retakes: keep the last complete, clean take of each paragraph (`/cut-video`, `pipeline/take-selection.md`).
   2. Tighten pauses and hold each `//` beat (House numbers; `build_cfg.py` places them from `script.md`); remove fillers and restarts; keep the deliberate pauses (`//` beats) and the pause before the sign-off.
-  3. Pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap, with the sync-safe chain (`setpts=PTS/k,fps=30` + `atempo=k`).
-  4. Still over at the cap: **stop and ask me.** Never cut a line.
+  3. Pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default 1.3x), sync-safe (`pipeline/take-selection.md`, Length).
+  4. Still over at the cap: keep raising it in 0.05 steps until it fits, without stopping; flag the final speed. Never cut a line.
 - **Opener and hook.** House numbers; the first 4 s: `pipeline/hook.md` (storyboard, stills, captions, Mute test). Hook style: `/scriptwriting`. A series episode shows `SeriesTag` while the tag is spoken. If the strongest line is mid-recording, move it to the very start.
 - **Fast pace.** The visual changes every 1.5–3 s. No beat holds still.
 - **Captions.** `components/specs/Captions.md` (reel mode): 1–3 words, ~80 px, placed per state. Text stays clear of the right ~15% and bottom ~20%.
@@ -36,14 +36,14 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 - **Music.** `pipeline/music.md`: pick (and audition) at the end of Cut, mix in Compose, voice checks and `finalize.py` in Deliver. Never choose a track yourself.
 
 ## Checkpoints
-1. One session per stage: Prep · Cut (take selection + rough cut; report length and speed-up; **stop for my OK**) · Compose (ends once the final render batch is launched) · Deliver.
-2. Storyboard by the `creative-director` subagent (`pipeline/composition.md`): spine world and acts, 2–3 options per key beat, a table (`beat · length · state · layers · world · camera / primary motion · transition in · components inside the world · evidence · ref card`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats; `pipeline/motion.md`): the director reviews their motion strips, then I watch the clips. **Wait for my OK** on any bigger change and before the full render.
+1. One session per stage: Prep · Cut (take selection + rough cut; report length and speed-up; **rough-cut gate**, `pipeline/take-selection.md`) · Compose (ends once the final render batch is launched) · Deliver.
+2. Storyboard by the `creative-director` subagent (`pipeline/composition.md`): spine world and acts, 2–3 options per key beat, a table (`beat · length · state · layers · world · camera / primary motion · transition in · components inside the world · evidence · ref card`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats; `pipeline/motion.md`): the director reviews their motion strips, then I watch the clips (**motion gate**: auto-OK after 10 min, `pipeline/motion.md`); bigger changes go in the summary.
 3. Build scene by scene, render through `gpu-run`, then the fill check (`pipeline/fill-check.md`), video-inspect (`--thorough` on the final) and QA (`pipeline/qa.md`), with a motion strip across every transition.
 4. Deliver, **9:16 only** (never build, still, QA or render 16:9). While the render runs: SRTs, cover plan + covers (`--gl=swangle`), social copy, carousel plan; then QA, mute test, video-inspect, carousel stills (`pipeline/stages.md`):
    - `out/<name>_9x16.mp4` + SRT at House numbers loudness.
    - Exactly one trailer, `out/<name>_trailer_9x16.mp4` + SRT: the prompt's `## 60-second cut` if given, else the default 15–20 s one (`pipeline/trailer.md`).
    - Cover 1080x1920 + ChatGPT kit (`pipeline/thumbnail.md`).
    - `out/<name>_social.json` (`pipeline/social-copy.md`; no YouTube chapters: `shorts_title` and a short description).
-   - Carousel twin: `/carousel <name>` (its two approval stops); stills after final QA.
+   - Carousel twin: `/carousel <name>` (no stops); stills after final QA.
 5. Save components (`components/code/README.md`, Library rules), update "Used in" in `icons/icons.md`, apply any series-file update the prompt asks for.
 6. Project log every turn (`pipeline/project-log.md`).

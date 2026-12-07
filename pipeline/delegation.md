@@ -40,6 +40,7 @@ Copilot → Codex → cursor-agent (canary) → Haiku subagent (only when all th
 Non-interactive, in the background, with a hard timeout, output to `projects/<name>/work/delegation/<NN>-<tool>-<task>.log` ending in `EXIT <code>`. The prompt names the exact files, the expected output (name and format) and "Do not touch `raw/`, `script.md`, `brand.md`, `CLAUDE.md`, or anything outside `<dir>`." A limit/auth error from the table, no output for 120 s or a permission prompt → kill it and re-run the chunk on the next tool. Verify every result yourself, and log task, tool, usage before, result and fallback in `log.md`.
 
 ## 5. Heavy jobs: `batch.sh`
+Voice cleaning, renders, Whisper, final encodes, video-inspect and installs always run through `tools/jobs/batch.sh` in the background: no runner subagent, no polling, no changed settings. Under autopilot the stage yields `WAIT_BATCH` and the driver runs it (`pipeline/autopilot.md`).
 
 1. Claude writes the exact batch to `work/jobs/<stage>.batch`, one job per line: `NN-name | timeout-seconds | output-path | [lane |] command`. Every GPU command is wrapped in `gpu-run`, with all flags and paths. Commands run from `work/`.
 2. Launch it with the **Bash tool in the background** (`run_in_background: true`): `tools/jobs/batch.sh projects/<name>/work/jobs/<stage>.batch` (toolkit-root path).

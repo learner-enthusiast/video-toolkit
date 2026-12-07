@@ -4,7 +4,7 @@
 
 **A rulebook, a set of tools and a component library for making coding videos with an AI agent.**
 
-You record. The agent cleans, cuts, composes, checks and packages. You approve at the checkpoints.
+You record. The agent cleans, cuts, composes, checks and packages. It stops only when the rough cut doesn't match the script, and at the motion tests (10-min auto-OK).
 
 [![ci](https://github.com/learner-enthusiast/video-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/learner-enthusiast/video-toolkit/actions/workflows/ci.yml)
 ![reels](https://img.shields.io/badge/reels-9%3A16%20%C2%B7%20%E2%89%A4%202%3A59-E4572E)
@@ -46,6 +46,7 @@ Pick what you want to do.
 ## Contents
 
 - [What you get](#what-you-get)
+- [Run a whole edit](#run-a-whole-edit)
 - [Quick start](#quick-start)
 - [The pipeline](#the-pipeline)
 - [Commands](#commands)
@@ -81,6 +82,16 @@ You bring talking-head and screen recordings plus a script. The toolkit provides
 | **Checks its own work** | Script validators, automated video inspection, and visual QA by a stronger model. |
 | **Packages for posting** | Video, trailer, subtitles, cover, social copy and carousel. |
 | **Keeps a record** | Every project turn is logged with decisions, approvals and token usage. |
+
+---
+
+## Run a whole edit
+
+1. Put `editing-prompt.md` (from `templates/editing-prompt.md`) in `projects/<name>/`.
+2. Open `tmux`.
+3. Run `tools/autopilot.py projects/<name>` (`--dry-run` shows the plan).
+4. Walk away: it stops only for a rough cut that misses the script, or the motion tests (auto-OK after 10 min).
+5. Read the summary in `projects/<name>/work/autopilot/summary.md` ([`pipeline/autopilot.md`](pipeline/autopilot.md)).
 
 ---
 

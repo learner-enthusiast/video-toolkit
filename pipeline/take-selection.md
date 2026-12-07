@@ -12,18 +12,25 @@
 - Keep what I actually said. Captions follow my real words. If a slip changes the meaning, prefer cutting the phrase over faking it, and tell me.
 - `work/cutlist.md`: per beat, the output range, then a table of source in/out and spoken text.
 
+**Length** (House numbers: the final video is always under 2:59, or the prompt's limit; never stop for it)
+1. Cut retakes, fillers and dead pauses as above.
+2. Then a pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default **1.3x**), with the sync-safe chain (`setpts=PTS/k,fps=30` + `atempo=k`).
+3. Still too long at the cap: keep raising it in 0.05 steps until it fits, without stopping, and flag the final speed in the summary (`work/autopilot/flags.md`) and the handoff.
+4. Never cut a script line.
+
 **Tools** (run from `work/`; paths relative to the toolkit root; settings in `work/config/`, `pipeline/job-results.md`)
 - `vt-python tools/cut/build_cfg.py --config config/build_cfg.json` writes `config/build_edl.json` from the CTC source decode: sentence/beat onsets, pauses, `//` beats from `../script.md` (`mark_gap`; one with under `mark_min` s of silence is listed: add `hold_inserts`), `pins`, `insert_after`, `end`/`last_out` from `bye_end`.
 - `vt-python tools/cut/build_edl.py config/build_edl.json`, then `tools/cut/nudge_edges.py` (loud edges) and `tools/cut/render_cut.py <K>` (voice and preview filter scripts).
 
-**Report at the checkpoint**
+**Report at the rough-cut gate** (in the handoff)
 - Durations before and after.
 - Missing paragraphs.
 - Lines where my delivery was weak or misspoken (candidates to re-record), and how each was handled if I won't re-record.
 
 **Checks**
 - Render the 720p rough cut (talking head + clean audio) to `out/roughcut_preview.mp4` and listen through it.
-- No clipped word starts or ends. Then stop and wait for my OK.
+- No clipped word starts or ends.
+- **Rough-cut gate:** `vt-python tools/qa/script_match.py ../script.md <cut-voice transcript> --media ../out/roughcut_preview.mp4` (from `work/`). PASS: record `vt-python tools/project_state.py record-approval projects/<name> rough_cut approved --note "auto-approved (match <x>)"` and go on, no stop. FAIL: wait for my OK. Under autopilot don't run it: yield `GATE rough_cut <transcript> <rough cut>` and the driver does both (`pipeline/autopilot.md`).
 
 **Gotchas**
 - A cut starting at Whisper's word end can swallow the next word: diff the cut voice against the script and decode each cut edge (CTC window + 20 ms energy).

@@ -435,7 +435,7 @@ def _voice_report_problem(args) -> str | None:
 
 
 def cmd_voice_store(args):
-    """Run only after the recording passed the whole gate, listening included."""
+    """Run only after the recording passed the whole gate (pipeline/voice-cleaning.md)."""
     problem = _voice_report_problem(args)
     if problem:
         sys.exit(f"not cached: {problem}")

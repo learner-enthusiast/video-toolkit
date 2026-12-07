@@ -52,7 +52,7 @@ Every look at images runs in a subagent; the main session reads its text report,
 - **Its prompt:** the image paths; `report.json` `summary` + `flags` when there is one; the beat list (storyboard rows or script beats with times and layout state); and to follow `brand.md`, `CLAUDE.md` (Quality bar, Inspecting a video, Creative direction) and the checklist that applies (`pipeline/qa.md` Frames, `pipeline/composition.md` Checks, or `pipeline/carousel.md` QA). Those rules win over its own taste.
 - **It returns text only:** one line per issue, `timestamp · what · severity (blocker / fix / nit) · proposed fix`, then the OK beats listed briefly (`0:00–0:12 OK`). Flags it can't settle say "ambiguous" with the frame path.
 - **Batch:** tile stills first (`tools/qa/stills_sheet.py <stills> --out <dir>`) and send the sheets, not one file per frame. Run script checks and fix their flags before the call.
-- **Passes:** one full run per stage, then one re-check of only the fixed frames; more needs my OK. A report is a lead; a pass means every sheet was seen.
+- **Passes:** one full run per stage, then one re-check of only the fixed frames; then flag what is still open. A report is a lead; a pass means every sheet was seen.
 - **Final QA also gets motion strips** across every transition (`tools/motion/motion_strip.py <final> --config config/motion.json`).
 - **Main-session exceptions:** the **3 motion tests** (I watch the clips), the carousel slide-1 look, and one frame when a report is ambiguous.
 - Look at sheets in the stage that needs them, then hand off; don't carry sheets from an earlier stage (`pipeline/stages.md`).

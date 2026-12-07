@@ -6,6 +6,7 @@
 - Run only if `nvidia-smi` exists (otherwise say there is no NVIDIA GPU and ask how to proceed).
 - Create `~/bin/gpu-run` (chmod +x) that exports `__NV_PRIME_RENDER_OFFLOAD=1`, `__GLX_VENDOR_LIBRARY_NAME=nvidia`, prepends `/usr/lib/x86_64-linux-gnu` to `LD_LIBRARY_PATH`, then runs `exec "$@"`.
 - Make sure `~/bin` is on PATH for both login shells and new terminals.
+- **Exception (GPU busy):** when the GPU is busy with another heavy job, run small side jobs (stills, thumbnails, rembg, contact sheets) on the CPU without waiting (Remotion: no `gpu-run`, `--gl=swangle`). Log and report it. Never move the main render, transcription or final encodes to the CPU.
 - Prefix every GPU command with it: Whisper, torch scripts, ffmpeg with NVENC, Remotion renders.
 - `gpu-run` is equivalent to setting these for every GPU command (Whisper, Remotion render, FFmpeg GPU encode). Prepend rather than overwrite `LD_LIBRARY_PATH`, so venv CUDA libs still load:
   ```bash
