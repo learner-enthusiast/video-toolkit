@@ -317,3 +317,6 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 ## amazon-ergo-hi (first twin of a news short)
 - Hindi recording had 6 retake zones; cut ranges came from Whisper word times + 10 ms energy runs (quiet >= 80 ms), then verified with a second Whisper pass on the cut voice: it found a missed duplicate (B11).
 - `voice_over_music` clarity FAIL on Hindi was spelling variance (same words from voice, mix and mp4); report the verdict and the evidence.
+
+## 16-loop-engineering (cut)
+- measuring a `//` pause back from the onset stopped at a breath, so room tone was added to pauses that were already long (0.9 s gaps). Rule in take-selection.md.
