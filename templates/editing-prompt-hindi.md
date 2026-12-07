@@ -1,6 +1,6 @@
 # Build: <topic> — Hindi twin (9:16)
 
-> **Final ≤ 2:59. Speed-up cap <1.4x>.** Twin of `projects/<name>/` (English must be delivered).
+> **Final ≤ 2:59. Speed-up cap <1.3x>.** Twin of `projects/<name>/` (English must be delivered).
 
 **Project:** `projects/<name>-hi/` · **Raw:** <where the Hindi talking head is; never modify `raw/`>
 **Music:** inherited from the English video (nothing to set).

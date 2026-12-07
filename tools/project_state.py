@@ -420,7 +420,8 @@ def cmd_record_approval(args):
         sys.exit("log.md missing; create the project first")
     sync_warning = None
     with project_log_lock(args.project):
-        append_log_line(args.project, f"**Approval:** {args.name}={status}")
+        note = f" ({args.note.strip()})" if getattr(args, "note", None) else ""
+        append_log_line(args.project, f"**Approval:** {args.name}={status}{note}")
         try:
             _sync_handoff_body(args.project)
         except Exception as exc:
@@ -489,6 +490,7 @@ def main():
     s.add_argument("project")
     s.add_argument("name", choices=APPROVALS)
     s.add_argument("status", choices=APPROVAL_STATUSES)
+    s.add_argument("--note", help='basis, e.g. "auto-approved (match 0.94)" (autopilot)')
     s.set_defaults(func=cmd_record_approval)
 
     args = p.parse_args()

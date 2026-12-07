@@ -28,7 +28,7 @@ No ★house track that fits → no bed; **say so in the Cut handoff**. A Hindi t
 
 ## Audition
 `gpu-run vt-python tools/music/audition.py <project> [--tracks a b]`, a heavy job. It refuses before the cleaned recording, `work/audio/voice.wav` and the cut's word timings exist (`--words` for another file). Per track it builds the real bed, cuts the busiest 20 s and the longest pause (else the hook), and runs the gap and clarity checks. Passing tracks get `out/music-audition/<NN>-<id>/{voice_only,with_music,with_music_phone}.wav` (phone: mono, band-limited); failing ones are listed as rejected in `report.md`.
-- List the report lines and preview paths in the Cut handoff and the rough-cut stop message. My reply ("cut ok, music 2") → `vt-python tools/project_state.py set-music <project> 2` (also an id or `none`), then record the rough-cut approval.
+- List the report lines and preview paths in the Cut handoff. Don't wait for a pick: take the first passing track (`vt-python tools/project_state.py set-music <project> 1`) and flag it; a later reply ("music 2") → `set-music <project> 2` (also an id or `none`) before Compose mixes.
 
 ## Mix (Compose, every deliverable)
 `tools/compose/export_sfx.sh` runs it: `mix.py` (voice stem + SFX) → `tools/sound/music_bed.py main|trailer` → `mix.py … --music audio/stems/<which>-music.wav`. A project that writes its own mix runs the same three steps.

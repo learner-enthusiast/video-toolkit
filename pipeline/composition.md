@@ -33,13 +33,13 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - **Process:**
   1. In the storyboard step, add a **"Creative take"** list: each idea, the beat it touches, and one line on why it helps the explanation or retention.
   2. Small improvements (polish, timing, SFX, transitions): just do them and list them in the project log.
-  3. Bigger changes (a different visual concept for a whole beat, reordering beats, a new recurring motif): show them in the 3 motion tests and wait for my OK.
+  3. Bigger changes (a different visual concept for a whole beat, reordering beats, a new recurring motif): flag each (`work/autopilot/flags.md`) and go on.
   4. If my cue and your idea are close, use yours and mention mine as the fallback.
 - Don't ask about every small choice. Be opinionated, then show me.
 
 **Checks**
 - Every stills or sheet check runs through the vision subagent (`pipeline/video-inspect.md`, Vision subagent). The 3 motion tests are my clips to watch (`pipeline/motion.md`).
-- `npx tsc --noEmit` passes. Motion tests (`pipeline/motion.md`) are approved before any full render.
+- `npx tsc --noEmit` passes. Motion tests (`pipeline/motion.md`) pass before any full render.
 
 **Gotchas**
 - Code in a 972 px card is ≥ 28 px JetBrains Mono: wrap lines and drop trailing comments, don't shrink.

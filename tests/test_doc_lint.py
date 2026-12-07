@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ORPHAN = re.compile(r"^(, | [A-Z`])")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 
-REQUIRED_PHRASES = ("Never cut any script line", "stop and ask me")
+REQUIRED_PHRASES = ("Never cut any script line", "until it fits, without stopping")
 CUT_SKILLS = (".claude/skills/reel/SKILL.md", ".claude/skills/coding-video/SKILL.md")
 
 NO_SHORT_REEL = (".claude/skills/reel/SKILL.md", "templates/script-reel.md")

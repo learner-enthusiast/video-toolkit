@@ -39,12 +39,12 @@ Sources, read 2026-11-30: YouTube https://support.google.com/google-ads/answer/9
 ## Cues in a script
 Format: `components/specs/layout-states.md`, Hook cue. `HOOK TEXT:` uses `/` for the line break and `**…**` for the accent phrase. `HOOK SWAP @3.8s:` and `HOOK VISUAL:` are optional lines. None of these are spoken: the parsers skip them.
 
-**No `HOOK TEXT` line:** write one from the script under these rules, and list it in the storyboard's "Creative take" for my approval.
+**No `HOOK TEXT` line:** write one from the script under these rules, list it in the storyboard's "Creative take" and flag it in the summary (`work/autopilot/flags.md`); don't wait.
 
 ## Build
 - Component: `HookStack` (headline + visual) or `HookHeadline` alone, in `components/code/Headline/Headline.tsx` (spec `components/specs/Headline.md`). Theme from `theme.ts`; no per-brand copy.
 - `end = hookEndFrame(swapAt)`. Pass `[0, end]` to the captions' `hideRanges`.
-- **Storyboard:** the hook beat is the first row, with its HOOK TEXT, swap and visual, and is one of the 3 approval stills (frame 0). It is also a motion test (`pipeline/motion.md`).
+- **Storyboard:** the hook beat is the first row, with its HOOK TEXT, swap and visual, and is always one of the 3 motion tests (`pipeline/motion.md`), which cover frame 0.
 - **Hindi twin:** same headline and graphic, in English. Only the cue frames for swap and end move to the Hindi transcript; the end rule above still applies.
 
 ## Mute test (QA, before the final render and again on it)

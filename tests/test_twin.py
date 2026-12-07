@@ -593,7 +593,7 @@ class TwinDocsTest(unittest.TestCase):
     def test_the_skill_is_user_started_and_points_at_the_pipeline_and_house_numbers(self):
         with open(os.path.join(REPO, ".claude", "skills", "hindi-twin", "SKILL.md")) as f:
             skill = f.read()
-        for needle in ("disable-model-invocation: true", "pipeline/hindi-twin.md", "House numbers", "stop for my OK"):
+        for needle in ("disable-model-invocation: true", "pipeline/hindi-twin.md", "House numbers", "rough-cut gate"):
             self.assertIn(needle, skill)
         with open(os.path.join(REPO, "CLAUDE.md")) as f:
             self.assertEqual(sum("/hindi-twin" in line for line in f), 1)

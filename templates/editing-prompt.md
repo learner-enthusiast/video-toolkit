@@ -1,6 +1,6 @@
 # Build: <series / title> (<9:16 reel | long-form 16:9>)
 
-> **Final video ≤ <2:59>. Speed-up cap <1.4x>.** <one line: script word count / expected pace, if useful>
+> **Final video ≤ <2:59>. Speed-up cap <1.3x>.** <one line: script word count / expected pace, if useful>
 
 **Project:** `projects/<name>/` (or `projects/<playlist>/<NN>-<topic>/`; create it with `/new-video` if missing).
 **Brand:** <1 | 2 | 3 | 4> (brand.md)

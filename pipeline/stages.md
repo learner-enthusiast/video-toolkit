@@ -1,13 +1,13 @@
 # Stages
 
-**Goal:** one Claude session per stage, not one per video. Context (and images) piles up over a whole video, and a 400K-token session re-reads all of it on every turn. Each stage starts clean and picks up from `log.md`. `context_guard.py` warns at 200k context and calls the handoff at 300k (`config/context.json`): do as it says.
+**Goal:** one Claude session per stage, not one per video. `tools/autopilot.py` can run every stage unattended (`pipeline/autopilot.md`): under it, each stage ends with the status line named in its row. Context (and images) piles up over a whole video, and a 400K-token session re-reads all of it on every turn. Each stage starts clean and picks up from `log.md`. `context_guard.py` warns at 200k context and calls the handoff at 300k (`config/context.json`): do as it says.
 
-| Stage | Steps (`/coding-video` numbering) | Ends with |
+| Stage | Steps (`/coding-video` numbering) | Ends with (autopilot status) |
 |---|---|---|
-| 1 · Prep | Inspect/probe originals, identify talking-head recordings, mandatory voice-cleaning gate, then transcribe; `tools/capture_sources.mjs` on the script's `## Sources` (`pipeline/web-capture.md`) runs in the `net` lane beside cleaning and Whisper; a Hindi recording in `raw/` joins the same batches after the English (1–9) | handoff |
-| 2 · Cut | take selection, rough cut (10–11); music pick, and the audition if asked (`pipeline/music.md`) | handoff + **CHECKPOINT: wait for my OK** |
-| 3 · Compose | storyboard with Creative take (9:16: hook beat first, `pipeline/hook.md`), composition, sound (`pipeline/sound.md`: sound map, cues, offline mix with the music bed), 3 motion tests (`pipeline/motion.md`: **wait for my OK**), render (12–13): launch the final render batch in the background, **then** write the handoff (naming the batch and its `work/jobs/` folder) and end the stage without waiting | handoff |
-| 4 · Deliver | first, while the render runs: SRTs from the timeline, thumbnail plan and covers (Remotion stills on `--gl=swangle` while the GPU is busy), social copy, the carousel plan; then, on the final file: subtitles check, trailer (reels ≤ 2:59: 9:16 only, no 16:9 render, QA or stills; long-form: 16:9 + 9:16), QA with the voice-over-music checks, mute test and video-inspect, `tools/music/finalize.py` (`pipeline/music.md`), carousel stills (reels: `pipeline/carousel.md`, two approval stops), **save components** to `components/code/` (`CLAUDE.md`, Components), report (14–20) | handoff + final report |
+| 1 · Prep | Inspect/probe originals, identify talking-head recordings, mandatory voice-cleaning gate, then transcribe; `tools/capture_sources.mjs` on the script's `## Sources` (`pipeline/web-capture.md`) runs in the `net` lane beside cleaning and Whisper; a Hindi recording in `raw/` joins the same batches after the English (1–9) | handoff (`STAGE_DONE`) |
+| 2 · Cut | take selection, rough cut (10–11); music pick, and the audition if asked (`pipeline/music.md`) | handoff + **rough-cut gate**: `tools/qa/script_match.py` passes → approved and go on; fails → wait for my OK (`GATE rough_cut`) |
+| 3 · Compose | storyboard with Creative take (9:16: hook beat first, `pipeline/hook.md`), composition, sound (`pipeline/sound.md`: sound map, cues, offline mix with the music bed), 3 motion tests (`pipeline/motion.md`: `GATE motion`, auto-OK after 10 min), render (12–13): write the final render batch, **then** the handoff (naming the batch and its `work/jobs/` folder), launch it in the background (autopilot: yield it) and end the stage without waiting | handoff (`WAIT_BATCH <render batch> --then-next`) |
+| 4 · Deliver | first, while the render runs: SRTs from the timeline, thumbnail plan and covers (Remotion stills on `--gl=swangle` while the GPU is busy), social copy, the carousel plan; then, on the final file: subtitles check, trailer (reels ≤ 2:59: 9:16 only, no 16:9 render, QA or stills; long-form: 16:9 + 9:16), QA with the voice-over-music checks, mute test and video-inspect, `tools/music/finalize.py` (`pipeline/music.md`), carousel stills (reels: `pipeline/carousel.md`, no stops), **save components** to `components/code/` (`CLAUDE.md`, Components), report (14–20) | handoff + final report (`STAGE_DONE`) |
 
 In Compose, be a creative co-director: script cues are the baseline, not a limit; improve them within the rules in `CLAUDE.md` (Creative direction), and list every creative change in `log.md`.
 
@@ -27,8 +27,8 @@ In Compose, be a creative co-director: script cues are the baseline, not a limit
 - **No brief, or it names another project:** run `vt-python tools/project_state.py show projects/<name>`, then read only the latest `### Handoff` block and open issues in `log.md` (`grep -n '### Handoff' log.md`, read from the last match), never the whole file.
 - Set the stage, so this stage's turns are counted under it: `vt-python tools/project_state.py set-stage projects/<name> <prep|cut|compose|deliver>`.
 - Then read the project files the stage depends on (`script.md`, `work/cutlist.md`, the EDL, `timeline.json`… as relevant), `brand.md` and this stage's `pipeline/` files. `CLAUDE.md` is already loaded; never Read it again.
-- If the previous handoff has an unresolved open issue that blocks this stage, raise it with me first.
-- Stage 3 never starts without my OK on the rough cut recorded in `log.md` as `**Approval:** rough_cut=approved` (and mirrored in `project-state.json` after `vt-python tools/project_state.py sync-handoff projects/<name>`).
+- If the previous handoff has an unresolved open issue that blocks this stage, fix it if you can; otherwise it is a `FAIL` (autopilot) or a question for me.
+- Stage 3 never starts without the rough-cut approval in `log.md` as `**Approval:** rough_cut=approved` (auto-approved by the script match, or my OK; mirrored in `project-state.json` after `vt-python tools/project_state.py sync-handoff projects/<name>`).
 
 ## Ending a stage
 
@@ -36,7 +36,7 @@ In Compose, be a creative co-director: script cues are the baseline, not a limit
 - Write it so a fresh session with no memory of this one can continue without re-deriving anything: name exact files, timestamps, and parameter values.
 - After the Deliver stage's fresh final QA: `vt-python tools/project_state.py record-final-qa projects/<name> pass|fail`.
 - Record the stage: `vt-python tools/vt_log.py record projects/<name> --stage <stage>` writes `work/metrics/<stage>-<run_id>.json` (usage is filled in once this turn's footer exists). Add `--validators pass|fail` and `--final-qa pass|fail` only for checks you ran. The Stop hook doesn't do this (`docs/optimization/benchmark-protocol.md`).
-- Then tell me the stage is done and to start the next one in a new session (`/clear`, then the next stage's prompt).
+- Then tell me the stage is done and to start the next one in a new session (`/clear`, then the next stage's prompt). Under autopilot, print the status line instead.
 
 ## Fallback
 

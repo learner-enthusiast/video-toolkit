@@ -79,6 +79,11 @@
     "compose_stills": { "model": "creative", "task": "approval_stills_review" },
     "deliver_final_qa": { "model": "creative", "task": "final_visual_qa" }
   },
+  "autopilot": {
+    "note": "Model tier per headless stage run by tools/autopilot.py (pipeline/autopilot.md).",
+    "stages": { "prep": "production", "cut": "production", "compose": "production", "deliver": "production",
+                "hindi-h1": "production", "hindi-h2": "production" }
+  },
   "subagents": {
     "vision_qa": { "model": "creative", "same_as_main": false, "agent": "vision-qa" },
     "creative_director": { "model": "creative", "agent": "creative-director" },

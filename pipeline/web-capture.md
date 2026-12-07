@@ -53,7 +53,7 @@ Not `ok` and there's a `backup`: it's captured at once, and both tries are recor
 - Public pages only. No logging in with my accounts unless the prompt says so.
 - Paywalled articles: only what shows before the paywall.
 - No photos of real people as stills (crop to the text; `QuoteCard` handles quotes). No video frames from other creators' videos.
-- **A block is a stop, never a workaround** (no user-agent spoofing, no captcha solving, no hiding a paywall). Take the backup, then the fallback order (`pipeline/visual-grammar.md`), or ask me for a screenshot.
+- **A block is a stop, never a workaround** (no user-agent spoofing, no captcha solving, no hiding a paywall). Take the backup, then the fallback order (`pipeline/visual-grammar.md`), and flag it in the summary (`work/autopilot/flags.md`) so I can supply a screenshot later.
 - Market charts: re-draw them from the numbers with `LineChart`; the source page is only the evidence beat.
 
 ## QA (cheap: statuses, one sheet, then only what's used)

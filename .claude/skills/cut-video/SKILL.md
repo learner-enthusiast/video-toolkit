@@ -17,7 +17,7 @@ Changed from upstream for this machine; these notes win over anything below.
 - **MFA:** installed once by `/setup` (Miniforge + conda env `mfa`, launcher `~/bin/mfa`). This skill no longer auto-installs it. MFA runs on the CPU by design.
 - **Never upload** the cut to Tella or any service. Cross-check with a second local ASR.
 - **Pacing:** keep-last-take matches CLAUDE.md, but the pause lengths in `CLAUDE.md` → House numbers override this skill's `aggressive` gap table. Use `balanced` for tutorials unless I ask for aggressive.
-- **Checkpoint:** render the cut, then stop at the rough cut and wait for my OK (CLAUDE.md). The "don't wait for approval" advice below only means don't ask before rendering it.
+- **Checkpoint:** render the cut, then the rough-cut gate (`pipeline/take-selection.md`: script match passes → go on; fails → wait for my OK). The "don't wait for approval" advice below only means don't ask before rendering it.
 
 Tighten a long-form recording **aggressively**: remove silences, fillers, hedges, weak transitions, false starts, and repetitions; preserve laughs and comedic pauses. Cuts are driven by **MFA** word boundaries (~10–20 ms, true silences as empty intervals); Whisper only supplies the transcript *text*. **MFA times are a draft, not ground truth:** on retake-heavy footage Whisper collapses repeated lines and MFA drifts 1–6 s, so every keep boundary is ground-truthed in Step 2.5 before rendering.
 
@@ -216,7 +216,7 @@ Cost on a 5-min video: ~10–15 windows ≈ 2 minutes.
 
 ## Step 3 — Show the plan, render immediately
 
-**Render without waiting, but the result is the ROUGH CUT: stop after rendering it and wait for my OK before composing (CLAUDE.md).** Print this summary, then go straight to Step 4:
+**Render without waiting, but the result is the ROUGH CUT: after rendering it, run the rough-cut gate (`pipeline/take-selection.md`) before composing.** Print this summary, then go straight to Step 4:
 
 ```
 Original duration: 7m 25s
@@ -284,7 +284,7 @@ ffmpeg -y -hwaccel cuda -i projects/<name>/work/cut-video/proxy.mp4 \
 - **Don't skip `-hwaccel cuda`** on the proxy step (5+ min vs ~30 s on 4K HEVC).
 - **Don't use `select` for cuts**; use trim+concat.
 - **Don't encode on the CPU.** `h264_nvenc`; if it fails, fix it or stop and tell me.
-- **Don't wait for approval before rendering the rough cut**, but do stop at the rough-cut checkpoint afterwards. Bad cuts are a quick re-render; the amplitude check + preserved-pauses list cover laughs and intentional emphasis.
+- **Don't wait for approval before rendering the rough cut**, but do run the rough-cut gate afterwards. Bad cuts are a quick re-render; the amplitude check + preserved-pauses list cover laughs and intentional emphasis.
 - **Don't trim a long "silence" without checking amplitude** (laughter, thinking pause, setup-payoff beat).
 - **Never transcribe source/proxy audio.** `audio.wav` comes only from the Prep-verified cleaned WAV (Step 0.75); all ASR windows come from that track; final cut audio is trimmed from the verified cleaned 48 kHz WAV.
 - **Don't re-encode audio twice.** Video-only change → `-c:a copy`.

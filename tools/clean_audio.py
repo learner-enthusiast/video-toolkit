@@ -374,7 +374,7 @@ def _clean_impl(source, output, preset="studio", config_path=None, report_path=N
               "input_clipping_suspected": in_clip, "output_clipping_suspected": out_clip,
               "duration_seconds": out_info["duration"], "duration_delta_seconds": delta, "warnings": warnings,
               "production_gate": {"automated_checks_passed": not blocking, "blocking": blocking,
-                                  "listening_approval": "required: compare source and output at matched loudness before Whisper (pipeline/voice-cleaning.md)"},
+                                  "listening_approval": "automated: the report checks are the gate; a new setup is flagged for a later listen (pipeline/voice-cleaning.md)"},
               "reverberation_note": "WPE reduces late reverberation below 8 kHz; it does not remove strong early reflections or slapback. No automatic room-severity score is claimed; compare and listen."}
     if report_path:
         report_path.parent.mkdir(parents=True, exist_ok=True); report_path.write_text(json.dumps(result, indent=2) + "\n")
@@ -508,7 +508,7 @@ def main(argv=None):
     print(json.dumps(result, indent=2))
     gate = result["production_gate"]
     print(("automated gate: PASSED" if gate["automated_checks_passed"] else "automated gate: NOT PASSED (" + "; ".join(gate["blocking"]) + ")")
-          + f" | stages: {', '.join(f'{k}={v}' for k, v in result['stages'].items())} | warnings: {len(result['warnings'])} | listening approval still required", file=sys.stderr)
+          + f" | stages: {', '.join(f'{k}={v}' for k, v in result['stages'].items())} | warnings: {len(result['warnings'])} | listening gate: automated report checks (pipeline/voice-cleaning.md)", file=sys.stderr)
     return 0
 
 

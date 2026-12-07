@@ -21,7 +21,7 @@ Write `work/thumbnail_plan.md` with:
 - **Scene elements:** 4–8, one of them focal. Tie each to a beat and give its source: a library component + payoff frame, a logo file in `icons/`, or a capture URL.
 - **Last two covers:** their patterns (from sibling projects' `work/thumbnail_plan.md`; if there's none, look at their cover), to show this one differs.
 
-Show me the plan and wait for my OK before building.
+Build straight away; list the plan in the summary (`work/autopilot/flags.md`) for me to review later.
 
 **Build the scene from the video itself**
 - Use the same library components the video used, frozen at their payoff frame (`<Freeze frame={n}>`).
