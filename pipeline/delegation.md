@@ -53,7 +53,7 @@ Voice cleaning, renders, Whisper, final encodes, video-inspect and installs alwa
 |---|---|---|
 | `gpu` | 1 | Whisper, MMS/CTC align, CUDA voice cleaning, every Remotion/ANGLE render or still batch, torch, CUDA rembg |
 | `enc` | shares the `gpu` slot unless `nvenc_beside_render` | NVENC encodes |
-| `cpu` | `max(1, cores/2 − 1)` beside a `gpu` job, else `cores − 1` | ffmpeg CPU work (loudness, decode checks, motion strips, contact sheets), OCR video-inspect, `fill_check`, python checks, `--gl=swangle` stills |
+| `cpu` | `max(1, cores/2 − 1)` beside a `gpu` job, else `cores − 1` | ffmpeg CPU work (loudness, decode checks, motion strips, contact sheets), OCR video-inspect, `fill_check` + layout QA (`--quiet`, `REMOTION_GL=swangle` probe; never holds up the final render), python checks, `--gl=swangle` stills |
 | `net` | 2 | downloads, Playwright web captures, logo fetches |
 
 - Options after the lane: `mem=6G` (default 1G), `after=02-clean+03-whisper` (earlier jobs only), `excl` (runs alone). rembg/birefnet: `gpu,mem=9G,excl` (never beside a render).

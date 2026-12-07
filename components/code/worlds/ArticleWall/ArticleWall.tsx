@@ -10,6 +10,7 @@ import {SourceChip} from '../../SourceChip/SourceChip';
 import {WorldStage, type WorldProps} from '../_base/WorldStage';
 import {FRAMES_9x16_TEXT, union, type Box} from '../_base/framing';
 import type {LogoRef} from '../_base/bits';
+import {fillBox} from '../../layout/FillProbe';
 
 /** [x, y, w, h] in the screenshot's own pixels (tools/worlds/capture_article.mjs writes them) */
 export type PxRect = [number, number, number, number];
@@ -135,7 +136,7 @@ export const ArticleWall: React.FC<ArticleWallProps> = ({data, hud, ...world}) =
             return (
               <div key={p.id} style={{position: 'absolute', left: p.x, top: p.y, width: p.w, transform: `rotate(${p.tilt ?? 0}deg)`, opacity: 1 - 0.45 * away}}>
                 <div style={{width: p.w, height: h, overflow: 'hidden', border: BORDER, borderRadius: R, boxShadow: SHADOW, background: C.surface, position: 'relative'}}>
-                  <Img src={staticFile(p.src)} style={{width: p.w, height: p.imgH * k, display: 'block'}} />
+                  <Img {...fillBox('capture', p.id, {file: p.src})} src={staticFile(p.src)} style={{width: p.w, height: p.imgH * k, display: 'block'}} />
                   {(data.marks ?? []).filter((m) => m.page === p.id).map((m) => <Marker key={m.id} m={m} k={k} f={f} dark={p.dark} />)}
                 </div>
                 <div style={{position: 'absolute', left: 0, top: -CHIP_ROOM + 12, display: 'flex', alignItems: 'center', gap: 14}}>

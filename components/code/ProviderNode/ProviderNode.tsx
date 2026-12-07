@@ -4,11 +4,12 @@ import {useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, inter, mono, accent2A, bgA} from '../theme';
 import {ease, tween} from '../anim';
 import {Logo} from '../glyphs';
+import {fillBox} from '../layout/FillProbe';
 
 export type LogoRef = {file: string; w: number; h: number};
 
 /** white card with logo(s) or an icon, a bold label and a sub-line. dim 0..1 greys it; ring 0..1 adds the orange focus ring; badge sits on the top-right corner */
-export const ProviderNode: React.FC<{w?: number; h?: number; icon?: React.ReactNode; logo?: LogoRef; logos?: LogoRef[]; label: React.ReactNode; sub?: React.ReactNode; dim?: number; ring?: number; dark?: boolean; badge?: React.ReactNode; style?: React.CSSProperties}> = ({w = 300, h = 150, icon, logo, logos, label, sub, dim = 0, ring = 0, dark, badge, style}) => (
+export const ProviderNode: React.FC<{w?: number; h?: number; icon?: React.ReactNode; logo?: LogoRef; logos?: LogoRef[]; label: React.ReactNode; sub?: React.ReactNode; dim?: number; ring?: number; dark?: boolean; badge?: React.ReactNode; /** cue or Creative-take id the badge comes from (QA) */ badgeSrc?: string; style?: React.CSSProperties}> = ({w = 300, h = 150, icon, logo, logos, label, sub, dim = 0, ring = 0, dark, badge, badgeSrc, style}) => (
   <div style={{position: 'relative', width: w, height: h, boxSizing: 'border-box', background: C.surface, border: BORDER, borderRadius: R, boxShadow: dark ? 'none' : `${SHADOW}${ring > 0 ? `, 0 0 0 ${8 * ring}px ${accent2A(0.85 * ring)}` : ''}`, display: 'flex', alignItems: 'center', gap: 18, padding: '0 22px', ...style}}>
     <div style={{display: 'flex', gap: 10, alignItems: 'center', opacity: 1 - 0.65 * dim, flexShrink: 0}}>
       {icon}{(logos ?? (logo ? [logo] : [])).map((l, i) => <Logo key={i} file={l.file} w={l.w} h={l.h} />)}
@@ -18,7 +19,7 @@ export const ProviderNode: React.FC<{w?: number; h?: number; icon?: React.ReactN
       {sub && <div style={{fontFamily: inter, fontWeight: 600, fontSize: 24, color: C.textDim, whiteSpace: 'nowrap'}}>{sub}</div>}
     </div>
     {dim > 0 && <div style={{position: 'absolute', inset: 0, borderRadius: R, background: bgA(0.45 * dim)}} />}
-    {badge && <div style={{position: 'absolute', right: -18, top: -18}}>{badge}</div>}
+    {badge && <div {...fillBox('badge', 'badge', {src: badgeSrc})} style={{position: 'absolute', right: -18, top: -18}}>{badge}</div>}
   </div>
 );
 

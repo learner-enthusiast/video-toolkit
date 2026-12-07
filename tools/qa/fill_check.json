@@ -10,6 +10,14 @@
   "band_tolerance_px": 2,
   "band_min_opacity": 0.3,
   "payoff_min_opacity": 0.5,
-  "safe": {"x": 54, "y": 200, "w": 972, "h": 1240},
-  "ignore_bands": [{"y": 1120, "h": 128}]
+  "safe": {"x": 54,
+  "y": 200,
+  "w": 972,
+  "h": 1240},
+  "ignore_bands": [{"y": 1120,
+  "h": 128}],
+  "min_text_px": 30,
+  "readable": {"y0": 288,
+  "y1": 1440},
+  "last_frame_margin": 8
 }

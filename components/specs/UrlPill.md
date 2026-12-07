@@ -22,3 +22,5 @@ last_used: uber-live-location
 **Gotchas**
 - Keep it clear of the zoomed area of interest; move it if the highlight is at the top.
 - In 9:16, place it at the top of the screen half, not at the very top of the frame.
+
+**QA:** tagged `fillBox('pill')`; pass `src` = the cue (`B07`) or Creative-take id (`CT3`) it comes from, else the layout QA flags it (`pipeline/fill-check.md`).

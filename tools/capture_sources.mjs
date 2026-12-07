@@ -5,7 +5,8 @@
 //
 // usage: node tools/capture_sources.mjs <project dir> [--only S2,S5] [--force] [--viewport mobile|desktop|split]
 //        [--color-scheme light|dark] [--parse-only]
-// writes <project>/work/captures/: manifest.json, captures.md, contact.png, <id>-<slug>.png + .boxes.json
+// writes <project>/work/captures/: manifest.json, captures.md, contact.png, <id>-<slug>.png + .boxes.json;
+// and <project>/work/captures.json (type, pixel size, device scale, text height: pipeline/fill-check.md)
 // exit 0 = manifest written (a failed page is data, not an error) · 2 = bad arguments or a bad Sources section
 import fs from 'node:fs';
 import path from 'node:path';
@@ -311,6 +312,18 @@ for (const s of parsed.sources) {
   // written after every page, so a crash or a timeout keeps what was captured
   fs.writeFileSync(manifestPath, JSON.stringify({script: 'script.md', format: parsed.format, written_at: new Date().toISOString(), sources: entries}, null, 2) + '\n');
 }
+// work/captures.json: what each image is, for the layout QA (pipeline/fill-check.md, Captures). Every capture here is
+// an element crop at SCALE x; text_px = the median quoted-line height in image px (null when no quote was found).
+const median = (v) => (v.length ? [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] : null);
+const capList = [];
+for (const e of entries) {
+  if (!e.file) continue;
+  const bx = e.boxes && fs.existsSync(path.join(outDir, e.boxes)) ? JSON.parse(fs.readFileSync(path.join(outDir, e.boxes), 'utf8')) : {};
+  const textPx = median((bx.rects ?? []).map((r) => r[3]));
+  capList.push({file: `captures/${e.file}`, source: e.id, type: 'element', w: bx.imgW ?? null, h: bx.imgH ?? null, scale: SCALE, text_px: textPx});
+  if (e.head_file) capList.push({file: `captures/${e.head_file}`, source: e.id, type: 'element', w: bx.imgW ?? null, h: null, scale: SCALE, text_px: null});
+}
+fs.writeFileSync(path.join(project, 'work', 'captures.json'), JSON.stringify({written_by: 'tools/capture_sources.mjs', captures: capList}, null, 2) + '\n');
 const mdPath = path.join(outDir, 'captures.md');
 fs.writeFileSync(mdPath, capturesMd(fs.existsSync(mdPath) ? fs.readFileSync(mdPath, 'utf8') : null, entries));
 const sheet = await contactSheet(browser, entries);

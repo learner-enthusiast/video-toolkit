@@ -3,6 +3,7 @@ import React from 'react';
 import {useCurrentFrame, Img, staticFile} from 'remotion';
 import {C} from './theme';
 import {pop, ease} from './anim';
+import {fillBox} from './layout/FillProbe';
 
 /** true on a dark punch-moment scene: components that care read it instead of taking a prop on every call */
 export const DarkCtx = React.createContext(false);
@@ -15,7 +16,7 @@ export const Logo: React.FC<{file: string; w: number; h: number; style?: React.C
   // the tile is painted around the image (a shadow spread), so it never changes the layout
   // (no tile styles at all when the token is transparent: even a corner radius would clip a logo)
   const tile = DARK_LOGOS.has(file) && C.logoTile !== 'transparent' ? {background: C.logoTile, boxShadow: `0 0 0 6px ${C.logoTile}`, borderRadius: 8} : undefined;
-  return <Img src={staticFile(`icons/logos/${file}`)} style={{width: w, height: h, objectFit: 'contain', ...tile, ...style}} />;
+  return <Img {...fillBox('logo', file)} src={staticFile(`icons/logos/${file}`)} style={{width: w, height: h, objectFit: 'contain', ...tile, ...style}} />;
 };
 
 /** orange warning mark: triangle with "!" ("bad" is dim grey plus this, never red) */

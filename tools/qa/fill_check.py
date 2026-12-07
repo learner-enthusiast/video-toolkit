@@ -202,7 +202,43 @@ def add_box_checks(report: dict, cfg: dict, boxes: dict | None, t: dict) -> None
 
 
 def geometry_frames(beat: dict, t: dict) -> list[int]:
-    return [int(f) for f in beat["frames"]] if beat.get("frames") else box_frames(beat, t)
+    """listed frames, else the box frames (middle, after each cue) plus the last frame before the exit"""
+    if beat.get("frames"):
+        return [int(f) for f in beat["frames"]]
+    last = max(int(beat["from"]), int(beat["to"]) - int(t.get("last_frame_margin", 8)))
+    return sorted(set(box_frames(beat, t)) | {last})
+
+
+def project_ids(config_path: str) -> set[str] | None:
+    """cue ids (B07) from script.md and Creative-take ids (CT3) from work/storyboard.md; None = no script found"""
+    work = os.path.dirname(os.path.dirname(os.path.abspath(config_path)))
+    script = os.path.join(os.path.dirname(work), "script.md")
+    if not os.path.isfile(script):
+        return None
+    from tools.script_beats import parse_beats
+    with open(script, encoding="utf-8") as f:
+        ids = {b["id"] for b in parse_beats(f.read()) if b.get("id")}
+    board = os.path.join(work, "storyboard.md")
+    if os.path.isfile(board):
+        with open(board, encoding="utf-8") as f:
+            take = f.read().split("## Creative take", 1)
+        if len(take) == 2:
+            ids |= {f"CT{n}" for n in re.findall(r"^\|\s*(\d+)\s*\|", take[1].split("\n## ", 1)[0], re.M)}
+    return ids
+
+
+def project_captures(config_path: str) -> dict:
+    """work/captures.json by file name and by path (pipeline/fill-check.md, Captures)"""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(config_path))), "captures.json")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        entries = json.load(f).get("captures", [])
+    out = {}
+    for e in entries:
+        out[e["file"]] = e
+        out[os.path.basename(e["file"])] = e
+    return out
 
 
 def box_jobs(cfg: dict, t: dict) -> list[dict]:
@@ -288,6 +324,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="qa/fill_check.json")
     ap.add_argument("--brand", type=int, choices=(1, 2, 3, 4))
     ap.add_argument("--strict", action="store_true", help="exit 1 when a beat is flagged")
+    ap.add_argument("--quiet", action="store_true", help="print only flag lines (nothing on a pass)")
     args = ap.parse_args(argv)
     if bool(args.video) == bool(args.clips_dir):
         ap.error("give either a video or --clips-dir")
@@ -312,8 +349,10 @@ def main(argv=None) -> int:
             boxes = probe_boxes(args.remotion, box_jobs(cfg, t))
         add_box_checks(report, {**cfg, "full_beats": beats}, boxes, t)
         if boxes is not None:
+            caps = project_captures(args.config)
             report["geometry"] = geometry.check_geometry(geometry.geometry_beats(cfg), lambda b: geometry_frames(b, t),
-                                                         lambda b: beat_comp(b, cfg), boxes)
+                                                         lambda b: beat_comp(b, cfg), boxes, t, project_ids(args.config),
+                                                         caps)
     except (ValueError, RuntimeError, KeyError, OSError, subprocess.CalledProcessError) as e:
         print(f"fill_check: {e}", file=sys.stderr)
         return 2
@@ -323,24 +362,25 @@ def main(argv=None) -> int:
     for b in report["beats"]:
         if b["flagged"]:
             print(f"FILL FLAG {b['id']}: {'; '.join(b['reasons'])}")
+    say = (lambda *_: None) if args.quiet else print
     if report["box_checks"] != "run":
-        print("fill_check: box checks NOT RUN (give --remotion or --boxes)")
+        say("fill_check: box checks NOT RUN (give --remotion or --boxes)")
     else:
         for b in report["beats"]:
             skipped = [f"{k}: {v}" for k, v in b["box_checks"].items() if v != "checked"]
             if skipped:
-                print(f"fill_check: {b['id']} {'; '.join(skipped)}")
+                say(f"fill_check: {b['id']} {'; '.join(skipped)}")
     lint = report.get("geometry")
     if lint is None:
-        print("fill_check: geometry lint NOT RUN (give --remotion or --boxes)")
+        say("fill_check: geometry lint NOT RUN (give --remotion or --boxes)")
     else:
         for row in lint["beats"]:
             for flag in row["flags"]:
                 print(f"GEOM FLAG {row['id']}: {flag}")
             if not row["marked"]:
-                print(f"fill_check: {row['id']} geometry: no marked chrome")
-        print(f"fill_check: geometry {len(lint['flagged'])}/{len(lint['beats'])} beats flagged")
-    print(f"fill_check: {len(report['flagged'])}/{len(report['beats'])} FULL beats flagged -> {args.out}")
+                say(f"fill_check: {row['id']} geometry: no marked chrome")
+        say(f"fill_check: geometry {len(lint['flagged'])}/{len(lint['beats'])} beats flagged")
+    say(f"fill_check: {len(report['flagged'])}/{len(report['beats'])} FULL beats flagged -> {args.out}")
     return 1 if args.strict and (report["flagged"] or (lint and lint["flagged"])) else 0
 
 

@@ -28,3 +28,5 @@ Saved: `components/code/SourceChip/SourceChip.tsx` (preview: `preview.png`). Imp
 
 - Code props: at, logo {file,w,h}, children, size.
 - Logo files come from icons/logos/ (icons/icons.md).
+
+**QA:** tagged `fillBox('pill')`; pass `src` = the cue (`B07`) or Creative-take id (`CT3`) it comes from, else the layout QA flags it (`pipeline/fill-check.md`).
