@@ -33,6 +33,7 @@ LABEL = {"prep": "1 · Prep", "cut": "2 · Cut", "compose": "3 · Compose", "del
          "hindi-h1": "H1 · Prep + Cut (pipeline/hindi-twin.md)",
          "hindi-h2": "H2 · Map, render, deliver (pipeline/hindi-twin.md)"}
 STATUS = re.compile(r"^\W*(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$", re.M)
+INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$")
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:usage )?limit|\b429\b|overloaded", re.I)
 MOTION_WAIT = 600          # seconds before the motion tests auto-approve
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
@@ -235,9 +236,7 @@ class Pilot:
                     "log.md and work/ before redoing anything.)")
                 cmd[2] = prompt
                 continue
-            m = None
-            for m in STATUS.finditer(result):
-                pass
+            m = self.parse_status(result)
             if failed and m is None:
                 crashes += 1
                 self.log(stage, f"claude exited {proc.returncode} without a status", secs, data.get("usage"))
@@ -245,9 +244,20 @@ class Pilot:
                     tail = (proc.stderr or result or proc.stdout)[-300:].strip()
                     return "FAIL", f"claude -p failed twice: {tail}"
                 continue
-            status, arg = (m.group(1), m.group(2).strip()) if m else ("CONTINUE", "no status line")
+            status, arg = (m.group(1), m.group(2).strip().rstrip(".")) if m else ("CONTINUE", "no status line")
             self.log(stage, f"{status} {arg}".strip(), secs, data.get("usage"), data.get("total_cost_usd"))
             return status, arg
+
+    @staticmethod
+    def parse_status(result: str):
+        """The status: on the last non-empty line (even mid-line), else the last line that starts with one."""
+        lines = [line for line in result.strip().splitlines() if line.strip()]
+        m = INLINE.search(lines[-1].replace("`", "").replace("*", "")) if lines else None
+        if m:
+            return m
+        for m in STATUS.finditer(result.replace("`", "")):
+            pass
+        return m
 
     @staticmethod
     def reset_wait(text: str) -> int:
@@ -389,6 +399,12 @@ class Pilot:
                                  capture_output=True, text=True)
             line = (res.stdout.strip() or res.stderr.strip()).splitlines()[-1:] or ["no output"]
             self.log(stage, line[0])
+            if res.returncode == 2:   # the gate could not run (bad paths): the stage fixes it, twice at most
+                ap["gate_errors"] = ap.get("gate_errors", 0) + 1
+                if ap["gate_errors"] > 2:
+                    return "fail", f"rough-cut gate could not run: {line[0]}"
+                return "fix", f"The rough-cut gate could not run: {line[0]}. Yield GATE rough_cut with existing paths."
+            ap["gate_errors"] = 0
             if res.returncode == 0:
                 m = re.search(r"match (\d\.\d+)", line[0])
                 self.approve(project, "rough_cut", f"auto-approved (match {m.group(1) if m else '?'})")
@@ -462,7 +478,9 @@ class Pilot:
                     ap["pending"] = None
                     self.save(ap)
                     continue
-                pend = {"stage": stage, "kind": result, "arg": ctx}
+                pend = {"stage": stage, "kind": result, "arg": ctx, "now": result == "fail"}
+            if pend and pend["kind"] == "fail" and pend.get("now"):
+                return self.fail(ap, stage, pend["arg"])
             if pend and pend["kind"] == "fail":
                 pend = {"stage": stage, "kind": "continue",
                         "arg": f"The last run stopped with FAIL: {pend['arg']}. The user has fixed it; re-check and continue."}
@@ -509,6 +527,7 @@ class Pilot:
 
     def fail(self, ap: dict, stage: str, reason: str) -> int:
         ap["pending"] = {"stage": stage, "kind": "fail", "arg": reason}
+        ap["gate_errors"] = 0
         self.save(ap)
         self.notify(f"stopped at {stage}", f"FAIL {reason}\nFix it, then run the same command again.")
         self.summary(ap, f"Stopped at {stage}: {reason}")
