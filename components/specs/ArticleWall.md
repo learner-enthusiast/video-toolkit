@@ -23,3 +23,5 @@ Sources captured in Prep (`work/captures/`, `pipeline/web-capture.md`) work as t
 - Never alter, retype or reorder a page's content; only overlays are hidden. Headline and date stay in the capture.
 - Pick a sentence near the headline when you can: a far one makes a very tall page that shrinks the whole overview.
 - In a close-up the page's headline may leave the frame; open each page on its headline first.
+
+**QA:** each page is tagged `fillBox('capture', …, {file})` for the layout QA (`pipeline/fill-check.md`): on-screen scale and text size are checked against `work/captures.json`.

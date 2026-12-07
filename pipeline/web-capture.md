@@ -46,6 +46,8 @@ Not `ok` and there's a `backup`: it's captured at once, and both tries are recor
 
 ## By hand (what the script doesn't do)
 - Element screenshots of a chart, code block or pricing row, a scroll-through (`fullPage: true`, panned with `ScreenshotKenBurns`), or personal data to blur (on a copy): a short Playwright script in `work/captures/`, same clean-page rules, ~24 px padding, `deviceScaleFactor` 2 (3 for small elements; zoom ≤ 2x). Bigger text on a dense page only while it still looks like the real page.
+- **Element crops by default** (2x); a full page only when the prompt's Web captures row says "full page" (`full_page_ok` in `work/captures.json`, `pipeline/fill-check.md`). A per-project capture script appends its images to `work/captures.json`.
+- **Evidence goes on the evidence:** when a beat points at a fact inside a capture, crop to that paragraph and mark the sentence itself with the evidence underline mark (`components/specs/EvidenceCard.md`, `underline`; SDAI #15). Never float a separate badge over the page.
 - **Screen clips:** only for something that has to move (an interaction, typing, an animation). `recordVideo` at scale 1, ≤ 8 s, re-encoded to the project's fps on the GPU.
 - Fetching a page's text (to find a sentence or number) is fine with any web tool; the screenshot comes from Playwright.
 

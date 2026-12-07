@@ -34,3 +34,5 @@ Saved: `components/code/Stamp/Stamp.tsx` (preview: `preview.png`). Import it, se
 `tone="alert"` uses the brand alert colour (Brand 2 failure punch stamps only; used by `nearest-drivers-hi`).
 
 `dark` (added for Brand 4): on a punch scene (`punchBg` or `darkPanel`) the stamp is an `onPunch` (cream) outline and text with no fill, whatever the tone. Red on red disappears, so use it for every red-room punch.
+
+**QA:** tagged `fillBox('stamp')`; pass `src` = the cue (`B07`) or Creative-take id (`CT3`) it comes from, else the layout QA flags it (`pipeline/fill-check.md`).

@@ -31,3 +31,5 @@ Saved: `components/code/Tag/Tag.tsx` (preview: `preview.png`). Import it, set pr
 
 - Code props: label, tone (orange|ink|dim|outline), size, monoFont; TagPop adds x, y, at, out, anchor.
 - Code tones are orange | ink | dim | outline (brand has no green/red). The older spec tones accent/good/bad/neutral map to orange/orange/dim/outline.
+
+**QA:** tagged `fillBox('pill')`; pass `src` = the cue (`B07`) or Creative-take id (`CT3`) it comes from, else the layout QA flags it (`pipeline/fill-check.md`).

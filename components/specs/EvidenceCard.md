@@ -18,3 +18,5 @@ From `work/captures/` (`pipeline/web-capture.md`): copy the PNGs into `public/`;
 - `out - at` is 45–90 frames. `sweep` needs 14 frames before it (the zoom) and 22 after it (zoom back and exit).
 - Never alter, retype or reorder the page. `dark` for a page captured in dark mode. `underline` when the quoted text is printed in the accent's own hue (a fill would hide it).
 - `box` is screen px, clear of my face and the captions.
+
+**QA:** each page is tagged `fillBox('capture', …, {file})` for the layout QA (`pipeline/fill-check.md`): on-screen scale and text size are checked against `work/captures.json`.

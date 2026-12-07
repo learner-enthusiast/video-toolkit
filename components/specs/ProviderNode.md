@@ -19,3 +19,5 @@ last_used: system-design-of-ai/07-provider-failover
 
 **Gotchas**
 - "Bad" is dim grey + an orange warning or grey ✕, never red (`brand.md`). Dim lowers logo opacity; never recolour a logo.
+
+**QA:** the badge is tagged `fillBox('badge')`; pass `badgeSrc` = the cue (`B07`) or Creative-take id (`CT3`) it comes from (`pipeline/fill-check.md`).

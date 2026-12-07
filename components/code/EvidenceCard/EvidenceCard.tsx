@@ -7,6 +7,7 @@ import {C, R, BORDER, SHADOW, bgA} from '../theme';
 import {camera, ease, enter} from '../anim';
 import {Logo} from '../glyphs';
 import {SourceChip} from '../SourceChip/SourceChip';
+import {fillBox} from '../layout/FillProbe';
 import {Marker, type PxRect} from '../worlds/ArticleWall/ArticleWall';
 
 export type EvidenceShot = {
@@ -87,7 +88,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, l
   const cam = camera(f, [{at: 0, ...wide}, {at: zoomAt, ...close, dur: ZOOM}, {at: backAt, ...wide, dur: ZOOM}]);
 
   const leaving = ease(f, out - 8, out, 1, 0);
-  const page = (src: string, top: number, h: number) => <Img src={staticFile(src)} style={{position: 'absolute', left: 0, top, width: shot.imgW, height: h}} />;
+  const page = (src: string, top: number, h: number) => <Img {...fillBox('capture', src, {file: src})} src={staticFile(src)} style={{position: 'absolute', left: 0, top, width: shot.imgW, height: h}} />;
   return (
     <>
       <div style={{position: 'absolute', ...(scrimRect ? {left: scrimRect.x, top: scrimRect.y, width: scrimRect.w, height: scrimRect.h, borderRadius: R} : {inset: 0}), background: bgA(dim * Math.min(ease(f, at, at + 8), leaving))}} />
