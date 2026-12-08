@@ -42,6 +42,17 @@ def truncate(text: str, max_bytes: int, pointer: str) -> str:
     return keep.rsplit("\n", 1)[0] + tail
 
 
+def capture_line(project: str) -> str | None:
+    """The capture count as manifest.json has it; hand crops in captures.md don't add to it."""
+    try:
+        with open(os.path.join(project, "work", "captures", "manifest.json"), encoding="utf-8") as f:
+            sources = [s for s in json.load(f)["sources"] if s["status"] != "not-captured"]
+        bad = [f"{s['id']} {s['status']}" for s in sources if s["status"] != "ok"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return f"Captures (manifest.json): {len(sources) - len(bad)}/{len(sources)} ok" + "".join(f" · {b}" for b in bad)
+
+
 def build_brief(root: str) -> str | None:
     rel, _ = projlog.read_current_project(root)
     if not rel or not projlog.is_project(root, rel):
@@ -72,6 +83,10 @@ def build_brief(root: str) -> str | None:
     approvals = pst.authoritative_approvals(project)["approvals"]
     out.append("Approvals (log.md): "
                + " · ".join(f"{name}={approvals[name]['status']}" for name in pst.APPROVALS))
+
+    captures = capture_line(project)
+    if captures:
+        out.append(captures)
 
     handoff = latest_handoff(text)
     if not handoff:

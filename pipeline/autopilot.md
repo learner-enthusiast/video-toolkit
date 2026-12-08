@@ -36,6 +36,10 @@ The driver notifies me with `notify-send` and a terminal bell and prints the fil
 - **Motion tests** (Compose): the 3 clips, with the `creative-director`'s fixes already applied. The driver waits 10 minutes, then records `stills=approved (auto-approved (timeout))` and continues to the render. A reply in time is used as above.
 - **Music:** the prompt's track, else the house rotation (`pipeline/music.md`), so there is no music question. An `audition` prompt line: Cut takes the audition's first passing track and flags it.
 
+## Hard checks the driver runs itself (a FAIL, never a flag)
+- Rough-cut gate: `tools/cut/check_cut.py` first (picture, voice and EDL lengths).
+- End of Deliver and H2: `tools/qa/av_sync.py --project` on every deliverable; their `--then-next` is waited for instead.
+
 ## Everything else decides itself (every mode, not only autopilot)
 Length (`pipeline/take-selection.md`), the listening gate (`pipeline/voice-cleaning.md`), the approval stills (folded into the motion tests), the thumbnail plan, the carousel outline and look, a missing HOOK TEXT and a twin beat needing a visual change: decide, log, flag in the summary.
 

@@ -317,3 +317,13 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 ## amazon-ergo-hi (first twin of a news short)
 - Hindi recording had 6 retake zones; cut ranges came from Whisper word times + 10 ms energy runs (quiet >= 80 ms), then verified with a second Whisper pass on the cut voice: it found a missed duplicate (B11).
 - `voice_over_music` clarity FAIL on Hindi was spelling variance (same words from voice, mix and mp4); report the verdict and the evidence.
+
+## 16-loop-engineering (cut)
+- measuring a `//` pause back from the onset stopped at a breath, so room tone was added to pauses that were already long (0.9 s gaps). Rule in take-selection.md.
+
+## 16-loop-engineering (A/V sync shipped broken, 2026-12-08)
+- The face was wrong for almost the whole video: `scripts/picture.py` wrote `public/main.mp4` already cut and sped, while `lib/Head.tsx` (copied from an earlier video) sought it by EDL `srcIn` at 1.05x, cutting it twice. Past ~77 s the seek ran off the file and the face froze.
+- Voice was right (lag 0), the rough cut was right: loudness, music, mute and vision QA all passed. No sync check ran ("A/V sync not separately checked" was logged) and `record-final-qa pass` was accepted anyway.
+- The old sync tools could not have run: `qa_sync2`/`qa_audio_lag` read timeline keys `speed`/`outIn` that `build_timeline.py` no longer writes; `qa_sync_direct` needs `config/qa_sync.json` and `clips/main.mp4`. Hence `tools/qa/av_sync.py`, which needs only the rough cut, run by autopilot and the motion tests.
+- The motion tests had the voice muxed in, but only still strips were reviewed.
+- `build_timeline.py` ignored held frames (punch-ins up to 18 frames early); holds lived in a project script. Both are now in the tools.

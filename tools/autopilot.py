@@ -39,6 +39,8 @@ SHORT = {"prep": "Prep", "cut": "Cut", "compose": "Compose", "deliver": "Deliver
 ACTION = re.compile(r"^\d\d:\d\d · ")     # a progress line in log.txt (tool call, job, stage banner excluded)
 JOB_LANE = re.compile(r"^(gpu|enc|cpu|net)(,\S*)?$")
 HEARTBEAT = 60             # seconds of silence before a "still running" line
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+SYNC_STAGES = ("deliver", "hindi-h2")
 STATUS = re.compile(r"^\W*(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$", re.M)
 INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$")
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:usage )?limit|\b429\b|overloaded", re.I)
@@ -623,6 +625,21 @@ class Pilot:
     def is_ok(reply: str) -> bool:
         return bool(re.match(r"^\s*(ok|okay|yes|approved?|go)\b[\s.!,]*$", reply, re.I))
 
+    def cut_failure(self, project: str) -> str | None:
+        """Cut picture, cut voice and EDL must be the same length before Compose starts."""
+        proc = subprocess.run(["vt-python", os.path.join(TOOLS, "cut", "check_cut.py"), "--work",
+                               os.path.join(project, "work")], capture_output=True, text=True)
+        return None if proc.returncode == 0 else (proc.stdout + proc.stderr).strip()[-600:]
+
+    def sync_failures(self, project: str) -> list[str]:
+        """Lip sync of the delivered videos. A failure stops autopilot: it is never a flag."""
+        proc = subprocess.run(["vt-python", os.path.join(TOOLS, "qa", "av_sync.py"), "--project", project],
+                              capture_output=True, text=True)
+        if proc.returncode == 0:
+            return []
+        lines = [x for x in proc.stdout.splitlines() if x.startswith("A/V sync FAIL")]
+        return lines or [f"A/V sync FAIL: the check could not run: {proc.stderr.strip()[-400:]}"]
+
     def approve(self, project: str, key: str, note: str) -> None:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "project_state.py"), "record-approval",
                         project, key, "approved", "--note", note], check=False, capture_output=True)
@@ -631,6 +648,9 @@ class Pilot:
         """Returns ('done'|'continue'|'fix'|'fail', context)."""
         kind, *paths = arg.split()
         if kind == "rough_cut":
+            cut = self.cut_failure(project)
+            if cut:
+                return "fail", cut
             if len(paths) < 2:
                 return "fix", "GATE rough_cut needs <cut transcript> <rough cut video>; yield it again with both."
             tr, media = (self.resolve(project, p) for p in paths[:2])
@@ -747,6 +767,14 @@ class Pilot:
                     extra += (f"\n\nThe batch {rel(path)} is running in the background: do the work that does not "
                               f"need it first, then yield WAIT_BATCH {rel(path)}.")
             status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra))
+            then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
+            if (status == "STAGE_DONE" or then_next) and stage in SYNC_STAGES:
+                if then_next:   # the last stage's renders must exist before they can be measured
+                    status, arg = "WAIT_BATCH", arg.split()[0]
+                else:
+                    bad = self.sync_failures(project)
+                    if bad:
+                        return self.fail(ap, stage, " | ".join(bad))
             if status == "STAGE_DONE":
                 self.stage_done(ap, stage)
                 ap["pending"] = None
