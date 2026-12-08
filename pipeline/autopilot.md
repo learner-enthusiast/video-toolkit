@@ -4,11 +4,13 @@
 
 ## Run it
 `tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run]` from the toolkit root, inside `tmux`.
-- The driver is plain Python (0 tokens). It wraps itself in `systemd-inhibit --what=sleep:idle`, reads `project-state.json`, and runs each stage as a fresh headless session: `claude -p "<stage prompt>" --model <config/model-routing.json → autopilot.stages> --output-format json --permission-mode acceptEdits`, with the allow/deny lists in `.claude/settings.json` (never a full permission skip). The first stage's prompt also carries the editing prompt.
+- The driver is plain Python (0 tokens). It wraps itself in `systemd-inhibit --what=sleep:idle`, reads `project-state.json`, and runs each stage as a fresh headless session: `claude -p "<stage prompt>" --model <config/model-routing.json → autopilot.stages> --output-format stream-json --verbose --permission-mode acceptEdits`, with the allow/deny lists in `.claude/settings.json` (never a full permission skip). The first stage's prompt also carries the editing prompt.
 - **Resume:** run the same command again. Its state lives under `autopilot` in the English `project-state.json` (stages done, batches with their file hash and exit code, the pending step, auto-decisions); a finished stage or batch never runs twice.
 - **Usage limits:** the driver waits until the reset time `claude -p` prints (else retries every 30 min) and logs the wait.
 - `--dry-run` prints the plan from the current state and runs nothing.
-- **Files** (`work/autopilot/` of the English project): `log.txt` (one line per step: time, stage, status, seconds, tokens), `summary.md` (flagged beats first, then every auto-decision and flag, for me to review), `reply.txt` (my reply), `script_match.json`.
+- **Live progress** (0 tokens: the driver reads the stream): one line per tool call (`21:34 · Compose · Bash: render beat stills`), one per batch job start and end (id, lane, seconds, from `work/jobs/*.status`), `=== 3 · Compose started 21:20 ===` / `=== done in 42 min ===` around each stage, and after 60 s of silence `still running · 14 min · last: <action>`. The final status comes from the stream's `result` event.
+- `--status` (another tab, read-only): stage, minutes, last 10 actions, running batch jobs, GPU, any waiting gate; reads `work/autopilot/live.json` and `log.txt`.
+- **Files** (`work/autopilot/` of the English project): `log.txt` (one line per step: time, stage, status, seconds, tokens; plus the progress lines), `live.json` (what `--status` reads), `summary.md` (flagged beats first, then every auto-decision and flag, for me to review), `reply.txt` (my reply), `script_match.json`.
 
 ## Status contract (every stage)
 A stage under autopilot ends its last message with exactly one status line:
