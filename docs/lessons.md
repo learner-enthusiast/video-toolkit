@@ -328,3 +328,6 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 - The motion tests had the voice muxed in, but only still strips were reviewed.
 - `build_timeline.py` ignored held frames (punch-ins up to 18 frames early); holds lived in a project script. Both are now in the tools.
 - The end-card tail held unrelated frames (`Freeze` over the video), and the card hid the real wave; fixed with a still of the last frame and the card on the chest.
+
+## 16-loop-engineering Hindi gate (2026-12-08)
+- `plan.ts` had six English frame numbers in the layout keys and one in a kicker; the twin shares the code, so they would have mistimed the Hindi video. A dropped Hindi beat also had no way to map its cues.

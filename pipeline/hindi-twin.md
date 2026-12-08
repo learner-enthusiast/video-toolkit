@@ -25,7 +25,7 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 
 ## H2 · Map, render, deliver (`set-stage <twin> deliver`)
 1. `tools/twin/setup_remotion.py projects/<name>-hi` (links the English `src/`, `scripts/`, config and `node_modules`; own `public/`; `.env` is linked when the brands match, else the twin's own with `REMOTION_BRAND=<Hindi brand>`). Put the Hindi `main.mp4`, `main_last.png`, `voice.wav` and `backdrop.jpg` in `work/remotion/public/` (**The plate**, below).
-2. `tools/twin/map_cues.py` (cue times; read the report), then `tools/twin/trailer_ranges.py` (the Hindi 60-second cut, else the English trailer's beats).
+2. `tools/twin/map_cues.py` (cue times; read the report; a beat Hindi leaves out needs a `**Skipped beats:** B08` script line), then `tools/twin/trailer_ranges.py` (the Hindi 60-second cut, else the English trailer's beats).
 3. Recomputed for the new footage: face track on the plate (`tools/compose/face_track.py remotion/public/main.mp4 remotion/public/data/face.json`); jump-cut framing follows the Hindi segments; punch-ins follow the mapped cues (a composition that reads a punch map from `public/data/` gets a new one with `/add-zooms` on the Hindi emphasis words, else its audio-energy picks); SFX and mix with `tools/compose/export_sfx.sh`. Music: run `tools/music/pick.py <twin>` first; the twin inherits the English track and mix values (`pipeline/music.md`).
    The hook keeps its English graphic; only its cue frames move (`pipeline/hook.md`).
 4. A Hindi beat that needs a visual change: keep the English visual, flag it and go on. Never edit the linked code.
@@ -54,12 +54,11 @@ ffmpeg -nostdin -v error -y -sseof -1 -i remotion/public/main.mp4 -update 1 remo
 - Numbers come back split or wrong: verify every flagged `check` number against the script.
 - A recording can hold a line the script dropped (a series tag): cut it, tell me. Check the first 30 s against the script.
 - A short `//` beat: `render_cut.py --topup`; re-time heard words if a hold changes.
-- Trial caption runs: `--no-learn`, so counts stay true.
 - A trailer join showing a missing beat's card: anchor the cue, cut the range on the word (`min(last word+4, next key−10)`).
 - `voice_over_music` clarity can FAIL on spelling (100/सौ) or a dropped stretch: test the window on voice, mix and mp4; report the verdict as it is.
 - The gate counts `at('…')`/`end('…')` calls in the English `src/`: name other helpers differently (`segOf`).
 - A twin has no hold inserts: scenes read `HOLDS[i]?.from` with a cue fallback.
 - Sped trailer: `export_cues.ts` writes `TRAILER_SPEED` to `trailer_ranges.json`; SFX times ÷ speed, or `-shortest` cuts audio.
 - Anchors keep English cue order in a beat (else the render throws); recheck red punches stay ≤ 2 s.
-- Copy English `config/hook.json` into the twin (not linked; SDAI #15).
+- Copy English `config/hook.json` into the twin (SDAI #15).
 - No Hindi cut at a trailer range's `cutBefore` sentence: add a segment edge (`picture_segments.py`).
