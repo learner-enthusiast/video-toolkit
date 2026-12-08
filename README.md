@@ -89,9 +89,9 @@ You bring talking-head and screen recordings plus a script. The toolkit provides
 
 1. Put `editing-prompt.md` (from `templates/editing-prompt.md`) in `projects/<name>/`.
 2. Open `tmux`.
-3. Run `tools/autopilot.py projects/<name>` (`--dry-run` shows the plan).
+3. Run `tools/autopilot.py projects/<name>` (`--dry-run` shows the plan; `--status` from another tab shows progress).
 4. Walk away: it stops only for a rough cut that misses the script, or the motion tests (auto-OK after 10 min).
-5. Read the summary in `projects/<name>/work/autopilot/summary.md` ([`pipeline/autopilot.md`](pipeline/autopilot.md)).
+5. It repairs its own failures; check Repairs in the summary. Read the summary in `projects/<name>/work/autopilot/summary.md` ([`pipeline/autopilot.md`](pipeline/autopilot.md)).
 
 ---
 
