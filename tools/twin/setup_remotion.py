@@ -21,7 +21,7 @@ from tools.twin import common  # noqa: E402
 
 LINKED = ("src", "scripts", "package.json", "package-lock.json", "remotion.config.ts", "tsconfig.json", "node_modules")
 # Made for the Hindi footage; never taken from English.
-OWN_MEDIA = {"main.mp4", "voice.wav", "backdrop.jpg"}
+OWN_MEDIA = {"main.mp4", "main_last.png", "voice.wav", "backdrop.jpg"}
 OWN_DATA = {"timeline.json", "cue_frames.json", "face.json", "trailer_ranges.json"}
 
 

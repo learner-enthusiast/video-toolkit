@@ -56,7 +56,7 @@ class World:
             write(os.path.join(r, name), "{}")
         write(os.path.join(r, ".env"), "REMOTION_BRAND=2\n")
         os.makedirs(os.path.join(r, "node_modules"))
-        for name in ("main.mp4", "voice.wav", "backdrop.jpg", "cutout.png"):
+        for name in ("main.mp4", "main_last.png", "voice.wav", "backdrop.jpg", "cutout.png"):
             write(os.path.join(r, "public", name), "english " + name)
         write(os.path.join(r, "public", "sfx", "pop.wav"), "pop")
         os.symlink(os.path.join(REPO, "icons"), os.path.join(r, "public", "icons"))
@@ -258,7 +258,7 @@ class SetupRemotionTest(unittest.TestCase):
                 self.assertTrue(os.path.islink(os.path.join(root, name)), name)
                 self.assertFalse(os.path.isabs(os.readlink(os.path.join(root, name))))
             public = os.path.join(root, "public")
-            for name in ("main.mp4", "voice.wav", "backdrop.jpg"):
+            for name in ("main.mp4", "main_last.png", "voice.wav", "backdrop.jpg"):
                 self.assertFalse(os.path.exists(os.path.join(public, name)), name)
             self.assertFalse(os.path.islink(os.path.join(public, "sfx", "pop.wav")))
             self.assertTrue(os.path.islink(os.path.join(public, "icons")))
@@ -502,8 +502,7 @@ class MoveOutputsTest(unittest.TestCase):
             w = self.old_twin(td, brand=2)                      # same brand as English: covers stay
             setup_remotion.setup(w.twin)
             py("twin/move_outputs.py", w.twin, "--apply", cwd=td)
-            self.assertEqual(os.listdir(os.path.join(w.twin, "out")), [])
-            self.assertTrue(os.path.isfile(os.path.join(w.twin, "work", "roughcut_preview.mp4")))
+            self.assertEqual(os.listdir(os.path.join(w.twin, "out")), ["roughcut_preview.mp4"])
             self.assertTrue(os.path.isfile(os.path.join(w.english, "out", "thumbnail", "thumb_a.png")))
             self.assertEqual(vt_validate.check_twin(w.twin), [])
             for project in (w.english, w.twin):
@@ -530,7 +529,8 @@ class TwinValidatorTest(unittest.TestCase):
             deliver(w)
             self.assertEqual(vt_validate.check_twin(w.twin), [])
             write(os.path.join(w.english, "out", "demo-video-hindi_social.json"), "x")
-            for stray in ("roughcut_preview.mp4", "carousel/01.png"):
+            write(os.path.join(w.twin, "out", "roughcut_preview.mp4"), "x")   # allowed
+            for stray in ("draft.mp4", "carousel/01.png"):
                 write(os.path.join(w.twin, "out", stray), "x")
             codes = [e["code"] for e in vt_validate.check_twin(w.twin)]
             self.assertEqual(codes, ["UNEXPECTED_DELIVERABLE"] * 3)

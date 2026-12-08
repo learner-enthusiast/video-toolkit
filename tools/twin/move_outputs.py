@@ -3,7 +3,7 @@
 
 usage: vt-python tools/twin/move_outputs.py projects/<name>-hi            dry run: list, check clashes, change nothing
        vt-python tools/twin/move_outputs.py projects/<name>-hi --apply    move, and log it in both log.md files
-Also lists the cover reshuffle when the brands differ, and moves the twin's rough cut preview into its work/.
+Also lists the cover reshuffle when the brands differ. The twin's rough cut stays in its out/ (the A/V sync reference).
 Exit 1 = a name clash or no English main: nothing is moved.
 """
 from __future__ import annotations
@@ -15,11 +15,11 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from tools.twin import common  # noqa: E402
 
-ROUGH_CUT = "roughcut_preview.mp4"
+ROUGH_CUT = "roughcut_preview.mp4"  # stays in the twin's out/
 
 
 def plan(twin: str) -> dict:
-    """{deliverables, covers, rough_cut: [(from, to)], left: [paths], missing: [names], clashes: [paths]}"""
+    """{deliverables, covers: [(from, to)], left: [paths], missing: [names], clashes: [paths]}"""
     if not common.is_twin(twin):
         raise SystemExit(f"{twin} is not a twin (no twin_of)")
     english = common.english_of(twin)
@@ -34,20 +34,18 @@ def plan(twin: str) -> dict:
             deliverables.append((old, new))
         elif not os.path.isfile(new):
             missing.append(os.path.basename(old))
-    rough = os.path.join(out, ROUGH_CUT)
-    rough_cut = [(rough, os.path.join(twin, "work", ROUGH_CUT))] if os.path.isfile(rough) else []
-    handled = {a for a, _ in deliverables + rough_cut}
+    handled = {a for a, _ in deliverables} | {os.path.join(out, ROUGH_CUT)}
     left = sorted(p for folder, _, files in os.walk(out) for p in (os.path.join(folder, n) for n in files) if p not in handled)
     covers = common.cover_moves(english) if common.brands_differ(twin) else []
-    return {"deliverables": deliverables, "covers": covers, "rough_cut": rough_cut, "left": left, "missing": missing,
-            "clashes": common.check_moves(deliverables + covers + rough_cut)}
+    return {"deliverables": deliverables, "covers": covers, "left": left, "missing": missing,
+            "clashes": common.check_moves(deliverables + covers)}
 
 
 def report(twin: str, p: dict) -> list[str]:
     base = os.path.dirname(os.path.normpath(twin)) or "."
     rel = lambda path: os.path.relpath(path, base)  # noqa: E731
     lines = [f"{twin}: brands {'differ' if common.brands_differ(twin) else 'match'}"]
-    for title, moves in (("deliverables", p["deliverables"]), ("English covers", p["covers"]), ("rough cut (stays in the twin)", p["rough_cut"])):
+    for title, moves in (("deliverables", p["deliverables"]), ("English covers", p["covers"])):
         lines += [f"{title}:"] + ([f"  {rel(a)} -> {rel(b)}" for a, b in moves] or ["  nothing to move"])
         if title == "English covers" and moves:
             lines.append('  (and the "thumbnail" entry in the English *_social.json is repointed)')
@@ -59,7 +57,7 @@ def report(twin: str, p: dict) -> list[str]:
 
 def apply(twin: str, p: dict) -> None:
     english = common.english_of(twin)
-    moves = p["deliverables"] + p["covers"] + p["rough_cut"]
+    moves = p["deliverables"] + p["covers"]
     common.do_moves(moves)   # re-checks every target before the first rename
     common.record(twin, [os.path.basename(b) for _, b in p["deliverables"]])
     common.repoint_social(english, p["covers"])

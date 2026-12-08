@@ -107,7 +107,7 @@ def check_cover_layout(twin: str) -> list:
 
 def check_twin(project: str) -> list:
     """A Hindi twin ships exactly its video and trailer, each with an SRT, into the English out/ (-hindi names),
-    built on unchanged English code. Its own out/ stays empty."""
+    built on unchanged English code. Its own out/ holds only the rough cut (the A/V sync reference)."""
     from tools.twin import common, setup_remotion
 
     state = common.read_state(project)
@@ -118,8 +118,9 @@ def check_twin(project: str) -> list:
     if not wanted:
         return [_err("NO_ENGLISH_MAIN", f"no single delivered main video in {english}/out", file=english)]
     own = os.path.join(project, "out")
-    errs = [_err("UNEXPECTED_DELIVERABLE", "the twin's own out/ stays empty", file=os.path.relpath(os.path.join(folder, name), project))
-            for folder, _, files in os.walk(own) for name in sorted(files)]
+    errs = [_err("UNEXPECTED_DELIVERABLE", "the twin's own out/ holds only the rough cut", file=os.path.relpath(os.path.join(folder, name), project))
+            for folder, _, files in os.walk(own) for name in sorted(files)
+            if os.path.relpath(os.path.join(folder, name), own) != "roughcut_preview.mp4"]
     out = os.path.join(english, "out")
     mine = common.owned(project)
     for name in wanted:
