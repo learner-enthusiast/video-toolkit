@@ -10,6 +10,8 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 
 | Name | File | Type | Source URL | License / brand guidelines | Downloaded | Used in |
 |------|------|------|------------|----------------------------|------------|---------|
+| gnu-bash | `logos/gnu-bash.svg` | SVG | https://github.com/odb/official-bash-logo | MIT | 2026-12-07 | system-design-of-ai/16-loop-engineering |
+| lighthouse | `logos/lighthouse.svg` | SVG | simple-icons npm package, icons/lighthouse.svg (official repo asset URL returned 404) | Simple Icons (CC0 glyph); brand trademark of owner | 2026-12-07 | system-design-of-ai/16-loop-engineering |
 | a2a-black | `logos/a2a-black.svg` | SVG | https://github.com/a2aproject/A2A (docs/assets/a2a-logo-black.svg) | Trademark of owner (license not recorded) | 2026-11-04 | — |
 | agui-dark | `logos/agui-dark.svg` | SVG | https://github.com/ag-ui-protocol/ag-ui (docs/logo/ag-ui-dark.svg) | Site favicon, owner trademark | 2026-11-04 | — |
 | agui-favicon | `logos/agui-favicon.svg` | SVG | https://github.com/ag-ui-protocol/ag-ui (docs/favicon) | Site favicon, owner trademark | 2026-11-04 | — |
@@ -31,7 +33,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | chaicode | `logos/chaicode.svg` | SVG | https://chaicode.com/assets/favicon-dark-CYZX6cSs.svg | Site favicon, owner trademark | 2026-11-14 | — |
 | claude | `logos/claude.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/b/b0/Claude_AI_symbol.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | claude-logo | `logos/claude-logo.svg` | SVG | https://www.anthropic.com/press-kit ("Claude logos": Claude logo, Slate) | Official press kit | 2026-11-06 | system-design-of-ai/10-batch-inference, system-design-of-ai/09-prompt-caching, system-design-of-ai/15-ai-math |
-| claude-spark | `logos/claude-spark.svg` | SVG | https://www.anthropic.com/press-kit ("Claude logos": Claude Spark, Clay) | Official press kit | 2026-11-06 | system-design-of-ai/07-provider-failover, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math |
+| claude-spark | `logos/claude-spark.svg` | SVG | https://www.anthropic.com/press-kit ("Claude logos": Claude Spark, Clay) | Official press kit | 2026-11-06 | system-design-of-ai/07-provider-failover, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math, system-design-of-ai/16-loop-engineering |
 | clerk-logotype-full-primary | `logos/clerk-logotype-full-primary.svg` | SVG | https://clerk.com/brand-assets | Trademark of owner (license not recorded) | 2026-10-31 | — |
 | clerk-logotype-full-primary-light | `logos/clerk-logotype-full-primary-light.svg` | SVG | https://clerk.com/brand-assets | Trademark of owner (license not recorded) | 2026-10-31 | — |
 | clerk-symbol-primary | `logos/clerk-symbol-primary.svg` | SVG | https://clerk.com/brand-assets | Trademark of owner (license not recorded) | 2026-10-31 | — |
@@ -49,7 +51,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | crun | `logos/crun.svg` | SVG | https://raw.githubusercontent.com/containers/crun/HEAD/docs/crun.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | cursor | `logos/cursor.svg` | SVG | https://cursor.com/marketing-static/favicon.svg | Site favicon, owner trademark | 2026-11-04 (est.) | — |
 | cursor-cube-dark | `logos/cursor-cube-dark.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | — |
-| cursor-cube-light | `logos/cursor-cube-light.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | — |
+| cursor-cube-light | `logos/cursor-cube-light.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | system-design-of-ai/16-loop-engineering |
 | cursor-lockup-dark | `logos/cursor-lockup-dark.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | — |
 | cursor-lockup-light | `logos/cursor-lockup-light.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | — |
 | cursor-simple | `logos/cursor-simple.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@16.36.0/icons/cursor.svg | Simple Icons (CC0 glyph); brand trademark of owner | 2026-11-14 | — |
@@ -72,7 +74,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | git-logo | `logos/git-logo.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | — |
 | github | `logos/github.svg` | SVG | https://commons.wikimedia.org/wiki/File:GitHub_Invertocat_Logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-03 | — |
 | github-lockup | `logos/github-lockup.svg` | SVG | https://brand.github.com/GitHub_Logos.zip | Official brand toolkit | 2026-11-06 | — |
-| github-mark | `logos/github-mark.svg` | SVG | https://brand.github.com/GitHub_Logos.zip | Official brand toolkit | 2026-11-06 | system-design-of-ai/06-cancellation |
+| github-mark | `logos/github-mark.svg` | SVG | https://brand.github.com/GitHub_Logos.zip | Official brand toolkit | 2026-11-06 | system-design-of-ai/06-cancellation, system-design-of-ai/16-loop-engineering |
 | github-octicon | `logos/github-octicon.svg` | SVG | https://raw.githubusercontent.com/primer/octicons/HEAD/icons/mark-github-24.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | gmail | `logos/gmail.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/8/8f/Gmail_icon_ | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | go | `logos/go.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/5/5c/Okta_logo.svg | Official press kit | 2026-11-06 (est.) | — |
@@ -117,7 +119,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | oci-horizontal | `logos/oci-horizontal.svg` | SVG | https://raw.githubusercontent.com/opencontainers/artwork/HEAD/oci/icon/color/oci-icon-color.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | okta | `logos/okta.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/8/83/Okta_logo_ | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | okta-alt | `logos/okta-alt.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/5/5c/Okta_logo.svg | Official press kit | 2026-11-06 (est.) | — |
-| openai | `logos/openai.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/openai.svg | mit | 2026-11-14 | system-design-of-ai/06-cancellation, system-design-of-ai/07-provider-failover, system-design-of-ai/08-long-running-requests, system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/09-prompt-caching, jensen-returns, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math |
+| openai | `logos/openai.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/openai.svg | mit | 2026-11-14 | system-design-of-ai/06-cancellation, system-design-of-ai/07-provider-failover, system-design-of-ai/08-long-running-requests, system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/09-prompt-caching, jensen-returns, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math, system-design-of-ai/16-loop-engineering |
 | openid | `logos/openid.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/c/c8/OpenID_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-04 (est.) | — |
 | pageindex-icon | `logos/pageindex-icon.svg` | SVG | https://pageindex.ai/static/brand/pageindex-favicon.svg | Site favicon, owner trademark | 2026-11-13 | — |
 | pageindex-wordmark | `logos/pageindex-wordmark.svg` | SVG | https://pageindex.ai/static/brand/pageindex-wordmark.svg | Trademark of owner (license not recorded) | 2026-11-13 | — |

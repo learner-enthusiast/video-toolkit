@@ -24,9 +24,7 @@ The only copy of these values; other files point here.
 - After the final render, save every new or extended component that worked, same commit (`components/code/README.md`, Library rules).
 
 ## GPU
-- Prefix GPU work with `gpu-run` (create if missing, `pipeline/gpu.md`). Verify first: `gpu-run nvidia-smi` shows the card; torch `cuda.is_available() == True`.
-- Never fall back to the CPU silently. Fix the cause, or stop and tell me.
-- Exception: small side jobs on the CPU while the GPU is busy (`pipeline/gpu.md`).
+- GPU work runs via `gpu-run`, verified first; never a silent CPU fallback: fix the cause or stop and tell me (`pipeline/gpu.md`: verify steps, busy-GPU exception).
 
 ## Model routing
 - **Sonnet** by default. **Opus** only at creative checkpoints and visual QA, via the `creative-director` and `vision-qa` subagents; **Haiku** only as the boilerplate chain's last resort (`pipeline/model-routing.md`).
@@ -35,7 +33,7 @@ The only copy of these values; other files point here.
 ## Delegation
 - `pipeline/delegation.md`. Run single commands yourself; only multi-file boilerplate from a final spec goes to the chain Copilot → Codex → cursor-agent → Haiku (check usage first, verify and log results).
 - **Never delegate:** script, cuts, storyboard, creative take, layout states, sound map, `brand.md`, final component visuals, render settings, QA, anything on screen that hasn't been reviewed.
-- **Heavy jobs:** `tools/jobs/batch.sh` (`pipeline/delegation.md` §5).
+- Heavy jobs: `pipeline/delegation.md` §5.
 - Pipeline scripts live in `tools/` and read `work/config/`; never copy or rewrite one in a project.
 - Send independent tool calls (reads, probes, greps) together in one turn; fewer turns = fewer tokens.
 
@@ -74,7 +72,7 @@ The only copy of these values; other files point here.
 - Series episodes live in `projects/<playlist>/<NN>-<topic>/` and also obey `series/<playlist>.md`.
 - One session per stage: Prep, Cut, Compose, Deliver (`pipeline/stages.md`). Start from the session brief, never the whole log (`log.md` wins on conflict); end with a handoff in it. `/compact` only as a fallback.
 - Rough cut: script match passes → go on, else wait for my OK (`pipeline/take-selection.md`).
-- Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); stops only at the rough cut (when the script match fails) and the motion tests (10-min auto-OK).
+- Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); stops only at the rough cut (when the script match fails) and the motion tests (10-min auto-OK); self-repairs failures (Sonnet, max 2 per failure, listed in the summary).
 - Logs go to `work/logs/`, never into the chat. Report a summary.
 - Every project turn gets a `log.md` entry (`pipeline/project-log.md`): hooks write prompt, header, time, tokens; you write only **Changes / Decisions / Not done / Handoff**. Append only.
 - Lessons from a video update the toolkit too: a one-line rule (≤ 200 chars) in the pipeline file's Gotchas, merged with duplicates; the story in `docs/lessons.md`.

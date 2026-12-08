@@ -2,10 +2,13 @@
 """Autopilot: run a whole edit, stage by stage, with fresh headless Claude sessions (pipeline/autopilot.md).
 
 usage: tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run]
+       tools/autopilot.py projects/<name> --status      (from another tab while it runs)
 
 Plain code, no model of its own: it reads project-state.json, runs the next stage with
-`claude -p … --output-format json`, reads the stage's last status line, runs batches and gates itself,
-and stops only at a gate that needs the user or on FAIL. Re-running it resumes; nothing finished repeats.
+`claude -p … --output-format stream-json --verbose`, prints one line per tool call (and per batch job start/end),
+reads the stage's status line from the stream's result event, runs batches and gates itself,
+and stops only at a gate that needs the user or on FAIL. A failure first gets up to 2 Sonnet repair runs
+(pipeline/autopilot.md → Repair). Re-running it resumes; nothing finished repeats.
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ import select
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timedelta
 
@@ -32,6 +36,19 @@ TWIN_STAGES = ("hindi-h1", "hindi-h2")
 LABEL = {"prep": "1 · Prep", "cut": "2 · Cut", "compose": "3 · Compose", "deliver": "4 · Deliver",
          "hindi-h1": "H1 · Prep + Cut (pipeline/hindi-twin.md)",
          "hindi-h2": "H2 · Map, render, deliver (pipeline/hindi-twin.md)"}
+SHORT = {"prep": "Prep", "cut": "Cut", "compose": "Compose", "deliver": "Deliver", "hindi-h1": "H1", "hindi-h2": "H2"}
+ACTION = re.compile(r"^\d\d:\d\d · ")     # a progress line in log.txt (tool call, job, stage banner excluded)
+JOB_LANE = re.compile(r"^(gpu|enc|cpu|net)(,\S*)?$")
+HEARTBEAT = 60             # seconds of silence before a "still running" line
+REPAIR_MAX = 2             # repair runs per failure point (same stage and step)
+REPAIR = re.compile(r"\b(REPAIRED|GIVE_UP)\b[ \t:]*(.*)$")
+NO_REPAIR = re.compile(r"voice[- ]?(?:clean\w*|gate)|cleaning gate|listening gate|re-?record", re.I)
+GLOBAL_DIRS = ("tools/", "components/", "pipeline/", "templates/", "config/", ".claude/skills/", ".claude/agents/")
+FORBIDDEN = re.compile(r"(^|/)raw/|^tools/autopilot\.py$|^\.claude/settings[^/]*\.json$|^tools/hooks/|^\.claude/hooks/"
+                       r"|^tools/qa/[^/]*\.json$|^CLAUDE\.md$|^brand\.md$|^brands/|^projects/[^/]+/script\.md$")
+TEST_CMD = re.compile(r"unittest|pytest|\btests/|test_\w+\.py")
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+SYNC_STAGES = ("deliver", "hindi-h2")
 STATUS = re.compile(r"^\W*(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$", re.M)
 INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$")
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:usage )?limit|\b429\b|overloaded", re.I)
@@ -40,7 +57,7 @@ LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
 MAX_CONTINUES = 3          # runs in a row without progress before it stops
 CONTRACT = ("End your last message with exactly one status line: STAGE_DONE · WAIT_BATCH <batch file> [--then-next] · "
             "GATE rough_cut <cut transcript> <rough cut video> · GATE motion <clip> <clip> <clip> · CONTINUE · "
-            "FAIL <reason>.")
+            "FAIL <reason>. A voice-cleaning gate failure on the recording itself: FAIL voice-gate <reason>.")
 
 
 # ---------- small helpers ----------
@@ -51,6 +68,116 @@ def now() -> str:
 
 def rel(path: str) -> str:
     return os.path.relpath(path, ROOT)
+
+
+def hhmm(t: float | None = None) -> str:
+    return datetime.fromtimestamp(time.time() if t is None else t).strftime("%H:%M")
+
+
+def one_line(text, n: int = 80) -> str:
+    return " ".join(str(text).split())[:n]
+
+
+def tool_line(name: str, inp) -> str:
+    """`Bash: render beat stills`: the call's description, else the first 80 chars of its command, file or query."""
+    inp = inp if isinstance(inp, dict) else {}
+    text = inp.get("description")
+    if not text:
+        for key in ("command", "file_path", "notebook_path", "path", "pattern", "url", "query", "skill", "prompt"):
+            if inp.get(key):
+                text = inp[key]
+                if key.endswith("path") and isinstance(text, str) and text.startswith(ROOT + os.sep):
+                    text = rel(text)
+                break
+    return f"{name}: {one_line(text)}" if text else name
+
+
+def batch_jobs(path: str) -> list[tuple[str, str]]:
+    """(job id, lane) for every job line of a batch file; 'serial' when it has no lane field."""
+    jobs = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                fields = [x.strip() for x in line.split("|")]
+                lane = fields[3] if len(fields) >= 5 and JOB_LANE.match(fields[3]) else "serial"
+                jobs.append((fields[0], lane.split(",")[0]))
+    except OSError:
+        pass
+    return jobs
+
+
+def job_status(jobs_dir: str, jid: str, since: float) -> dict | None:
+    """None: not started in this batch run · {'state': 'running'} · the finished job's .status fields."""
+    status, log = os.path.join(jobs_dir, f"{jid}.status"), os.path.join(jobs_dir, f"{jid}.log")
+    try:
+        if os.path.getmtime(status) >= since - 1:
+            out = {}
+            with open(status, encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("log_tail<<"):
+                        break
+                    key, _, val = line.strip().partition("=")
+                    out[key] = val
+            return out
+    except OSError:
+        pass
+    try:
+        if os.path.getmtime(log) >= since - 1:
+            return {"state": "running"}
+    except OSError:
+        pass
+    return None
+
+
+def gpu_line() -> str:
+    if not shutil.which("nvidia-smi"):
+        return "GPU: nvidia-smi not found"
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu",
+                              "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=10).stdout
+        name, util, used, total, temp = [x.strip() for x in out.splitlines()[0].split(",")]
+        return f"GPU: {name} · {util}% · {int(used) / 1024:.1f}/{int(total) / 1024:.1f} GB · {temp}°C"
+    except (subprocess.SubprocessError, ValueError, IndexError, OSError):
+        return "GPU: nvidia-smi gave no reading"
+
+
+def git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+
+
+def git_dirty() -> dict[str, str]:
+    """Toolkit files git sees as changed: path -> content hash ('' for a deleted path)."""
+    out = {}
+    for entry in git("status", "--porcelain=v1", "-z").stdout.split("\0"):
+        path = entry[3:]
+        if not path or entry[:1] == "R":
+            continue
+        full = os.path.join(ROOT, path)
+        sha = ""
+        if os.path.isfile(full) and os.path.getsize(full) < 50_000_000:
+            with open(full, "rb") as f:
+                sha = hashlib.sha256(f.read()).hexdigest()
+        out[path] = sha or ("dir" if os.path.isdir(full) else "")
+    return out
+
+
+def section(path: str, heading: str, limit: int = 6000) -> str:
+    """The text of the last `heading` section of a markdown file (up to the next heading of that level or higher)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return ""
+    i = text.rfind(heading)
+    if i < 0:
+        return ""
+    level = heading.split(" ")[0]
+    stop = re.compile(r"^#{1,%d} " % len(level), re.M)
+    m = stop.search(text, i + len(heading))
+    return text[i:m.start() if m else len(text)].strip()[:limit]
 
 
 def twin_of(project: str) -> str:
@@ -78,6 +205,13 @@ def routing() -> dict:
         return json.load(f)
 
 
+def sonnet() -> str:
+    """The repair model: Sonnet only, never Opus."""
+    models = routing().get("models", {})
+    ids = [m.get("id", "") for tier, m in sorted(models.items(), key=lambda kv: kv[0] != "production")]
+    return next((i for i in ids if "sonnet" in i), "sonnet")
+
+
 def model_for(stage: str) -> tuple[str, str | None]:
     cfg = routing()
     tier = cfg.get("autopilot", {}).get("stages", {}).get(stage, "production")
@@ -92,6 +226,18 @@ class Pilot:
         self.dry = dry
         self.dir = os.path.join(self.project, "work", "autopilot")
         self.bg: dict[str, subprocess.Popen] = {}
+        # live progress (printed, appended to log.txt, mirrored in live.json for --status)
+        self.lock = threading.RLock()
+        self.stage: str | None = None
+        self.stage_t0 = time.time()
+        self.last = ""
+        self.last_print = time.time()
+        self.waiting: str | None = None
+        self.watch: dict[str, dict] = {}   # batch file -> jobs being reported
+        self.tag = ""                        # prefix of tool lines ("🔧 " during a repair run)
+        self.calls: list[str] = []           # tool lines of the current claude run
+        self.usage: dict = {}                # usage of the last claude run
+        self.repairs: dict[str, int] = {}    # failure point -> repair runs this driver run
 
     # ---------- state (in the English project's project-state.json) ----------
 
@@ -132,6 +278,128 @@ class Pilot:
         with open(log, encoding="utf-8") as f:
             found = re.findall(r"^\*\*Final QA:\*\*\s*(pass|fail)", f.read(), re.M)
         return bool(found) and found[-1] == "pass"
+
+    # ---------- live progress ----------
+
+    def append_log(self, line: str) -> None:
+        if not self.dry:
+            os.makedirs(self.dir, exist_ok=True)
+            with open(os.path.join(self.dir, "log.txt"), "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+
+    def say(self, stage: str, text: str) -> None:
+        """One progress line: `21:34 · Compose · Bash: render beat stills`."""
+        with self.lock:
+            line = f"{hhmm()} · {SHORT.get(stage, stage)} · {text}"
+            print(line, flush=True)
+            self.append_log(line)
+            self.last, self.last_print = text, time.time()
+
+    def banner(self, text: str) -> None:
+        with self.lock:
+            line = f"=== {text} ==="
+            print(line, flush=True)
+            self.append_log(line)
+            self.last_print = time.time()
+
+    def write_live(self) -> None:
+        """work/autopilot/live.json: what --status reads from another tab."""
+        if self.dry:
+            return
+        with self.lock:
+            data = {"pid": os.getpid(), "stage": self.stage, "label": LABEL.get(self.stage or "", ""),
+                    "stage_started": self.stage_t0, "waiting": self.waiting, "updated": time.time(),
+                    "batches": {p: {"since": w["since"], "stage": w["stage"], "started": w["t_start"]}
+                                for p, w in self.watch.items()}}
+            os.makedirs(self.dir, exist_ok=True)
+            tmp = os.path.join(self.dir, "live.json.tmp")
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=1)
+            os.replace(tmp, os.path.join(self.dir, "live.json"))
+
+    def set_waiting(self, what: str | None) -> None:
+        with self.lock:
+            self.waiting = what
+            self.last_print = time.time()
+            self.write_live()
+
+    def enter_stage(self, ap: dict, stage: str) -> None:
+        if self.stage == stage:
+            return
+        started = ap.setdefault("stage_started", {})
+        name = LABEL[stage].split(" (")[0]
+        with self.lock:
+            if stage in started:
+                self.stage_t0 = started[stage]
+                self.banner(f"{name} resumed {hhmm()} (started {hhmm(self.stage_t0)})")
+            else:
+                self.stage_t0 = started[stage] = time.time()
+                self.save(ap)
+                self.banner(f"{name} started {hhmm(self.stage_t0)}")
+            self.stage = stage
+            self.write_live()
+
+    def stage_done(self, ap: dict, stage: str) -> None:
+        ap["done"].append(stage)
+        t0 = ap.get("stage_started", {}).get(stage, self.stage_t0)
+        self.banner(f"done in {round((time.time() - t0) / 60)} min")
+        with self.lock:
+            self.stage = None
+            self.write_live()
+
+    def watch_batch(self, stage: str, path: str, since: float, pid: int | None) -> None:
+        with self.lock:
+            self.watch[path] = {"stage": stage, "since": since, "pid": pid, "jobs": batch_jobs(path),
+                                "t_start": {}, "ended": set()}
+            self.write_live()
+
+    def scan_batch(self, path: str) -> bool:
+        """Print each job start and end once. True when every job has ended."""
+        w = self.watch.get(path)
+        if not w:
+            return True
+        jobs_dir, changed = os.path.dirname(path), False
+        for jid, lane in w["jobs"]:
+            if jid in w["ended"]:
+                continue
+            st = job_status(jobs_dir, jid, w["since"])
+            if st is None:
+                continue
+            state = st.get("state", "?")
+            if jid not in w["t_start"] and state != "skipped":
+                w["t_start"][jid] = time.time()
+                self.say(w["stage"], f"job {jid} started · {lane}")
+                changed = True
+            if state != "running":
+                w["ended"].add(jid)
+                w["t_start"].pop(jid, None)
+                secs = f" · {st['seconds']} s" if st.get("seconds") else ""
+                self.say(w["stage"], f"job {jid} {state} · {st.get('lane', lane)}{secs}")
+                changed = True
+        if changed:
+            self.write_live()
+        return len(w["ended"]) == len(w["jobs"])
+
+    def unwatch(self, path: str) -> None:
+        with self.lock:
+            self.scan_batch(path)
+            self.watch.pop(path, None)
+            self.write_live()
+
+    def ticker(self) -> None:
+        """Background thread: batch job lines and the 60-s heartbeat."""
+        while True:
+            time.sleep(2)
+            with self.lock:
+                for path in list(self.watch):
+                    w = self.watch[path]
+                    if self.scan_batch(path) or (w["pid"] and not self.alive(w["pid"])):
+                        self.unwatch(path)
+                if self.stage and not self.waiting and time.time() - self.last_print >= HEARTBEAT:
+                    mins = int((time.time() - self.stage_t0) // 60)
+                    print(f"{hhmm()} · {SHORT[self.stage]} · still running · {mins} min · last: {self.last or 'none'}",
+                          flush=True)
+                    self.last_print = time.time()
 
     # ---------- output ----------
 
@@ -175,6 +443,20 @@ class Pilot:
                         m = re.search(rf"\b{key}=(\d+)", line)
                         tokens[key] += int(m.group(1)) if m else 0
         out = [f"# Autopilot summary: {os.path.basename(self.project)}", "", f"**{ending}** ({now()})", ""]
+        if ap.get("repairs") or ap.get("autofix"):
+            out += ["## Repairs"]
+            for r in ap.get("repairs", []):
+                out += [f"- {r['time']} · {r['stage']} · {r['step']} ({r['n']}/{REPAIR_MAX}) · "
+                        f"**{'repaired' if r['ok'] else 'gave up'}**",
+                        f"  - failed: {one_line(r['failed'], 300)}",
+                        f"  - {'cause → fix' if r['ok'] else 'why'}: {r['line'] or 'none'}",
+                        f"  - scope: {r['scope']} · files: {', '.join(r['files']) or 'none'}",
+                        f"  - tests: {'; '.join(r['tests']) or 'none'} · tokens in {r['tokens']['in']} / "
+                        f"out {r['tokens']['out']}"]
+            fix = ap.get("autofix")
+            if fix:
+                out += [f"- Global fixes: {fix.get('pr') or fix.get('note')} ({', '.join(fix.get('files', []))})"]
+            out += [""]
         if top:
             out += ["## Flagged beats (look first)", *top, ""]
         out += ["## Auto-decisions", *(f"- {d}" for d in ap["decisions"] or ["none"]), ""]
@@ -206,47 +488,93 @@ class Pilot:
             text += f"\n\n{extra}"
         return text
 
-    def run_claude(self, project: str, stage: str, prompt: str) -> tuple[str, str]:
-        """Run one headless session; wait out usage limits. Returns (status, argument)."""
-        model, effort = model_for(stage)
-        cmd = ["claude", "-p", prompt, "--model", model, "--output-format", "json",
+    def run_claude(self, project: str, stage: str, prompt: str, repair: bool = False) -> tuple[str, str]:
+        """Run one headless session; wait out usage limits. Returns (status, argument).
+        A stage run crashing twice is ('CRASH', why); a repair run ends REPAIRED or GIVE_UP."""
+        model, effort = (sonnet(), None) if repair else model_for(stage)
+        cmd = ["claude", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
                "--permission-mode", "acceptEdits"]
         if effort:
             cmd += ["--effort", effort]
         crashes = 0
         while True:
             t0 = time.time()
-            proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+            rc, data, stderr, other = self.stream_claude(cmd, stage)
             secs = time.time() - t0
-            data = {}
-            for line in reversed(proc.stdout.strip().splitlines()):
-                try:
-                    data = json.loads(line)
-                    break
-                except json.JSONDecodeError:
-                    continue
             result = str(data.get("result") or "")
-            failed = proc.returncode != 0 or data.get("is_error") or not data
-            if failed and LIMIT.search(result + proc.stderr + proc.stdout[-2000:]):
-                wait = self.reset_wait(result + " " + proc.stderr)
+            failed = rc != 0 or data.get("is_error") or not data
+            if failed and LIMIT.search(result + stderr + other[-2000:]):
+                wait = self.reset_wait(result + " " + stderr)
                 self.log(stage, f"usage limit: waiting {wait // 60} min", secs, data.get("usage"))
+                self.set_waiting(f"usage limit, retrying at {hhmm(time.time() + wait)}")
                 time.sleep(wait)
+                self.set_waiting(None)
                 prompt = prompt.split("\n\n(Retry", 1)[0] + (
                     "\n\n(Retry after a usage limit: an earlier run of this step may have done part of it; check "
                     "log.md and work/ before redoing anything.)")
                 cmd[2] = prompt
                 continue
-            m = self.parse_status(result)
+            m = self.parse_repair(result) if repair else self.parse_status(result)
             if failed and m is None:
                 crashes += 1
-                self.log(stage, f"claude exited {proc.returncode} without a status", secs, data.get("usage"))
+                self.log(stage, f"claude exited {rc} without a status", secs, data.get("usage"))
                 if crashes >= 2:
-                    tail = (proc.stderr or result or proc.stdout)[-300:].strip()
-                    return "FAIL", f"claude -p failed twice: {tail}"
+                    tail = (stderr or result or other)[-300:].strip()
+                    if not self.dry:
+                        with open(os.path.join(self.dir, "claude-stderr.txt"), "w", encoding="utf-8") as f:
+                            f.write(f"{stderr}\n--- result ---\n{result}\n--- other stdout ---\n{other}\n")
+                    return ("GIVE_UP" if repair else "CRASH"), f"claude -p failed twice: {tail}"
                 continue
-            status, arg = (m.group(1), m.group(2).strip().rstrip(".")) if m else ("CONTINUE", "no status line")
+            self.usage = data.get("usage") or {}
+            if m:
+                status, arg = m.group(1), m.group(2).strip().rstrip(".")
+            else:
+                status, arg = ("GIVE_UP", "no REPAIRED/GIVE_UP line") if repair else ("CONTINUE", "no status line")
             self.log(stage, f"{status} {arg}".strip(), secs, data.get("usage"), data.get("total_cost_usd"))
             return status, arg
+
+    def stream_claude(self, cmd: list[str], stage: str) -> tuple[int, dict, str, str]:
+        """Run claude -p with stream-json: one line per tool call as it happens.
+        Returns (exit code, the result event, stderr, non-JSON stdout lines)."""
+        self.calls = []
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+        err: list[str] = []
+        reader = threading.Thread(target=lambda: err.extend(proc.stderr), daemon=True)
+        reader.start()
+        result: dict = {}
+        other: list[str] = []
+        for raw in proc.stdout:
+            line = raw.strip()
+            if not line:
+                continue
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                other = (other + [line])[-50:]
+                continue
+            if not isinstance(ev, dict):
+                continue
+            if ev.get("type") == "assistant":
+                for block in (ev.get("message") or {}).get("content") or []:
+                    if isinstance(block, dict) and block.get("type") == "tool_use":
+                        call = tool_line(str(block.get("name", "?")), block.get("input"))
+                        inp = block.get("input") if isinstance(block.get("input"), dict) else {}
+                        self.calls.append(f"{call} · {one_line(inp.get('command', ''), 200)}")
+                        self.say(stage, self.tag + call)
+            elif ev.get("type") == "result":
+                result = ev
+        rc = proc.wait()
+        reader.join(5)
+        return rc, result, "".join(err), "\n".join(other)
+
+    @staticmethod
+    def parse_repair(result: str):
+        lines = [line.replace("`", "").replace("*", "") for line in result.strip().splitlines() if line.strip()]
+        for line in reversed(lines):
+            m = REPAIR.search(line)
+            if m:
+                return m
+        return None
 
     @staticmethod
     def parse_status(result: str):
@@ -306,7 +634,11 @@ class Pilot:
                 rec.update({"pid": proc.pid, "rc": None, "started": now()})
                 ap["batches"][path] = rec
                 self.save(ap)
+                self.watch_batch(stage, path, time.time(), proc.pid)
                 self.log(stage, f"batch {rel(path)} started" + (" (background)" if background else ""))
+            elif path not in self.watch and launched and self.alive(rec["pid"]):   # resumed: report its jobs
+                since = datetime.fromisoformat(rec["started"]).timestamp() if rec.get("started") else time.time()
+                self.watch_batch(stage, path, since, rec["pid"])
             if background:
                 return None
             rc = self.wait_batch(path, rec, proc)
@@ -315,6 +647,7 @@ class Pilot:
                 rec["pid"] = None
                 self.bg.pop(path, None)
                 return self.batch(ap, project, stage, path, background)
+            self.unwatch(path)
             rec.update({"rc": rc, "finished": now(), "pid": None})
             if rc != 0:
                 rec["fails"] = rec.get("fails", 0) + 1
@@ -382,6 +715,21 @@ class Pilot:
     def is_ok(reply: str) -> bool:
         return bool(re.match(r"^\s*(ok|okay|yes|approved?|go)\b[\s.!,]*$", reply, re.I))
 
+    def cut_failure(self, project: str) -> str | None:
+        """Cut picture, cut voice and EDL must be the same length before Compose starts."""
+        proc = subprocess.run(["vt-python", os.path.join(TOOLS, "cut", "check_cut.py"), "--work",
+                               os.path.join(project, "work")], capture_output=True, text=True)
+        return None if proc.returncode == 0 else (proc.stdout + proc.stderr).strip()[-600:]
+
+    def sync_failures(self, project: str) -> list[str]:
+        """Lip sync of the delivered videos. A failure stops autopilot: it is never a flag."""
+        proc = subprocess.run(["vt-python", os.path.join(TOOLS, "qa", "av_sync.py"), "--project", project],
+                              capture_output=True, text=True)
+        if proc.returncode == 0:
+            return []
+        lines = [x for x in proc.stdout.splitlines() if x.startswith("A/V sync FAIL")]
+        return lines or [f"A/V sync FAIL: the check could not run: {proc.stderr.strip()[-400:]}"]
+
     def approve(self, project: str, key: str, note: str) -> None:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "project_state.py"), "record-approval",
                         project, key, "approved", "--note", note], check=False, capture_output=True)
@@ -390,6 +738,9 @@ class Pilot:
         """Returns ('done'|'continue'|'fix'|'fail', context)."""
         kind, *paths = arg.split()
         if kind == "rough_cut":
+            cut = self.cut_failure(project)
+            if cut:
+                return "fail", cut
             if len(paths) < 2:
                 return "fix", "GATE rough_cut needs <cut transcript> <rough cut video>; yield it again with both."
             tr, media = (self.resolve(project, p) for p in paths[:2])
@@ -412,7 +763,12 @@ class Pilot:
                 return "done", ""
             self.notify(f"rough cut needs you ({os.path.basename(project)})",
                         f"{line[0]}\nRough cut: {rel(media)}\nReport: {rel(out)}")
-            reply = self.wait_reply(None)
+            self.set_waiting(f"rough-cut gate ({line[0]}) · rough cut {rel(media)} · reply in the autopilot "
+                             f"terminal or {rel(self.reply_file())}")
+            try:
+                reply = self.wait_reply(None)
+            finally:
+                self.set_waiting(None)
             if self.is_ok(reply):
                 self.approve(project, "rough_cut", "user reply ok in autopilot")
                 self.decide(ap, f"{rel(project)} rough_cut approved by you after: {line[0]}")
@@ -423,7 +779,11 @@ class Pilot:
             clips = [rel(self.resolve(project, p)) for p in paths]
             self.notify(f"motion tests ready ({os.path.basename(project)})",
                         "\n".join(clips) + f"\nAuto-approves in {MOTION_WAIT // 60} min without a reply.")
-            reply = self.wait_reply(MOTION_WAIT)
+            self.set_waiting(f"motion gate (auto-OK at {hhmm(time.time() + MOTION_WAIT)}) · {' '.join(clips)}")
+            try:
+                reply = self.wait_reply(MOTION_WAIT)
+            finally:
+                self.set_waiting(None)
             if reply is None or self.is_ok(reply):
                 how = "auto-approved (timeout)" if reply is None else "user reply ok in autopilot"
                 self.approve(project, "stills", how)
@@ -432,6 +792,164 @@ class Pilot:
             return "fix", (f"The user's change note on the motion tests:\n{reply}\n"
                            "Apply it, re-render the tests, and yield GATE motion again.")
         return "fix", f"Unknown gate '{kind}'. Use GATE rough_cut … or GATE motion …"
+
+    # ---------- self-repair (pipeline/autopilot.md → Repair) ----------
+
+    def failed_logs(self, batch_path: str) -> list[str]:
+        jobs_dir = os.path.dirname(batch_path)
+        return [os.path.join(jobs_dir, f"{jid}.log") for jid, _ in batch_jobs(batch_path)
+                if (job_status(jobs_dir, jid, 0) or {}).get("state") == "failed"]
+
+    def projects(self) -> list[str]:
+        return [rel(os.path.abspath(p)) + "/" for p in (self.project, twin_of(self.project))]
+
+    def project_changes(self, since: float) -> list[str]:
+        """Files under this project (and its twin) written during the repair, raw/ included so it is caught."""
+        out = []
+        for proj in (self.project, twin_of(self.project)):
+            mine = (os.path.join(proj, "work", "autopilot"), os.path.join(proj, "project-state.json"),
+                    os.path.join(proj, "log.md.lock"))   # the driver's own files
+            for dirpath, dirs, files in os.walk(proj):
+                dirs[:] = [d for d in dirs if d not in ("node_modules", ".cache", ".git")]
+                for name in files:
+                    full = os.path.join(dirpath, name)
+                    if full.startswith(mine):
+                        continue
+                    try:
+                        if os.path.getmtime(full) >= since:
+                            out.append(rel(os.path.abspath(full)))
+                    except OSError:
+                        pass
+        return out
+
+    def protected_snapshot(self) -> dict[str, bytes | None]:
+        """Small files a repair may never change, saved so they can be put back."""
+        paths = ["tools/autopilot.py", ".claude/settings.json", ".claude/settings.local.json", "CLAUDE.md", "brand.md"]
+        paths += [p + "script.md" for p in self.projects()]
+        snap = {}
+        for p in paths:
+            full = os.path.join(ROOT, p)
+            try:
+                with open(full, "rb") as f:
+                    snap[p] = f.read()
+            except OSError:
+                snap[p] = None
+        return snap
+
+    def put_back(self, path: str, snap: dict, before: dict) -> bool:
+        """Undo a repair's edit to a protected file. False when it can't be undone safely."""
+        full = os.path.join(ROOT, path)
+        if path in snap:
+            if snap[path] is None:
+                if os.path.isfile(full):
+                    os.remove(full)
+            else:
+                with open(full, "wb") as f:
+                    f.write(snap[path])
+            return True
+        if path.startswith("projects/"):
+            return False
+        if path not in before:   # clean before the repair: git has the old version, or it is new
+            tracked = git("ls-files", "--error-unmatch", "--", path).returncode == 0
+            if tracked:
+                return git("checkout", "--", path).returncode == 0
+            if os.path.isfile(full):
+                os.remove(full)
+            return True
+        return False
+
+    def repair_prompt(self, project: str, stage: str, step: str, reason: str, logs: list[str]) -> str:
+        handoff = section(os.path.join(project, "log.md"), "### Handoff", 3000) or "(no handoff yet)"
+        rules = section(os.path.join(ROOT, "pipeline", "autopilot.md"), "## Repair", 5000)
+        logs = [rel(os.path.abspath(p)) for p in logs if os.path.exists(p)]
+        return (f"Autopilot repair run for {rel(project)}. Something failed; find the cause and fix it, nothing else.\n\n"
+                f"Stage: {LABEL[stage]} · failed step: {step}\nWhat failed: {reason[:1500]}\n"
+                f"Failing logs (read only their tails, e.g. `tail -60`): {', '.join(logs) or 'none'}; also "
+                f"{rel(os.path.join(self.dir, 'log.txt'))} (tail).\n\nThe latest handoff:\n{handoff}\n\n{rules}\n\n"
+                f"This project: {', '.join(self.projects())}. Nobody is watching: never ask. End with exactly one "
+                f"line: REPAIRED <cause → fix · video|global> or GIVE_UP <why>.")
+
+    def repair(self, ap: dict, project: str, stage: str, step: str, reason: str, logs: list[str] = ()) -> bool:
+        """The smoke alarm: one Sonnet run to fix a failure. True when the failed step should be re-run."""
+        if self.dry or NO_REPAIR.search(reason):
+            return False
+        key = f"{stage}:{step}"
+        n = self.repairs.get(key, 0) + 1
+        if n > REPAIR_MAX:
+            return False
+        self.repairs[key] = n
+        with self.lock:
+            line = f"{hhmm()} · 🔧 repair {n}/{REPAIR_MAX} · {SHORT[stage]} · {step}"
+            print(line, flush=True)
+            self.append_log(line)
+            self.last, self.last_print = f"🔧 repair {n}/{REPAIR_MAX} · {step}", time.time()
+        before, snap, t0 = git_dirty(), self.protected_snapshot(), time.time()
+        logs = list(logs) + [os.path.join(self.dir, "claude-stderr.txt")] * ("claude" in step)
+        self.tag = "🔧 "
+        try:
+            status, arg = self.run_claude(project, stage, self.repair_prompt(project, stage, step, reason, logs), True)
+        finally:
+            self.tag = ""
+        after = git_dirty()
+        toolkit = sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p)
+                         and not p.startswith("projects/"))
+        files = toolkit + sorted(self.project_changes(t0))
+        own = self.projects()
+        bad = [p for p in files if FORBIDDEN.search(p) or not (p.startswith(GLOBAL_DIRS) or p.startswith(tuple(own)))]
+        if bad:
+            stuck = [p for p in bad if not self.put_back(p, snap, before)]
+            status, arg = "GIVE_UP", (f"edited files outside its scope (put back: {', '.join(sorted(set(bad) - set(stuck))) or 'none'}"
+                                      + (f"; NOT undone: {', '.join(stuck)}" if stuck else "") + f"). Its line: {arg}")
+        ok = status == "REPAIRED"
+        scope = "global" if any(p.startswith(GLOBAL_DIRS) for p in files if p not in bad) else "video"
+        ap.setdefault("repairs", []).append({
+            "time": now()[:16], "stage": stage, "step": step, "n": n, "ok": ok, "failed": reason, "line": arg,
+            "scope": scope, "files": ([p for p in files if p not in bad] if ok else files)[:40],
+            "tests": [c.split(" · ", 1)[-1] for c in self.calls if TEST_CMD.search(c)][:8],
+            "tokens": {"in": self.usage.get("input_tokens", 0), "out": self.usage.get("output_tokens", 0)}})
+        self.save(ap)
+        self.say(stage, f"🔧 {'repaired' if ok else 'gave up'} · {one_line(arg, 140)}")
+        return ok
+
+    def autofix(self, ap: dict) -> None:
+        """After a finished run: commit the global repairs' toolkit files on autofix/<project>-<date> and open a PR."""
+        files = sorted({f for r in ap.get("repairs", []) if r["ok"] and r["scope"] == "global"
+                        for f in r["files"] if f.startswith(GLOBAL_DIRS)})
+        if not files or ap.get("autofix"):
+            return
+        start = ap.get("git_start") or {}
+        if not start.get("clean"):
+            ap["autofix"] = {"files": files, "note": "the toolkit had other uncommitted changes when the run started: "
+                                                      "review and commit these files by hand"}
+            self.save(ap)
+            return
+        name = os.path.basename(self.project)
+        branch = f"autofix/{name}-{datetime.now().strftime('%Y-%m-%d')}"
+        body = "\n".join(f"- {r['stage']} · {r['step']}: {r['line']}" for r in ap["repairs"]
+                         if r["ok"] and r["scope"] == "global")
+        steps = [("switch", "-c", branch), ("add", "-A", "--", *files),
+                 ("commit", "-m", f"Autopilot repairs from {name}\n\n{body}", "--", *files),
+                 ("push", "-u", "origin", branch)]
+        rec = {"files": files, "branch": branch}
+        for args in steps:
+            res = git(*args)
+            if res.returncode != 0:
+                rec["note"] = f"git {args[0]} failed: {(res.stderr or res.stdout).strip()[-300:]}"
+                break
+        else:
+            pr = subprocess.run(["gh", "pr", "create", "--head", branch, "--title", f"Autopilot repairs from {name}",
+                                 "--body", f"Toolkit fixes made by autopilot repair runs (never merged by the driver):"
+                                           f"\n\n{body}"], cwd=ROOT, capture_output=True, text=True)
+            rec["pr"] = pr.stdout.strip().splitlines()[-1] if pr.returncode == 0 and pr.stdout.strip() else None
+            if not rec["pr"]:
+                rec["note"] = f"pushed {branch}; gh pr create failed: {pr.stderr.strip()[-300:]}"
+        if start.get("branch") and git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != start["branch"]:
+            res = git("switch", start["branch"])
+            if res.returncode != 0:
+                rec["note"] = (rec.get("note", "") + f"; could not switch back to {start['branch']}: "
+                               f"{res.stderr.strip()[-200:]}").lstrip("; ")
+        ap["autofix"] = rec
+        self.save(ap)
 
     # ---------- the loop ----------
 
@@ -458,23 +976,44 @@ class Pilot:
         if self.dry:
             return self.dry_run(ap)
         os.makedirs(self.dir, exist_ok=True)
+        threading.Thread(target=self.ticker, daemon=True).start()
+        if "git_start" not in ap:   # for the autofix PR: only when the toolkit was clean when the run began
+            ap["git_start"] = {"clean": not git("status", "--porcelain").stdout.strip(),
+                               "branch": git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()}
+            self.save(ap)
         stalls = 0
         while True:
             step = self.next_step(ap)
             if step is None:
+                self.autofix(ap)
                 self.summary(ap, "Finished")
                 return 0
             project, stage = step
+            self.enter_stage(ap, stage)
             pend = ap.get("pending") if (ap.get("pending") or {}).get("stage") == stage else None
             if pend and pend["kind"] == "batch":
                 ctx = self.batch(ap, project, stage, pend["arg"], False)
                 if ctx and ctx.startswith("FAILED_TWICE"):
-                    return self.fail(ap, stage, f"batch failed twice: {ctx.split(' ', 1)[1]}")
+                    why = f"batch failed twice: {ctx.split(' ', 1)[1]}"
+                    if self.repair(ap, project, stage, os.path.basename(pend["arg"]), why, self.failed_logs(pend["arg"])):
+                        ap["batches"][pend["arg"]]["fails"] = 1   # the repaired batch gets one more try
+                        self.save(ap)
+                        continue
+                    return self.fail(ap, stage, self.why(stage, os.path.basename(pend["arg"]), why))
                 pend = {"stage": stage, "kind": "continue", "arg": ctx}
             elif pend and pend["kind"] == "gate":
+                gate_pend = dict(pend)
                 result, ctx = self.gate(ap, project, stage, pend["arg"])
+                if result == "fail":   # the gate's tool errored (not a gate waiting for the user)
+                    step_name = f"gate {pend['arg'].split()[0] if pend['arg'].split() else '?'}"
+                    logs = [os.path.join(project, "work", "autopilot", "script_match.json")]
+                    if self.repair(ap, project, stage, step_name, ctx, logs):
+                        ap["pending"], ap["gate_errors"] = gate_pend, 0
+                        self.save(ap)
+                        continue
+                    ctx = self.why(stage, step_name, ctx)
                 if result == "done":
-                    ap["done"].append(stage)
+                    self.stage_done(ap, stage)
                     ap["pending"] = None
                     self.save(ap)
                     continue
@@ -495,8 +1034,18 @@ class Pilot:
                     extra += (f"\n\nThe batch {rel(path)} is running in the background: do the work that does not "
                               f"need it first, then yield WAIT_BATCH {rel(path)}.")
             status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra))
+            then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
+            if (status == "STAGE_DONE" or then_next) and stage in SYNC_STAGES:
+                if then_next:   # the last stage's renders must exist before they can be measured
+                    status, arg = "WAIT_BATCH", arg.split()[0]
+                else:
+                    bad = self.sync_failures(project)
+                    while bad and self.repair(ap, project, stage, "A/V sync", " | ".join(bad)):
+                        bad = self.sync_failures(project)
+                    if bad:
+                        return self.fail(ap, stage, self.why(stage, "A/V sync", " | ".join(bad)))
             if status == "STAGE_DONE":
-                ap["done"].append(stage)
+                self.stage_done(ap, stage)
                 ap["pending"] = None
                 stalls = 0
             elif status == "WAIT_BATCH":
@@ -507,7 +1056,7 @@ class Pilot:
                     path = self.resolve(project, parts[0])
                     self.batch(ap, project, stage, path, True)
                     self.decide(ap, f"{stage}: {rel(path)} runs in the background beside the next stage")
-                    ap["done"].append(stage)
+                    self.stage_done(ap, stage)
                     ap["pending"] = None
                 else:
                     ap["pending"] = {"stage": stage, "kind": "batch", "arg": self.resolve(project, parts[0])}
@@ -516,16 +1065,34 @@ class Pilot:
                 ap["pending"] = {"stage": stage, "kind": "gate", "arg": arg}
                 stalls = 0
             elif status == "FAIL":
-                return self.fail(ap, stage, arg)
+                if not self.repair(ap, project, stage, "stage run", arg):
+                    return self.fail(ap, stage, self.why(stage, "stage run", arg))
+                ap["pending"] = {"stage": stage, "kind": "continue",
+                                 "arg": f"The last run stopped with FAIL: {arg}. A repair run fixed it "
+                                        f"({ap['repairs'][-1]['line']}); redo the step that failed and continue."}
+                stalls = 0
+            elif status == "CRASH":   # claude -p crashed twice: the same run is retried after a repair
+                if not self.repair(ap, project, stage, "claude -p", arg):
+                    return self.fail(ap, stage, self.why(stage, "claude -p", arg))
             else:   # CONTINUE (context handoff) or no status line
                 stalls += 1
                 if stalls >= MAX_CONTINUES:
-                    return self.fail(ap, stage, f"{MAX_CONTINUES} runs in a row ended without progress ({arg})")
+                    why = f"{MAX_CONTINUES} runs in a row ended without progress ({arg})"
+                    if not self.repair(ap, project, stage, "CONTINUE loop", why):
+                        return self.fail(ap, stage, self.why(stage, "CONTINUE loop", why))
+                    stalls = 0
                 ap["pending"] = {"stage": stage, "kind": "continue",
                                  "arg": "The previous run handed off mid-stage; pick up from its handoff."}
             self.save(ap)
 
+    def why(self, stage: str, step: str, reason: str) -> str:
+        n = self.repairs.get(f"{stage}:{step}", 0)
+        return reason + (f" (after {n} repair run{'s' * (n > 1)}; see Repairs in summary.md)" if n else "")
+
     def fail(self, ap: dict, stage: str, reason: str) -> int:
+        with self.lock:
+            self.stage = None
+            self.write_live()
         ap["pending"] = {"stage": stage, "kind": "fail", "arg": reason}
         ap["gate_errors"] = 0
         self.save(ap)
@@ -534,18 +1101,80 @@ class Pilot:
         return 1
 
 
+def show_status(project: str) -> int:
+    """`--status`: read-only, safe from another tab while autopilot runs."""
+    d = os.path.join(project, "work", "autopilot")
+    live = {}
+    try:
+        with open(os.path.join(d, "live.json"), encoding="utf-8") as f:
+            live = json.load(f)
+    except (OSError, ValueError):
+        pass
+    running = bool(live.get("pid")) and Pilot.alive(int(live["pid"]))
+    print(f"Autopilot · {rel(project)}")
+    if running and live.get("stage"):
+        mins = int((time.time() - live.get("stage_started", time.time())) // 60)
+        print(f"Running (pid {live['pid']}) · Stage {live.get('label') or live['stage']} · {mins} min")
+    elif running:
+        print(f"Running (pid {live['pid']}) · between stages")
+    else:
+        print("Not running" + (f" (last driver pid {live['pid']})" if live.get("pid") else ""))
+    ap = pst.load_state(project).get("autopilot") or {}
+    if running and live.get("waiting"):
+        print(f"Waiting: {live['waiting']}")
+    elif ap.get("pending") and ap["pending"].get("kind") in ("gate", "fail"):
+        p = ap["pending"]
+        print(f"Pending: {p['stage']} · {p['kind']} {one_line(p.get('arg') or '', 200)}")
+    print(f"Stages done: {', '.join(ap.get('done') or []) or 'none'}")
+    reps = ap.get("repairs") or []
+    if reps:
+        last = reps[-1]
+        print(f"Repairs so far: {len(reps)} ({sum(r['ok'] for r in reps)} repaired, "
+              f"{sum(r['ok'] and r['scope'] == 'global' for r in reps)} global) · last: {last['stage']} · "
+              f"{last['step']} · {one_line(last['line'], 100)}")
+    else:
+        print("Repairs so far: 0")
+    actions = []
+    try:
+        with open(os.path.join(d, "log.txt"), encoding="utf-8") as f:
+            actions = [line.rstrip() for line in f if ACTION.match(line)]
+    except OSError:
+        pass
+    print("Last actions:")
+    print("\n".join(f"  {a}" for a in actions[-10:]) or "  none")
+    batches = dict(live.get("batches") or {}) if running else {}
+    for path, rec in (ap.get("batches") or {}).items():
+        if path not in batches and rec.get("rc") is None and rec.get("pid") and Pilot.alive(rec["pid"]):
+            since = datetime.fromisoformat(rec["started"]).timestamp() if rec.get("started") else 0
+            batches[path] = {"since": since, "started": {}}
+    jobs = []
+    for path, rec in batches.items():
+        for jid, lane in batch_jobs(path):
+            st = job_status(os.path.dirname(path), jid, rec.get("since", 0))
+            if st and st.get("state") == "running":
+                t = (rec.get("started") or {}).get(jid)
+                jobs.append(f"  {jid} · {lane}" + (f" · {int(time.time() - t)} s" if t else "") + f" · {rel(path)}")
+    print("Batch jobs running:")
+    print("\n".join(jobs) or "  none")
+    print(gpu_line())
+    return 0
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project")
     ap.add_argument("--prompt", help="the editing prompt (default: <project>/editing-prompt.md)")
     ap.add_argument("--dry-run", action="store_true", help="print the planned steps; run nothing")
+    ap.add_argument("--status", action="store_true", help="show the running autopilot's progress (read-only)")
     args = ap.parse_args(argv)
     project = os.path.normpath(args.project if os.path.isabs(args.project) else os.path.join(os.getcwd(), args.project))
     project = os.path.relpath(project, ROOT) if project.startswith(ROOT + os.sep) else project
     os.chdir(ROOT)
     if not os.path.isdir(project):
         sys.exit(f"autopilot: {project} not found (create it with /new-video)")
+    if args.status:
+        return show_status(project)
     prompt = args.prompt or os.path.join(project, "editing-prompt.md")
     if not args.dry_run:
         if not os.environ.get("AUTOPILOT_INHIBITED") and shutil.which("systemd-inhibit"):

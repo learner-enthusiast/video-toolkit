@@ -19,8 +19,9 @@
 4. Never cut a script line.
 
 **Tools** (run from `work/`; paths relative to the toolkit root; settings in `work/config/`, `pipeline/job-results.md`)
-- `vt-python tools/cut/build_cfg.py --config config/build_cfg.json` writes `config/build_edl.json` from the CTC source decode: sentence/beat onsets, pauses, `//` beats from `../script.md` (`mark_gap`; one with under `mark_min` s of silence is listed: add `hold_inserts`), `pins`, `insert_after`, `end`/`last_out` from `bye_end`.
-- `vt-python tools/cut/build_edl.py config/build_edl.json`, then `tools/cut/nudge_edges.py` (loud edges) and `tools/cut/render_cut.py <K>` (voice and preview filter scripts).
+- `vt-python tools/cut/build_cfg.py --config config/build_cfg.json` writes `config/build_edl.json` from the CTC source decode: sentence/beat onsets, pauses, `//` beats from `../script.md` (`mark_gap`; one with under `mark_min` s of silence is listed: top it up with `render_cut.py --topup`), `pins`, `insert_after`, `end`/`last_out` from `bye_end`.
+- `vt-python tools/cut/build_edl.py config/build_edl.json`, then `tools/cut/nudge_edges.py` (loud edges) and `tools/cut/render_cut.py <K>` (voice and preview filter scripts, `holds.json`; short `//` beats: `--topup <source times> --tone a:b`).
+- After rendering them, `vt-python tools/cut/check_cut.py`: cut picture, voice and EDL + holds must be the same length, else fix before Compose.
 
 **Report at the rough-cut gate** (in the handoff)
 - Durations before and after.
@@ -51,7 +52,6 @@
 - Never use one video `trim` branch per segment (RAM OOM). Picture: one `select='between(n,f0,f1-1)+…',setpts=N/(30*TB)` stream; audio `atrim` branches are fine.
 - Check frame 0 for a mid-blink: start on an open-eyes frame (`first_in`) and shift word times by the added frames / speed.
 - A −30 dB breath can pass a −32 dB threshold: any cut-voice word > 1 s → check the source energy and add an explicit cut.
-- A requested beat pause with no source silence: find the dip from energy runs (not Whisper) and splice real pause with `hold_inserts: [[split_t, sil_a, sil_b]]`; hide with a punch-in.
 - Phone/home-room setup: use `thresh_db` −29 (breaths at −29…−34 dB survive −32); check the cut-voice Whisper for words > 0.9 s.
 - Onset snapping uses the EDL's speech threshold and searches up to +0.9 s after Whisper's start (it puts sentence starts on the breath).
 - CTC parks the first and last words early: pin them from the 10 ms envelope (`pins` in `work/config/build_timeline.json`) before anchoring the opener hold or end card.
@@ -59,5 +59,4 @@
 - Run the windowed CTC source decode (8 s / 7 s hop) before choosing takes: Whisper can merge a short retake into one sentence.
 - Long reads: Whisper drifts seconds. Snap sentence starts from the windowed CTC decode (last energy start −0.45/+0.06 s from the CTC time).
 - Legacy hook-first reorder of a first-recorded "Namoshkar!": `insert_after: [[hook_end, a, b]]` in the `build_edl` config.
-- `render_cut.py`'s `select` picture emits source order: an out-of-order segment (`insert_after`, borrowed room tone) desyncs it. Keep inserts audio-only and hold the frame; compare stream durations.
-- Short `//` beat: add room tone to the voice and shift `preview.fg` with `setpts=(N+n*gte(N,at))`; `fps=30` then holds the frame in sync. No out-of-order picture segment needed.
+- A short `//` beat: `render_cut.py --topup` (room tone + the same held frames); never splice it by hand. `select` can't reorder, so out-of-order segments are refused.

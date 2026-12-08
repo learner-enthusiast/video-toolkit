@@ -32,3 +32,4 @@
 - Many `OffthreadVideo` segments can OOM: `--offthreadvideo-cache-size-in-bytes=2000000000`, `machine.json` concurrency (the chain retries an OOM at −2), check `free -h` for other renders.
 - Run render chains only through `tools/jobs/batch.sh`; before any manual re-run `pgrep -f <chain>`; decode-check every delivery (`ffmpeg -v error … -f null -`).
 - Pass `--timeout=120000` (stills: `timeoutInMilliseconds`): seeking a large working copy can exceed the 28 s default.
+- Holding the last frame: use an `Img` of it; `Freeze` over `OffthreadVideo` showed unrelated frames in the tail and trailer. Check end strips; sync QA skips them.
