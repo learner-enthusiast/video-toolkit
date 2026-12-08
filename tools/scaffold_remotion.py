@@ -26,7 +26,7 @@ CODE_PACKAGES = {"codehike": "1.1.0"}
 LOTTIE_WEB_VERSION = "5.13.0"
 # --stickman only (StickFigure in the storyboard): the downloaded engine (skills-remote.json), copied to src/stickman.
 STICK_ENGINE = os.path.join(TOOLKIT, ".claude", "skills", "stickman-video", "assets", "engine")
-STICK_ONLY = ("src/shared/StickFigure",)
+STICK_ONLY = ("src/shared/StickFigure", "src/shared/LoopRing")
 # Shared code that needs a flag's packages. Without the flag tsc skips it (a scene that imports it is still checked),
 # so list every shared folder that imports a skipped one too.
 MAP_ONLY = ("src/shared/MapWorld", "src/shared/MapView")
