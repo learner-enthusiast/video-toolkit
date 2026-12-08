@@ -18,5 +18,6 @@ export type SeriesTagProps = {
 };
 
 export const SeriesTag: React.FC<SeriesTagProps> = ({series, episode, at, out, x = 72, y = 300, size = 34}) => (
-  <TagPop x={x} y={y} at={at} out={out} size={size} label={<span>{series} · <span style={{color: C.accent}}>#{episode}</span></span>} />
+  // src: the house opener asks for this badge, so it is never an uncued extra
+  <TagPop src="house:series-tag" qaId="series-tag" x={x} y={y} at={at} out={out} size={size} label={<span>{series} · <span style={{color: C.accent}}>#{episode}</span></span>} />
 );

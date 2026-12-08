@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from tools.pipeline_config import load_config  # noqa: E402
 from tools.script_beats import BEAT_ID  # noqa: E402
 from tools import script_marks  # noqa: E402
+from tools.captions import timeline_segments  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument('words'); ap.add_argument('k', type=float)
 ap.add_argument('--config', default='config/build_timeline.json'); ap.add_argument('--edl', default='edl.json')
@@ -182,11 +183,11 @@ for j in range(len(out_words) - 1, 0, -1):
         if out_words[j]['p']: out_words[k]['p'] = out_words[j]['p']
         out_words[j]['p'] = ''
 
-segs = json.load(open(args.edl))['segments']; cum = 0; S = []
-for a, b in segs:
-    f0, f1 = round(a * FPS), round(b * FPS)
-    S.append({'srcIn': f0, 'srcOut': f1, 'from': round(cum / K), 'to': round((cum + f1 - f0) / K)}); cum += f1 - f0
-total = round(cum / K) + TAIL_FRAMES
+segs = json.load(open(args.edl))['segments']
+HOLDS = os.path.join(os.path.dirname(args.edl), 'holds.json')  # held frames under the `//` beat top-ups
+holds = json.load(open(HOLDS))['holds_1x_frames'] if os.path.isfile(HOLDS) else []
+S, held = timeline_segments.segments(segs, holds, K)
+total = round(held / K) + TAIL_FRAMES
 # beats in output order, as word index ranges (indices survive the later retime steps; frames would not)
 beats = []
 for j, w in enumerate(out_words):

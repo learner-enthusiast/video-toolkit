@@ -73,7 +73,7 @@ The voice is always the Prep-verified cleaned voice (`pipeline/voice-cleaning.md
 2. **Music (if any):** `tools/sound/music_bed.py` builds the stem `work/audio/stems/<which>-music.wav` (`pipeline/music.md`).
 3. **Mix:** `amix=normalize=0` of the voice on the output timeline, `sfx.wav` and the music stem → `work/audio/mix.wav`, 48 kHz.
 
-`pipeline/render.md` muxes `mix.wav` (one per composition: `mix.wav`, `mix_trailer_9x16.wav`, and `mix_trailer_16x9.wav` for long-form only); the Remotion master's own audio isn't used. SFX `<Audio>` in the Remotion composition is for preview only.
+`pipeline/render.md` muxes `mix.wav` (one per composition: `mix.wav`, `mix_trailer_9x16.wav`, and `mix_trailer_16x9.wav` for long-form only); the Remotion master's own audio isn't used. SFX `<Audio>` in the Remotion composition is for preview only; so is the cut voice: `{!getRemotionEnvironment().isRendering && <Audio src={staticFile('voice.wav')} />}` in `Main.tsx` (`motion_test.sh` copies `public/voice.wav`).
 
 **8 · Delegation**
 

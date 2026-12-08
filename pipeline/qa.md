@@ -15,7 +15,7 @@ Any Whisper pass here is post-production verification only and must consume a de
 
 **Tools** (run from `work/`; paths relative to the toolkit root)
 - `tools/qa/qa_inspect.sh ../out/<main>.mp4 ../out/<trailer>.mp4`: decode check, video-inspect (`--thorough` on the first) and 5 s contact sheets. A heavy job.
-- Sync: `vt-python tools/qa/qa_sync_direct.py --video ../out/<main>.mp4` (this episode's HEAD spans and zooms from `plan.ts` go in `config/qa_sync.json`); `tools/qa/qa_sync2.py` (picture, SPLIT panel) and `tools/qa/qa_audio_lag.py` (voice).
+- **Sync (required, every deliverable):** `vt-python tools/qa/av_sync.py --project ..`: face and voice vs `out/roughcut_preview.mp4`. A FAIL blocks Deliver: never flag it, never call QA passed without it. (`qa_sync_direct` / `qa_sync2` / `qa_audio_lag` are for diagnosis.)
 
 **Mute test (9:16 reels):** `pipeline/hook.md`, before the final render and again on it.
 
@@ -50,3 +50,4 @@ Any Whisper pass here is post-production verification only and must consume a de
 - Mark a wrong option loudly (e.g. a `Stamp`) the moment it's called wrong; grey strikethrough reads as the answer.
 - Fixed-height blocks clip silently: zoom into chip and code rows at full size in the vision pass.
 - Never copy a tool into a project; re-take HEAD/emphasis spans from `plan.ts` into `work/config/qa_sync.json`.
+- `public/main.mp4` already cut: play it from frame 0 at rate 1; only an uncut source is sought by `srcIn` at `k`. Mixing the two shipped a wrong face (SDAI #16).

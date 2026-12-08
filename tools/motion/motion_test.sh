@@ -26,6 +26,8 @@ for c in clips:
 PY
 ) || { echo "bad config $CFG" >&2; exit 2; }
 OUT="$W/qa/motion"; mkdir -p "$OUT/strips" "$W/logs"; cd "$W/remotion"; fail=0; STRIPPED=()
+# the cut voice for Studio previews (Main.tsx plays it only outside a render, pipeline/sound.md)
+[ -f "$W/audio/voice.wav" ] && mkdir -p public && cp "$W/audio/voice.wav" public/voice.wav
 while IFS=$'\t' read -r name comp from to; do
   echo "=== $name render $(date +%T)"
   timeout 1800 gpu-run npx remotion render src/index.ts "$comp" "$OUT/$name.mp4" --frames="$from-$to" --scale=0.5 --gl="$REMOTION_GL" --concurrency=2 --codec=h264 --crf=18 --offthreadvideo-cache-size-in-bytes=1000000000 --timeout=120000 > "$W/logs/motion-$name.log" 2>&1 < /dev/null
@@ -42,6 +44,11 @@ while IFS=$'\t' read -r name comp from to; do
         -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "$OUT/$name.mux.mp4"
     fi
     if [ $? -eq 0 ]; then mv "$OUT/$name.mux.mp4" "$OUT/$name.mp4"; echo "muxed audio into $name"; else echo "WARN: audio mux failed for $name" >&2; fail=1; fi
+    # lip sync, before any full render (a Main clip's frames are rough-cut frames)
+    if [ "$comp" = Main ] && [ -f "$W/../out/roughcut_preview.mp4" ] && command -v vt-python > /dev/null; then
+      vt-python "$TOOLS/qa/av_sync.py" "$OUT/$name.mp4" --ref "$W/../out/roughcut_preview.mp4" --range "$from:$((to+1))" \
+        --out "$W/qa/av_sync_motion_$name.json" < /dev/null || fail=1
+    fi
   else
     echo "WARN: $W/audio/voice.wav missing: $name has no sound" >&2
   fi
