@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from tools import project_state as pst  # noqa: E402
 from tools.script_beats import id_problems, parse_beats  # noqa: E402
 from tools.twin import common  # noqa: E402
+from tools.twin.map_cues import skipped_beats  # noqa: E402
 
 TRAILER_DATA = re.compile(r"\btrailerRanges\b|data/trailer_ranges\.json")
 AT_CALL = re.compile(r"""(?<![\w.])(?:at|end)\(\s*['"`]""")
@@ -82,10 +83,11 @@ def problems(twin: str) -> list[str]:
         out.append("the twin has no script.md (the Hindi script)")
     else:
         with open(script, encoding="utf-8") as f:
-            ids = [b["id"] for b in parse_beats(f.read())]
+            text = f.read()
+        ids = [b["id"] for b in parse_beats(text)]
         bad = id_problems(ids) or ([] if any(ids) else ["no beat IDs"])
         out += [f"Hindi script: {p}" for p in bad]
-        missing = sorted({c["beat"] for c in cues.values()} - set(ids))
+        missing = sorted({c["beat"] for c in cues.values()} - set(ids) - skipped_beats(text))
         if missing and not bad:
             out.append(f"Hindi script lacks beats the English cues use: {', '.join(missing)}")
     return out

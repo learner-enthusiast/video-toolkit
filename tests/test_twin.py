@@ -208,6 +208,16 @@ class MapCuesTest(unittest.TestCase):
         _, report = self.run_map({"B02.a": {}, "B02.b": {}}, {"B02.a": 150, "B02.b": 150}, self.hindi())
         self.assertNotIn("close", [f["kind"] for f in report["flags"]])
 
+    def test_a_declared_skipped_beat_collapses_onto_the_next_one(self):
+        skipped = mc.skipped_beats("**Skipped beats:** B01\n")
+        self.assertEqual(skipped, {"B01"})
+        cues = {n: {"beat": n.split(".")[0], "phrase": "x"} for n in ("B01.in", "B01.late", "B02.in")}
+        hindi = self.hindi()
+        hindi["words"] = hindi["words"][4:]  # drop the four B01 words
+        frames, report = mc.map_cues(cues, {"B01.in": 0, "B01.late": 60, "B02.in": 120}, self.EN, hindi, {}, skipped)
+        self.assertEqual(len(set(frames.values())), 1)
+        self.assertNotIn("close", [f["kind"] for f in report["flags"]])
+
     def test_a_missing_beat_fails_the_cli_without_writing_frames(self):
         with tempfile.TemporaryDirectory() as td:
             en = os.path.join(td, "en")
