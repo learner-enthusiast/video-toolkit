@@ -73,6 +73,7 @@ import {NumberList} from '../brand3/NumberList/NumberList';
 import {TimerRing} from '../brand3/TimerRing/TimerRing';
 import {HazardTape} from '../HazardTape/HazardTape';
 import {HandMark} from '../HandMark/HandMark';
+import {TextMorph} from '../TextMorph/TextMorph';
 
 /** the 972x970 grid card every scene is drawn in */
 const Stage: React.FC<{children: React.ReactNode}> = ({children}) => (
@@ -197,6 +198,7 @@ const previews: Record<string, React.FC> = {
   MemoryLayers: () => <Stage><At x={86} y={40}><div style={{transform: 'scale(0.82)', transformOrigin: '0 0', width: 900}}><LayerStack layers={layerRects(['Logs', 'Notes', 'Wikis', 'Injected']).map((l, i) => (i === 0 ? {...l, art: 'lines' as const} : i === 2 ? {...l, art: 'pages' as const, pages: ['Billing', 'Onboarding'] as [string, string]} : l))} at={[0, 6, 12, 18]} pagesAt={24} /></div></At><At x={86} y={790}><NoteCard label="Plan" value="Free" state="wrong" w={354} /></At><At x={470} y={790}><NoteCard label="Plan" value="Pro" state="fixed" w={354} /></At></Stage>,
   HazardTape: () => <Stage><At x={250} y={170}><div style={{width: 470, height: 300, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: inter, fontWeight: 800, fontSize: 48, color: C.text}}>safe card</div></At><At x={250} y={170}><HazardTape kind="frame" w={470} h={300} at={10} /></At><At x={110} y={680}><HazardTape w={560} at={0} label="LIMIT 24 GB" /></At><At x={110} y={820}><HazardTape w={700} thick={16} at={20} /></At></Stage>,
   HandMark: () => { const Word: React.FC<{x: number; y: number; text: string; kind: 'circle' | 'underline' | 'strike' | 'bracket' | 'box' | 'cross'; at: number; tone?: 'accent' | 'ink' | 'alert'; seed?: number}> = ({x, y, text, kind, at, tone, seed}) => { const w = Math.round(text.length * 31 + 24); return <At x={x} y={y}><div style={{width: w, height: 70, fontFamily: inter, fontWeight: 800, fontSize: 52, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap'}}>{text}</div><HandMark kind={kind} w={w} h={70} at={at} tone={tone} seed={seed} /></At>; }; return <Stage><Word x={150} y={130} text="-49%" kind="circle" at={0} /><Word x={560} y={130} text="TS-999" kind="underline" at={4} seed={2} /><Word x={120} y={420} text="30 days" kind="strike" at={8} tone="alert" /><Word x={560} y={420} text="rows 3–5" kind="bracket" at={12} tone="ink" /><Word x={110} y={710} text="cache hit" kind="box" at={16} seed={3} /><Word x={580} y={710} text="v1 key" kind="cross" at={20} tone="alert" /></Stage>; },
+  TextMorph: () => <Stage><At x={36} y={90}><TextMorph mode="strike" from="Web Developer" to="Software Engineer" at={0} out={88} w={900} size={56} /></At><At x={36} y={430}><TextMorph mode="shuffle" from="LISTEN" to="SILENT" at={6} out={88} w={900} size={96} highlight={['SILENT']} /></At><At x={36} y={680}><TextMorph mode="scramble" from="email: riya@x.com" to="email: [EMAIL_1]" at={10} out={88} w={900} size={52} highlight={['[EMAIL_1]']} /></At></Stage>,
 };
 
 export const Root: React.FC = () => (
