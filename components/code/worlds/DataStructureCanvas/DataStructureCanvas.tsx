@@ -3,16 +3,17 @@
 // code line in a mini CodeMorph so code and structure move together. Needs scaffold --code.
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {C, R, BORDER, SHADOW, inter, mono, accentA, accent2A} from '../../theme';
+import {C, R, BORDER, SHADOW, headline, inter, mono, accentA, accent2A, surfaceA} from '../../theme';
 import {draw, ease, popIn, enter, sp, bump} from '../../anim';
 import {WorldStage, type WorldProps} from '../_base/WorldStage';
 import {FRAMES_9x16_TEXT, type Box} from '../_base/framing';
 import {edgePath, pathLength} from '../_base/paths';
 import {Badge} from '../_base/bits';
 import {CodePane, codeHeight, type CodePaneProps} from '../CodeMorph/CodePane';
-import {CELL, cellSize, placePointer, slotPos, stateAtFrame, structureBox, swapPos, swapReach, titleRise, type DsData, type DsItem, type DsState, type DsStructure, type Mark} from './model';
+import {CELL, cellSize, hopStart, layerCorners, layerCount, layerDrawAt, placePointer, shiftAt, slotPos, stateAtFrame, structureBox, swapPos, swapReach, titleRise, withPathMarks, type DsData, type DsItem, type DsState, type DsStructure, type Mark} from './model';
 
 export type {DsData, DsStructure, DsItem, DsStep, DsOp, Mark, DsKind} from './model';
+export {LAYER_W, LAYER_H} from './model';
 
 export type DataStructureCanvasProps = WorldProps & {
   data: DsData;
@@ -36,6 +37,8 @@ const itemPos = (s: DsStructure, item: DsItem, st: DsState, f: number) => {
   let y = 0;
   const c = st.comparing[item.id];
   if (c && f < c.at + c.dur) y -= Math.sin(Math.PI * Math.min(1, (f - c.at) / c.dur)) * 30;
+  // layers: a node drops onto its plane
+  if (s.kind === 'layers' && item.at !== undefined) y -= (1 - ease(f, item.at, item.at + 14)) * 60;
   return {x: p.x, y: p.y + y};
 };
 
@@ -45,10 +48,11 @@ const quiet = (s: DsStructure, st: DsState, f: number) => {
   return busy.length ? Math.min(...busy.map((m) => 1 - Math.min(ease(f, m!.at, m!.at + 5), ease(f, m!.at + m!.dur - 5, m!.at + m!.dur, 1, 0)))) : 1;
 };
 
-const markLook = (mark: Mark, comparing: boolean) => {
+const markLook = (mark: Mark, comparing: boolean, layers = false) => {
   if (comparing) return {border: C.accent2, fill: C.surface, text: C.text, shadow: `0 0 0 8px ${accent2A(0.28)}`, opacity: 1};
   if (mark === 'active') return {border: C.accent2, fill: C.surface, text: C.text, shadow: `0 0 0 8px ${accent2A(0.28)}`, opacity: 1};
   if (mark === 'visited') return {border: C.accent, fill: C.tint, text: C.text, shadow: SHADOW, opacity: 1};
+  if (mark === 'found' && layers) return {border: C.accent2, fill: C.accent2, text: C.onAccent, shadow: `0 0 0 10px ${accentA(0.3)}`, opacity: 1};
   if (mark === 'found') return {border: C.accent, fill: C.accent, text: C.onAccent, shadow: `0 0 0 10px ${accentA(0.3)}`, opacity: 1};
   if (mark === 'dim') return {border: C.textDim, fill: C.mute, text: C.textDim, shadow: 'none', opacity: 0.55};
   return {border: C.line, fill: C.surface, text: C.text, shadow: SHADOW, opacity: 1};
@@ -60,15 +64,15 @@ const Cell: React.FC<{s: DsStructure; item: DsItem; st: DsState; f: number}> = (
   const p = itemPos(s, item, st, f);
   const c = st.comparing[item.id];
   const m = st.marks[item.id];
-  const look = markLook(m?.mark ?? 'none', Boolean(c && f < c.at + c.dur));
-  const round = s.kind === 'tree' || s.kind === 'graph';
+  const look = markLook(m?.mark ?? 'none', Boolean(c && f < c.at + c.dur), s.kind === 'layers');
+  const round = s.kind === 'tree' || s.kind === 'graph' || s.kind === 'layers';
   const inset = s.kind === 'array' ? 7 : s.kind === 'queue' || s.kind === 'stack' ? 8 : 0;
   return (
     <div style={{position: 'absolute', left: p.x + inset, top: p.y + inset, width: size.w - inset * 2, height: size.h - inset * 2}}>
       <div style={{width: '100%', height: '100%', ...popIn(f, item.at ?? -100, item.out ?? 1e9)}}>
         <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: round ? 999 : R, border: `4px solid ${look.border}`, background: look.fill, boxShadow: look.shadow, opacity: look.opacity, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, transform: `scale(${m ? bump(f, m.at) : 1})`}}>
           {item.key !== undefined && <span style={{fontFamily: mono, fontWeight: 500, fontSize: 30, color: C.textDim}}>{item.key}:</span>}
-          <span style={{fontFamily: mono, fontWeight: 700, fontSize: 44, color: look.text, fontVariantLigatures: 'none'}}>{item.value}</span>
+          <span style={{fontFamily: mono, fontWeight: 700, fontSize: s.kind === 'layers' ? 32 : 44, color: look.text, fontVariantLigatures: 'none'}}>{item.value}</span>
         </div>
       </div>
     </div>
@@ -83,19 +87,21 @@ const Links: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}) =
   let pairs: [DsItem, DsItem, boolean][] = [];
   if (s.kind === 'linkedlist') pairs = s.items.slice(1).map((b, i) => [s.items[i], b, true]);
   if (s.kind === 'tree') pairs = s.items.filter((i) => i.parent).map((i) => [byId(i.parent!)!, i, false]);
-  if (s.kind === 'graph') pairs = (s.edges ?? []).map(([a, b]) => [byId(a)!, byId(b)!, false]);
+  if (s.kind === 'graph' || s.kind === 'layers') pairs = (s.edges ?? []).map(([a, b]) => [byId(a)!, byId(b)!, false]);
   return (
     <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={1} height={1}>
       {pairs.map(([a, b, arrow], i) => {
         if (!live(a) || !live(b)) return null;
         // tree edges run bottom to top, which leaves a node's sides clear for a pointer
-        const d = edgePath(box(a), box(b), s.kind === 'tree' ? ['bottom', 'top'] : undefined);
+        const ca = box(a);
+        const cb = box(b);
+        const d = s.kind === 'layers' ? `M ${ca.x + ca.w / 2} ${ca.y + ca.h / 2} L ${cb.x + cb.w / 2} ${cb.y + cb.h / 2}` : edgePath(ca, cb, s.kind === 'tree' ? ['bottom', 'top'] : undefined);
         const line = draw(f, Math.max(a.at ?? -100, b.at ?? -100) + 4, Math.max(a.at ?? -100, b.at ?? -100) + 18, pathLength(d));
         const both = [a, b].every((n) => ['visited', 'found', 'active'].includes(st.marks[n.id]?.mark ?? ''));
         const end = box(b);
         return (
           <g key={i}>
-            <path d={d} fill="none" stroke={both ? C.accent : C.line} strokeWidth={both ? 7 : 4} strokeDasharray={line.strokeDasharray} strokeDashoffset={line.strokeDashoffset} />
+            <path d={d} fill="none" stroke={both ? C.accent : C.line} strokeWidth={both ? 7 : s.kind === 'layers' ? 3 : 4} strokeDasharray={line.strokeDasharray} strokeDashoffset={line.strokeDashoffset} />
             {arrow && line.progress > 0.9 && <path d="M -16 -10 L 2 0 L -16 10 Z" fill={both ? C.accent : C.line} transform={`translate(${end.x} ${end.y + end.h / 2})`} />}
           </g>
         );
@@ -117,7 +123,7 @@ const Pointers: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}
         const y = from.y + (to.y - from.y) * t + size.h;
         // two pointers on one slot stack instead of overlapping
         const rank = mine.filter(([n, q]) => q.slot === p.slot && n < name).length;
-        if (s.kind === 'tree' || s.kind === 'graph') {
+        if (s.kind === 'tree' || s.kind === 'graph' || s.kind === 'layers') {
           const w = Math.max(76, name.length * 20 + 48);
           const h = 52;
           // same spot rules for the old and the new node, so the name glides between two clear places
@@ -142,6 +148,73 @@ const Pointers: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}
   );
 };
 
+/** layers: the stacked, skewed planes with their labels; each plane draws its outline in, then fills */
+const Planes: React.FC<{s: DsStructure; f: number}> = ({s, f}) => {
+  const fade = s.layerOut === undefined ? 1 : ease(f, s.layerOut, s.layerOut + 10, 1, 0);
+  return (
+    <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', opacity: fade}} width={1} height={1}>
+      {Array.from({length: layerCount(s)}, (_, k) => {
+        const at = layerDrawAt(s, k);
+        const pts = layerCorners(s, k);
+        const d = `M ${pts.map((p) => `${p.x} ${p.y}`).join(' L ')} Z`;
+        const len = pts.reduce((n, p, i) => n + Math.hypot(pts[(i + 1) % 4].x - p.x, pts[(i + 1) % 4].y - p.y), 0);
+        const line = draw(f, at, at + 14, len);
+        if (f < at) return null;
+        return (
+          <g key={k}>
+            <path d={d} fill={surfaceA(0.92 * ease(f, at + 8, at + 18))} stroke={C.textDim} strokeWidth={3} strokeLinejoin="round" strokeDasharray={line.strokeDasharray} strokeDashoffset={line.strokeDashoffset} />
+            {s.layerLabels?.[k] && (
+              <text x={pts[3].x} y={pts[3].y + 36} fontFamily={inter} fontWeight={800} fontSize={28} fill={C.text} opacity={0.75 * ease(f, at + 6, at + 16)}>{s.layerLabels[k]}</text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+/** layers: faint dashed vertical guides joining each node to its copy on the next plane, over the planes */
+const Guides: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}) => {
+  const size = cellSize(s.kind);
+  const live = (it: DsItem) => !(it.at !== undefined && f < it.at) && !(it.out !== undefined && f >= it.out);
+  const pairs = s.items.flatMap((a) => s.items.filter((b) => b.value === a.value && (b.layer ?? 0) === (a.layer ?? 0) + 1 && live(a) && live(b)).map((b) => [a, b] as const));
+  const fade = s.layerOut === undefined ? 1 : ease(f, s.layerOut, s.layerOut + 10, 1, 0);
+  return (
+    <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', opacity: fade}} width={1} height={1}>
+      {pairs.map(([a, b]) => {
+        const pa = slotPos(s, a, st.slot[a.id]);
+        const pb = slotPos(s, b, st.slot[b.id]);
+        const x = pa.x + size.w / 2;
+        return <line key={`${a.id}-${b.id}`} x1={x} y1={pa.y + size.h} x2={x} y2={pb.y} stroke={C.textDim} strokeWidth={2} strokeDasharray="6 8" opacity={0.45 * Math.min(ease(f, (a.at ?? 0) + 6, (a.at ?? 0) + 16), ease(f, (b.at ?? 0) + 6, (b.at ?? 0) + 16))} />;
+      })}
+    </svg>
+  );
+};
+
+/** layers: the search path, drawn hop by hop in the focus colour, descending plane to plane */
+const PathLines: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}) => {
+  const size = cellSize(s.kind);
+  const ctr = (id: string) => {
+    const it = s.items.find((i) => i.id === id)!;
+    const p = itemPos(s, it, st, f);
+    return {x: p.x + size.w / 2, y: p.y + size.h / 2};
+  };
+  return (
+    <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={1} height={1}>
+      {st.paths.map((p, pi) =>
+        p.ids.slice(1).map((id, k) => {
+          const a = ctr(p.ids[k]);
+          const b = ctr(id);
+          const len = Math.hypot(b.x - a.x, b.y - a.y);
+          const line = draw(f, hopStart(p, k), hopStart(p, k) + p.dur, len);
+          if (line.progress <= 0) return null;
+          return <path key={`${pi}-${k}`} d={`M ${a.x} ${a.y} L ${b.x} ${b.y}`} fill="none" stroke={C.accent2} strokeWidth={9} strokeLinecap="round" strokeDasharray={line.strokeDasharray} strokeDashoffset={line.strokeDashoffset} />;
+        }),
+      )}
+    </svg>
+  );
+};
+
 /** the code pane is hidden in SPLIT, so a shot that includes it frames only the structures there */
 const withoutCode = (shots: DataStructureCanvasProps['shots']) =>
   shots.map((s) => {
@@ -152,9 +225,14 @@ const withoutCode = (shots: DataStructureCanvasProps['shots']) =>
 
 export const DataStructureCanvas: React.FC<DataStructureCanvasProps> = ({data, code, stepLabel = 'Step', hud, ...world}) => {
   const f = useCurrentFrame();
-  const st = stateAtFrame(data, f);
+  const st = withPathMarks(stateAtFrame(data, f), f);
   const boxes: Record<string, Box> = {};
-  for (const s of data.structures) boxes[s.id] = structureBox(s, titleRise(data, s));
+  const shift = (s: DsStructure) => shiftAt(st.shifts[s.id], f);
+  for (const s of data.structures) {
+    const b = structureBox(s, titleRise(data, s));
+    const o = shift(s);
+    boxes[s.id] = {...b, x: b.x + o.x, y: b.y + o.y};
+  }
   if (code) boxes.code = {x: code.x, y: code.y, w: code.width ?? 972, h: codeHeight(Math.max(...code.code.map((c) => c.lines.length)), code.size ?? 30)};
   const main = data.structures[0];
   return (
@@ -162,18 +240,21 @@ export const DataStructureCanvas: React.FC<DataStructureCanvasProps> = ({data, c
       {(view) => (
         <>
           {data.structures.map((s) => (
-            <React.Fragment key={s.id}>
-              {s.title && <div style={{position: 'absolute', left: s.x, top: s.y - titleRise(data, s), fontFamily: inter, fontWeight: 800, fontSize: 34, color: C.textDim, whiteSpace: 'nowrap'}}>{s.title}</div>}
+            <div key={s.id} style={{position: 'absolute', left: 0, top: 0, width: 0, height: 0, ...(st.shifts[s.id] ? {transform: `translate(${shift(s).x}px, ${shift(s).y}px)`} : {})}}>
+              {s.title && <div style={{position: 'absolute', left: s.x, top: s.y - titleRise(data, s), ...(s.kind === 'layers' ? {...headline, fontSize: 52, color: C.accent} : {fontFamily: inter, fontWeight: 800, fontSize: 34, color: C.textDim}), whiteSpace: 'nowrap'}}>{s.title}</div>}
               {s.kind === 'hashmap' && Array.from({length: s.buckets ?? 0}, (_, i) => (
                 <div key={i} style={{position: 'absolute', left: s.x, top: s.y + i * 130, width: 104, height: 104, boxSizing: 'border-box', border: BORDER, borderRadius: R, background: C.paper, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: mono, fontWeight: 700, fontSize: 36, color: C.textDim}}>{i}</div>
               ))}
+              {s.kind === 'layers' && <Planes s={s} f={f} />}
+              {s.kind === 'layers' && <Guides s={s} st={st} f={f} />}
               <Links s={s} st={st} f={f} />
-              {s.kind === 'array' && s.indices !== false && s.items.map((_, i) => (
+              {s.kind === 'layers' && <PathLines s={s} st={st} f={f} />}
+              {s.kind === 'array' && s.indices !== false && s.items.filter((it) => !(it.at !== undefined && f < it.at) && !(it.out !== undefined && f >= it.out)).map((_, i) => (
                 <div key={i} style={{position: 'absolute', left: s.x + i * CELL, top: s.y + CELL + 4, width: CELL, opacity: quiet(s, st, f), textAlign: 'center', fontFamily: mono, fontWeight: 500, fontSize: 34, color: C.textDim}}>{i}</div>
               ))}
               {s.items.map((it) => <Cell key={it.id} s={s} item={it} st={st} f={f} />)}
               <div style={{opacity: quiet(s, st, f)}}><Pointers s={s} st={st} f={f} /></div>
-            </React.Fragment>
+            </div>
           ))}
           {main && stepLabel !== false && st.step > 0 && (
             <div style={{position: 'absolute', left: boxes[main.id].x + boxes[main.id].w, top: boxes[main.id].y + 4, transform: 'translateX(-100%)'}}>
