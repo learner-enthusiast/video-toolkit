@@ -71,6 +71,7 @@ import {ReceiptCard} from '../brand2/ReceiptCard/ReceiptCard';
 import {AlertFlash} from '../brand2/AlertFlash/AlertFlash';
 import {NumberList} from '../brand3/NumberList/NumberList';
 import {TimerRing} from '../brand3/TimerRing/TimerRing';
+import {HazardTape} from '../HazardTape/HazardTape';
 
 /** the 972x970 grid card every scene is drawn in */
 const Stage: React.FC<{children: React.ReactNode}> = ({children}) => (
@@ -193,6 +194,7 @@ const previews: Record<string, React.FC> = {
   NumberList: () => <Stage><At x={36} y={260}><NumberList items={['Token', 'Context', 'Embedding', 'RAG', 'Agent', 'Eval']} litAt={[10, 20, 30]} /></At></Stage>,
   TimerRing: () => <Stage><At x={276} y={275}><TimerRing from={60} at={0} size={420} /></At></Stage>,
   MemoryLayers: () => <Stage><At x={86} y={40}><div style={{transform: 'scale(0.82)', transformOrigin: '0 0', width: 900}}><LayerStack layers={layerRects(['Logs', 'Notes', 'Wikis', 'Injected']).map((l, i) => (i === 0 ? {...l, art: 'lines' as const} : i === 2 ? {...l, art: 'pages' as const, pages: ['Billing', 'Onboarding'] as [string, string]} : l))} at={[0, 6, 12, 18]} pagesAt={24} /></div></At><At x={86} y={790}><NoteCard label="Plan" value="Free" state="wrong" w={354} /></At><At x={470} y={790}><NoteCard label="Plan" value="Pro" state="fixed" w={354} /></At></Stage>,
+  HazardTape: () => <Stage><At x={250} y={170}><div style={{width: 470, height: 300, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: inter, fontWeight: 800, fontSize: 48, color: C.text}}>safe card</div></At><At x={250} y={170}><HazardTape kind="frame" w={470} h={300} at={10} /></At><At x={110} y={680}><HazardTape w={560} at={0} label="LIMIT 24 GB" /></At><At x={110} y={820}><HazardTape w={700} thick={16} at={20} /></At></Stage>,
 };
 
 export const Root: React.FC = () => (
