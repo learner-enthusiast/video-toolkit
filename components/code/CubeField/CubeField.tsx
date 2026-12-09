@@ -153,18 +153,18 @@ export const CubeField: React.FC<CubeFieldProps> = ({
         })}
       </svg>
       {fans.map(({cm, sx}, k) => (
-        <div key={`l${k}`} style={{position: 'absolute', left: sx, top: srcY - 62, transform: 'translateX(-50%)', ...popIn(f, cm.at)}}>
-          <div style={{fontFamily: mono, fontWeight: 700, fontSize: 24, color: C.text, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: '4px 14px', whiteSpace: 'nowrap'}}>{nodeLabel(k)}</div>
+        <div key={`l${k}`} style={{position: 'absolute', left: sx, top: srcY - 70, transform: 'translateX(-50%)'}}>
+          <div style={popIn(f, cm.at)}><div style={{fontFamily: mono, fontWeight: 700, fontSize: 24, color: C.text, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: '4px 14px', whiteSpace: 'nowrap'}}>{nodeLabel(k)}</div></div>
         </div>
       ))}
       {markOn && markLabel && (
-        <div style={{position: 'absolute', left: mp[0] - cell * 2, top: mp[1] - rs - cell * 0.4 - 8, transform: 'translate(-100%, -50%)', ...popIn(f, markAt!)}}>
-          <div style={{fontFamily: mono, fontWeight: 700, fontSize: 22, color: C.text, whiteSpace: 'nowrap'}}>{markLabel}</div>
+        <div style={{position: 'absolute', left: mp[0] - cell * 2, top: mp[1] - rs - cell * 0.4 - 8, transform: 'translate(-100%, -50%)'}}>
+          <div style={popIn(f, markAt!)}><div style={{fontFamily: mono, fontWeight: 700, fontSize: 22, color: C.text, whiteSpace: 'nowrap'}}>{markLabel}</div></div>
         </div>
       )}
       {newBlobAt !== undefined && f >= newBlobAt && (
-        <div style={{position: 'absolute', left: mp[0] + rs + 10, top: mp[1] - cell * 0.4, transform: 'translateY(-50%)', ...popIn(f, newBlobAt)}}>
-          <div style={{fontFamily: inter, fontWeight: 800, fontSize: 28, color: C.onAccent, background: C.accent2, borderRadius: R, padding: '6px 18px', whiteSpace: 'nowrap', boxShadow: `0 0 0 4px ${accentA(0.25)}`}}>{newBlobLabel}</div>
+        <div style={{position: 'absolute', left: mp[0] + rs + 10, top: mp[1] - cell * 0.4, transform: 'translateY(-50%)'}}>
+          <div style={popIn(f, newBlobAt)}><div style={{fontFamily: inter, fontWeight: 800, fontSize: 28, color: C.onAccent, background: C.accent2, borderRadius: R, padding: '6px 18px', whiteSpace: 'nowrap', boxShadow: `0 0 0 4px ${accentA(0.25)}`}}>{newBlobLabel}</div></div>
         </div>
       )}
     </div>
