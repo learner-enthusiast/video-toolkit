@@ -12,9 +12,9 @@ https://www.instagram.com/reel/zzzz
 https://youtu.be/xxxx | 03:05-03:11 | morph from code to diagram
 https://youtu.be/wwww | 01:12-01:20, 03:05-03:11 | two shots, one note
 ```
-- `url | range | note`. The range and the note are optional. A shot is at most 30 s.
+- `url | range | note`. The range and the note are optional. A shot is at most 2:59 (a whole reel).
 - Two ranges of one video are two entries. The same link and range twice is one entry.
-- **No range:** a video of 60 s or less is studied whole; a longer one gets up to 3 strong motion moments, added as `auto` entries.
+- **No range:** a video up to 2:59 is studied whole; a longer one gets up to 3 strong motion moments, added as `auto` entries. A reel over 30 s gets key frames about every 7 s and strip tiles spaced to fit 8 images (`strip_every` in `refs.json`), so give a short range when you want frame-level detail.
 
 Or from the CLI: `/motion-refs add <url> <range> [note]`.
 

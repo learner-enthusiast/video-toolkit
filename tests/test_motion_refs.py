@@ -31,7 +31,7 @@ class ParseTest(unittest.TestCase):
         self.assertIsNone(refs.parse_line("no link here"))
 
     def test_bad_ranges_are_rejected(self):
-        for bad in ("00:09-00:02", "00:00-02:00", "9-x"):
+        for bad in ("00:09-00:02", "00:00-03:00", "9-x"):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 refs.parse_range(bad)
 
