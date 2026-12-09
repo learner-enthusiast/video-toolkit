@@ -76,6 +76,7 @@ import {HandMark} from '../HandMark/HandMark';
 import {TextMorph} from '../TextMorph/TextMorph';
 import {CoverWipe} from '../CoverWipe/CoverWipe';
 import {Hatch, HatchBar, WaveGrid} from '../Hatch/Hatch';
+import {LinkedSlider} from '../LinkedSlider/LinkedSlider';
 
 /** the 972x970 grid card every scene is drawn in */
 const Stage: React.FC<{children: React.ReactNode}> = ({children}) => (
@@ -203,6 +204,7 @@ const previews: Record<string, React.FC> = {
   TextMorph: () => <Stage><At x={36} y={90}><TextMorph mode="strike" from="Web Developer" to="Software Engineer" at={0} out={88} w={900} size={56} /></At><At x={36} y={430}><TextMorph mode="shuffle" from="LISTEN" to="SILENT" at={6} out={88} w={900} size={96} highlight={['SILENT']} /></At><At x={36} y={680}><TextMorph mode="scramble" from="email: riya@x.com" to="email: [EMAIL_1]" at={10} out={88} w={900} size={52} highlight={['[EMAIL_1]']} /></At></Stage>,
   CoverWipe: () => { const f = useCurrentFrame(); const Cell: React.FC<{x: number; y: number; kind: 'iris' | 'dot' | 'static' | 'pills'; at: number}> = ({x, y, kind, at}) => <div style={{position: 'absolute', left: x, top: y, width: 520, height: 520, overflow: 'hidden', borderRadius: R, border: BORDER}}><div style={{position: 'absolute', inset: 0, ...gridBg(), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: inter, fontWeight: 800, fontSize: 44, color: f < at ? C.text : C.accent}}>{f < at ? 'face' : 'board'} · {kind}</div><CoverWipe kind={kind} at={at} w={520} h={520} /></div>; return <div style={{width: 1080, height: 1080, background: C.bg, position: 'relative'}}><Cell x={13} y={13} kind="iris" at={64} /><Cell x={547} y={13} kind="dot" at={63} /><Cell x={13} y={547} kind="static" at={60} /><Cell x={547} y={547} kind="pills" at={58} /></div>; },
   Hatch: () => <Stage><At x={80} y={90}><HatchBar w={800} h={90} fill={0.12} fillAt={0} out={88} wasteLabel="wasted: idle GPU" fillLabel="busy" /></At><At x={80} y={250}><HatchBar w={800} h={90} fill={0.05} out={88} reserve reserveAt={10} fillAt={26} wasteAt={42} wasteLabel="wasted 1900 tokens" /></At><At x={80} y={410}><Hatch w={400} h={70} at={20} tone="dim" out={88} /></At><At x={80} y={560}><WaveGrid rows={4} cols={8} at={0} out={88} /></At></Stage>,
+  LinkedSlider: () => <Stage><At x={43} y={170}><LinkedSlider ends={['Small batch', 'Big batch']} knob={[{at: 20, value: 0.08}, {at: 62, value: 0.92}]} bars={[{label: 'Throughput', fn: 'up', valueMax: 12000, unit: 'tok/s'}, {label: 'Latency per user', fn: 'up', cost: true, valueMax: 900, unit: 'ms'}]} tags={['low latency', 'high throughput']} recap={{text: 'One dial, one trade-off.', at: 26}} at={0} out={89} w={880} /></At></Stage>,
 };
 
 export const Root: React.FC = () => (
