@@ -2,7 +2,7 @@
 // of steps at cue frames. The state at any frame is a fold over the steps, so frames render in any order.
 import type {Box} from '../_base/framing';
 
-export type DsKind = 'array' | 'linkedlist' | 'tree' | 'graph' | 'hashmap' | 'stack' | 'queue';
+export type DsKind = 'array' | 'linkedlist' | 'tree' | 'graph' | 'hashmap' | 'stack' | 'queue' | 'layers';
 export type Mark = 'none' | 'active' | 'visited' | 'found' | 'dim';
 
 export type DsItem = {
@@ -17,6 +17,8 @@ export type DsItem = {
   /** hashmap: the bucket this entry hangs from */
   bucket?: number;
   key?: string;
+  /** layers: which plane the node sits on (0 = top, sparsest). `x`, `y` are then relative to that plane (0..LAYER_W, 0..LAYER_H) */
+  layer?: number;
   /** cue frames: appears at `at`, leaves at `out` (push, pop, insert, delete) */
   at?: number;
   out?: number;
@@ -36,13 +38,23 @@ export type DsStructure = {
   buckets?: number;
   /** array: index numbers under the cells (default true) */
   indices?: boolean;
+  /** layers: one label per plane, top first ("Layer 2", "Layer 1", "Layer 0") */
+  layerLabels?: string[];
+  /** layers: cue frame each plane draws in (default: 14 frames before its first node) */
+  layerAt?: number[];
+  /** layers: the planes and labels fade out here (items leave with their own `out`) */
+  layerOut?: number;
 };
 
 export type DsOp =
   | {type: 'pointer'; name: string; to: string | null}
   | {type: 'compare'; ids: string[]; dur?: number}
   | {type: 'swap'; ids: [string, string]; dur?: number}
-  | {type: 'mark'; ids: string[]; mark: Mark};
+  | {type: 'mark'; ids: string[]; mark: Mark}
+  /** a search path through item ids (layers: descends plane to plane): each hop draws in `dur` frames (default 16), the node it reaches goes active, the one before visited, the last `found` when `found` */
+  | {type: 'path'; ids: string[]; dur?: number; found?: boolean}
+  /** move a whole structure (its id is kept: a carried-over element morphs in place) so its top-left lands on `to` (world px) */
+  | {type: 'move'; id: string; to: {x: number; y: number}; dur?: number};
 
 export type DsStep = {
   at: number;
@@ -56,6 +68,28 @@ export type DsStep = {
 export type DsData = {structures: DsStructure[]; steps: DsStep[]};
 
 export const CELL = 128;
+/** layers: a plane is LAYER_W x LAYER_H in its own px, skewed on screen; planes are LAYER_GAP apart */
+export const LAYER_W = 760;
+export const LAYER_H = 300;
+const LAYER_GAP = 270;
+const LAYER_SHEAR = 0.4;
+const LAYER_SQUASH = 0.62;
+const LAYER_NODE = 72;
+/** a node stays in the middle 25-75% of the plane's depth and one radius (plus slant allowance) clear of the side edges */
+const LAYER_SIDE = 48;
+export const layerClamp = (x: number, y: number) => ({
+  x: Math.max(LAYER_SIDE, Math.min(LAYER_W - LAYER_SIDE, x)),
+  y: Math.max(LAYER_H * 0.25, Math.min(LAYER_H * 0.75, y)),
+});
+/** a point of plane `layer` (plane-local x, y) on the canvas */
+export const layerPoint = (s: DsStructure, layer: number, x: number, y: number) => ({
+  x: s.x + x + (LAYER_H - y) * LAYER_SHEAR,
+  y: s.y + layer * LAYER_GAP + y * LAYER_SQUASH,
+});
+export const layerCount = (s: DsStructure) => Math.max(s.layerLabels?.length ?? 0, ...s.items.map((i) => (i.layer ?? 0) + 1));
+/** the four corners of a plane, clockwise from the top-left */
+export const layerCorners = (s: DsStructure, layer: number) => [[0, 0], [LAYER_W, 0], [LAYER_W, LAYER_H], [0, LAYER_H]].map(([x, y]) => layerPoint(s, layer, x, y));
+export const layerDrawAt = (s: DsStructure, layer: number) => s.layerAt?.[layer] ?? Math.min(...s.items.filter((i) => (i.layer ?? 0) === layer).map((i) => i.at ?? -100), 1e9) - 14;
 export const NODE = 104;
 const LIST_GAP = 78;
 const LEVEL = 170;
@@ -79,6 +113,11 @@ export const slotPos = (s: DsStructure, item: DsItem, slot: number): {x: number;
       return {x: s.x + slot * (NODE + LIST_GAP), y: s.y};
     case 'graph':
       return {x: s.x + (item.x ?? 0) - NODE / 2, y: s.y + (item.y ?? 0) - NODE / 2};
+    case 'layers': {
+      const c = layerClamp(item.x ?? 0, item.y ?? 0);
+      const p = layerPoint(s, item.layer ?? 0, c.x, c.y);
+      return {x: p.x - LAYER_NODE / 2, y: p.y - LAYER_NODE / 2};
+    }
     case 'hashmap': {
       const before = s.items.slice(0, slot).filter((i) => i.bucket === item.bucket).length;
       return {x: s.x + 150 + before * 250, y: s.y + (item.bucket ?? 0) * (NODE + 26)};
@@ -102,7 +141,7 @@ const treeDepth = (s: DsStructure, item: DsItem): number => {
   return d;
 };
 
-export const cellSize = (kind: DsKind) => (kind === 'array' || kind === 'queue' || kind === 'stack' ? {w: CELL, h: CELL} : kind === 'hashmap' ? {w: 210, h: NODE} : {w: NODE, h: NODE});
+export const cellSize = (kind: DsKind) => (kind === 'array' || kind === 'queue' || kind === 'stack' ? {w: CELL, h: CELL} : kind === 'hashmap' ? {w: 210, h: NODE} : kind === 'layers' ? {w: LAYER_NODE, h: LAYER_NODE} : {w: NODE, h: NODE});
 
 const smooth = (a: number, b: number, t: number) => {
   const u = Math.max(0, Math.min(1, (t - a) / (b - a)));
@@ -211,13 +250,51 @@ export const structureBox = (s: DsStructure, rise = 90): Box => {
   const at = s.items.map((it, i) => slotPos(s, it, i));
   const xs = at.map((p) => p.x);
   const ys = at.map((p) => p.y);
-  const room = s.kind === 'tree' || s.kind === 'graph' ? POINTER_ROOM : 0;
+  const room = s.kind === 'tree' || s.kind === 'graph' || s.kind === 'layers' ? POINTER_ROOM : 0;
+  if (s.kind === 'layers') {
+    // the planes are the structure: frame them whole, plus room for their labels under the front edge
+    const corners = Array.from({length: layerCount(s)}, (_, k) => layerCorners(s, k)).flat();
+    const x0 = Math.min(...corners.map((p) => p.x), ...xs) - room;
+    const y0 = Math.min(...corners.map((p) => p.y), ...ys) - (s.title ? rise + 6 : 40);
+    return {x: x0, y: y0, w: Math.max(...corners.map((p) => p.x), ...xs.map((v) => v + size.w)) + room - x0, h: Math.max(...corners.map((p) => p.y)) + 60 - y0};
+  }
   const x = Math.min(s.x, ...xs) - room;
   const y = Math.min(s.y, ...ys) - (s.title ? rise + 6 : 40);
   return {x, y, w: Math.max(...xs) + size.w + room - x, h: Math.max(...ys) + size.h - y + 190};
 };
 
 export type Move = {from: number; at: number; dur: number; lift: 1 | -1};
+
+export type PathRun = {ids: string[]; at: number; dur: number; found: boolean};
+/** offsets are relative to the structure's own x, y */
+export type Shift = {from: Pt; to: Pt; at: number; dur: number};
+
+/** where a structure is shifted to at frame f (0, 0 before any move) */
+export const shiftAt = (sh: Shift | undefined, f: number): Pt => {
+  if (!sh) return {x: 0, y: 0};
+  const t = smooth(sh.at, sh.at + sh.dur, f);
+  return {x: sh.from.x + (sh.to.x - sh.from.x) * t, y: sh.from.y + (sh.to.y - sh.from.y) * t};
+};
+
+/** the frame each hop of a path starts, and when its node is reached (node 0 at `at`) */
+export const hopStart = (p: PathRun, k: number) => p.at + k * (p.dur + 4);
+export const reachedAt = (p: PathRun, k: number) => (k === 0 ? p.at : hopStart(p, k - 1) + p.dur);
+
+/** the state with path nodes marked: the node reached is active, earlier ones visited, the last `found` */
+export const withPathMarks = (st: DsState, f: number): DsState => {
+  if (!st.paths.length) return st;
+  const marks = {...st.marks};
+  for (const p of st.paths) {
+    p.ids.forEach((id, k) => {
+      const at = reachedAt(p, k);
+      if (f < at) return;
+      const last = k === p.ids.length - 1;
+      const next = !last && f >= reachedAt(p, k + 1);
+      marks[id] = {mark: last && p.found ? 'found' : next ? 'visited' : 'active', at: next ? reachedAt(p, k + 1) : at};
+    });
+  }
+  return {...st, marks};
+};
 
 export type DsState = {
   /** which slot each item sits in now (swaps exchange them) */
@@ -228,6 +305,10 @@ export type DsState = {
   pointers: Record<string, {to: string; slot: number; from: number | null; at: number; structure: string} | undefined>;
   comparing: Record<string, {at: number; dur: number}>;
   step: number;
+  /** search paths in cue order */
+  paths: PathRun[];
+  /** whole-structure moves by structure id */
+  shifts: Record<string, Shift>;
   note?: {text: string; at: number};
 };
 
@@ -240,7 +321,7 @@ export const stateAtFrame = (data: DsData, f: number): DsState => {
       owner[it.id] = s.id;
     });
   }
-  const state: DsState = {slot, moves: {}, marks: {}, pointers: {}, comparing: {}, step: 0};
+  const state: DsState = {slot, moves: {}, marks: {}, pointers: {}, comparing: {}, step: 0, paths: [], shifts: {}};
   const need = (id: string) => {
     if (!(id in slot)) throw new Error(`DataStructureCanvas: no item "${id}"`);
   };
@@ -267,6 +348,14 @@ export const stateAtFrame = (data: DsData, f: number): DsState => {
         state.moves[a] = {from: slot[a], at: step.at, dur, lift: -1};
         state.moves[b] = {from: slot[b], at: step.at, dur, lift: 1};
         [slot[a], slot[b]] = [slot[b], slot[a]];
+      } else if (op.type === 'path') {
+        op.ids.forEach(need);
+        state.paths.push({ids: op.ids, at: step.at, dur: op.dur ?? 16, found: Boolean(op.found)});
+      } else if (op.type === 'move') {
+        const sx = data.structures.find((x) => x.id === op.id);
+        if (!sx) throw new Error(`DataStructureCanvas: no structure "${op.id}"`);
+        const dur = op.dur ?? 24;
+        state.shifts[op.id] = {from: shiftAt(state.shifts[op.id], step.at), to: {x: op.to.x - sx.x, y: op.to.y - sx.y}, at: step.at, dur};
       } else if (op.type === 'compare') {
         for (const id of op.ids) {
           need(id);
