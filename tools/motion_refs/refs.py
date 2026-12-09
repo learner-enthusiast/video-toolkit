@@ -30,12 +30,14 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 TOOLKIT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MAX_ATTEMPTS = 3
-MAX_SHOT_S = 30.0
-WHOLE_VIDEO_S = 60.0
+MAX_SHOT_S = 179.0      # 2:59: a whole reel is one entry
+WHOLE_VIDEO_S = 179.0   # no range: a video up to 2:59 is studied whole
 AUTO_SHOTS = 3
 AUTO_LEN_S = 6.0
 KEY_FRAMES = 8
+MAX_KEY_FRAMES = 24     # long reel: about one key frame per 7 s
 STRIP_COLS, STRIP_ROWS, STRIP_EVERY = 6, 4, 3
+MAX_STRIPS = 8          # a long reel's tiles get further apart so the director reads at most 8 strip images
 CARD_HEADINGS = ("## What moves", "## Camera", "## Transition in and out", "## Timing (frames at 30 fps)",
                  "## Rebuild in our toolkit", "## Do not copy")
 URL = re.compile(r"https?://[^\s|<>]+")
@@ -306,16 +308,19 @@ def ffmpeg(args: list[str]) -> None:
 def extract(video: str, out_dir: str) -> dict:
     """~8 key frames and the motion strips (one frame every 3 frames at 30 fps, tiled)."""
     length = video_seconds(video)
-    for i in range(KEY_FRAMES):
-        at = length * (i + 0.5) / KEY_FRAMES
+    keys = min(MAX_KEY_FRAMES, max(KEY_FRAMES, round(length / 7)))
+    per_strip = STRIP_COLS * STRIP_ROWS
+    every = max(STRIP_EVERY, math.ceil(length * 30 / (MAX_STRIPS * per_strip)))
+    for i in range(keys):
+        at = length * (i + 0.5) / keys
         ffmpeg(["-ss", f"{at:.3f}", "-i", video, "-frames:v", "1", "-vf", "scale='min(720,iw)':-2", "-q:v", "3",
                 os.path.join(out_dir, f"key_{i + 1:02d}.jpg")])
     label = "f%{eif\\:n\\:d}"
     vf = (f"fps=30,drawtext=text='{label}':x=8:y=h-th-10:fontsize=h/22:fontcolor=white:box=1:boxcolor=black@0.65,"
-          f"select='not(mod(n\\,{STRIP_EVERY}))',scale=270:-2,tile={STRIP_COLS}x{STRIP_ROWS}:padding=6:color=0x777777")
+          f"select='not(mod(n\\,{every}))',scale=270:-2,tile={STRIP_COLS}x{STRIP_ROWS}:padding=6:color=0x777777")
     ffmpeg(["-i", video, "-vf", vf, "-fps_mode", "passthrough", "-q:v", "4", os.path.join(out_dir, "strip_%02d.jpg")])
     frames = math.floor(length * 30)
-    return {"seconds": round(length, 2), "frames_30fps": frames}
+    return {"seconds": round(length, 2), "frames_30fps": frames, "strip_every": every}
 
 
 def scene_times(video: str, threshold: float = 0.12) -> list[tuple[float, float]]:
