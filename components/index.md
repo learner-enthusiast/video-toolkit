@@ -8,7 +8,7 @@ One-page lookup for every component spec in `components/specs/` and its saved co
 
 Names below are plain: each spec is `components/specs/<Name>.md`.
 
-**✓** after a name = approved code saved in `components/code/<Name>/` (import `shared/<Name>/<Name>`, set props). **⇕** = box-aware: it has a tall FULL layout (`specs/BoxLayout.md`); migrate others on their first FULL use (`README.md`). No mark = spec-only, needs-cleanup or vendored (the row says which; vendored code is in `code/vendor/`). Cameras, worlds and transitions: `pipeline/motion.md`.
+**✓** after a name = approved code saved in `components/code/<Name>/` (import `shared/<Name>/<Name>`, set props). **⇕** = box-aware: it has a tall FULL layout (`specs/BoxLayout.md`); migrate others on their first FULL use (`README.md`). **◇** = draft: code and `preview.png` saved in `components/code/<Name>/` from a motion study (`motion-refs/`), not yet in a finished video; import it like ✓, and the first finished video that uses it promotes it to ✓. No mark = spec-only, needs-cleanup or vendored (the row says which; vendored code is in `code/vendor/`). Cameras, worlds and transitions: `pipeline/motion.md`.
 
 **Row lookup:** the full table (purpose, key props, Code?, variants, last used) is in `components/index-full.md`. Never read it whole; get single rows with `grep -i '^| \[<Name>\]' components/index-full.md` (several at once: `grep -iE '^\| \[(A|B|C)\]' components/index-full.md`).
 

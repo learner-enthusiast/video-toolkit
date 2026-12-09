@@ -12,7 +12,7 @@ Approved Remotion code, one folder per component, linked to its spec in `../spec
 **Render a preview** (from any project's `work/remotion/`, through `gpu-run`; previews render in Brand 1 by default, set `REMOTION_BRAND=2`, `3` or `4` in `.env` for the others; `brand2/` and `brand3/` pieces keep a preview in their own brand):
 `gpu-run npx remotion still src/shared/_preview/index.ts Preview-<Name> ../../../../components/code/<Name>/preview.png --frame=60` (adjust the relative path).
 
-**Rules:** no hard-coded colors, fonts, radius, border or spacing (use `theme.ts`); no video-specific text, data, timings or asset paths (props); each `.tsx` starts with a comment pointing to its spec; change code, update the spec in the same commit; save only code that rendered correctly in a finished video.
+**Rules:** no hard-coded colors, fonts, radius, border or spacing (use `theme.ts`); no video-specific text, data, timings or asset paths (props); each `.tsx` starts with a comment pointing to its spec; change code, update the spec in the same commit; save only code that rendered correctly in a finished video. Exception, **drafts (◇)**: a component built from a `motion-refs/` gap may be saved with its spec and `preview.png` before any video uses it, marked `draft` in its row's `Code?` and ◇ in `index.md`; its first finished video reviews it and promotes it to ✓.
 
 ## Library rules
 - **Box-aware (`⇕`)** on first FULL use: `components/README.md`.
