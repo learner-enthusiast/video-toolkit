@@ -31,5 +31,5 @@ Names below are plain: each spec is `components/specs/<Name>.md`.
 - **Branding, logos & credits:** SeriesTag ✓ · IconRail · IconMorph · Thumbnail · PartBadge · UrlPill ✓ · CreditCTA
 - **Openers / hooks:** StageStack ✓ ⇕ · TypingIntro · OtpSpam ✓ ⇕ · Headline ✓ · PinnedQuestion
 - **Endings & CTAs:** EndCard ✓ · CreditCTA · CanvasZoomOut · AnswerGrid · VerdictBoard · Checklist ✓
-- **Frames, screenshots & transitions:** BrowserWait ✓ · ArticleWall ✓ · Card · ScreenshotKenBurns · Highlight · PhoneMockup ✓ · PhoneBezel ✓ · ProductCard · ShatterTransition · Bubble · PolaroidDrop · ReceiptStack · TicketCard ✓ · TicketSlip ✓ · CamFrame ✓ · AlertFlash ✓ · ZoomPanFrame ✓ · WhipPan ✓ · PushThrough ✓ · VenetianBlinds ✓ · Transit ✓ · CallGrid ✓
+- **Frames, screenshots & transitions:** BrowserWait ✓ · ArticleWall ✓ · Card · ScreenshotKenBurns · Highlight · PhoneMockup ✓ · PhoneBezel ✓ · ProductCard · ShatterTransition · Bubble · PolaroidDrop · ReceiptStack · TicketCard ✓ · TicketSlip ✓ · CamFrame ✓ · AlertFlash ✓ · ZoomPanFrame ✓ · WhipPan ✓ · PushThrough ✓ · VenetianBlinds ✓ · Transit ✓ · CallGrid ✓ · CoverWipe ◇
 - **Carousel:** Carousel
