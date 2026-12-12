@@ -10,7 +10,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 
 | Name | File | Type | Source URL | License / brand guidelines | Downloaded | Used in |
 |------|------|------|------------|----------------------------|------------|---------|
-| gnu-bash | `logos/gnu-bash.svg` | SVG | https://github.com/odb/official-bash-logo | MIT | 2026-12-07 | system-design-of-ai/16-loop-engineering |
+| gnu-bash | `logos/gnu-bash.svg` | SVG | https://github.com/odb/official-bash-logo | MIT | 2026-12-07 | system-design-of-ai/16-loop-engineering, loop-engineering-is-dead |
 | lighthouse | `logos/lighthouse.svg` | SVG | simple-icons npm package, icons/lighthouse.svg (official repo asset URL returned 404) | Simple Icons (CC0 glyph); brand trademark of owner | 2026-12-07 | system-design-of-ai/16-loop-engineering |
 | a2a-black | `logos/a2a-black.svg` | SVG | https://github.com/a2aproject/A2A (docs/assets/a2a-logo-black.svg) | Trademark of owner (license not recorded) | 2026-11-04 | — |
 | agui-dark | `logos/agui-dark.svg` | SVG | https://github.com/ag-ui-protocol/ag-ui (docs/logo/ag-ui-dark.svg) | Site favicon, owner trademark | 2026-11-04 | — |
@@ -19,7 +19,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | alpine | `logos/alpine.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/e/e6/Alpine_Linux.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-06 (est.) | — |
 | amazon-ecr | `logos/amazon-ecr.svg` | SVG | https://d1.awsstatic.com/webteam/architecture-icons/q1-2025/Asset-Package_02072025.dee42cd0a6eaacc3da1ad9519579357fb546f803.zip | Trademark of owner (license not recorded) | 2026-11-06 (est.) | — |
 | anthropic | `logos/anthropic.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/7/78/Anthropic_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-05 | — |
-| anthropic-symbol | `logos/anthropic-symbol.svg` | SVG | https://www.anthropic.com/press-kit | Official press kit | 2026-11-06 | system-design-of-ai/09-prompt-caching, system-design-of-ai/12-Tokenizer-V2 |
+| anthropic-symbol | `logos/anthropic-symbol.svg` | SVG | https://www.anthropic.com/press-kit | Official press kit | 2026-11-06 | system-design-of-ai/09-prompt-caching, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/17-self-hosting-llms |
 | anthropic-wordmark | `logos/anthropic-wordmark.svg` | SVG | https://www.anthropic.com/press-kit | Official press kit | 2026-11-06 | jensen-returns |
 | apple | `logos/apple.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-10-28 | — |
 | astral-badge | `logos/astral-badge.svg` | SVG | https://raw.githubusercontent.com/astral-sh/uv/main/assets/svg/Astral.svg | Repo asset ("Made by Astral" badge, not the plain mark); trademark of owner | 2026-11-19 | — |
@@ -32,8 +32,8 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | cassandra | `logos/cassandra.png` | PNG | https://www.apache.org/logos/res/cassandra/default.png | Trademark of owner (license not recorded) | 2026-10-28 | — |
 | chaicode | `logos/chaicode.svg` | SVG | https://chaicode.com/assets/favicon-dark-CYZX6cSs.svg | Site favicon, owner trademark | 2026-11-14 | — |
 | claude | `logos/claude.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/b/b0/Claude_AI_symbol.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
-| claude-logo | `logos/claude-logo.svg` | SVG | https://www.anthropic.com/press-kit ("Claude logos": Claude logo, Slate) | Official press kit | 2026-11-06 | system-design-of-ai/10-batch-inference, system-design-of-ai/09-prompt-caching, system-design-of-ai/15-ai-math |
-| claude-spark | `logos/claude-spark.svg` | SVG | https://www.anthropic.com/press-kit ("Claude logos": Claude Spark, Clay) | Official press kit | 2026-11-06 | system-design-of-ai/07-provider-failover, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math, system-design-of-ai/16-loop-engineering |
+| claude-logo | `logos/claude-logo.svg` | SVG | https://www.anthropic.com/press-kit ("Claude logos": Claude logo, Slate) | Official press kit | 2026-11-06 | system-design-of-ai/10-batch-inference, system-design-of-ai/09-prompt-caching, system-design-of-ai/15-ai-math, system-design-of-ai/17-self-hosting-llms |
+| claude-spark | `logos/claude-spark.svg` | SVG | https://www.anthropic.com/press-kit ("Claude logos": Claude Spark, Clay) | Official press kit | 2026-11-06 | system-design-of-ai/07-provider-failover, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math, system-design-of-ai/16-loop-engineering, loop-engineering-is-dead |
 | clerk-logotype-full-primary | `logos/clerk-logotype-full-primary.svg` | SVG | https://clerk.com/brand-assets | Trademark of owner (license not recorded) | 2026-10-31 | — |
 | clerk-logotype-full-primary-light | `logos/clerk-logotype-full-primary-light.svg` | SVG | https://clerk.com/brand-assets | Trademark of owner (license not recorded) | 2026-10-31 | — |
 | clerk-symbol-primary | `logos/clerk-symbol-primary.svg` | SVG | https://clerk.com/brand-assets | Trademark of owner (license not recorded) | 2026-10-31 | — |
@@ -50,7 +50,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | crio-horizontal | `logos/crio-horizontal.svg` | SVG | https://raw.githubusercontent.com/cncf/artwork/main/projects/crio/icon/color/crio-icon-color.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | crun | `logos/crun.svg` | SVG | https://raw.githubusercontent.com/containers/crun/HEAD/docs/crun.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | cursor | `logos/cursor.svg` | SVG | https://cursor.com/marketing-static/favicon.svg | Site favicon, owner trademark | 2026-11-04 (est.) | — |
-| cursor-cube-dark | `logos/cursor-cube-dark.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | — |
+| cursor-cube-dark | `logos/cursor-cube-dark.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | —, loop-engineering-is-dead |
 | cursor-cube-light | `logos/cursor-cube-light.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | system-design-of-ai/16-loop-engineering |
 | cursor-lockup-dark | `logos/cursor-lockup-dark.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | — |
 | cursor-lockup-light | `logos/cursor-lockup-light.svg` | SVG | https://cursor.com/brand (cursor-brand-assets.zip, General Logos) | Cursor brand page assets | 2026-11-06 | — |
@@ -70,7 +70,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | firebase-wordmark | `logos/firebase-wordmark.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/3/37/Firebase_Logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-06 (est.) | — |
 | flutter | `logos/flutter.svg` | SVG | https://cdn.simpleicons.org/flutter/02569B | CC0 (mobile logo pick | 2026-11-14 | — |
 | gemini | `logos/gemini.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/1/1d/Google_Gemini_icon_2025.svg | Wikimedia Commons copy of the official Gemini mark; trademark of Google | 2026-11-20 | system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation |
-| git-icon | `logos/git-icon.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | — |
+| git-icon | `logos/git-icon.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | —, loop-engineering-is-dead |
 | git-logo | `logos/git-logo.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | — |
 | github | `logos/github.svg` | SVG | https://commons.wikimedia.org/wiki/File:GitHub_Invertocat_Logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-03 | — |
 | github-lockup | `logos/github-lockup.svg` | SVG | https://brand.github.com/GitHub_Logos.zip | Official brand toolkit | 2026-11-06 | — |
@@ -86,13 +86,13 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | instagram | `logos/instagram.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-10-28 | — |
 | irdai | `logos/irdai.svg` | SVG | https://irdai.gov.in/o/irdai-theme/images/svg/logo/irdai-logo1.svg | Trademark of owner (license not recorded) | 2026-11-20 | system-design-of-ai/09-prompt-caching |
 | javascript | `logos/javascript.svg` | SVG | https://cdn.simpleicons.org/javascript/F7DF1E | CC0 glyph  | 2026-11-14 | — |
-| jira | `logos/jira.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/8/8a/Jira_Logo.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
+| jira | `logos/jira.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/8/8a/Jira_Logo.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | —, loop-engineering-is-dead |
 | kafka | `logos/kafka.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/0/01/Apache_Kafka_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-10-31 | — |
 | kafka-simple | `logos/kafka-simple.svg` | SVG | https://cdn.simpleicons.org/apachekafka/231F20 | CC0  | 2026-11-14 | — |
 | keycloak | `logos/keycloak.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/b/b4/Logo_of_Keycloak.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | kilocode | `logos/kilocode.svg` | SVG | https://raw.githubusercontent.com/Kilo-Org/cloud/main/apps/web/public/kilo-v2.svg | Repo asset; trademark of owner | 2026-11-19 (est.) | — |
 | kimi-lockup | `logos/kimi-lockup.svg` | SVG | https://www.kimi.com/en/resources/kimi-brand (kimi-logo-assets.zip, Lockup_Main/SVG/Lockup_Main_Light.svg) | Trademark of owner (license not recorded) | 2026-11-19 (est.) | — |
-| kimi-logomark | `logos/kimi-logomark.svg` | SVG | https://www.kimi.com/en/resources/kimi-brand (kimi-logo-assets.zip, Logomark/SVG/Logomark_Dark.svg) | Official brand kit | 2026-11-19 (est.) | — |
+| kimi-logomark | `logos/kimi-logomark.svg` | SVG | https://www.kimi.com/en/resources/kimi-brand (kimi-logo-assets.zip, Logomark/SVG/Logomark_Dark.svg) | Official brand kit | 2026-11-19 (est.) | —, system-design-of-ai/17-self-hosting-llms |
 | kubernetes | `logos/kubernetes.svg` | SVG | https://raw.githubusercontent.com/cncf/artwork/main/projects/kubernetes/icon/color/kubernetes-icon-color.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | kubernetes-alt | `logos/kubernetes-alt.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/3/39/Kubernetes_logo_without_workmark.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | kubernetes-word | `logos/kubernetes-word.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/3/39/Kubernetes_logo_without_workmark.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
@@ -119,7 +119,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | oci-horizontal | `logos/oci-horizontal.svg` | SVG | https://raw.githubusercontent.com/opencontainers/artwork/HEAD/oci/icon/color/oci-icon-color.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | okta | `logos/okta.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/8/83/Okta_logo_ | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | okta-alt | `logos/okta-alt.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/5/5c/Okta_logo.svg | Official press kit | 2026-11-06 (est.) | — |
-| openai | `logos/openai.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/openai.svg | mit | 2026-11-14 | system-design-of-ai/06-cancellation, system-design-of-ai/07-provider-failover, system-design-of-ai/08-long-running-requests, system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/09-prompt-caching, jensen-returns, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math, system-design-of-ai/16-loop-engineering |
+| openai | `logos/openai.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/openai.svg | mit | 2026-11-14 | system-design-of-ai/06-cancellation, system-design-of-ai/07-provider-failover, system-design-of-ai/08-long-running-requests, system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/09-prompt-caching, jensen-returns, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math, system-design-of-ai/16-loop-engineering, loop-engineering-is-dead, system-design-of-ai/17-self-hosting-llms |
 | openid | `logos/openid.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/c/c8/OpenID_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-04 (est.) | — |
 | pageindex-icon | `logos/pageindex-icon.svg` | SVG | https://pageindex.ai/static/brand/pageindex-favicon.svg | Site favicon, owner trademark | 2026-11-13 | — |
 | pageindex-wordmark | `logos/pageindex-wordmark.svg` | SVG | https://pageindex.ai/static/brand/pageindex-wordmark.svg | Trademark of owner (license not recorded) | 2026-11-13 | — |
@@ -164,9 +164,9 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | portkey | `logos/portkey.svg` | SVG | https://cfassets.portkey.ai/logo/dew-color.svg (as used in github.com/Portkey-AI/gateway README) | Official asset; trademark of owner | 2026-11-19 | system-design-of-ai/07-provider-failover |
 | litellm | `logos/litellm.svg` | SVG | https://docs.litellm.ai/img/brand/litellm-favicon.svg (LiteLLM docs brand folder; monogram) | Official asset; trademark of owner | 2026-11-19 | system-design-of-ai/07-provider-failover |
 | meta | `logos/meta.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/7/7b/Meta_Platforms_Inc._logo.svg | Wikimedia Commons copy of official mark; trademark of owner (Llama is branded with the Meta logo + "Llama" text) | 2026-11-21 | system-design-of-ai/12-tokenizers, system-design-of-ai/12-Tokenizer-V2 |
-| huggingface | `logos/huggingface.svg` | SVG | https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo.svg | Official Hugging Face brand asset; trademark of owner | 2026-11-21 | system-design-of-ai/12-tokenizers, system-design-of-ai/12-Tokenizer-V2 |
+| huggingface | `logos/huggingface.svg` | SVG | https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo.svg | Official Hugging Face brand asset; trademark of owner | 2026-11-21 | system-design-of-ai/12-tokenizers, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/17-self-hosting-llms |
 | sarvam | `logos/sarvam.svg` | SVG | https://assets.sarvam.ai/assets/brand/logos/sarvam-logo-black.svg | Official Sarvam AI asset; trademark of owner | 2026-11-21 | system-design-of-ai/12-tokenizers, system-design-of-ai/12-Tokenizer-V2 |
-| nvidia | `logos/nvidia.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/nvidia.svg | cc0 (simple-icons; trademark NVIDIA) | 2026-11-24 | jensen-returns |
+| nvidia | `logos/nvidia.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/nvidia.svg | cc0 (simple-icons; trademark NVIDIA) | 2026-11-24 | jensen-returns, system-design-of-ai/17-self-hosting-llms |
 | nasdaq | `logos/nasdaq.svg` | SVG | https://commons.wikimedia.org/wiki/File:NASDAQ_Logo.svg (Author: Nasdaq) | Wikimedia Commons, trademark (Nasdaq) | 2026-11-24 | jensen-returns |
 | dennys | `logos/dennys.svg` | SVG | https://commons.wikimedia.org/wiki/File:Denny's_Logo_06.2022.svg | Wikimedia Commons copy of official 2022 mark; trademark of Denny's | 2026-11-24 | jensen-returns |
 | h3 | `logos/h3.svg` | SVG | https://h3geo.org/images/h3Logo-color.svg | Official H3 site mark; trademark of owner (license not recorded) | 2026-11-27 | nearest-drivers |
@@ -181,7 +181,8 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | user (generic UI) | `ui/user.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/user.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | hospital (generic UI) | `ui/hospital.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hospital.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
 | Zoom (wordmark) | `logos/zoom.svg` | SVG | https://commons.wikimedia.org/wiki/File:Zoom_Logo_2022.svg | Public domain (trademark of Zoom) | 2026-12-01 | zoom-system-design/01-connect-100-people |
-| WhatsApp | `logos/whatsapp.svg` | SVG | https://commons.wikimedia.org/wiki/File:WhatsApp.svg | Public domain (trademark of Meta) | 2026-12-01 | zoom-system-design/01-connect-100-people |
+| WhatsApp | `logos/whatsapp.svg` | SVG | https://commons.wikimedia.org/wiki/File:WhatsApp.svg | Public domain (trademark of Meta) | 2026-12-01 | zoom-system-design/01-connect-100-people, whatsapp-e2ee |
+| Signal | `logos/signal.svg` | SVG | https://commons.wikimedia.org/wiki/File:Signal-Logo.svg | Wikimedia Commons copy of the official mark (trademark of Signal Foundation) | 2026-12-12 | whatsapp-e2ee |
 | laptop (generic UI) | `ui/laptop.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/laptop.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
 | router (generic UI) | `ui/router.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/router.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
 | smartphone (generic UI) | `ui/smartphone.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/smartphone.svg | ISC (Lucide) | 2026-12-01 | zoom-system-design/01-connect-100-people |
@@ -205,9 +206,20 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | siren (generic UI) | `ui/siren.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/siren.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
 | YouTube Shorts safe-zone overlay (QA only) | `ui/overlays/youtube-shorts.png` | PNG | https://www.markstudios.com/assets/tools/safe-zones/youtube-shorts-safe-zone-template-1080x1920.png | Free download by Mark Studios (third party, no license stated; specs checked 2026-10-10); never shown in a video | 2026-12-04 | mute test |
 | Instagram Reels safe-zone overlay (QA only) | `ui/overlays/instagram-reels.png` | PNG | https://www.markstudios.com/assets/tools/safe-zones/instagram-reels-safe-zone-template-1080x1920.png | Free download by Mark Studios (third party, no license stated; specs checked 2026-10-10); never shown in a video | 2026-12-04 | mute test |
-| deepseek-lockup | `logos/deepseek-lockup.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/e/ec/DeepSeek_logo.svg (from github.com/deepseek-ai) | Wikimedia Commons copy of official mark; trademark of owner | 2026-12-05 | system-design-of-ai/15-ai-math |
+| deepseek-lockup | `logos/deepseek-lockup.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/e/ec/DeepSeek_logo.svg (from github.com/deepseek-ai) | Wikimedia Commons copy of official mark; trademark of owner | 2026-12-05 | system-design-of-ai/15-ai-math, system-design-of-ai/17-self-hosting-llms |
 | google-deepmind-lockup | `logos/google-deepmind-lockup.svg` | SVG | https://commons.wikimedia.org/wiki/File:Google_DeepMind_logo.svg | Commons: public domain (redrawn copy); trademark of Google | 2026-12-05 | system-design-of-ai/15-ai-math |
 | lean | `logos/lean.svg` | SVG | https://lean-lang.org/logos/ (official, transparent, with TM) | Lean FRO trademark policy; keep the ™ | 2026-12-05 | system-design-of-ai/15-ai-math |
 | amazon-bedrock | `logos/amazon-bedrock.svg` | SVG | https://d1.awsstatic.com/webteam/architecture-icons/q1-2025/Asset-Package_02072025.dee42cd0a6eaacc3da1ad9519579357fb546f803.zip (Arch_Amazon-Bedrock_64.svg) | AWS architecture icons (official); trademark of owner | 2026-12-06 | amazon-ergo |
-| amazon | `logos/amazon.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/amazon.svg | cc0 (simple-icons; trademark Amazon) | 2026-12-06 | amazon-ergo |
+| amazon | `logos/amazon.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/amazon.svg | cc0 (simple-icons; trademark Amazon) | 2026-12-06 | amazon-ergo, system-design-of-ai/17-self-hosting-llms |
 | amazon-wordmark | `logos/amazon-wordmark.svg` | SVG | https://commons.wikimedia.org/wiki/File:Amazon_logo.svg (black wordmark + orange smile) | Wikimedia Commons copy of official mark; trademark of owner | 2026-12-06 | amazon-ergo |
+| youtube | `logos/youtube.svg` | SVG | https://commons.wikimedia.org/wiki/File:YouTube_full-color_icon_(2017).svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-12-08 | loop-engineering-is-dead |
+| linear | `logos/linear.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/linear.svg (brand fill #5E6AD2) | cc0 (simple-icons; trademark Linear) | 2026-12-08 | loop-engineering-is-dead |
+| ollama | `logos/ollama.png` | PNG | https://ollama.com/public/ollama.png | Official site asset; trademark of owner | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| vllm | `logos/vllm.svg` | SVG | https://github.com/vllm-project/media-kit (vLLM-Full-Logo.svg) | Official media kit; trademark of owner | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| sglang | `logos/sglang.png` | PNG (rendered from logo.svg, which has no viewBox) | https://github.com/sgl-project/sglang/blob/main/assets/logo.svg | Official repo (Apache-2.0); trademark of owner | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| groq | `logos/groq.svg` | SVG | https://commons.wikimedia.org/wiki/File:Groq_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| decart | `logos/decart.svg` | SVG | https://decart.ai (inline header SVG) | Official site asset; trademark of owner | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| lucide-file-code | `ui/file-code.svg` | SVG | https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/file-code.svg | ISC | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| lucide-lock | `ui/lock.svg` | SVG | https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/lock.svg | ISC | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| lucide-cloud | `ui/cloud.svg` | SVG | https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cloud.svg | ISC | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| lucide-cpu | `ui/cpu.svg` | SVG | https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cpu.svg | ISC | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |

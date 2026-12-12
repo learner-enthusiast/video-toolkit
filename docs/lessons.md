@@ -332,5 +332,10 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 ## 16-loop-engineering Hindi gate (2026-12-08)
 - `plan.ts` had six English frame numbers in the layout keys and one in a kicker; the twin shares the code, so they would have mistimed the Hindi video. A dropped Hindi beat also had no way to map its cues.
 
+## 17-self-hosting-llms (2026-12-08)
+- Hindi DeepFilterNet ran out of GPU memory on a 5+ min file; expandable segments fixed it.
+- sglang.svg had no viewBox and was cropped in the tile.
+- Final inspection of the twin found the rejected "chat 3" block resting outside the frame and a half-cut card above the deal cards. Both were in the English render too; earlier stills missed those frames. All four videos were re-rendered.
+
 ## whatsapp-e2ee (2026-12-12)
 - av_sync read one point as -788 frames: a small dimmed SPLIT head matched a lower-contrast wrong frame. It now normalises contrast as well as brightness.
