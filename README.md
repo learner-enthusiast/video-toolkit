@@ -732,7 +732,7 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 | `tools/script_beats.py` | Reads beat tags from a script |
 | `tools/script_marks.py` | Reads teleprompter marks |
 | `tools/teleprompter.py` | Writes the text you read on camera |
-| `tools/scaffold_remotion.py` | Creates a project's Remotion folder, linked to the shared libraries |
+| `tools/scaffold_remotion.py` | Creates a project's Remotion folder, linked to the shared libraries; adds `src/lib/cues.ts` and `src/lib/HeadVideo.tsx` (the talking head at the cut's speed `k`) |
 
 </details>
 

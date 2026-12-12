@@ -23,7 +23,7 @@
 - Wire the shared libraries when creating the Remotion project: symlink `public/icons` → `icons/` and `src/shared` → `components/code/` (relative links), add `Config.overrideWebpackConfig((c) => ({...c, resolve: {...c.resolve, symlinks: false}}))` to `remotion.config.ts` and `"preserveSymlinks": true` to `tsconfig.json`, so shared code resolves `remotion` from the project's `node_modules`. Use the Remotion version in `components/code/REMOTION_VERSION`.
 - **Storyboard first.** At Compose start, spawn the `creative-director` subagent with the project path; this session keeps producing. It writes `work/storyboard.md`: the spine world and acts, 2–3 options per key beat with its pick, the **Creative take** list, the 3 motion-test beats, and one row per beat: `beat · length · state · world · camera / primary motion · transition in · components inside the world · evidence · ref card` (`pipeline/visual-grammar.md`, `components/worlds.md`). Build from it: don't re-decide visuals. If a world can't do what a row asks, tell me. It reviews the motion tests' strips before I see the clips.
 - Write the punch/ratchet map with `/add-zooms` from the word timestamps: it places the ~108% framing that hides each jump cut, applied in the composition. No Ken Burns from add-zooms; slow pushes are Remotion ease-in-out. For long-form HEAD framing, say whether you crop or use `PresenterSplit` (`components/specs/layout-states.md`) and why.
-- Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel (≤ 2:59) is 9:16 only: no 16:9, dual-aspect or landscape layout. Long-form (> 3:00) only: 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states the same way. Components get rects, never invent positions.
+- Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel (≤ 2:59) is 9:16 only: no 16:9, dual-aspect or landscape layout. Long-form (> 3:00): 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states. Components get rects, never invent positions.
 - Use one composition per deliverable sharing the beats. Reel: main 9:16 and trailer 9:16. Long-form: main 16:9, trailer 16:9, trailer 9:16.
 - Sound: follow `pipeline/sound.md`.
 
@@ -77,4 +77,4 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - A card scene replacing a SPLIT world stays transparent below the card (also `Transit`'s `background`), or it hides my face.
 - Brand-specific pieces branch on theme `BRAND` (the twin shares the code).
 - After the hook, no frame numbers: cue-relative only (twin).
-- Sped-up cut: `edl_picture.json` is in 1x frames; divide its output frames by `k` and play clips at `playbackRate={k}`.
+- Head layer: `src/lib/HeadVideo.tsx` plays the cut at `timeline.json`'s `k`; wrap it, never rewrite. `edl_picture.json` is in 1x frames.
