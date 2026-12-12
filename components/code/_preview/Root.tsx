@@ -1,7 +1,7 @@
 // Preview harness for the component library: one Still per component with default props, used to make each <Name>/preview.png.
 // Content here (text, numbers) is sample data only. Render: see components/code/README.md.
 import React from 'react';
-import {Composition} from 'remotion';
+import {Composition, useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, gridBg, inter} from '../theme';
 import {TurnLanes} from '../TurnLanes/TurnLanes';
 import {PipelineLanes} from '../PipelineLanes/PipelineLanes';
@@ -71,6 +71,13 @@ import {ReceiptCard} from '../brand2/ReceiptCard/ReceiptCard';
 import {AlertFlash} from '../brand2/AlertFlash/AlertFlash';
 import {NumberList} from '../brand3/NumberList/NumberList';
 import {TimerRing} from '../brand3/TimerRing/TimerRing';
+import {HazardTape} from '../HazardTape/HazardTape';
+import {HandMark} from '../HandMark/HandMark';
+import {TextMorph} from '../TextMorph/TextMorph';
+import {CoverWipe} from '../CoverWipe/CoverWipe';
+import {Hatch, HatchBar, WaveGrid} from '../Hatch/Hatch';
+import {LinkedSlider} from '../LinkedSlider/LinkedSlider';
+import {CubeField} from '../CubeField/CubeField';
 
 /** the 972x970 grid card every scene is drawn in */
 const Stage: React.FC<{children: React.ReactNode}> = ({children}) => (
@@ -193,6 +200,14 @@ const previews: Record<string, React.FC> = {
   NumberList: () => <Stage><At x={36} y={260}><NumberList items={['Token', 'Context', 'Embedding', 'RAG', 'Agent', 'Eval']} litAt={[10, 20, 30]} /></At></Stage>,
   TimerRing: () => <Stage><At x={276} y={275}><TimerRing from={60} at={0} size={420} /></At></Stage>,
   MemoryLayers: () => <Stage><At x={86} y={40}><div style={{transform: 'scale(0.82)', transformOrigin: '0 0', width: 900}}><LayerStack layers={layerRects(['Logs', 'Notes', 'Wikis', 'Injected']).map((l, i) => (i === 0 ? {...l, art: 'lines' as const} : i === 2 ? {...l, art: 'pages' as const, pages: ['Billing', 'Onboarding'] as [string, string]} : l))} at={[0, 6, 12, 18]} pagesAt={24} /></div></At><At x={86} y={790}><NoteCard label="Plan" value="Free" state="wrong" w={354} /></At><At x={470} y={790}><NoteCard label="Plan" value="Pro" state="fixed" w={354} /></At></Stage>,
+  HazardTape: () => <Stage><At x={250} y={170}><div style={{width: 470, height: 300, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: inter, fontWeight: 800, fontSize: 48, color: C.text}}>safe card</div></At><At x={250} y={170}><HazardTape kind="frame" w={470} h={300} at={10} /></At><At x={110} y={680}><HazardTape w={560} at={0} label="LIMIT 24 GB" /></At><At x={110} y={820}><HazardTape w={700} thick={16} at={20} /></At></Stage>,
+  HandMark: () => { const Word: React.FC<{x: number; y: number; text: string; kind: 'circle' | 'underline' | 'strike' | 'bracket' | 'box' | 'cross'; at: number; tone?: 'accent' | 'ink' | 'alert'; seed?: number}> = ({x, y, text, kind, at, tone, seed}) => { const w = Math.round(text.length * 31 + 24); return <At x={x} y={y}><div style={{width: w, height: 70, fontFamily: inter, fontWeight: 800, fontSize: 52, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap'}}>{text}</div><HandMark kind={kind} w={w} h={70} at={at} tone={tone} seed={seed} /></At>; }; return <Stage><Word x={150} y={130} text="-49%" kind="circle" at={0} /><Word x={560} y={130} text="TS-999" kind="underline" at={4} seed={2} /><Word x={120} y={420} text="30 days" kind="strike" at={8} tone="alert" /><Word x={560} y={420} text="rows 3–5" kind="bracket" at={12} tone="ink" /><Word x={110} y={710} text="cache hit" kind="box" at={16} seed={3} /><Word x={580} y={710} text="v1 key" kind="cross" at={20} tone="alert" /></Stage>; },
+  TextMorph: () => <Stage><At x={36} y={90}><TextMorph mode="strike" from="Web Developer" to="Software Engineer" at={0} out={88} w={900} size={56} /></At><At x={36} y={430}><TextMorph mode="shuffle" from="LISTEN" to="SILENT" at={6} out={88} w={900} size={96} highlight={['SILENT']} /></At><At x={36} y={680}><TextMorph mode="scramble" from="email: riya@x.com" to="email: [EMAIL_1]" at={10} out={88} w={900} size={52} highlight={['[EMAIL_1]']} /></At></Stage>,
+  CoverWipe: () => { const f = useCurrentFrame(); const Cell: React.FC<{x: number; y: number; kind: 'iris' | 'dot' | 'static' | 'pills'; at: number}> = ({x, y, kind, at}) => <div style={{position: 'absolute', left: x, top: y, width: 520, height: 520, overflow: 'hidden', borderRadius: R, border: BORDER}}><div style={{position: 'absolute', inset: 0, ...gridBg(), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: inter, fontWeight: 800, fontSize: 44, color: f < at ? C.text : C.accent}}>{f < at ? 'face' : 'board'} · {kind}</div><CoverWipe kind={kind} at={at} w={520} h={520} /></div>; return <div style={{width: 1080, height: 1080, background: C.bg, position: 'relative'}}><Cell x={13} y={13} kind="iris" at={64} /><Cell x={547} y={13} kind="dot" at={63} /><Cell x={13} y={547} kind="static" at={60} /><Cell x={547} y={547} kind="pills" at={58} /></div>; },
+  Hatch: () => <Stage><At x={80} y={90}><HatchBar w={800} h={90} fill={0.12} fillAt={0} out={88} wasteLabel="wasted: idle GPU" fillLabel="busy" /></At><At x={80} y={250}><HatchBar w={800} h={90} fill={0.05} out={88} reserve reserveAt={10} fillAt={26} wasteAt={42} wasteLabel="wasted 1900 tokens" /></At><At x={80} y={410}><Hatch w={400} h={70} at={20} tone="dim" out={88} /></At><At x={80} y={560}><WaveGrid rows={4} cols={8} at={0} out={88} /></At></Stage>,
+  LinkedSlider: () => <Stage><At x={43} y={170}><LinkedSlider ends={['Small batch', 'Big batch']} knob={[{at: 20, value: 0.08}, {at: 62, value: 0.92}]} bars={[{label: 'Throughput', fn: 'up', valueMax: 12000, unit: 'tok/s'}, {label: 'Latency per user', fn: 'up', cost: true, valueMax: 900, unit: 'ms'}]} tags={['low latency', 'high throughput']} recap={{text: 'One dial, one trade-off.', at: 26}} at={0} out={89} w={880} /></At></Stage>,
+  CubeField: () => <Stage><CubeField w={972} h={970} at={0} commits={[{at: 22, x: 0.3, label: 'commit #1'}, {at: 56, x: 0.7, label: 'commit #2', highlightIndex: 623}]} markIndex={623} markAt={44} newBlobAt={50} /></Stage>,
+  TurnLanesWave: () => <Stage><At x={4} y={260}><TurnLanes wave scenes={[{at: 0, T: 6, caller: {label: 'Caller', icon: 'user'}, agent: {label: 'Agent', icon: 'bot'}, blocks: [{lane: 'caller', from: 0.2, to: 2.9, grow: [0, 30]}, {lane: 'agent', from: 2.3, to: 5.9, grow: [20, 45]}], bracket: {from: 2.3, keys: [{at: 10, to: 2.9, dur: 20}], readouts: [{at: 30, text: 'overlap', neutral: true}]}}]} /></At></Stage>,
 };
 
 export const Root: React.FC = () => (

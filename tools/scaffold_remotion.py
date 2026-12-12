@@ -33,7 +33,7 @@ MAP_ONLY = ("src/shared/MapWorld", "src/shared/MapView")
 CODE_ONLY = ("src/shared/worlds/CodeMorph", "src/shared/worlds/DataStructureCanvas")
 # Shared code on the downloaded ink strokes (skills-remote.json): skipped by tsc until they are fetched.
 INK_ENGINE = os.path.join(TOOLKIT, "components", "code", "vendor", "agent-shuriken", "InkPrimitives.tsx")
-INK_ONLY = ("src/shared/RoughPaper", "src/shared/_preview")
+INK_ONLY = ("src/shared/RoughPaper", "src/shared/HandMark", "src/shared/_preview")
 
 
 def remotion_version() -> str:
