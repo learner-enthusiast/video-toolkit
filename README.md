@@ -718,7 +718,7 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 | `tools/worlds/` | Prepares code highlights and article captures |
 | `tools/capture_sources.mjs` | Captures the sources in a script |
 | `tools/motion/` | Motion tests and motion strips |
-| `tools/inspect/` | Video inspection |
+| `tools/video_inspect/` | Video inspection |
 | `tools/qa/` | Sync, loudness, clarity, mute and fill checks |
 | `tools/thumbnail/` | Thumbnail mask helper |
 | `tools/twin/` | The Hindi twin steps |
