@@ -40,6 +40,7 @@ Any Whisper pass here is post-production verification only and must consume a de
 - Fix failures and re-run the failing checks. Never report a pass that wasn't measured.
 
 **Gotchas**
+- A single huge `av_sync` picture lag is a false match until frames prove it: compare output, ref at t and ref at t+lag before touching the render.
 - Don't judge script coverage by re-transcribing the sped-up delivery (Whisper hallucinates): CTC-decode each 'missing' line (`tools/captions/ctc_window.py`).
 - Speed-up chain is `setpts=PTS/k,fps=30` + `atempo=k` (offset 0, no trim). Also compare plate frames with their source frames; voice checks miss it.
 - Measure picture sync by motion energy (`tools/qa/qa_sync2.py`, 4–11 s uncut segments, ±8 lag), not jaw-open correlation.
