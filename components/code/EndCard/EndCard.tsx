@@ -8,8 +8,8 @@ export const EndCard: React.FC<{at: number; end: number; title: string; tagline?
   const f = useCurrentFrame();
   if (f < at) return null;
   return (
-    <AbsoluteFill style={{background: bgA(0.82 * ease(f, at, at + 10)), opacity: ease(f, end - 8, end, 1, 0)}}>
-      <div style={{position: 'absolute', left: 65, width: 950, top: 640, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24}}>
+    <AbsoluteFill style={{background: bgA(Math.max(0.82 * ease(f, at, at + 10), ease(f, end - 8, end - 1)))}}>
+      <div style={{opacity: ease(f, end - 8, end - 1, 1, 0), position: 'absolute', left: 65, width: 950, top: 640, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24}}>
         <div style={{...enter(f, at + 2), fontFamily: inter, fontWeight: 800, fontSize: 84, lineHeight: 1.05, color: C.accent, textAlign: 'center'}}>{title}</div>
         {tagline ? <div style={{...enter(f, at + 7), fontFamily: inter, fontWeight: 800, fontSize: 40, color: C.text, textAlign: 'center'}}>{tagline}</div> : null}
         <div style={{marginTop: 22, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center'}}>

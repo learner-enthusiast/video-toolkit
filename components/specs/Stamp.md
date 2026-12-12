@@ -3,7 +3,7 @@ code: components/code/Stamp/Stamp.tsx
 preview: components/code/Stamp/preview.png
 props: "x, y, at, out, text, tone (orange|dim|alert), rotate, size, dark"
 variants: "tone x3 · dark"
-last_used: zoom-system-design/01-connect-100-people
+last_used: whatsapp-e2ee
 ---
 # Stamp
 

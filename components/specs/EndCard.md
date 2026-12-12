@@ -2,7 +2,7 @@
 code: components/code/EndCard/EndCard.tsx
 props: "at, end, title, tagline, links"
 variants: ""
-last_used: uber-live-location
+last_used: whatsapp-e2ee
 ---
 # EndCard
 
@@ -21,5 +21,6 @@ last_used: uber-live-location
 
 **Gotchas**
 - Leave no captions. No music spike: the bed fades out with the end card (`pipeline/music.md`).
+- The card text fades out while the dim goes solid, so it never sits over the face in the last frames.
 - In 9:16, keep the stack in the center third (platform UI covers the bottom).
 - Tight length budget (e.g. a hard 2:59 cap): show the card as a white panel over my chest while I say the last lines (captions off), then fade to black ~1 s after the last word, instead of a full-screen card after it (`bloom-filter`).

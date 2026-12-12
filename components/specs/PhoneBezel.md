@@ -2,7 +2,7 @@
 code: components/code/PhoneBezel/PhoneBezel.tsx
 props: "screen (Box), at, out, slide, dim"
 variants: "see-through phone body around a MapView window"
-last_used: uber-live-location
+last_used: whatsapp-e2ee
 ---
 # PhoneBezel (PhoneMockup: see-through screen)
 
