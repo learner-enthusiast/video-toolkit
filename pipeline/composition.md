@@ -14,7 +14,7 @@
 - Cue phrases live in `public/data/cues.json`: `{"B07.tableScan": {"beat": "B07", "phrase": "full table"}}`, with optional `from` (a frame or `"B07.other+5"`) and `"edge": "end"`.
 - The trailer composition reads its ranges from `trailerRanges` (`public/data/trailer_ranges.json`, written by `tools/twin/trailer_ranges.py --beats "B01, B02, B05–B07"` or from the cue frames), and `export_cues.ts` uses the same ones.
 - The video's one light grade is recorded in `work/config/grade.json` (`{"filter": "<ffmpeg filter>"}`) and applied to the working copy; a Hindi twin copies it.
-- After every timeline step, from `work/remotion/`: `vt-python tools/captions/resolve_cues.py --src src`. It writes `cue_frames.json` and fails on a missing or ambiguous phrase. Projects made before named cues keep `at()` and `tools/captions/check_phrases.py`.
+- After every timeline step, from `work/remotion/`: `vt-python tools/captions/resolve_cues.py --src src`. It writes `cue_frames.json` and fails on a missing or ambiguous phrase. Renders rerun it (`--ensure`). Pre-cue projects keep `at()` and `tools/captions/check_phrases.py`.
 - The voice is one continuous WAV on the output timeline; picture segments are cut separately (J/L cuts).
 
 **Build**
@@ -23,7 +23,7 @@
 - Wire the shared libraries when creating the Remotion project: symlink `public/icons` → `icons/` and `src/shared` → `components/code/` (relative links), add `Config.overrideWebpackConfig((c) => ({...c, resolve: {...c.resolve, symlinks: false}}))` to `remotion.config.ts` and `"preserveSymlinks": true` to `tsconfig.json`, so shared code resolves `remotion` from the project's `node_modules`. Use the Remotion version in `components/code/REMOTION_VERSION`.
 - **Storyboard first.** At Compose start, spawn the `creative-director` subagent with the project path; this session keeps producing. It writes `work/storyboard.md`: the spine world and acts, 2–3 options per key beat with its pick, the **Creative take** list, the 3 motion-test beats, and one row per beat: `beat · length · state · world · camera / primary motion · transition in · components inside the world · evidence · ref card` (`pipeline/visual-grammar.md`, `components/worlds.md`). Build from it: don't re-decide visuals. If a world can't do what a row asks, tell me. It reviews the motion tests' strips before I see the clips.
 - Write the punch/ratchet map with `/add-zooms` from the word timestamps: it places the ~108% framing that hides each jump cut, applied in the composition. No Ken Burns from add-zooms; slow pushes are Remotion ease-in-out. For long-form HEAD framing, say whether you crop or use `PresenterSplit` (`components/specs/layout-states.md`) and why.
-- Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel (≤ 2:59) is 9:16 only: no 16:9, dual-aspect or landscape layout. Long-form (> 3:00) only: 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states the same way. Components get rects, never invent positions.
+- Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel (≤ 2:59) is 9:16 only: no 16:9, dual-aspect or landscape layout. Long-form (> 3:00): 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states. Components get rects, never invent positions.
 - Use one composition per deliverable sharing the beats. Reel: main 9:16 and trailer 9:16. Long-form: main 16:9, trailer 16:9, trailer 9:16.
 - Sound: follow `pipeline/sound.md`.
 
@@ -45,7 +45,7 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Code in a 972 px card is ≥ 28 px JetBrains Mono: wrap lines and drop trailing comments, don't shrink.
 - Lay out for the box, never scale a square into FULL; first FULL use adds a `⇕` tall layout (`components/README.md`).
 - A typing question card starts after the kicker's words, and the kicker lands on the first spoken word (`kickerAt`).
-- `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle, picked inside its window, not N frames after a trigger.
+- `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle, inside its window, not N frames after a trigger.
 - Dark HEAD punch: me full frame, dimmed (`brightness(0.38) saturate(0.6)`), graphic above my head (y ≈ 96–500).
 - Whisper can put short words up to 1 s early in a pause: pin from the envelope (`pins`) and recheck trailer segments starting there.
 - Small UI slots take the official mark, not the wordmark; wide wordmarks get a wide box (`logoW`), never a square.
@@ -77,4 +77,4 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - A card scene replacing a SPLIT world stays transparent below the card (also `Transit`'s `background`), or it hides my face.
 - Brand-specific pieces branch on theme `BRAND` (the twin shares the code).
 - After the hook, no frame numbers: cue-relative only (twin).
-- Sped-up cut: `edl_picture.json` is in 1x frames; divide its output frames by `k` and play clips at `playbackRate={k}`.
+- Head layer: `src/lib/HeadVideo.tsx` plays the cut at `timeline.json`'s `k`; wrap it, never rewrite. `edl_picture.json` is in 1x frames.

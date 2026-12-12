@@ -211,6 +211,9 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
     # Named cues: the library, an empty cue list and its (empty) resolved frames.
     with open(os.path.join(TOOLKIT, "templates", "remotion", "cues.ts"), encoding="utf-8") as f:
         write(os.path.join(src, "lib", "cues.ts"), f.read())
+    # The talking head at the cut's speed (timeline.json k): never re-written per video.
+    with open(os.path.join(TOOLKIT, "templates", "remotion", "HeadVideo.tsx"), encoding="utf-8") as f:
+        write(os.path.join(src, "lib", "HeadVideo.tsx"), f.read())
     # The concept-first cover still (components/specs/Thumbnail.md): each video draws its own scene into it.
     with open(os.path.join(TOOLKIT, "templates", "remotion", "Thumbnail.tsx"), encoding="utf-8") as f:
         write(os.path.join(src, "lib", "Thumbnail.tsx"), f.read())

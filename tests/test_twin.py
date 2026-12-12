@@ -6,7 +6,7 @@ import unittest
 
 from tests.tool_fixtures import REPO, ffmpeg, py, read_json, write, write_json
 from tools import project_state as pst, stage_record, vt_log
-from tools.inspect import caption_reference
+from tools.video_inspect import caption_reference
 from tools.twin import common, gate, map_cues as mc, new_twin, save_hindi_script, setup_remotion, trailer_ranges as tr
 from tools.validate import vt_validate
 
@@ -141,6 +141,19 @@ class GateTest(unittest.TestCase):
         self.assertIn("no named cues", old_style)
         self.assertIn("still call at()", old_style)
         self.assertIn("trailerRanges", self.reasons(trailer_data=False))
+
+    def test_h1_may_start_before_my_final_approval_but_not_before_final_qa(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            log = os.path.join(w.english, "log.md")
+            with open(log) as f:
+                text = f.read().replace("**Approval:** final=approved\n", "")
+            with open(log, "w") as f:
+                f.write(text)
+            self.assertIn("final approval", " ".join(gate.problems(w.twin)))
+            self.assertEqual(gate.problems(w.twin, h1=True), [])
+            py("project_state.py", "record-final-qa", w.english, "fail", cwd=td)
+            self.assertIn("passed final QA", " ".join(gate.problems(w.twin, h1=True)))
 
     def test_latest_final_qa_line_wins_and_missing_beats_refuse(self):
         with tempfile.TemporaryDirectory() as td:
@@ -594,7 +607,7 @@ class CaptionReferenceTest(unittest.TestCase):
             ffmpeg("-f", "lavfi", "-i", "testsrc2=s=180x320:r=30:d=2", "-f", "lavfi", "-i", "sine=d=2", "-shortest",
                    "-c:v", "libx264", "-pix_fmt", "yuv420p", os.path.join(td, "v.mp4"))
             write_json(os.path.join(td, "t.json"), self.TIMELINE)
-            py("inspect/video_inspect.py", "v.mp4", "--cpu-test", "--language", "hi", "--captions", "t.json", cwd=td)
+            py("video_inspect/video_inspect.py", "v.mp4", "--cpu-test", "--language", "hi", "--captions", "t.json", cwd=td)
             notes = read_json(os.path.join(td, "inspect", "v", "report.json"))["summary"]["notes"]
         self.assertIn("caption checks use t.json, not Whisper", notes)
 

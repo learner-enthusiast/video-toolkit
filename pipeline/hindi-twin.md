@@ -13,7 +13,7 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 ## Setup
 - Project: `projects/<name>-hi/` (playlist: `projects/<playlist>/<NN>-<topic>-hi/`), from `vt-python tools/twin/new_twin.py projects/<name>` (or `/new-video <name>-hi --twin-of <name>`). The Hindi recording goes in its own `raw/`.
 - Script: the English prompt's `# Hindi script` section is saved during the English Prep with `tools/twin/save_hindi_script.py` (nothing else happens then). A separate Hindi prompt (`templates/editing-prompt-hindi.md`) is saved the same way.
-- **Gate:** `vt-python tools/twin/gate.py projects/<name>-hi` must exit 0 before anything else. It needs the English final approval and a passed final QA in its `log.md`, the delivered main, named cues, a trailer that reads `trailer_ranges.json`, and every cue's beat in the Hindi script. If it refuses, stop and tell me why.
+- **Gate:** `vt-python tools/twin/gate.py projects/<name>-hi` must exit 0 first (H1: `--h1` skips only the final approval). It needs the English final approval and passed final QA in its `log.md`, the delivered main, named cues, a trailer that reads `trailer_ranges.json`, and every cue's beat in the Hindi script. If it refuses, stop and tell me why.
 
 ## H1 · Prep + Cut (`project_state.py set-stage <twin> cut`)
 1. Probe, then the voice-cleaning gate (`pipeline/voice-cleaning.md`, no exceptions). Copy the English `work/config/grade.json`, if it has one, and apply it to the working copy; if it has none, say so.
@@ -31,7 +31,7 @@ Tool paths are relative to the toolkit root; commands run from the twin's `work/
 4. A Hindi beat that needs a visual change: keep the English visual, flag it and go on. Never edit the linked code.
 5. Checks before rendering: `npx tsc --noEmit` (in `work/remotion/`) and stills only for flagged beats (`still_frames` in `twin/map-report.json`), judged by `vision-qa`. With a different Hindi brand, also stills of the beats with the densest graphics, then `tools/twin/outputs.py <twin> split-covers` (tell me if it moved anything) and the Hindi covers (`pipeline/thumbnail.md`, Hindi twin covers).
 6. Render with `tools/jobs/render_chain.sh` in a batch; SRTs with `tools/captions/make_srt.py --trailer-ranges audio/trailer_ranges.json`. For a twin both write to the English `out/` themselves: pass no `--out`, set no `out_dir`.
-7. QA, same bar as English (`pipeline/qa.md`): `vt-python tools/validate/vt_validate.py projects/<name>-hi --check twin --check stage` (toolkit root), loudness, **sync** (`vt-python tools/qa/av_sync.py --project <twin>`: both videos against the twin's `out/roughcut_preview.mp4`; a FAIL blocks delivery), caption checks, `tools/qa/voice_over_music.py <twin> <video>` on both videos when there is music, then the **fresh** `--thorough` inspect of both videos, never from cache: `gpu-run vt-python tools/inspect/video_inspect.py <english>/out/<stem>-hindi_9x16.mp4 --thorough --language hi --captions remotion/public/data/timeline.json` (trailer: add `--caption-ranges audio/trailer_ranges.json`), judged by `vision-qa`. `tools/twin/setup_remotion.py <twin> --verify` must pass.
+7. QA, same bar as English (`pipeline/qa.md`): `vt-python tools/validate/vt_validate.py projects/<name>-hi --check twin --check stage` (toolkit root), loudness, **sync** (`vt-python tools/qa/av_sync.py --project <twin>`: both videos against the twin's `out/roughcut_preview.mp4`; a FAIL blocks delivery), caption checks, `tools/qa/voice_over_music.py <twin> <video>` on both videos when there is music, then the **fresh** `--thorough` inspect of both videos, never from cache: `gpu-run vt-python tools/video_inspect/video_inspect.py <english>/out/<stem>-hindi_9x16.mp4 --thorough --language hi --captions remotion/public/data/timeline.json` (trailer: add `--caption-ranges audio/trailer_ranges.json`), judged by `vision-qa`. `tools/twin/setup_remotion.py <twin> --verify` must pass.
 8. `project_state.py record-final-qa <twin> pass|fail`, then `vt_log.py record <twin> --stage deliver`. Costs: `vt_log.py compare <english> <twin> --side-by-side`.
 
 ## The plate
@@ -50,7 +50,7 @@ ffmpeg -nostdin -v error -y -sseof -1 -i remotion/public/main.mp4 -update 1 remo
 - Anchor a cue when relative timing would miss its word (`map-report.json` shows sources).
 - Read every caption beat once: split or extra heard words have doubled or moved captions (`nearest-drivers-hi`).
 - A full Whisper pass can hide a retake and there is no CTC here: check words > 1.5 s and scan the cut voice in 3.5–8 s chunks before the checkpoint (SDAI #13).
-- `trailer_ranges.py` writes no `speed` and can't read a `§` beat list (it takes the English beats): check the lines, then add `speed` (cap 1.2x) before `export_sfx.sh`.
+- `trailer_ranges.py` writes no `speed` and can't read a `§` beat list: check the lines, then add `speed` (cap 1.2x) before `export_sfx.sh`.
 - Numbers come back split or wrong: verify every flagged `check` number against the script.
 - A recording can hold a line the script dropped (a series tag): cut it, tell me. Check the first 30 s against the script.
 - A short `//` beat: `render_cut.py --topup`; re-time heard words if a hold changes.

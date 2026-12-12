@@ -87,11 +87,55 @@ You bring talking-head and screen recordings plus a script. The toolkit provides
 
 ## Run a whole edit
 
-1. Put `editing-prompt.md` (from `templates/editing-prompt.md`) in `projects/<name>/`.
-2. Open `tmux`.
-3. Run `tools/autopilot.py projects/<name>` (`--dry-run` shows the plan; `--status` from another tab shows progress).
-4. Walk away: it stops only for a rough cut that misses the script, or the motion tests (auto-OK after 10 min).
-5. It repairs its own failures; check Repairs in the summary. Read the summary in `projects/<name>/work/autopilot/summary.md` ([`pipeline/autopilot.md`](pipeline/autopilot.md)).
+`tools/autopilot.py` runs the whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when there is a Hindi recording) without you. It is plain Python and uses no tokens itself: each stage is a fresh headless Claude session, and the heavy work runs through `tools/jobs/batch.sh`. Full reference: [`pipeline/autopilot.md`](pipeline/autopilot.md).
+
+**1. Prepare the project.** `projects/<name>/raw/` with the recording is enough.
+
+- With no `editing-prompt.md`, the driver saves the newest prompt in `work/prompts/` that names the project (the prompt hook writes these) as `editing-prompt.md`, with the paste wrapper removed. You can still copy `templates/editing-prompt.md` and fill it in yourself.
+- Any missing `/new-video` piece (`raw/`, `assets/`, `work/logs/`, `out/`, `log.md`, `project-state.json`) is created. Nothing is overwritten. `script.md` is yours to supply.
+
+**2. Start it.**
+
+```bash
+tools/autopilot.py projects/<name> --dry-run   # the plan from the current state; runs nothing
+tools/autopilot.py projects/<name> --detach    # runs in its own session; output in work/autopilot/driver.out
+tools/autopilot.py projects/<name> --status    # from another tab: stage, last actions, batch jobs, GPU, waiting gate
+```
+
+`--detach` survives closing the terminal or the Claude session, so you don't need `tmux`. A second driver for the same project is refused. Without `--detach` it runs in the foreground.
+
+**3. Walk away.** It stops for you in only three places:
+
+| Stop | When | Your reply |
+|---|---|---|
+| Rough cut | Only when `tools/qa/script_match.py` fails: overall match < 0.90, any line < 0.80, over 2:59, or a flagged retake. Numbers match however they were written or heard ("Curve25519", "April twenty sixteen" = 2016). | `ok`, or a change note |
+| Motion tests | Always, after Compose's 3 clips. Auto-approved after 10 minutes. | `ok`, a change note, or nothing |
+| Final approval | Only with a Hindi twin, before H2, unless `log.md` already has `final=approved`. H1 runs first, so the wait costs no time. | `ok` records it; anything else stops |
+
+Reply by typing in the driver's terminal or by writing `projects/<name>/work/autopilot/reply.txt`. A change note starts a fix run for that stage, which yields the same gate again.
+
+**4. What it handles on its own.**
+
+- **Usage limits.** A "You've hit your 5-hour limit · resets 1:50am" (or weekly) message on any run is never counted as a failure. The driver notifies you, sleeps until the printed reset (+1 min; a reset that just passed: 3 min; none printed: 30 min) and resumes the same step.
+- **Failures.** A failed stage or batch gets up to 2 Sonnet repair runs per failure point. Each repair either fixes this video only, or fixes a toolkit file and runs its tests. Repairs are listed first in the summary.
+- **Batches.** A batch re-queued after a fix runs again: it never replays the earlier exit code. A finished stage or batch never runs twice when you re-run the command.
+- **Bookkeeping.** The project stage is set before each stage session, so `log.md` books tokens and cost to the right stage.
+- **Named cues.** Every render and motion test re-resolves `cue_frames.json` first (`resolve_cues.py --ensure`), and `cues.ts` stops at load if a cue is missing. A cue added after the last timeline step can't break a render halfway.
+
+**5. Resume.** Run the same command again. State lives under `autopilot` in `project-state.json`; it picks up at the pending step.
+
+**6. Read the result.** `projects/<name>/work/autopilot/`:
+
+| File | Contents |
+|---|---|
+| `summary.md` | Repairs first, then flagged beats, every auto-decision and flag. Read this. |
+| `log.txt` | One line per step (time, stage, status, seconds, tokens) and the live progress lines |
+| `live.json` | What `--status` reads |
+| `driver.out` | The driver's output with `--detach` |
+| `script_match.json` | The rough-cut comparison, line by line |
+
+> [!NOTE]
+> It never asks questions mid-stage: decisions are logged in `log.md` and flagged in the summary. Real errors (GPU check, a recording that fails the voice gate, a missing input) still stop it with a notification; fix the cause and run the same command again.
 
 ---
 
@@ -560,7 +604,7 @@ Everything final goes in `projects/<name>/out/`.
 
 A Hindi version of a delivered English reel, made from the **same composition**: same graphics, same English on-screen text, same sound design. Only the voice, face footage, cue timing and captions change. Captions are romanized Hindi made by tools.
 
-It ships four files: video, trailer and a subtitle file for each (plus new covers if the Hindi version uses a different brand). A gate refuses to start unless the English final is approved and passed QA. Details: [`pipeline/hindi-twin.md`](pipeline/hindi-twin.md).
+It ships four files: video, trailer and a subtitle file for each (plus new covers if the Hindi version uses a different brand). A gate refuses to start unless the English final is approved and passed QA. Under autopilot, H1 (cut and captions) runs before the approval (`tools/twin/gate.py --h1`); the driver asks for your final approval before H2. Details: [`pipeline/hindi-twin.md`](pipeline/hindi-twin.md).
 
 ---
 
@@ -682,12 +726,13 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 
 | Tool | Purpose |
 |---|---|
+| `tools/autopilot.py` | Runs a whole edit unattended ([Run a whole edit](#run-a-whole-edit)) |
 | `tools/project_state.py` | Stage, approvals, handoff sync |
 | `tools/validate/vt_validate.py` | Layout, stage gates, subtitles, render and loudness checks |
 | `tools/script_beats.py` | Reads beat tags from a script |
 | `tools/script_marks.py` | Reads teleprompter marks |
 | `tools/teleprompter.py` | Writes the text you read on camera |
-| `tools/scaffold_remotion.py` | Creates a project's Remotion folder, linked to the shared libraries |
+| `tools/scaffold_remotion.py` | Creates a project's Remotion folder, linked to the shared libraries; adds `src/lib/cues.ts` and `src/lib/HeadVideo.tsx` (the talking head at the cut's speed `k`) |
 
 </details>
 
@@ -701,7 +746,7 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 | `tools/voice_preflight.py` | Quick readiness check for the voice cleaner |
 | `tools/clean_audio.py` | Voice cleaning |
 | `tools/cut/` | Builds the edit list, adjusts edges, renders the cut |
-| `tools/captions/` | Transcription, alignment, caption timeline, subtitles |
+| `tools/captions/` | Transcription, alignment, caption timeline, subtitles, named cues (`resolve_cues.py`; `--ensure` before renders) |
 | `tools/music/` | Track library, selection, audition, final mix bookkeeping |
 | `tools/sound/` | Sound effect kit and music bed |
 
@@ -716,10 +761,12 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 |---|---|
 | `tools/compose/` | Face tracking, sound effect export, mixing |
 | `tools/worlds/` | Prepares code highlights and article captures |
-| `tools/capture_sources.mjs` | Captures the sources in a script |
+| `tools/capture_sources.mjs` | Captures the sources in a script; checks each quote is on the page and tries the `backup:` on a miss or a partial match |
+| `tools/fetch_source.py` | Downloads a source file into the project's `work/captures/downloads/` only (allowed in headless stages; `curl` is not) |
+| `tools/capture_pdf.py` | PDF sources: finds the quote on any page and crops its paragraph (needs `poppler-utils`) |
 | `tools/motion/` | Motion tests and motion strips |
-| `tools/inspect/` | Video inspection |
-| `tools/qa/` | Sync, loudness, clarity, mute and fill checks |
+| `tools/video_inspect/` | Video inspection (renamed from tools/inspect, which shadowed Python's `inspect` module) |
+| `tools/qa/` | Sync, loudness, clarity, mute and fill checks; `script_match.py` (rough cut vs script); `av_sync.py` (contrast-normalised picture match) |
 | `tools/thumbnail/` | Thumbnail mask helper |
 | `tools/twin/` | The Hindi twin steps |
 | `tools/motion_refs/` | Reference shot processing |
@@ -875,7 +922,7 @@ Check the `public/icons` and `src/shared` links in the project's `work/remotion/
 
 <br>
 
-Its accent phrase isn't within one line, or a line is too long to fit at 52 px. Shorten the line or split it.
+The error names the constraint that failed, with numbers: `height:` (the box's height cap holds too few lines at 52 px: shorten the headline or give it a taller zone) or `width:` (the widest line is too wide). It asks for a shorter accent phrase only when the words fit without the accent.
 
 </details>
 
@@ -885,6 +932,42 @@ Its accent phrase isn't within one line, or a line is too long to fit at 52 px. 
 <br>
 
 Pass the hook's frame range to your captions' `hideRanges`. The text reader also sees words inside the graphic, so keep graphic labels different from the words being spoken.
+
+</details>
+
+<details>
+<summary><b>The autopilot stopped at a usage limit, or the terminal closed</b></summary>
+
+<br>
+
+A usage limit is not a stop: the driver sleeps until the reset and resumes (see `work/autopilot/log.txt`). If the driver itself is gone, run the same command again; it resumes at the pending step. Use `--detach` so closing the terminal doesn't kill it.
+
+</details>
+
+<details>
+<summary><b><code>cue(): "B10.send" is not in cue_frames.json</code>, or <code>cue_frames.json is stale</code></b></summary>
+
+<br>
+
+A cue was added to `cues.json` after the last timeline step. From `work/remotion/`: `vt-python ../../../../tools/captions/resolve_cues.py --src src`. Renders and motion tests do this themselves. For a Hindi twin, run `tools/twin/map_cues.py` from the twin's `work/` instead.
+
+</details>
+
+<details>
+<summary><b>The rough-cut gate fails a line you read correctly</b></summary>
+
+<br>
+
+Open `work/autopilot/script_match.json` and find the line's score. Numbers, years and names such as `Curve25519` already match in any spelling; a real slip is yours to approve with `ok`.
+
+</details>
+
+<details>
+<summary><b><code>import numpy</code> fails in a <code>tools/</code> script</b></summary>
+
+<br>
+
+An old checkout still has a tools/inspect folder, which shadows Python's `inspect` module. Pull: the package is now `tools/video_inspect/`.
 
 </details>
 

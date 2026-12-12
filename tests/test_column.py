@@ -23,7 +23,10 @@ console.log(JSON.stringify({
   hookAuthor: fit('How AI voice agents reply in under 1 second', {keep: 'under 1 second', prefer: ['How AI voice agents', 'reply in under 1 second']}),
   accents: ['reply in under 1 second', 'How AI voice agents reply', 'voice agents reply in under']
     .map((keep) => fit('How AI voice agents reply in under 1 second', {keep})),
-  longAccent: fails(() => fit('one two three four five six seven eight nine ten', {keep: 'one two three four five six seven eight nine ten', maxPx: 112, minPx: 100})),
+  longAccent: fails(() => fit('one two three four five six', {keep: 'one two three four', minPx: 100})),
+  // autopilot issue #12: an 8-word hook with a one-word accent in a short HOOK zone: the height cap fails, not the accent
+  hookZone: fails(() => C.fitHeadline('WHY YOUR CHATS STAY PRIVATE WHILE NOBODY ELSE READING'.split(' '), {w: 900, h: 400}, {measure, keep: 'READING'})),
+  noHeight: fails(() => C.fitHeadline(['hi'], {w: 900, h: 150}, {measure})),
   missingAccent: fails(() => fit('How AI voice agents', {keep: 'under 1 second'})),
   col: C.column({x: 54, y: 288, w: 972, h: 783}, [{h: 300}, {}], {padX: 36}),
   hug: C.column({x: 54, y: 288, w: 972, h: 783}, [{h: 300, w: 700}, {grow: 2}, {}], {padX: 36}),
@@ -78,6 +81,18 @@ class Column(unittest.TestCase):
 
     def test_accent_too_long_asks_for_a_shorter_one(self):
         self.assertIn("ask for a shorter accent phrase", self.d["longAccent"])
+        self.assertIn("needs 900 px at 100 px", self.d["longAccent"])
+
+    def test_failure_names_the_constraint_with_numbers(self):
+        msg = self.d["hookZone"]
+        self.assertNotIn("shorter accent", msg)
+        self.assertIn("with or without the accent", msg)
+        self.assertIn("the height cap", msg)
+        self.assertIn("holds 1 line(s) of 62 px at 52 px", msg)
+        self.assertIn("width: in 1 line(s)", msg)
+        self.assertIn("height: text height", self.d["noHeight"])
+        self.assertIn("holds 0 line(s)", self.d["noHeight"])
+        self.assertIn("width:", self.d["small"])
 
     def test_accent_must_be_in_the_text(self):
         self.assertIn("is not in", self.d["missingAccent"])

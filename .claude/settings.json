@@ -46,6 +46,8 @@
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
+      "WebSearch",
+      "WebFetch",
       "Edit(/projects/**)",
       "Write(/projects/**)",
       "Edit(/components/**)",

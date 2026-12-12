@@ -16,7 +16,7 @@ from difflib import SequenceMatcher
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MODEL = "large-v3"
-# The settings tools/inspect/video_inspect.py transcribes with, so its transcript can stand in for the mix.
+# The settings tools/video_inspect/video_inspect.py transcribes with, so its transcript can stand in for the mix.
 FLAGS = ["--compute_type", "int8", "--vad_filter", "True", "--best_of", "1",
          "--condition_on_previous_text", "False"]
 NEAR = 0.85       # spelling variants ("colour"/"color") are the same heard word

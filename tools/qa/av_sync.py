@@ -77,6 +77,21 @@ def voice_lag(out_env, ref_env, at, seconds=4.0, reach=30):
     return (round(best[1] / per, 1), round(best[0], 2)) if best[0] > 0.5 else None
 
 
+def distances(ref, out, mask):
+    """Mean pixel distance of the output face region to each rough-cut frame's, with brightness and contrast
+    normalised: a dimmed head (SPLIT inset) otherwise matches a flat, wrong frame best."""
+    o = out[mask].astype(np.float32)
+    o -= o.mean()
+    o /= o.std() + 1e-6
+    d = np.empty(len(ref), np.float32)
+    for i in range(0, len(ref), 1000):  # in chunks: the whole cut at once is gigabytes of floats
+        r = ref[i:i + 1000][:, mask].astype(np.float32)
+        r -= r.mean(1, keepdims=True)
+        r /= r.std(1, keepdims=True) + 1e-6
+        d[i:i + 1000] = np.abs(r - o).mean(1)
+    return d
+
+
 class Picture:
     def __init__(self, ref):
         import cv2
@@ -133,13 +148,7 @@ class Picture:
         mask = valid[y0:y1, x0:x1]
         if mask.mean() < 0.7:
             return None
-        o = warped[y0:y1, x0:x1][mask].astype(np.float32)
-        o -= o.mean()
-        d = np.empty(len(self.ref), np.float32)
-        for i in range(0, len(self.ref), 1000):  # in chunks: the whole cut at once is gigabytes of floats
-            r = self.ref[i:i + 1000, y0:y1, x0:x1][:, mask].astype(np.float32)
-            r -= r.mean(1, keepdims=True)
-            d[i:i + 1000] = np.abs(r - o).mean(1)
+        d = distances(self.ref[:, y0:y1, x0:x1], warped[y0:y1, x0:x1], mask)
         best = int(d.argmin())
         # still head: frames a few steps away look the same, so the lag says nothing
         near = [d[j] for j in (best - 4, best + 4) if 0 <= j < len(d)]

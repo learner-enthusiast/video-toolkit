@@ -13,7 +13,7 @@ The mute-proof hook of a 9:16 reel. Rules (words, timing, swap, safe zone): `pip
 
 **Look:** a theme card (surface, border, radius, shadow) shrink-wrapped to its text and centred on x 540, from the rect's top. Lines are balanced and auto-sized 112 → 52 px by `fitHeadline` (`BoxLayout.md`); it throws below that (no word or line limit, `pipeline/hook.md`). Three lines are capped by height, so they are set clearly smaller than two. The accent follows the brand's caption highlight (theme `captionHl`: accent block, or accent text). Colours come from the theme's `hook*` tokens.
 
-**Red room** (theme `hookStyle: 'redroom'`, Brand 4): no card on the page; a `hookSurface` box with no border or shadow, `hookText` Inter 900, the accent on a `hookHlBg` block (6 px pad, radius 5). The accent never wraps: `fitHeadline` fits it as one word and prefers a split that ends on it, and throws "ask for a shorter accent phrase" when it cannot sit whole on one line. `mute_test.py --brand N` checks the hook token contrast.
+**Red room** (theme `hookStyle: 'redroom'`, Brand 4): no card on the page; a `hookSurface` box with no border or shadow, `hookText` Inter 900, the accent on a `hookHlBg` block (6 px pad, radius 5). The accent never wraps: `fitHeadline` fits it as one word and prefers a split that ends on it, and throws "ask for a shorter accent phrase" only when the words fit without it; any other failure names the constraint (height cap or width) with its numbers. `mute_test.py --brand N` checks the hook token contrast.
 
 **Motion:** none on entry (settled at frame 0) · one short spring scale on the swap · slides up and fades over the 8 frames before `end`.
 

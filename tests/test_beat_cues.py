@@ -139,6 +139,76 @@ class ResolveCliTest(unittest.TestCase):
                 self.assertFalse(os.path.exists(os.path.join(td, "public", "data", "cue_frames.json")))
 
 
+class EnsureCuesTest(unittest.TestCase):
+    """--ensure, run by render_chain.sh and motion_test.sh before any render (autopilot issue #13)."""
+
+    def project(self, td, twin=False):
+        from tools import project_state as pst
+        project = os.path.join(td, "demo-hi" if twin else "demo")
+        rem = os.path.join(project, "work", "remotion")
+        state = pst.default_state(project)
+        if twin:
+            state["twin_of"] = "demo"
+        pst.save_state(project, state)
+        write_json(os.path.join(rem, "public", "data", "timeline.json"), {"words": WORDS})
+        write(os.path.join(rem, "src", "scenes", "a.tsx"), "cue('B07.scan'); cue('B10.send')")
+        return rem
+
+    def ensure(self, rem):
+        return py("captions/resolve_cues.py", "--ensure", "--src", "src", cwd=rem, check=False)
+
+    def test_a_cue_added_after_the_timeline_step_is_resolved(self):
+        with tempfile.TemporaryDirectory() as td:
+            rem = self.project(td)
+            data = os.path.join(rem, "public", "data")
+            write_json(os.path.join(data, "cue_frames.json"), {"B07.scan": 131})          # the old resolve
+            write_json(os.path.join(data, "cues.json"), {"B07.scan": spec("B07", "scan"),
+                                                         "B10.send": spec("B08", "again")})
+            r = self.ensure(rem)
+            self.assertEqual(r.returncode, 1)                       # B10.send names beat B08: a real error
+            self.assertIn("B10.send", r.stderr)
+            write_json(os.path.join(data, "cues.json"), {"B07.scan": spec("B07", "scan"),
+                                                         "B08.send": spec("B08", "again")})
+            write(os.path.join(rem, "src", "scenes", "a.tsx"), "cue('B07.scan'); cue('B08.send')")
+            r = self.ensure(rem)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(set(read_json(os.path.join(data, "cue_frames.json"))), {"B07.scan", "B08.send"})
+
+    def test_no_or_empty_cue_list_is_nothing_to_do(self):
+        with tempfile.TemporaryDirectory() as td:
+            rem = self.project(td)
+            write(os.path.join(rem, "src", "scenes", "a.tsx"), "at('scan')")
+            self.assertEqual(self.ensure(rem).returncode, 0)
+            write_json(os.path.join(rem, "public", "data", "cues.json"), {})
+            r = self.ensure(rem)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(rem, "public", "data", "cue_frames.json")))
+
+    def test_a_twin_is_checked_not_re_resolved(self):
+        with tempfile.TemporaryDirectory() as td:
+            rem = self.project(td, twin=True)
+            data = os.path.join(rem, "public", "data")
+            write_json(os.path.join(data, "cues.json"), {"B07.scan": spec("B07", "poori table")})
+            frames = os.path.join(data, "cue_frames.json")
+            write_json(frames, {"B07.scan": 140})                   # map_cues.py's frame, not an English match
+            os.utime(frames, (os.path.getmtime(frames) + 5,) * 2)
+            r = self.ensure(rem)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(read_json(frames), {"B07.scan": 140})
+            os.utime(os.path.join(data, "timeline.json"), (os.path.getmtime(frames) + 5,) * 2)
+            r = self.ensure(rem)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("map_cues.py", r.stderr)
+            self.assertIn("older than", r.stderr)
+
+    def test_render_and_motion_scripts_run_it_first(self):
+        for script in ("tools/jobs/render_chain.sh", "tools/motion/motion_test.sh"):
+            with open(os.path.join(REPO, script), encoding="utf-8") as f:
+                self.assertIn("resolve_cues.py\" --ensure --src src", f.read(), script)
+        with open(os.path.join(REPO, "templates", "remotion", "cues.ts"), encoding="utf-8") as f:
+            self.assertIn("cue_frames.json is stale", f.read())
+
+
 class TimelineBeatsTest(unittest.TestCase):
     def build(self, captions, check=True):
         with tempfile.TemporaryDirectory() as td:
@@ -187,7 +257,7 @@ class CuesTsTest(unittest.TestCase):
         with open(os.path.join(REPO, "templates", "remotion", "cues.ts")) as f:
             source = f.read()
         data = (f"const timeline = {json.dumps({'words': WORDS})};\nconst cueFrames = {{'B07.scan': 123}};\n"
-                "const trailerData = {ranges: [[0, 10]]};\n")
+                "const cueList = {'B07.scan': {}};\nconst trailerData = {ranges: [[0, 10]]};\n")
         source = "\n".join(l for l in source.splitlines() if not l.startswith("import ")) + "\n"
         calls = [("B01", 0), ("B01", 0.5), ("B07", 0.4), ("B08", 1)]
         source = data + source + ("console.log(JSON.stringify([cue('B07.scan'), "
@@ -199,6 +269,12 @@ class CuesTsTest(unittest.TestCase):
         spans = rc.beat_spans(WORDS)
         expected = [123] + [rc.frame(spans[b][0] + x * (spans[b][1] - spans[b][0])) for b, x in calls]
         self.assertEqual(json.loads(out), expected)
+        # a cue in cues.json that cue_frames.json lacks stops the module at load, before any scene renders
+        with tempfile.TemporaryDirectory() as td:
+            write(os.path.join(td, "c.ts"), source.replace("const cueList = {'B07.scan': {}};", "const cueList = {'B07.scan': {}, 'B10.send': {}};"))
+            r = subprocess.run([node, "--experimental-strip-types", os.path.join(td, "c.ts")], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("cue_frames.json is stale: B10.send", r.stderr)
 
 
 if __name__ == "__main__":

@@ -36,6 +36,7 @@ TWIN_STAGES = ("hindi-h1", "hindi-h2")
 LABEL = {"prep": "1 · Prep", "cut": "2 · Cut", "compose": "3 · Compose", "deliver": "4 · Deliver",
          "hindi-h1": "H1 · Prep + Cut (pipeline/hindi-twin.md)",
          "hindi-h2": "H2 · Map, render, deliver (pipeline/hindi-twin.md)"}
+STATE_STAGE = {"hindi-h1": "cut", "hindi-h2": "deliver"}   # project-state.json stage of each twin stage
 SHORT = {"prep": "Prep", "cut": "Cut", "compose": "Compose", "deliver": "Deliver", "hindi-h1": "H1", "hindi-h2": "H2"}
 ACTION = re.compile(r"^\d\d:\d\d · ")     # a progress line in log.txt (tool call, job, stage banner excluded)
 JOB_LANE = re.compile(r"^(gpu|enc|cpu|net)(,\S*)?$")
@@ -51,7 +52,8 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 SYNC_STAGES = ("deliver", "hindi-h2")
 STATUS = re.compile(r"^\W*(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$", re.M)
 INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$")
-LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:usage )?limit|\b429\b|overloaded", re.I)
+# "You've hit your 5-hour limit · resets 1:50am", "hit your weekly limit", "hit your usage limit", …
+LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:[\w-]+ )?limit|\b429\b|overloaded", re.I)
 MOTION_WAIT = 600          # seconds before the motion tests auto-approve
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
 MAX_CONTINUES = 3          # runs in a row without progress before it stops
@@ -339,6 +341,19 @@ class Pilot:
             self.stage = stage
             self.write_live()
 
+    def mark_stage(self, project: str, stage: str) -> None:
+        """Set the stage in the project's project-state.json before each stage run: the log hook reads it when the
+        prompt is submitted and books the run's tokens to it."""
+        want = STATE_STAGE.get(stage, stage)
+        if self.dry:
+            return
+        with project_log_lock(project):
+            st, err = pst.try_load_state(project)
+            if err or st is None or (st.get("stage"), st.get("status")) == (want, "in_progress"):
+                return
+            st["stage"], st["status"] = want, "in_progress"
+            pst.save_state(project, st)
+
     def stage_done(self, ap: dict, stage: str) -> None:
         ap["done"].append(stage)
         t0 = ap.get("stage_started", {}).get(stage, self.stage_t0)
@@ -504,9 +519,11 @@ class Pilot:
             result = str(data.get("result") or "")
             failed = rc != 0 or data.get("is_error") or not data
             if failed and LIMIT.search(result + stderr + other[-2000:]):
-                wait = self.reset_wait(result + " " + stderr)
-                self.log(stage, f"usage limit: waiting {wait // 60} min", secs, data.get("usage"))
-                self.set_waiting(f"usage limit, retrying at {hhmm(time.time() + wait)}")
+                wait = self.reset_wait(result + " " + stderr + " " + other[-2000:])
+                at = hhmm(time.time() + wait)
+                self.log(stage, f"usage limit: waiting {wait // 60} min, resuming at {at}", secs, data.get("usage"))
+                self.notify("autopilot: usage limit", f"{os.path.basename(project)} · {stage}: paused, resumes by itself at {at}")
+                self.set_waiting(f"usage limit, retrying at {at}")
                 time.sleep(wait)
                 self.set_waiting(None)
                 prompt = prompt.split("\n\n(Retry", 1)[0] + (
@@ -597,6 +614,8 @@ class Pilot:
             hour = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "pm" else 0)
             t = datetime.now().replace(hour=hour, minute=int(m.group(2) or 0), second=0, microsecond=0)
             if t <= datetime.now():
+                if datetime.now() - t < timedelta(hours=1):   # the reset just passed: retry soon, not tomorrow
+                    return 180
                 t += timedelta(days=1)
             return int((t - datetime.now()).total_seconds()) + 60
         return LIMIT_RETRY
@@ -627,6 +646,11 @@ class Pilot:
                    "pid": rec.get("pid") if same else None, "rc": rec.get("rc") if same else None}
             proc = self.bg.get(path)
             launched = bool(rec["pid"]) and rec["rc"] is None   # started earlier, result not read yet
+            if proc is not None and not launched:
+                # a finished run whose result is already recorded: a re-queue must run the batch again,
+                # never replay that old exit code
+                self.bg.pop(path, None)
+                proc = None
             if proc is None and not launched:
                 proc = subprocess.Popen(["bash", os.path.join(ROOT, "tools", "jobs", "batch.sh"), path], cwd=ROOT,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -648,6 +672,7 @@ class Pilot:
                 self.bg.pop(path, None)
                 return self.batch(ap, project, stage, path, background)
             self.unwatch(path)
+            self.bg.pop(path, None)
             rec.update({"rc": rc, "finished": now(), "pid": None})
             if rc != 0:
                 rec["fails"] = rec.get("fails", 0) + 1
@@ -792,6 +817,28 @@ class Pilot:
             return "fix", (f"The user's change note on the motion tests:\n{reply}\n"
                            "Apply it, re-render the tests, and yield GATE motion again.")
         return "fix", f"Unknown gate '{kind}'. Use GATE rough_cut … or GATE motion …"
+
+    def final_gate(self, ap: dict, stage: str) -> str | None:
+        """Before H2: the English video needs my own final approval (tools/twin/gate.py). H1 runs without it, so I
+        watch the English video while the Hindi cut is made. Returns None when approved, else why it stopped."""
+        if pst.authoritative_approvals(self.project)["approvals"]["final"]["approved"]:
+            return None
+        main = sorted(f for f in os.listdir(os.path.join(self.project, "out"))
+                      if f.endswith("_9x16.mp4") and "-hindi" not in f and "trailer" not in f) \
+            if os.path.isdir(os.path.join(self.project, "out")) else []
+        video = rel(os.path.join(self.project, "out", main[0])) if main else rel(os.path.join(self.project, "out"))
+        self.notify(f"final approval needed ({os.path.basename(self.project)})",
+                    f"Watch {video}. 'ok' approves it and the Hindi twin's H2 starts; anything else stops autopilot.")
+        self.set_waiting(f"final gate · watch {video} · reply in the autopilot terminal or {rel(self.reply_file())}")
+        try:
+            reply = self.wait_reply(None)
+        finally:
+            self.set_waiting(None)
+        if self.is_ok(reply):
+            self.approve(self.project, "final", "user reply ok in autopilot (final gate before H2)")
+            self.decide(ap, f"{rel(self.project)} final approved by you before H2")
+            return None
+        return f"final approval refused before H2: {one_line(reply, 300)}"
 
     # ---------- self-repair (pipeline/autopilot.md → Repair) ----------
 
@@ -989,6 +1036,10 @@ class Pilot:
                 self.summary(ap, "Finished")
                 return 0
             project, stage = step
+            if stage == "hindi-h2":
+                why = self.final_gate(ap, stage)
+                if why:
+                    return self.fail(ap, stage, why)
             self.enter_stage(ap, stage)
             pend = ap.get("pending") if (ap.get("pending") or {}).get("stage") == stage else None
             if pend and pend["kind"] == "batch":
@@ -1033,6 +1084,7 @@ class Pilot:
                 if rec.get("rc") is None and rec.get("pid") and self.alive(rec["pid"]):
                     extra += (f"\n\nThe batch {rel(path)} is running in the background: do the work that does not "
                               f"need it first, then yield WAIT_BATCH {rel(path)}.")
+            self.mark_stage(project, stage)
             status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra))
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
             if (status == "STAGE_DONE" or then_next) and stage in SYNC_STAGES:
@@ -1160,6 +1212,77 @@ def show_status(project: str) -> int:
     return 0
 
 
+PASTE = re.compile(r"^\s*<pasted_content[^>]*>\n?(.*?)\n?</pasted_content>\s*$", re.S)
+MIN_PROMPT = 400           # characters: shorter saved prompts are commands ("run autopilot"), not editing prompts
+
+
+def prompt_from_log(project: str, dry: bool = False) -> str | None:
+    """<project>/editing-prompt.md from the newest saved prompt that is an editing prompt for this project.
+    The prompt hook saves every prompt to work/prompts/<time>.md, a pasted one inside its paste wrapper."""
+    pdir = os.path.join(project, "work", "prompts")
+    if not os.path.isdir(pdir):
+        return None
+    for name in sorted(os.listdir(pdir), reverse=True):
+        if not name.endswith(".md"):
+            continue
+        with open(os.path.join(pdir, name), encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        m = PASTE.match(text)
+        body = (m.group(1) if m else text).strip()
+        if len(body) >= MIN_PROMPT and os.path.basename(os.path.normpath(project)) in body:
+            out = os.path.join(project, "editing-prompt.md")
+            if not dry:
+                with open(out, "w", encoding="utf-8") as f:
+                    f.write(body + "\n")
+            print(f"autopilot: editing prompt taken from work/prompts/{name}" + (" (dry run: not written)" if dry else ""))
+            return out
+    return None
+
+
+def ensure_scaffold(project: str, dry: bool = False) -> list[str]:
+    """Create what /new-video would have made and is missing (the prompt hook may have made the folder with only
+    raw/ and log.md). Never overwrites a file. Returns what was (or, dry, would be) created."""
+    made = [d for d in ("raw", "assets", os.path.join("work", "logs"), "out")
+            if not os.path.isdir(os.path.join(project, d))]
+    log = os.path.join(project, "log.md")
+    if not os.path.isfile(log):
+        made.append("log.md")
+    if not os.path.isfile(pst.state_path(project)):
+        made.append("project-state.json")
+    if dry and made:
+        print(f"autopilot: would scaffold {', '.join(made)}")
+    if dry or not made:
+        return made
+    for d in (m for m in made if m not in ("log.md", "project-state.json")):
+        os.makedirs(os.path.join(project, d), exist_ok=True)
+    if "log.md" in made:
+        with open(log, "w", encoding="utf-8") as f:
+            f.write(f"# {os.path.basename(os.path.normpath(project))} log\n\n")
+    if "project-state.json" in made:
+        with project_log_lock(project):
+            pst.save_state(project, pst.default_state(project))
+    print(f"autopilot: scaffolded {', '.join(made)}")
+    return made
+
+
+def running_drivers(project: str) -> list[int]:
+    """PIDs of other autopilot drivers already running for this project (not this process or its parent)."""
+    mine = {os.getpid(), os.getppid()}
+    found = []
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                args = [a.decode(errors="replace") for a in f.read().split(b"\0") if a]
+        except OSError:
+            continue
+        if int(pid) in mine or len(args) < 3 or not os.path.basename(args[0]).startswith("python"):
+            continue
+        if args[1].endswith("autopilot.py") and "--status" not in args and "--dry-run" not in args \
+                and os.path.normpath(args[2]).endswith(os.path.normpath(project)):
+            found.append(int(pid))
+    return found
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1167,6 +1290,9 @@ def main(argv=None) -> int:
     ap.add_argument("--prompt", help="the editing prompt (default: <project>/editing-prompt.md)")
     ap.add_argument("--dry-run", action="store_true", help="print the planned steps; run nothing")
     ap.add_argument("--status", action="store_true", help="show the running autopilot's progress (read-only)")
+    ap.add_argument("--detach", action="store_true",
+                    help="run in its own session (survives closing the terminal or the Claude session); "
+                         "output goes to <project>/work/autopilot/driver.out")
     args = ap.parse_args(argv)
     project = os.path.normpath(args.project if os.path.isabs(args.project) else os.path.join(os.getcwd(), args.project))
     project = os.path.relpath(project, ROOT) if project.startswith(ROOT + os.sep) else project
@@ -1176,14 +1302,34 @@ def main(argv=None) -> int:
     if args.status:
         return show_status(project)
     prompt = args.prompt or os.path.join(project, "editing-prompt.md")
+    if not args.detach:   # a detached run does this in the child
+        ensure_scaffold(project, args.dry_run)
+        if not args.prompt and not os.path.isfile(prompt):
+            prompt = prompt_from_log(project, args.dry_run) or prompt
+    if not args.dry_run:
+        running = running_drivers(project)
+        if running:
+            sys.exit(f"autopilot: already running for {project} (pid {', '.join(map(str, running))}); "
+                     f"follow it with --status")
+    if args.detach and not args.dry_run:
+        out = os.path.join(project, "work", "autopilot", "driver.out")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        rest = [a for a in argv if a != "--detach"]
+        with open(out, "a", encoding="utf-8") as f, open(os.devnull) as null:
+            proc = subprocess.Popen([sys.executable, os.path.abspath(__file__), *rest], cwd=ROOT, stdin=null,
+                                    stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+        print(f"autopilot: running detached (pid {proc.pid}) for {project}\n"
+              f"  follow: tail -f {out}\n  status: python3 tools/autopilot.py {project} --status\n"
+              f"  It waits out usage limits and resumes by itself; re-run the same command if it ever stops.")
+        return 0
     if not args.dry_run:
         if not os.environ.get("AUTOPILOT_INHIBITED") and shutil.which("systemd-inhibit"):
             env = dict(os.environ, AUTOPILOT_INHIBITED="1")
             os.execvpe("systemd-inhibit", ["systemd-inhibit", "--what=sleep:idle", "--who=video-toolkit autopilot",
                                            "--why=a video edit is running", sys.executable, os.path.abspath(__file__),
                                            *argv], env)
-        if not os.environ.get("TMUX"):
-            print("Tip: run autopilot inside tmux (tmux new -s edit), so closing the terminal doesn't stop it.")
+        if not os.environ.get("TMUX") and os.isatty(1):
+            print("Tip: add --detach (or run inside tmux), so closing the terminal doesn't stop it.")
     return Pilot(project, prompt if os.path.isfile(prompt) else None, args.dry_run).run()
 
 

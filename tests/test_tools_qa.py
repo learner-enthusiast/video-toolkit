@@ -51,7 +51,7 @@ class VideoInspectCpuTest(unittest.TestCase):
             ffmpeg("-f", "lavfi", "-i", "testsrc2=s=270x480:r=30:d=4", "-f", "lavfi", "-i", "sine=f=220:d=4",
                    "-vf", "drawbox=c=black:t=fill:enable='between(t,2,2.2)'", "-c:v", "libx264", "-pix_fmt", "yuv420p",
                    "-c:a", "aac", "-shortest", os.path.join(td, "clip.mp4"))
-            r = py("inspect/video_inspect.py", "clip.mp4", "--cpu-test", "--thorough", "--out-dir", "out", cwd=td)
+            r = py("video_inspect/video_inspect.py", "clip.mp4", "--cpu-test", "--thorough", "--out-dir", "out", cwd=td)
             report = read_json(os.path.join(td, "out", "clip", "report.json"))
             self.assertTrue(os.path.getsize(os.path.join(td, "out", "clip", "contact_sheet.jpg")) > 0)
         self.assertIn("CPU TEST MODE", r.stderr)
