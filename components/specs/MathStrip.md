@@ -3,7 +3,7 @@ code: components/code/MathStrip/MathStrip.tsx
 preview: components/code/MathStrip/preview.png
 props: "terms [{text, at, op?}], size, style; also exports inr()"
 variants: "none"
-last_used: nearest-drivers
+last_used: whatsapp-e2ee
 ---
 # MathStrip
 

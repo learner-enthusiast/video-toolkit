@@ -55,7 +55,7 @@ The driver notifies me with `notify-send` and a terminal bell and prints the fil
 - End of Deliver and H2: `tools/qa/av_sync.py --project` on every deliverable; their `--then-next` is waited for instead.
 
 ## Everything else decides itself (every mode, not only autopilot)
-Length (`pipeline/take-selection.md`), the listening gate (`pipeline/voice-cleaning.md`), the approval stills (folded into the motion tests), the thumbnail plan, the carousel outline and look, a missing HOOK TEXT and a twin beat needing a visual change: decide, log, flag in the summary.
+Length (`pipeline/take-selection.md`), the listening gate (`pipeline/voice-cleaning.md`), the approval stills (folded into the motion tests), the thumbnail plan, the carousel outline and look (only if asked), a missing HOOK TEXT and a twin beat needing a visual change: decide, log, flag in the summary.
 
 ## Gotchas
 - Without `--detach` or tmux, closing the terminal (or the Claude session that started it) stops the driver; re-run resumes.

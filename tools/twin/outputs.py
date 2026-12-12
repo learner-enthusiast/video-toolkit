@@ -31,7 +31,7 @@ def describe(project: str) -> list[str]:
     differ = common.brands_differ(project)
     lines = [f"brands: {'different' if differ else 'same'}"]
     if twin:
-        lines += [f"{kind}: {common.hindi_out(english, kind)}" for kind in common.KINDS]
+        lines += [f"{kind}: {common.hindi_out(english, kind)}" for kind in common.twin_kinds(english)]
     for lang in common.COVER_LANGS:
         lines.append(f"{lang} covers: {common.cover_dir(english, lang, differ)}/ · export {common.cover_export(english, lang, differ)}")
     return lines

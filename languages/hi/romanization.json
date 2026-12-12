@@ -1,18 +1,28 @@
 {
  "अंदर": {
   "roman": "andar",
-  "count": 11,
-  "last_project": "amazon-ergo-hi"
+  "count": 14,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "अकेले": {
+  "roman": "akele",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "अगर": {
   "roman": "agar",
-  "count": 13,
-  "last_project": "amazon-ergo-hi"
+  "count": 40,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "अगला": {
   "roman": "agla",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 45,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "अगली": {
+  "roman": "agli",
+  "count": 16,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "अच्छा": {
   "roman": "achha",
@@ -24,6 +34,16 @@
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "अटक": {
+  "roman": "atak",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "अड्रेश": {
+  "roman": "address",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "अधूरे": {
   "roman": "adhoore",
   "count": 1,
@@ -33,6 +53,11 @@
   "roman": "analytics",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "अपडेट": {
+  "roman": "update",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "अपना": {
   "roman": "apna",
@@ -46,23 +71,23 @@
  },
  "अपने": {
   "roman": "apne",
-  "count": 5,
-  "last_project": "uber-live-location-hi"
+  "count": 17,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "अपलोड": {
   "roman": "upload",
-  "count": 3,
-  "last_project": "01-connect-100-people-hi"
+  "count": 13,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "अब": {
   "roman": "ab",
-  "count": 7,
-  "last_project": "15-ai-math-hi"
+  "count": 30,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "अभी": {
   "roman": "abhi",
-  "count": 4,
-  "last_project": "14-agent-memory-hi"
+  "count": 5,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "अमजन": {
   "roman": "amazon",
@@ -86,8 +111,8 @@
  },
  "अलग": {
   "roman": "alag",
-  "count": 3,
-  "last_project": "01-connect-100-people-hi"
+  "count": 8,
+  "last_project": "16-loop-engineering-hi"
  },
  "अलरेडी": {
   "roman": "already",
@@ -98,6 +123,11 @@
   "roman": "already",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "अशली": {
+  "roman": "asli",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "असल": {
   "roman": "asal",
@@ -129,6 +159,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "आखरी": {
+  "roman": "aakhri",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "आखिर": {
   "roman": "aakhir",
   "count": 1,
@@ -136,13 +171,13 @@
  },
  "आगे": {
   "roman": "aage",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 15,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "आज": {
   "roman": "aaj",
-  "count": 6,
-  "last_project": "15-ai-math-hi"
+  "count": 17,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "आटोमेटिकली": {
   "roman": "automatically",
@@ -151,8 +186,8 @@
  },
  "आता": {
   "roman": "aata",
-  "count": 1,
-  "last_project": "uber-live-location-hi"
+  "count": 17,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "आती": {
   "roman": "aati",
@@ -164,15 +199,20 @@
   "count": 3,
   "last_project": "15-ai-math-hi"
  },
+ "आदत": {
+  "roman": "aadat",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "आप": {
   "roman": "aap",
-  "count": 17,
-  "last_project": "uber-live-location-hi"
+  "count": 72,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "आपका": {
   "roman": "aapka",
-  "count": 14,
-  "last_project": "14-agent-memory-hi"
+  "count": 53,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "आपकी": {
   "roman": "aapki",
@@ -181,13 +221,13 @@
  },
  "आपके": {
   "roman": "aapke",
-  "count": 20,
-  "last_project": "amazon-ergo-hi"
+  "count": 34,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "आपको": {
   "roman": "aapko",
-  "count": 3,
-  "last_project": "amazon-ergo-hi"
+  "count": 26,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "आपने": {
   "roman": "aapne",
@@ -206,8 +246,8 @@
  },
  "आया": {
   "roman": "aaya",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 7,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "आर्गो": {
   "roman": "ergo",
@@ -244,6 +284,16 @@
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "इंजिनियरिंग": {
+  "roman": "engineering",
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "इंजिनियरिक": {
+  "roman": "engineering",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "इंजिनियर्स": {
   "roman": "engineers",
   "count": 1,
@@ -259,6 +309,26 @@
   "count": 2,
   "last_project": "01-connect-100-people-hi"
  },
+ "इंडेक्स": {
+  "roman": "index.js",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "इंपॉसिबल": {
+  "roman": "impossible",
+  "count": 1,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "इंपोर्ट": {
+  "roman": "import",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "इंफरेंस": {
+  "roman": "inference",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "इंसानों": {
   "roman": "insaanon",
   "count": 1,
@@ -269,15 +339,45 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "इंस्टॉल": {
+  "roman": "install",
+  "count": 10,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "इंस्ट्रक्शन्स": {
   "roman": "instructions",
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "इट": {
+  "roman": "it",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "इतनी": {
   "roman": "itni",
   "count": 2,
   "last_project": "uber-live-location-hi"
+ },
+ "इतने": {
+  "roman": "itne",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "इन": {
+  "roman": "in",
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "इनसे": {
+  "roman": "inse",
+  "count": 1,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "इन्वीडिया": {
+  "roman": "nvidia",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "इमानदर": {
   "roman": "imaandaar",
@@ -286,18 +386,18 @@
  },
  "इस": {
   "roman": "is",
-  "count": 7,
-  "last_project": "15-ai-math-hi"
+  "count": 20,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "इसका": {
   "roman": "iska",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 6,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "इसके": {
   "roman": "iske",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 14,
+  "last_project": "16-loop-engineering-hi"
  },
  "इसको": {
   "roman": "isko",
@@ -306,8 +406,8 @@
  },
  "इसलिए": {
   "roman": "isliye",
-  "count": 4,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 47,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "इससे": {
   "roman": "isse",
@@ -323,6 +423,11 @@
   "roman": "ise",
   "count": 7,
   "last_project": "amazon-ergo-hi"
+ },
+ "उठाता": {
+  "roman": "uthata",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "उतना": {
   "roman": "utna",
@@ -341,13 +446,18 @@
  },
  "उनका": {
   "roman": "unka",
-  "count": 5,
-  "last_project": "amazon-ergo-hi"
+  "count": 10,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "उनके": {
+  "roman": "unke",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "उन्हें": {
   "roman": "unhe",
-  "count": 4,
-  "last_project": "14-agent-memory-hi"
+  "count": 7,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "उन्होंने": {
   "roman": "unhone",
@@ -356,13 +466,18 @@
  },
  "उपर": {
   "roman": "upar",
-  "count": 3,
-  "last_project": "14-agent-memory-hi"
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "उपस": {
   "roman": "opus",
   "count": 1,
   "last_project": "amazon-ergo-hi"
+ },
+ "उप्टिमेशन": {
+  "roman": "optimization",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "उबर": {
   "roman": "uber",
@@ -371,18 +486,23 @@
  },
  "उल्टा": {
   "roman": "ulta",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 23,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "उस": {
   "roman": "us",
-  "count": 10,
-  "last_project": "uber-live-location-hi"
+  "count": 17,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "उसका": {
   "roman": "uska",
-  "count": 8,
-  "last_project": "01-connect-100-people-hi"
+  "count": 20,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "उसकी": {
+  "roman": "uski",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "उसके": {
   "roman": "uske",
@@ -416,18 +536,38 @@
  },
  "उसे": {
   "roman": "use",
-  "count": 7,
-  "last_project": "15-ai-math-hi"
+  "count": 17,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "ऊपर": {
+  "roman": "upar",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "एंक्रिप्ट": {
+  "roman": "encrypt",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "एंडी": {
   "roman": "andy",
   "count": 2,
   "last_project": "amazon-ergo-hi"
  },
+ "एंथ्रापिक": {
+  "roman": "anthropic",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "एंथ्रोपिक": {
   "roman": "Anthropic",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "एआई": {
+  "roman": "ai",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "एइ": {
   "roman": "ai",
@@ -436,8 +576,8 @@
  },
  "एक": {
   "roman": "ek",
-  "count": 110,
-  "last_project": "amazon-ergo-hi"
+  "count": 228,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "एकदम": {
   "roman": "ekdum",
@@ -456,18 +596,38 @@
  },
  "एजेंट": {
   "roman": "agent",
-  "count": 2,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 28,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "एजेंट्स": {
   "roman": "agents",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "एड": {
+  "roman": "add",
+  "count": 6,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "एडिट": {
+  "roman": "edit",
+  "count": 9,
+  "last_project": "16-loop-engineering-hi"
+ },
  "एप": {
   "roman": "app",
   "count": 2,
   "last_project": "15-ai-math-hi"
+ },
+ "एप्रिल": {
+  "roman": "april",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "एप्स": {
+  "roman": "apps",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "एमअज़न": {
   "roman": "amazon",
@@ -491,8 +651,8 @@
  },
  "एमाज़न": {
   "roman": "amazon",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 5,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "एमाजॉन": {
   "roman": "amazon",
@@ -506,13 +666,13 @@
  },
  "ऐसा": {
   "roman": "aisa",
-  "count": 1,
-  "last_project": "14-agent-memory-hi"
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
  },
  "ऐसे": {
   "roman": "aise",
-  "count": 3,
-  "last_project": "15-ai-math-hi"
+  "count": 5,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "ऑलमोस्ट": {
   "roman": "almost",
@@ -526,18 +686,28 @@
  },
  "ओपन": {
   "roman": "open",
-  "count": 6,
-  "last_project": "amazon-ergo-hi"
+  "count": 7,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "ओपस": {
   "roman": "opus",
   "count": 6,
   "last_project": "amazon-ergo-hi"
  },
+ "ओफ": {
+  "roman": "off",
+  "count": 10,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "और": {
   "roman": "aur",
-  "count": 111,
-  "last_project": "amazon-ergo-hi"
+  "count": 263,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "कंडिशन": {
+  "roman": "condition",
+  "count": 8,
+  "last_project": "16-loop-engineering-hi"
  },
  "कंपनी": {
   "roman": "companies",
@@ -574,15 +744,20 @@
   "count": 1,
   "last_project": "01-connect-100-people-hi"
  },
+ "कब": {
+  "roman": "kab",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "कभी": {
   "roman": "kabhi",
-  "count": 1,
-  "last_project": "01-connect-100-people-hi"
+  "count": 50,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "कम": {
   "roman": "kam",
-  "count": 9,
-  "last_project": "amazon-ergo-hi"
+  "count": 15,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "कमजोर": {
   "roman": "kamzor",
@@ -604,35 +779,40 @@
   "count": 1,
   "last_project": "amazon-ergo-hi"
  },
+ "कमेंट्स": {
+  "roman": "comments",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "कर": {
   "roman": "kar",
-  "count": 20,
-  "last_project": "amazon-ergo-hi"
+  "count": 51,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "करके": {
   "roman": "karke",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 12,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "करता": {
   "roman": "karta",
-  "count": 33,
-  "last_project": "15-ai-math-hi"
+  "count": 100,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "करती": {
   "roman": "karti",
-  "count": 6,
-  "last_project": "uber-live-location-hi"
+  "count": 23,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "करते": {
   "roman": "karte",
-  "count": 16,
-  "last_project": "uber-live-location-hi"
+  "count": 53,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "करना": {
   "roman": "karna",
-  "count": 5,
-  "last_project": "15-ai-math-hi"
+  "count": 10,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "करनी": {
   "roman": "karni",
@@ -641,23 +821,33 @@
  },
  "करने": {
   "roman": "karne",
-  "count": 2,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 4,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "करसर": {
+  "roman": "cursor",
+  "count": 6,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "करे": {
   "roman": "kare",
   "count": 3,
   "last_project": "01-connect-100-people-hi"
  },
+ "करें": {
+  "roman": "karein",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "करेगा": {
   "roman": "karega",
-  "count": 2,
-  "last_project": "uber-live-location-hi"
+  "count": 12,
+  "last_project": "16-loop-engineering-hi"
  },
  "करो": {
   "roman": "karo",
-  "count": 28,
-  "last_project": "amazon-ergo-hi"
+  "count": 55,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "करोड": {
   "roman": "crore",
@@ -691,8 +881,13 @@
  },
  "कहते": {
   "roman": "kehte",
-  "count": 14,
-  "last_project": "amazon-ergo-hi"
+  "count": 49,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "कहा": {
+  "roman": "kahan",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "कहां": {
   "roman": "kahan",
@@ -701,8 +896,13 @@
  },
  "का": {
   "roman": "ka",
-  "count": 71,
-  "last_project": "amazon-ergo-hi"
+  "count": 155,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "काउंट": {
+  "roman": "count",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "काट": {
   "roman": "kaat",
@@ -726,8 +926,8 @@
  },
  "काम": {
   "roman": "kaam",
-  "count": 13,
-  "last_project": "amazon-ergo-hi"
+  "count": 55,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "कार": {
   "roman": "car",
@@ -761,13 +961,13 @@
  },
  "किया": {
   "roman": "kiya",
-  "count": 24,
-  "last_project": "amazon-ergo-hi"
+  "count": 39,
+  "last_project": "16-loop-engineering-hi"
  },
  "किये": {
   "roman": "kiye",
-  "count": 6,
-  "last_project": "amazon-ergo-hi"
+  "count": 8,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "किस": {
   "roman": "kis",
@@ -776,28 +976,33 @@
  },
  "किसी": {
   "roman": "kisi",
-  "count": 4,
-  "last_project": "15-ai-math-hi"
+  "count": 17,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "की": {
   "roman": "ki",
-  "count": 29,
-  "last_project": "15-ai-math-hi"
+  "count": 42,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "कीमी": {
   "roman": "kimi",
-  "count": 2,
-  "last_project": "amazon-ergo-hi"
+  "count": 3,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "कुछ": {
   "roman": "kuch",
-  "count": 16,
-  "last_project": "amazon-ergo-hi"
+  "count": 27,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "के": {
   "roman": "ke",
-  "count": 130,
-  "last_project": "amazon-ergo-hi"
+  "count": 247,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "केवी": {
+  "roman": "kv",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "कैप": {
   "roman": "cap",
@@ -806,8 +1011,18 @@
  },
  "कैसे": {
   "roman": "kaise",
-  "count": 11,
-  "last_project": "15-ai-math-hi"
+  "count": 24,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "कॉंटेक्स": {
+  "roman": "context",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "कॉन्टेक्स": {
+  "roman": "context",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "कॉपी": {
   "roman": "copy",
@@ -819,10 +1034,15 @@
   "count": 2,
   "last_project": "01-connect-100-people-hi"
  },
+ "कॉमेंट्स": {
+  "roman": "comments",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "कॉल": {
   "roman": "call",
-  "count": 6,
-  "last_project": "amazon-ergo-hi"
+  "count": 7,
+  "last_project": "16-loop-engineering-hi"
  },
  "कॉलर": {
   "roman": "caller",
@@ -834,20 +1054,40 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "कॉस्ट": {
+  "roman": "cost",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "को": {
   "roman": "ko",
-  "count": 75,
-  "last_project": "amazon-ergo-hi"
+  "count": 134,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "कोई": {
   "roman": "koi",
-  "count": 12,
-  "last_project": "amazon-ergo-hi"
+  "count": 14,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "कोट": {
+  "roman": "code",
+  "count": 9,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "कोड": {
+  "roman": "code",
+  "count": 9,
+  "last_project": "16-loop-engineering-hi"
  },
  "कोडिंग": {
   "roman": "coding",
   "count": 10,
   "last_project": "amazon-ergo-hi"
+ },
+ "कोडेक्स": {
+  "roman": "codex",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "कोरियर्स": {
   "roman": "couriers",
@@ -856,13 +1096,13 @@
  },
  "कौन": {
   "roman": "kaun",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 16,
+  "last_project": "16-loop-engineering-hi"
  },
  "क्या": {
   "roman": "kya",
-  "count": 7,
-  "last_project": "15-ai-math-hi"
+  "count": 19,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "क्यू": {
   "roman": "kyun",
@@ -871,8 +1111,13 @@
  },
  "क्यूं": {
   "roman": "kyun",
-  "count": 4,
-  "last_project": "14-agent-memory-hi"
+  "count": 5,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "क्यूंकि": {
+  "roman": "kyunki",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "क्यों": {
   "roman": "kyun",
@@ -884,10 +1129,25 @@
   "count": 8,
   "last_project": "amazon-ergo-hi"
  },
+ "क्रियेटर": {
+  "roman": "creator",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "क्लाउड": {
   "roman": "cloud",
   "count": 3,
   "last_project": "amazon-ergo-hi"
+ },
+ "क्लिक": {
+  "roman": "click",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "क्लॉक": {
+  "roman": "clock",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "क्लॉड": {
   "roman": "Claude",
@@ -911,8 +1171,13 @@
  },
  "खतम": {
   "roman": "khatam",
-  "count": 3,
-  "last_project": "01-connect-100-people-hi"
+  "count": 5,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "खरीदने": {
+  "roman": "kharidne",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "खर्च": {
   "roman": "kharcha",
@@ -924,6 +1189,11 @@
   "count": 2,
   "last_project": "amazon-ergo-hi"
  },
+ "खा": {
+  "roman": "kha",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "खाता": {
   "roman": "khaata",
   "count": 1,
@@ -931,8 +1201,13 @@
  },
  "खुद": {
   "roman": "khud",
-  "count": 20,
-  "last_project": "amazon-ergo-hi"
+  "count": 25,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "खुल": {
+  "roman": "khul",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "खुला": {
   "roman": "khula",
@@ -951,8 +1226,8 @@
  },
  "खोलते": {
   "roman": "kholte",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "16-loop-engineering-hi"
  },
  "खोला": {
   "roman": "khola",
@@ -976,18 +1251,28 @@
  },
  "गया": {
   "roman": "gaya",
-  "count": 10,
-  "last_project": "15-ai-math-hi"
+  "count": 21,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "गलत": {
   "roman": "galat",
   "count": 8,
   "last_project": "15-ai-math-hi"
  },
+ "गलती": {
+  "roman": "galti",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "गायब": {
   "roman": "gayab",
   "count": 1,
   "last_project": "01-connect-100-people-hi"
+ },
+ "गिट": {
+  "roman": "git",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "गिनता": {
   "roman": "ginta",
@@ -1024,10 +1309,20 @@
   "count": 1,
   "last_project": "amazon-ergo-hi"
  },
+ "गुजरता": {
+  "roman": "guzarta",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "गूगल": {
   "roman": "google",
   "count": 1,
   "last_project": "15-ai-math-hi"
+ },
+ "गेमिंग": {
+  "roman": "gaming",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "गैप": {
   "roman": "gap",
@@ -1064,10 +1359,20 @@
   "count": 2,
   "last_project": "01-connect-100-people-hi"
  },
+ "ग्रॉक": {
+  "roman": "groq",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "ग्लाइड": {
   "roman": "glide",
   "count": 2,
   "last_project": "uber-live-location-hi"
+ },
+ "घंटों": {
+  "roman": "ghanton",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "घर": {
   "roman": "ghar",
@@ -1089,10 +1394,15 @@
   "count": 7,
   "last_project": "14-agent-memory-hi"
  },
+ "चलके": {
+  "roman": "chalke",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "चलता": {
   "roman": "chalta",
-  "count": 2,
-  "last_project": "amazon-ergo-hi"
+  "count": 25,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "चलती": {
   "roman": "chalti",
@@ -1104,6 +1414,11 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "चलना": {
+  "roman": "chalna",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "चला": {
   "roman": "chala",
   "count": 5,
@@ -1111,8 +1426,13 @@
  },
  "चलाओ": {
   "roman": "chalao",
-  "count": 1,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 7,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "चलाता": {
+  "roman": "chalata",
+  "count": 10,
+  "last_project": "16-loop-engineering-hi"
  },
  "चलाते": {
   "roman": "chalate",
@@ -1131,13 +1451,18 @@
  },
  "चले": {
   "roman": "chale",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "चलेगा": {
+  "roman": "chalega",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "चलो": {
   "roman": "chalo",
-  "count": 4,
-  "last_project": "01-connect-100-people-hi"
+  "count": 6,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "चाइना": {
   "roman": "china",
@@ -1151,8 +1476,13 @@
  },
  "चारो": {
   "roman": "chaaron",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "चाहता": {
+  "roman": "chahta",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "चाहते": {
   "roman": "chahte",
@@ -1161,8 +1491,8 @@
  },
  "चाहिए": {
   "roman": "chahiye",
-  "count": 12,
-  "last_project": "amazon-ergo-hi"
+  "count": 26,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "चिकर": {
   "roman": "checker",
@@ -1189,6 +1519,11 @@
   "count": 5,
   "last_project": "amazon-ergo-hi"
  },
+ "चुड़ा": {
+  "roman": "chura",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "चुना": {
   "roman": "chuna",
   "count": 1,
@@ -1206,8 +1541,13 @@
  },
  "चेक": {
   "roman": "check",
-  "count": 14,
-  "last_project": "15-ai-math-hi"
+  "count": 28,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "चेकर": {
+  "roman": "checker",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "चेहरा": {
   "roman": "chehra",
@@ -1216,8 +1556,8 @@
  },
  "चैट": {
   "roman": "chat",
-  "count": 7,
-  "last_project": "14-agent-memory-hi"
+  "count": 21,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "चैट्स": {
   "roman": "chats",
@@ -1244,6 +1584,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "छूने": {
+  "roman": "chhoone",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "छोटा": {
   "roman": "chhota",
   "count": 6,
@@ -1256,23 +1601,28 @@
  },
  "छोटे": {
   "roman": "chhote",
-  "count": 6,
-  "last_project": "15-ai-math-hi"
+  "count": 18,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "जगा": {
   "roman": "jagah",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "जब": {
   "roman": "jab",
-  "count": 11,
-  "last_project": "14-agent-memory-hi"
+  "count": 32,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "जबकि": {
   "roman": "jabki",
   "count": 2,
   "last_project": "14-agent-memory-hi"
+ },
+ "जरूरत": {
+  "roman": "zaroorat",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "जरूरी": {
   "roman": "zaroori",
@@ -1286,8 +1636,8 @@
  },
  "जला": {
   "roman": "jala",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
  },
  "जल्दी": {
   "roman": "jaldi",
@@ -1296,8 +1646,8 @@
  },
  "जवाब": {
   "roman": "jawab",
-  "count": 5,
-  "last_project": "14-agent-memory-hi"
+  "count": 6,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "जहाँ": {
   "roman": "jahan",
@@ -1306,8 +1656,18 @@
  },
  "जहां": {
   "roman": "jahan",
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "ज़्यातर": {
+  "roman": "zyaadatar",
   "count": 1,
-  "last_project": "15-ai-math-hi"
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "ज़्याता": {
+  "roman": "zyaadatar",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "ज़्यादर": {
   "roman": "zyaadatar",
@@ -1319,6 +1679,21 @@
   "count": 4,
   "last_project": "15-ai-math-hi"
  },
+ "जा": {
+  "roman": "ja",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "जाए": {
+  "roman": "jaaye",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "जाएंगे": {
+  "roman": "jaayenge",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "जाएगा": {
   "roman": "jaayega",
   "count": 2,
@@ -1326,18 +1701,18 @@
  },
  "जाता": {
   "roman": "jaata",
-  "count": 21,
-  "last_project": "amazon-ergo-hi"
+  "count": 55,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "जाती": {
   "roman": "jaati",
-  "count": 3,
-  "last_project": "01-connect-100-people-hi"
+  "count": 15,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "जाते": {
   "roman": "jaate",
-  "count": 5,
-  "last_project": "14-agent-memory-hi"
+  "count": 6,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "जादा": {
   "roman": "zyada",
@@ -1389,6 +1764,11 @@
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "जिसके": {
+  "roman": "jiske",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "जिसने": {
   "roman": "jisne",
   "count": 1,
@@ -1404,10 +1784,30 @@
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "जीपियू": {
+  "roman": "gpu",
+  "count": 2,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "जीपियूज": {
+  "roman": "gpus",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "जीप्यूज": {
   "roman": "gpus",
   "count": 3,
   "last_project": "amazon-ergo-hi"
+ },
+ "जीबी": {
+  "roman": "gb",
+  "count": 2,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "जीरा": {
+  "roman": "jira",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "जुलाई": {
   "roman": "july",
@@ -1436,8 +1836,13 @@
  },
  "जैसे": {
   "roman": "jaise",
-  "count": 5,
-  "last_project": "15-ai-math-hi"
+  "count": 18,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "जॉफरी": {
+  "roman": "geoffrey",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "जॉब": {
   "roman": "job",
@@ -1446,8 +1851,13 @@
  },
  "जो": {
   "roman": "jo",
-  "count": 32,
-  "last_project": "amazon-ergo-hi"
+  "count": 83,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "ज्यादा": {
+  "roman": "zyada",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "टक्कर": {
   "roman": "takkar",
@@ -1469,10 +1879,15 @@
   "count": 2,
   "last_project": "amazon-ergo-hi"
  },
+ "टाइप": {
+  "roman": "type",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "टाइम": {
   "roman": "time",
-  "count": 5,
-  "last_project": "15-ai-math-hi"
+  "count": 15,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "टाइम्स": {
   "roman": "times",
@@ -1481,8 +1896,13 @@
  },
  "टास्क": {
   "roman": "task",
-  "count": 2,
-  "last_project": "amazon-ergo-hi"
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "टीम": {
+  "roman": "team",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "टीम्स": {
   "roman": "teams",
@@ -1494,10 +1914,25 @@
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "टू": {
+  "roman": "to",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "टूल्स": {
+  "roman": "tools",
+  "count": 1,
+  "last_project": "16-loop-engineering-hi"
+ },
  "टेंथ": {
   "roman": "tenth",
   "count": 2,
   "last_project": "amazon-ergo-hi"
+ },
+ "टेक": {
+  "roman": "tech",
+  "count": 2,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "टेक्स्ट": {
   "roman": "text",
@@ -1511,8 +1946,8 @@
  },
  "टेस्ट": {
   "roman": "tests",
-  "count": 3,
-  "last_project": "amazon-ergo-hi"
+  "count": 8,
+  "last_project": "16-loop-engineering-hi"
  },
  "टेस्ट्स": {
   "roman": "tests",
@@ -1531,13 +1966,13 @@
  },
  "टोकेंस": {
   "roman": "tokens",
-  "count": 8,
-  "last_project": "amazon-ergo-hi"
+  "count": 13,
+  "last_project": "16-loop-engineering-hi"
  },
  "टोकेन": {
   "roman": "tokens",
-  "count": 1,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 2,
+  "last_project": "16-loop-engineering-hi"
  },
  "टोकेनाइजर्स": {
   "roman": "tokenizers",
@@ -1558,6 +1993,11 @@
   "roman": "try",
   "count": 2,
   "last_project": "15-ai-math-hi"
+ },
+ "ट्रिक": {
+  "roman": "trick",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "ट्रिप": {
   "roman": "trip",
@@ -1599,6 +2039,16 @@
   "count": 2,
   "last_project": "amazon-ergo-hi"
  },
+ "डन": {
+  "roman": "done",
+  "count": 17,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "डबल": {
+  "roman": "double",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "डाउनलोड": {
   "roman": "download",
   "count": 4,
@@ -1624,25 +2074,55 @@
   "count": 2,
   "last_project": "01-connect-100-people-hi"
  },
+ "डिक्रिप्ट": {
+  "roman": "decrypt",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "डिजाइन": {
   "roman": "design",
-  "count": 9,
-  "last_project": "amazon-ergo-hi"
+  "count": 15,
+  "last_project": "16-loop-engineering-hi"
  },
  "डिजाइन्स": {
   "roman": "designs",
   "count": 1,
   "last_project": "01-connect-100-people-hi"
  },
+ "डिजिट": {
+  "roman": "digit",
+  "count": 1,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "डिजिशन्स": {
+  "roman": "decisions",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "डिडिक्शन": {
   "roman": "DETECTION",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "डिलीट": {
+  "roman": "delete",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "डिलीवर": {
+  "roman": "deliver",
+  "count": 1,
+  "last_project": "16-loop-engineering-hi"
+ },
  "डिसकनेक्ट": {
   "roman": "disconnect",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "डिसाइट": {
+  "roman": "decide",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "डिसाइड": {
   "roman": "decide",
@@ -1656,8 +2136,18 @@
  },
  "डिस्क": {
   "roman": "disk",
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "डीकार्ट": {
+  "roman": "decart",
   "count": 1,
-  "last_project": "uber-live-location-hi"
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "डील": {
+  "roman": "deal",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "डू": {
   "roman": "do",
@@ -1676,8 +2166,8 @@
  },
  "डॉलर्स": {
   "roman": "dollars",
-  "count": 8,
-  "last_project": "amazon-ergo-hi"
+  "count": 14,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "ड्राइवर्स": {
   "roman": "drivers",
@@ -1721,23 +2211,23 @@
  },
  "तक": {
   "roman": "tak",
-  "count": 9,
-  "last_project": "15-ai-math-hi"
+  "count": 20,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "तब": {
   "roman": "tab",
-  "count": 2,
-  "last_project": "14-agent-memory-hi"
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
  },
  "तभी": {
   "roman": "tabhi",
-  "count": 2,
-  "last_project": "01-connect-100-people-hi"
+  "count": 3,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "तरफ": {
   "roman": "taraf",
-  "count": 4,
-  "last_project": "uber-live-location-hi"
+  "count": 9,
+  "last_project": "16-loop-engineering-hi"
  },
  "तरह": {
   "roman": "tarah",
@@ -1746,13 +2236,18 @@
  },
  "तरीका": {
   "roman": "tareeka",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 4,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "तरीके": {
   "roman": "tareeke",
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
+ },
+ "ताकि": {
+  "roman": "taaki",
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "तीन": {
   "roman": "teen",
@@ -1771,8 +2266,13 @@
  },
  "तुरंत": {
   "roman": "turant",
+  "count": 12,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "तुरंद": {
+  "roman": "turant",
   "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "last_project": "17-self-hosting-llms-hi"
  },
  "तूट": {
   "roman": "toot",
@@ -1806,8 +2306,8 @@
  },
  "था": {
   "roman": "tha",
-  "count": 22,
-  "last_project": "15-ai-math-hi"
+  "count": 31,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "थिंकिंग": {
   "roman": "thinking",
@@ -1864,10 +2364,15 @@
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "दिखी": {
+  "roman": "dikhi",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "दिन": {
   "roman": "din",
-  "count": 5,
-  "last_project": "14-agent-memory-hi"
+  "count": 6,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "दिमाग": {
   "roman": "dimaag",
@@ -1876,13 +2381,13 @@
  },
  "दिया": {
   "roman": "diya",
-  "count": 6,
-  "last_project": "15-ai-math-hi"
+  "count": 7,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "दिये": {
   "roman": "diye",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 7,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "दी": {
   "roman": "di",
@@ -1916,13 +2421,23 @@
  },
  "दे": {
   "roman": "de",
-  "count": 2,
-  "last_project": "15-ai-math-hi"
+  "count": 24,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "देकर": {
+  "roman": "dekar",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "देख": {
+  "roman": "dekh",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "देखता": {
   "roman": "dekhta",
-  "count": 4,
-  "last_project": "14-agent-memory-hi"
+  "count": 15,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "देखते": {
   "roman": "dekhte",
@@ -1934,10 +2449,15 @@
   "count": 1,
   "last_project": "01-connect-100-people-hi"
  },
+ "देखा": {
+  "roman": "dekha",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "देखे": {
   "roman": "dekhe",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 12,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "देखें": {
   "roman": "dekhein",
@@ -1946,8 +2466,8 @@
  },
  "देखो": {
   "roman": "dekho",
-  "count": 5,
-  "last_project": "amazon-ergo-hi"
+  "count": 10,
+  "last_project": "16-loop-engineering-hi"
  },
  "देगा": {
   "roman": "dega",
@@ -1956,8 +2476,8 @@
  },
  "देता": {
   "roman": "deta",
-  "count": 20,
-  "last_project": "amazon-ergo-hi"
+  "count": 57,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "देती": {
   "roman": "deti",
@@ -1966,8 +2486,8 @@
  },
  "देते": {
   "roman": "dete",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "देना": {
   "roman": "dena",
@@ -1991,23 +2511,23 @@
  },
  "दो": {
   "roman": "do",
-  "count": 17,
-  "last_project": "amazon-ergo-hi"
+  "count": 30,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "दोनों": {
   "roman": "dono",
-  "count": 4,
-  "last_project": "15-ai-math-hi"
+  "count": 26,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "दोबारा": {
   "roman": "dobara",
-  "count": 3,
-  "last_project": "14-agent-memory-hi"
+  "count": 14,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "दोस्त": {
   "roman": "dost",
-  "count": 6,
-  "last_project": "14-agent-memory-hi"
+  "count": 71,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "दोस्तों": {
   "roman": "doston",
@@ -2031,8 +2551,8 @@
  },
  "नंबर": {
   "roman": "number",
-  "count": 6,
-  "last_project": "amazon-ergo-hi"
+  "count": 26,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "नंबर्स": {
   "roman": "numbers",
@@ -2041,8 +2561,8 @@
  },
  "नई": {
   "roman": "nayi",
-  "count": 2,
-  "last_project": "14-agent-memory-hi"
+  "count": 24,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "नए": {
   "roman": "naya",
@@ -2059,6 +2579,11 @@
   "count": 1,
   "last_project": "amazon-ergo-hi"
  },
+ "नमबर्स": {
+  "roman": "numbers",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "नमस्कार": {
   "roman": "Namoshkar",
   "count": 3,
@@ -2066,8 +2591,8 @@
  },
  "नया": {
   "roman": "naya",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 5,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "नस्दीक": {
   "roman": "nazdeek",
@@ -2076,13 +2601,13 @@
  },
  "नहीं": {
   "roman": "nahi",
-  "count": 46,
-  "last_project": "amazon-ergo-hi"
+  "count": 145,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "ना": {
   "roman": "na",
-  "count": 4,
-  "last_project": "14-agent-memory-hi"
+  "count": 11,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "नापो": {
   "roman": "naapo",
@@ -2091,8 +2616,8 @@
  },
  "नाम": {
   "roman": "naam",
-  "count": 7,
-  "last_project": "amazon-ergo-hi"
+  "count": 19,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "निकल": {
   "roman": "nikal",
@@ -2103,6 +2628,11 @@
   "roman": "nikaalte",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "निकलना": {
+  "roman": "nikaalna",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "निकालता": {
   "roman": "nikaalta",
@@ -2116,13 +2646,18 @@
  },
  "ने": {
   "roman": "ne",
-  "count": 39,
-  "last_project": "amazon-ergo-hi"
+  "count": 78,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "नेटवर्क": {
+  "roman": "network",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "नॉर्मल": {
   "roman": "normal",
-  "count": 1,
-  "last_project": "01-connect-100-people-hi"
+  "count": 16,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "नोट": {
   "roman": "note",
@@ -2149,10 +2684,15 @@
   "count": 1,
   "last_project": "14-agent-memory-hi"
  },
+ "पजल": {
+  "roman": "puzzle",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "पड़ता": {
   "roman": "padta",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "पड़ा": {
   "roman": "pada",
@@ -2166,13 +2706,28 @@
  },
  "पढ़ता": {
   "roman": "padhta",
-  "count": 2,
-  "last_project": "14-agent-memory-hi"
+  "count": 20,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "पढ़ना": {
+  "roman": "padhna",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "पढ़ो": {
+  "roman": "padho",
+  "count": 12,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "पता": {
   "roman": "pata",
   "count": 2,
   "last_project": "14-agent-memory-hi"
+ },
+ "पब्लिक": {
+  "roman": "public",
+  "count": 10,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "पब्लिश": {
   "roman": "publish",
@@ -2181,8 +2736,8 @@
  },
  "पर": {
   "roman": "pe",
-  "count": 10,
-  "last_project": "uber-live-location-hi"
+  "count": 20,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "परमीटर": {
   "roman": "parameters",
@@ -2201,13 +2756,13 @@
  },
  "पहला": {
   "roman": "pehla",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 12,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "पहले": {
   "roman": "pehle",
-  "count": 16,
-  "last_project": "amazon-ergo-hi"
+  "count": 22,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "पहुँच": {
   "roman": "pahunch",
@@ -2234,10 +2789,20 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "पार्ट": {
+  "roman": "part",
+  "count": 1,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "पावर": {
+  "roman": "power",
+  "count": 22,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "पास": {
   "roman": "paas",
-  "count": 21,
-  "last_project": "15-ai-math-hi"
+  "count": 33,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "पिंग": {
   "roman": "ping",
@@ -2284,10 +2849,15 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "पीछे": {
+  "roman": "peeche",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "पुराना": {
   "roman": "purana",
-  "count": 6,
-  "last_project": "uber-live-location-hi"
+  "count": 17,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "पुरानी": {
   "roman": "purani",
@@ -2296,13 +2866,18 @@
  },
  "पुराने": {
   "roman": "purane",
-  "count": 3,
-  "last_project": "15-ai-math-hi"
+  "count": 26,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "पूछ": {
   "roman": "pooch",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "पूछता": {
+  "roman": "poochta",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "पूछो": {
   "roman": "poocho",
@@ -2311,13 +2886,13 @@
  },
  "पूरा": {
   "roman": "poora",
-  "count": 9,
-  "last_project": "amazon-ergo-hi"
+  "count": 12,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "पूरी": {
   "roman": "poori",
-  "count": 12,
-  "last_project": "14-agent-memory-hi"
+  "count": 28,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "पूरे": {
   "roman": "poore",
@@ -2326,8 +2901,8 @@
  },
  "पे": {
   "roman": "pe",
-  "count": 64,
-  "last_project": "amazon-ergo-hi"
+  "count": 183,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "पेरामिटर": {
   "roman": "parameters",
@@ -2349,6 +2924,11 @@
   "count": 3,
   "last_project": "14-agent-memory-hi"
  },
+ "पॉबलेम": {
+  "roman": "problem",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "पोकेमोन": {
   "roman": "Pokémon",
   "count": 1,
@@ -2356,18 +2936,43 @@
  },
  "पोस्ट": {
   "roman": "post",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 9,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "प्यूश": {
+  "roman": "piyush",
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "प्राइजेस": {
   "roman": "prices",
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "प्राइवेट": {
+  "roman": "private",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "प्रैक्टिकली": {
+  "roman": "practically",
+  "count": 1,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "प्रॉंट": {
+  "roman": "prompt",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "प्रॉब्लम": {
+  "roman": "problem",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "प्रॉब्लेम": {
   "roman": "problem",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 2,
+  "last_project": "16-loop-engineering-hi"
  },
  "प्रॉम": {
   "roman": "prompt",
@@ -2376,8 +2981,18 @@
  },
  "प्रॉम्ट": {
   "roman": "prompt",
-  "count": 1,
-  "last_project": "14-agent-memory-hi"
+  "count": 7,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "प्रोग्रेस": {
+  "roman": "progress",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "प्रोटोकॉल": {
+  "roman": "protocol",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "प्रोडक्ट": {
   "roman": "product",
@@ -2404,10 +3019,25 @@
   "count": 1,
   "last_project": "14-agent-memory-hi"
  },
+ "प्लैन": {
+  "roman": "plan",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "प्लॉट": {
   "roman": "plot",
   "count": 1,
   "last_project": "01-connect-100-people-hi"
+ },
+ "फंक्शन": {
+  "roman": "function",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "फरंटियार": {
+  "roman": "frontier",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "फरक": {
   "roman": "farak",
@@ -2429,6 +3059,21 @@
   "count": 1,
   "last_project": "01-connect-100-people-hi"
  },
+ "फाइल": {
+  "roman": "file",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "फाइल्स": {
+  "roman": "files",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "फाइव": {
+  "roman": "five",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "फास्ट": {
   "roman": "fast",
   "count": 4,
@@ -2439,6 +3084,11 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "फिक्स": {
+  "roman": "fix",
+  "count": 15,
+  "last_project": "16-loop-engineering-hi"
+ },
  "फिट": {
   "roman": "fit",
   "count": 2,
@@ -2446,18 +3096,33 @@
  },
  "फिर": {
   "roman": "phir",
-  "count": 24,
-  "last_project": "amazon-ergo-hi"
+  "count": 63,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "फून": {
   "roman": "phone",
   "count": 4,
   "last_project": "nearest-drivers-hi"
  },
+ "फूल": {
+  "roman": "full",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "फेमस": {
+  "roman": "famous",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "फेल": {
   "roman": "fail",
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
+ },
+ "फेलिंग": {
+  "roman": "failing",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "फैन": {
   "roman": "fan",
@@ -2481,18 +3146,33 @@
  },
  "फोन": {
   "roman": "phone",
-  "count": 2,
-  "last_project": "uber-live-location-hi"
+  "count": 44,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "फोन्स": {
+  "roman": "phones",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "फ्री": {
   "roman": "free",
   "count": 20,
   "last_project": "amazon-ergo-hi"
  },
+ "फ्रेश": {
+  "roman": "fresh",
+  "count": 2,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "फ्लो": {
+  "roman": "flow",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "बंद": {
   "roman": "band",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 3,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "बगल": {
   "roman": "bagal",
@@ -2503,6 +3183,11 @@
   "roman": "bachta",
   "count": 1,
   "last_project": "01-connect-100-people-hi"
+ },
+ "बचा": {
+  "roman": "bacha",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "बचाओ": {
   "roman": "bachao",
@@ -2516,13 +3201,18 @@
  },
  "बजे": {
   "roman": "baje",
-  "count": 1,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "बटन": {
+  "roman": "button",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "बड़ा": {
   "roman": "bada",
-  "count": 5,
-  "last_project": "15-ai-math-hi"
+  "count": 6,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "बड़ी": {
   "roman": "badi",
@@ -2543,6 +3233,16 @@
   "roman": "matlab",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "बताओ": {
+  "roman": "batao",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "बताना": {
+  "roman": "batana",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "बताया": {
   "roman": "bataya",
@@ -2574,6 +3274,11 @@
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "बनता": {
+  "roman": "banta",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "बना": {
   "roman": "bana",
   "count": 1,
@@ -2581,8 +3286,8 @@
  },
  "बनाओ": {
   "roman": "banao",
-  "count": 5,
-  "last_project": "amazon-ergo-hi"
+  "count": 11,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "बनाता": {
   "roman": "banata",
@@ -2609,10 +3314,15 @@
   "count": 1,
   "last_project": "01-connect-100-people-hi"
  },
+ "बराबर": {
+  "roman": "barabar",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "बस": {
   "roman": "bas",
-  "count": 14,
-  "last_project": "15-ai-math-hi"
+  "count": 28,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "बहतर": {
   "roman": "behtar",
@@ -2621,13 +3331,13 @@
  },
  "बहुत": {
   "roman": "bahut",
-  "count": 9,
-  "last_project": "amazon-ergo-hi"
+  "count": 10,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "बाइ": {
   "roman": "bye",
-  "count": 22,
-  "last_project": "amazon-ergo-hi"
+  "count": 52,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "बाकि": {
   "roman": "baaki",
@@ -2639,10 +3349,15 @@
   "count": 3,
   "last_project": "uber-live-location-hi"
  },
+ "बाची": {
+  "roman": "bachi",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "बात": {
   "roman": "baat",
-  "count": 8,
-  "last_project": "15-ai-math-hi"
+  "count": 20,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "बातचीत": {
   "roman": "baat-cheet",
@@ -2666,18 +3381,23 @@
  },
  "बाद": {
   "roman": "baad",
-  "count": 7,
-  "last_project": "15-ai-math-hi"
+  "count": 12,
+  "last_project": "16-loop-engineering-hi"
  },
  "बार": {
   "roman": "baar",
-  "count": 9,
-  "last_project": "15-ai-math-hi"
+  "count": 18,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "बारे": {
   "roman": "baare",
   "count": 4,
   "last_project": "14-agent-memory-hi"
+ },
+ "बाहर": {
+  "roman": "bahar",
+  "count": 28,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "बिजनेस": {
   "roman": "business",
@@ -2686,18 +3406,23 @@
  },
  "बिना": {
   "roman": "bina",
-  "count": 4,
-  "last_project": "01-connect-100-people-hi"
+  "count": 15,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "बिल": {
   "roman": "bill",
-  "count": 3,
-  "last_project": "amazon-ergo-hi"
+  "count": 4,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "बिलकुल": {
   "roman": "bilkul",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "बिलियन": {
+  "roman": "billion",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "बिल्कुल": {
   "roman": "bilkul",
@@ -2711,8 +3436,8 @@
  },
  "बीच": {
   "roman": "beech",
-  "count": 7,
-  "last_project": "14-agent-memory-hi"
+  "count": 18,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "बुक": {
   "roman": "book",
@@ -2734,6 +3459,11 @@
   "count": 4,
   "last_project": "amazon-ergo-hi"
  },
+ "बेस्ट": {
+  "roman": "best",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "बेहतर": {
   "roman": "behtar",
   "count": 1,
@@ -2749,6 +3479,11 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "बैश": {
+  "roman": "bash",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "बॉक्स": {
   "roman": "box",
   "count": 2,
@@ -2756,8 +3491,13 @@
  },
  "बोल": {
   "roman": "bol",
-  "count": 3,
-  "last_project": "14-agent-memory-hi"
+  "count": 4,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "बोलता": {
+  "roman": "bolta",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "बोलते": {
   "roman": "bolte",
@@ -2779,6 +3519,11 @@
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "ब्राउजर": {
+  "roman": "browser",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "ब्लेट्स": {
   "roman": "blades",
   "count": 2,
@@ -2799,10 +3544,15 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "भ": {
+  "roman": "bheja",
+  "count": 1,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "भर": {
   "roman": "bhar",
-  "count": 8,
-  "last_project": "amazon-ergo-hi"
+  "count": 18,
+  "last_project": "16-loop-engineering-hi"
  },
  "भरोसा": {
   "roman": "bharosa",
@@ -2816,23 +3566,28 @@
  },
  "भी": {
   "roman": "bhi",
-  "count": 62,
-  "last_project": "amazon-ergo-hi"
+  "count": 103,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "भीना": {
   "roman": "bina",
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "भूल": {
+  "roman": "bhool",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "भेज": {
   "roman": "bhej",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 12,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "भेजता": {
   "roman": "bhejta",
-  "count": 10,
-  "last_project": "15-ai-math-hi"
+  "count": 32,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "भेजते": {
   "roman": "bhejte",
@@ -2844,10 +3599,15 @@
   "count": 1,
   "last_project": "14-agent-memory-hi"
  },
+ "भेजा": {
+  "roman": "bheja",
+  "count": 21,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "भेजो": {
   "roman": "bhejo",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 2,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "मंगाता": {
   "roman": "maangta",
@@ -2861,13 +3621,13 @@
  },
  "मत": {
   "roman": "mat",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "16-loop-engineering-hi"
  },
  "मतलब": {
   "roman": "matlab",
-  "count": 9,
-  "last_project": "15-ai-math-hi"
+  "count": 41,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "मदद": {
   "roman": "madad",
@@ -2889,6 +3649,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "महिना": {
+  "roman": "mahina",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "महिने": {
   "roman": "mahine",
   "count": 2,
@@ -2903,6 +3668,11 @@
   "roman": "mehenge",
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
+ },
+ "माई": {
+  "roman": "my",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "मान": {
   "roman": "maan",
@@ -2926,8 +3696,8 @@
  },
  "मिनिट्स": {
   "roman": "minutes",
-  "count": 1,
-  "last_project": "amazon-ergo-hi"
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "मिल": {
   "roman": "mil",
@@ -2941,8 +3711,8 @@
  },
  "मिलती": {
   "roman": "milti",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 25,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "मिलते": {
   "roman": "milte",
@@ -2986,8 +3756,8 @@
  },
  "मुश्किल": {
   "roman": "mushkil",
-  "count": 6,
-  "last_project": "amazon-ergo-hi"
+  "count": 18,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "मूविंग": {
   "roman": "moving",
@@ -2996,13 +3766,13 @@
  },
  "में": {
   "roman": "mein",
-  "count": 119,
-  "last_project": "amazon-ergo-hi"
+  "count": 199,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "मेमोरी": {
   "roman": "memory",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 14,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "मेरे": {
   "roman": "mere",
@@ -3029,10 +3799,15 @@
   "count": 5,
   "last_project": "uber-live-location-hi"
  },
+ "मॉड": {
+  "roman": "mod",
+  "count": 1,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "मॉडल": {
   "roman": "model",
-  "count": 26,
-  "last_project": "amazon-ergo-hi"
+  "count": 28,
+  "last_project": "16-loop-engineering-hi"
  },
  "मोड": {
   "roman": "mode",
@@ -3044,6 +3819,11 @@
   "count": 15,
   "last_project": "amazon-ergo-hi"
  },
+ "यहाँ": {
+  "roman": "yahan",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "यहां": {
   "roman": "yahan",
   "count": 1,
@@ -3051,13 +3831,18 @@
  },
  "यही": {
   "roman": "yahi",
-  "count": 10,
-  "last_project": "15-ai-math-hi"
+  "count": 27,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "यहे": {
+  "roman": "yahi",
+  "count": 1,
+  "last_project": "16-loop-engineering-hi"
  },
  "या": {
   "roman": "ya",
-  "count": 6,
-  "last_project": "amazon-ergo-hi"
+  "count": 23,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "याद": {
   "roman": "yaad",
@@ -3066,18 +3851,43 @@
  },
  "यानि": {
   "roman": "yaani",
-  "count": 4,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 24,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "यानी": {
+  "roman": "yaani",
+  "count": 1,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "यूजर": {
+  "roman": "user",
+  "count": 3,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "यूजर्स": {
+  "roman": "users",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "यूज़": {
   "roman": "use",
+  "count": 20,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "यूटिल": {
+  "roman": "util.js",
   "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "ये": {
   "roman": "ye",
   "count": 16,
   "last_project": "amazon-ergo-hi"
+ },
+ "रख": {
+  "roman": "rakh",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "रखता": {
   "roman": "rakhta",
@@ -3104,6 +3914,11 @@
   "count": 3,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "रनवे": {
+  "roman": "runaway",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "रश": {
   "roman": "rush",
   "count": 1,
@@ -3116,13 +3931,13 @@
  },
  "रहता": {
   "roman": "rehta",
-  "count": 7,
-  "last_project": "amazon-ergo-hi"
+  "count": 8,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "रहती": {
   "roman": "rehti",
-  "count": 2,
-  "last_project": "uber-live-location-hi"
+  "count": 12,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "रहते": {
   "roman": "rehte",
@@ -3131,13 +3946,18 @@
  },
  "रहा": {
   "roman": "raha",
-  "count": 11,
-  "last_project": "15-ai-math-hi"
+  "count": 13,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "रहे": {
   "roman": "rahe",
-  "count": 1,
-  "last_project": "14-agent-memory-hi"
+  "count": 5,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "रहेगी": {
+  "roman": "rahegi",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "रहो": {
   "roman": "raho",
@@ -3156,8 +3976,8 @@
  },
  "रात": {
   "roman": "raat",
-  "count": 1,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 16,
+  "last_project": "16-loop-engineering-hi"
  },
  "रास्ता": {
   "roman": "raasta",
@@ -3174,6 +3994,21 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "रिजल्ट्स": {
+  "roman": "result",
+  "count": 1,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "रिपीट": {
+  "roman": "repeat",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "रिपोर्टेट": {
+  "roman": "reported",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "रिप्लाई": {
   "roman": "reply",
   "count": 3,
@@ -3189,15 +4024,35 @@
   "count": 2,
   "last_project": "amazon-ergo-hi"
  },
+ "रिव्यू": {
+  "roman": "review",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "रिसेंट": {
   "roman": "recent",
   "count": 1,
   "last_project": "14-agent-memory-hi"
  },
+ "रीडिंग": {
+  "roman": "reading",
+  "count": 2,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "रीपले": {
   "roman": "REPLAY",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "रुकना": {
+  "roman": "rukna",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "रुका": {
+  "roman": "ruka",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "रुको": {
   "roman": "ruko",
@@ -3209,10 +4064,20 @@
   "count": 1,
   "last_project": "01-connect-100-people-hi"
  },
+ "रुखना": {
+  "roman": "rukna",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "रुपए": {
   "roman": "rupaye",
   "count": 2,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "रुपीज": {
+  "roman": "rupees",
+  "count": 5,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "रुपीस": {
   "roman": "rupees",
@@ -3259,6 +4124,16 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "रैचेट": {
+  "roman": "ratchet",
+  "count": 7,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "रैल्फ": {
+  "roman": "ralph",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "रोक": {
   "roman": "rok",
   "count": 1,
@@ -3276,18 +4151,18 @@
  },
  "लंबी": {
   "roman": "lambi",
-  "count": 1,
-  "last_project": "14-agent-memory-hi"
+  "count": 2,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "लंबे": {
   "roman": "lambe",
-  "count": 1,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
  },
  "लगता": {
   "roman": "lagta",
-  "count": 3,
-  "last_project": "uber-live-location-hi"
+  "count": 4,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "लगते": {
   "roman": "lagte",
@@ -3296,23 +4171,43 @@
  },
  "लगबख": {
   "roman": "lagbhag",
-  "count": 7,
-  "last_project": "amazon-ergo-hi"
+  "count": 12,
+  "last_project": "16-loop-engineering-hi"
  },
  "लगबग": {
   "roman": "lagbhag",
-  "count": 13,
-  "last_project": "amazon-ergo-hi"
+  "count": 15,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "लगभग": {
   "roman": "lagbhag",
   "count": 5,
   "last_project": "amazon-ergo-hi"
  },
+ "लगाओ": {
+  "roman": "lagao",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "लगाता": {
+  "roman": "lagata",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "लगे": {
+  "roman": "lage",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "लड़ाई": {
   "roman": "ladaai",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "लाइक": {
+  "roman": "like",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "लाइन": {
   "roman": "line",
@@ -3344,10 +4239,20 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "लाता": {
+  "roman": "laata",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "लिंक": {
+  "roman": "link",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
  "लिए": {
   "roman": "liye",
-  "count": 33,
-  "last_project": "amazon-ergo-hi"
+  "count": 49,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "लिख": {
   "roman": "likh",
@@ -3356,23 +4261,38 @@
  },
  "लिखता": {
   "roman": "likhta",
-  "count": 3,
-  "last_project": "14-agent-memory-hi"
+  "count": 4,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "लिखना": {
+  "roman": "likhna",
+  "count": 6,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "लिखने": {
+  "roman": "likhne",
+  "count": 2,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "लिखा": {
   "roman": "likha",
-  "count": 1,
-  "last_project": "uber-live-location-hi"
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "लिखी": {
   "roman": "likhi",
   "count": 1,
   "last_project": "14-agent-memory-hi"
  },
+ "लिखे": {
+  "roman": "likhe",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
+ },
  "लिखो": {
   "roman": "likho",
-  "count": 2,
-  "last_project": "14-agent-memory-hi"
+  "count": 16,
+  "last_project": "16-loop-engineering-hi"
  },
  "लिमिट": {
   "roman": "limit",
@@ -3399,10 +4319,25 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "लीक": {
+  "roman": "leak",
+  "count": 2,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "लीख": {
+  "roman": "leak",
+  "count": 7,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "लीन": {
   "roman": "lean",
   "count": 1,
   "last_project": "15-ai-math-hi"
+ },
+ "लूप": {
+  "roman": "loop",
+  "count": 49,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "ले": {
   "roman": "le",
@@ -3416,8 +4351,8 @@
  },
  "लेकिन": {
   "roman": "lekin",
-  "count": 36,
-  "last_project": "amazon-ergo-hi"
+  "count": 79,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "लेटेस्ट": {
   "roman": "latest",
@@ -3426,8 +4361,8 @@
  },
  "लेता": {
   "roman": "leta",
-  "count": 5,
-  "last_project": "15-ai-math-hi"
+  "count": 6,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "लेते": {
   "roman": "lete",
@@ -3443,6 +4378,11 @@
   "roman": "layers",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "लेवल": {
+  "roman": "level",
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "लैंगुज": {
   "roman": "language",
@@ -3469,10 +4409,15 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "लॉक": {
+  "roman": "lock",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "लो": {
   "roman": "lo",
-  "count": 10,
-  "last_project": "amazon-ergo-hi"
+  "count": 22,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "लोकेशन": {
   "roman": "location",
@@ -3481,13 +4426,18 @@
  },
  "लोग": {
   "roman": "log",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 3,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "लोगों": {
   "roman": "logon",
   "count": 1,
   "last_project": "15-ai-math-hi"
+ },
+ "लोड": {
+  "roman": "load",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "वक्त": {
   "roman": "waqt",
@@ -3504,10 +4454,25 @@
   "count": 2,
   "last_project": "uber-live-location-hi"
  },
+ "वर्किंग": {
+  "roman": "working",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "वह": {
+  "roman": "woh",
+  "count": 3,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "वहाँ": {
   "roman": "wahan",
-  "count": 3,
-  "last_project": "uber-live-location-hi"
+  "count": 5,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "वहां": {
+  "roman": "wahan",
+  "count": 10,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "वही": {
   "roman": "wahin",
@@ -3529,15 +4494,30 @@
   "count": 2,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "वाईल": {
+  "roman": "while",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "वाट": {
+  "roman": "what",
+  "count": 1,
+  "last_project": "16-loop-engineering-hi"
+ },
  "वाटसब": {
   "roman": "whatsapp",
-  "count": 1,
-  "last_project": "01-connect-100-people-hi"
+  "count": 12,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "वाट्सएप": {
+  "roman": "whatsapp",
+  "count": 13,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "वापस": {
   "roman": "wapas",
-  "count": 2,
-  "last_project": "01-connect-100-people-hi"
+  "count": 8,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "वार्ड": {
   "roman": "word",
@@ -3546,8 +4526,8 @@
  },
  "वाला": {
   "roman": "wala",
-  "count": 9,
-  "last_project": "amazon-ergo-hi"
+  "count": 10,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "वाली": {
   "roman": "wali",
@@ -3569,6 +4549,11 @@
   "count": 1,
   "last_project": "14-agent-memory-hi"
  },
+ "विदाउट": {
+  "roman": "without",
+  "count": 2,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "विवर": {
   "roman": "viewer",
   "count": 1,
@@ -3581,13 +4566,13 @@
  },
  "वीडियो": {
   "roman": "video",
-  "count": 4,
-  "last_project": "01-connect-100-people-hi"
+  "count": 5,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "वेट": {
   "roman": "wait",
-  "count": 3,
-  "last_project": "uber-live-location-hi"
+  "count": 7,
+  "last_project": "16-loop-engineering-hi"
  },
  "वेबसाइट": {
   "roman": "website",
@@ -3611,8 +4596,18 @@
  },
  "वो": {
   "roman": "woh",
-  "count": 35,
-  "last_project": "15-ai-math-hi"
+  "count": 107,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "व्हाट्सएप": {
+  "roman": "whatsapp",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "शब्दों": {
+  "roman": "shabdon",
+  "count": 1,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "शहरों": {
   "roman": "shehron",
@@ -3656,28 +4651,43 @@
  },
  "शुरू": {
   "roman": "shuru",
-  "count": 3,
-  "last_project": "15-ai-math-hi"
+  "count": 9,
+  "last_project": "loop-engineering-is-dead-hi"
+ },
+ "शेयर": {
+  "roman": "share",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "सकता": {
   "roman": "sakta",
-  "count": 6,
-  "last_project": "15-ai-math-hi"
+  "count": 18,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "सकती": {
   "roman": "sakti",
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "सकते": {
+  "roman": "sakte",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "सके": {
   "roman": "sake",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 6,
+  "last_project": "16-loop-engineering-hi"
  },
  "सच": {
   "roman": "sach",
   "count": 5,
   "last_project": "15-ai-math-hi"
+ },
+ "सथ": {
+  "roman": "saath",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "सपने": {
   "roman": "sapne",
@@ -3686,8 +4696,8 @@
  },
  "सब": {
   "roman": "sab",
-  "count": 4,
-  "last_project": "14-agent-memory-hi"
+  "count": 21,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "सबका": {
   "roman": "sabka",
@@ -3696,8 +4706,8 @@
  },
  "सबको": {
   "roman": "sabko",
-  "count": 2,
-  "last_project": "01-connect-100-people-hi"
+  "count": 3,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "सबसा": {
   "roman": "sabse",
@@ -3708,6 +4718,11 @@
   "roman": "sabse",
   "count": 15,
   "last_project": "amazon-ergo-hi"
+ },
+ "समझते": {
+  "roman": "samajhte",
+  "count": 12,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "समझेंगे": {
   "roman": "samjhenge",
@@ -3739,6 +4754,11 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "सरवर": {
+  "roman": "server",
+  "count": 10,
+  "last_project": "whatsapp-e2ee-hi"
+ },
  "सर्कल": {
   "roman": "circle",
   "count": 1,
@@ -3751,13 +4771,23 @@
  },
  "सर्वर": {
   "roman": "server",
-  "count": 13,
-  "last_project": "amazon-ergo-hi"
+  "count": 86,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "सवाल": {
   "roman": "sawaal",
   "count": 5,
   "last_project": "amazon-ergo-hi"
+ },
+ "सस्तर": {
+  "roman": "sasta",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
+ "सस्ता": {
+  "roman": "sasta",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "सस्ते": {
   "roman": "saste",
@@ -3774,6 +4804,11 @@
   "count": 2,
   "last_project": "uber-live-location-hi"
  },
+ "साइकल्स": {
+  "roman": "cycles",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "साइजेस": {
   "roman": "sizes",
   "count": 1,
@@ -3786,8 +4821,8 @@
  },
  "साथ": {
   "roman": "saath",
-  "count": 15,
-  "last_project": "amazon-ergo-hi"
+  "count": 27,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "साफ": {
   "roman": "saaf",
@@ -3801,13 +4836,18 @@
  },
  "सायनाडा": {
   "roman": "sayonara",
-  "count": 7,
-  "last_project": "amazon-ergo-hi"
+  "count": 8,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "सायनारा": {
   "roman": "sayonara",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "सायोनाड़ा": {
+  "roman": "sayonara",
+  "count": 1,
+  "last_project": "16-loop-engineering-hi"
  },
  "सारी": {
   "roman": "saari",
@@ -3816,8 +4856,8 @@
  },
  "सारे": {
   "roman": "saare",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 14,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "साल": {
   "roman": "saal",
@@ -3828,6 +4868,16 @@
   "roman": "saalon",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "सिंपल": {
+  "roman": "simple",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "सिक्रेट": {
+  "roman": "secret",
+  "count": 55,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "सिख": {
   "roman": "seekh",
@@ -3848,6 +4898,11 @@
   "roman": "sikhaya",
   "count": 2,
   "last_project": "15-ai-math-hi"
+ },
+ "सिगनल": {
+  "roman": "signal",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "सिटी": {
   "roman": "City",
@@ -3876,18 +4931,28 @@
  },
  "सिर्फ": {
   "roman": "sirf",
-  "count": 32,
-  "last_project": "amazon-ergo-hi"
+  "count": 82,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "सिस्टम": {
+  "roman": "system",
+  "count": 2,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "सिस्टिम": {
+  "roman": "system",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "सिस्टेम": {
   "roman": "system",
-  "count": 9,
-  "last_project": "14-agent-memory-hi"
+  "count": 10,
+  "last_project": "16-loop-engineering-hi"
  },
  "सिस्टेम्स": {
   "roman": "systems",
-  "count": 2,
-  "last_project": "01-connect-100-people-hi"
+  "count": 3,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "सी": {
   "roman": "si",
@@ -3931,8 +4996,8 @@
  },
  "से": {
   "roman": "se",
-  "count": 77,
-  "last_project": "amazon-ergo-hi"
+  "count": 184,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "सेंटर": {
   "roman": "centre",
@@ -3961,8 +5026,8 @@
  },
  "सेट": {
   "roman": "set",
-  "count": 1,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 2,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "सेफ": {
   "roman": "save",
@@ -3976,8 +5041,8 @@
  },
  "सेम": {
   "roman": "same",
-  "count": 1,
-  "last_project": "14-agent-memory-hi"
+  "count": 13,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "सेल": {
   "roman": "cell",
@@ -3991,8 +5056,8 @@
  },
  "सेव": {
   "roman": "save",
-  "count": 3,
-  "last_project": "uber-live-location-hi"
+  "count": 7,
+  "last_project": "16-loop-engineering-hi"
  },
  "सेव्ड": {
   "roman": "saved",
@@ -4011,8 +5076,8 @@
  },
  "सोचने": {
   "roman": "sochne",
-  "count": 2,
-  "last_project": "15-ai-math-hi"
+  "count": 3,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "सोचा": {
   "roman": "socha",
@@ -4041,8 +5106,8 @@
  },
  "स्कोर": {
   "roman": "score",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 5,
+  "last_project": "16-loop-engineering-hi"
  },
  "स्क्रीन": {
   "roman": "screen",
@@ -4059,15 +5124,35 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "स्टार्ट": {
+  "roman": "start",
+  "count": 8,
+  "last_project": "16-loop-engineering-hi"
+ },
  "स्टेज": {
   "roman": "stage",
   "count": 2,
   "last_project": "15-ai-math-hi"
  },
+ "स्टेप": {
+  "roman": "step",
+  "count": 1,
+  "last_project": "16-loop-engineering-hi"
+ },
  "स्टेशन": {
   "roman": "station",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "स्टैक": {
+  "roman": "stack",
+  "count": 10,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "स्टॉप": {
+  "roman": "stop",
+  "count": 8,
+  "last_project": "16-loop-engineering-hi"
  },
  "स्टोर": {
   "roman": "store",
@@ -4104,10 +5189,25 @@
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
  },
+ "स्लैश": {
+  "roman": "slash",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
  "स्लो": {
   "roman": "slow",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "हंटले": {
+  "roman": "huntley",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
+ },
+ "हजारा": {
+  "roman": "hazaaron",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "हटा": {
   "roman": "hata",
@@ -4141,13 +5241,18 @@
  },
  "हर": {
   "roman": "har",
-  "count": 61,
-  "last_project": "15-ai-math-hi"
+  "count": 134,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "हराता": {
   "roman": "harata",
   "count": 4,
   "last_project": "amazon-ergo-hi"
+ },
+ "हार्ट": {
+  "roman": "hard",
+  "count": 4,
+  "last_project": "16-loop-engineering-hi"
  },
  "हिंदी": {
   "roman": "hindi",
@@ -4164,15 +5269,20 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "हिस्सा": {
+  "roman": "hissa",
+  "count": 1,
+  "last_project": "17-self-hosting-llms-hi"
+ },
  "ही": {
   "roman": "hi",
-  "count": 33,
-  "last_project": "amazon-ergo-hi"
+  "count": 97,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "हुआ": {
   "roman": "hua",
-  "count": 7,
-  "last_project": "15-ai-math-hi"
+  "count": 23,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "हुई": {
   "roman": "hui",
@@ -4199,25 +5309,35 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "है": {
+  "roman": "hai",
+  "count": 125,
+  "last_project": "16-loop-engineering-hi"
+ },
  "हैं": {
   "roman": "hain",
-  "count": 55,
-  "last_project": "amazon-ergo-hi"
+  "count": 74,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "हो": {
   "roman": "ho",
-  "count": 43,
-  "last_project": "uber-live-location-hi"
+  "count": 148,
+  "last_project": "whatsapp-e2ee-hi"
+ },
+ "होकर": {
+  "roman": "hokar",
+  "count": 11,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "होगा": {
   "roman": "hoga",
-  "count": 5,
-  "last_project": "14-agent-memory-hi"
+  "count": 6,
+  "last_project": "loop-engineering-is-dead-hi"
  },
  "होता": {
   "roman": "hota",
-  "count": 13,
-  "last_project": "amazon-ergo-hi"
+  "count": 41,
+  "last_project": "whatsapp-e2ee-hi"
  },
  "होती": {
   "roman": "hoti",
@@ -4226,13 +5346,13 @@
  },
  "होते": {
   "roman": "hote",
-  "count": 10,
-  "last_project": "01-connect-100-people-hi"
+  "count": 11,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "होना": {
   "roman": "hona",
-  "count": 1,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 2,
+  "last_project": "17-self-hosting-llms-hi"
  },
  "होने": {
   "roman": "hone",

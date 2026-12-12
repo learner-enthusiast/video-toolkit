@@ -80,7 +80,7 @@ You bring talking-head and screen recordings plus a script. The toolkit provides
 | **Cuts takes** | Keeps your last complete, clean take of each paragraph, and never drops a script line. |
 | **Composes in Remotion** | A shared library of themed components, and "worlds" the camera moves through. |
 | **Checks its own work** | Script validators, automated video inspection, and visual QA by a stronger model. |
-| **Packages for posting** | Video, trailer, subtitles, cover, social copy and carousel. |
+| **Packages for posting** | Video, subtitles, optional trailer, cover, social copy and optional carousel. |
 | **Keeps a record** | Every project turn is logged with decisions, approvals and token usage. |
 
 ---
@@ -258,7 +258,7 @@ flowchart TD
 
     subgraph D["4 · Deliver"]
       D1["Subtitles + trailer"] --> D2["Final QA"]
-      D2 --> D3["Thumbnail, social, carousel"]
+      D2 --> D3["Thumbnail, social, carousel if asked"]
     end
 
     D3 --> Z(["out/ is ready to post"])
@@ -306,9 +306,9 @@ flowchart TD
 
 <br>
 
-- Subtitles and one trailer ([`pipeline/subtitles.md`](pipeline/subtitles.md), [`pipeline/trailer.md`](pipeline/trailer.md)).
+- Subtitles, plus one trailer if asked ([`pipeline/subtitles.md`](pipeline/subtitles.md), [`pipeline/trailer.md`](pipeline/trailer.md)).
 - A fresh final QA pass ([`pipeline/qa.md`](pipeline/qa.md)).
-- Thumbnail, social copy and carousel. The carousel has its own approval stops.
+- Thumbnail and social copy, plus a carousel if asked.
 - Save components that worked back into the shared library.
 
 </details>
@@ -560,18 +560,18 @@ Import a ✓ component as `shared/<Name>/<Name>` and set its props. Extend with 
 **9:16 only**
 
 - Main video, 1080×1920
-- Exactly one trailer
-- Subtitles for each
+- Subtitles
+- One trailer, only if asked
 - Cover + ChatGPT kit
 - Social copy (JSON)
-- Carousel
+- Carousel, only if asked
 
 </td><td>
 
 **16:9 and 9:16**
 
 - Main video
-- One trailer, in both shapes
+- One trailer in both shapes, only if asked
 - Subtitles for each
 - Thumbnails + ChatGPT kit
 - Social copy (JSON)
@@ -604,7 +604,7 @@ Everything final goes in `projects/<name>/out/`.
 
 A Hindi version of a delivered English reel, made from the **same composition**: same graphics, same English on-screen text, same sound design. Only the voice, face footage, cue timing and captions change. Captions are romanized Hindi made by tools.
 
-It ships four files: video, trailer and a subtitle file for each (plus new covers if the Hindi version uses a different brand). A gate refuses to start unless the English final is approved and passed QA. Under autopilot, H1 (cut and captions) runs before the approval (`tools/twin/gate.py --h1`); the driver asks for your final approval before H2. Details: [`pipeline/hindi-twin.md`](pipeline/hindi-twin.md).
+It ships video and subtitles, plus a trailer and its subtitles if the English video has one (plus new covers if the Hindi version uses a different brand). A gate refuses to start unless the English final is approved and passed QA. Under autopilot, H1 (cut and captions) runs before the approval (`tools/twin/gate.py --h1`); the driver asks for your final approval before H2. Details: [`pipeline/hindi-twin.md`](pipeline/hindi-twin.md).
 
 ---
 

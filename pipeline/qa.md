@@ -14,7 +14,7 @@ Any Whisper pass here is post-production verification only and must consume a de
 - Render one still per beat in a single bundle (`renderStill` in a loop, half scale) and tile them; it catches layout bugs before the full render. Also sample the delivered MP4 every 5 s: gaps between two scenes (an empty card during a pause) only show up there.
 
 **Tools** (run from `work/`; paths relative to the toolkit root)
-- `tools/qa/qa_inspect.sh ../out/<main>.mp4 ../out/<trailer>.mp4`: decode check, video-inspect (`--thorough` on the first) and 5 s contact sheets. A heavy job.
+- `tools/qa/qa_inspect.sh ../out/<main>.mp4 [../out/<trailer>.mp4]`: decode check, video-inspect (`--thorough` on the first) and 5 s contact sheets. A heavy job.
 - **Sync (required, every deliverable):** `vt-python tools/qa/av_sync.py --project ..`: face and voice vs `out/roughcut_preview.mp4`. A FAIL blocks Deliver: never flag it, never call QA passed without it. (`qa_sync_direct` / `qa_sync2` / `qa_audio_lag` are for diagnosis.)
 
 **Mute test (9:16 reels):** `pipeline/hook.md`, before the final render and again on it.

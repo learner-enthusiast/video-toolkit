@@ -4,11 +4,11 @@
 
 **Tools** (run from `work/`; paths relative to the toolkit root)
 - `vt-python tools/captions/build_timeline.py transcript/words_ctc_fixed.json <K> --config config/build_timeline.json`: script tokens on spoken times. `transcript/caption_text.md` has one `### B07` section per beat, in output order: start it with `tools/script_marks.py ../script.md --caption-text transcript/caption_text.md`, then edit for order, spoken variants and slips. No teleprompter mark reaches a caption; the script's `**power words**` are added to the highlights. All episode settings (`fix`, `pins`, `time_fix`, `highlights`, `display`, `word_fix` with literal `~`) live in the config.
-- `vt-python tools/captions/make_srt.py --out ../out/<name>_9x16.srt --trailer-ranges audio/trailer_ranges.json --trailer-out ../out/<name>_trailer_9x16.srt`.
+- `vt-python tools/captions/make_srt.py --out ../out/<name>_9x16.srt [--trailer-ranges audio/trailer_ranges.json --trailer-out ../out/<name>_trailer_9x16.srt]` (the bracket only with a trailer).
 
 **Do**
 - Generate the SRT from the final timeline's words (output times), never from the raw transcript.
-- Write one SRT per edit: `out/<name>.srt` and `out/<name>_trailer_9x16.srt`, plus `out/<name>_trailer_16x9.srt` for long-form (> 3:00) only.
+- Write one SRT per edit: `out/<name>.srt`; with a trailer also `out/<name>_trailer_9x16.srt` (long-form: `_trailer_16x9.srt` too).
 - Cues: at most 2 lines, about 42 characters per line, 1–6 s long. Break at punctuation or phrase boundaries, never between an article and its noun.
 - Use my actual spoken words, but with correct spelling and casing for tech terms (e.g. pgvector, tRPC, PostgreSQL, GraphQL, Supabase, Turborepo). Keep a glossary in `script.md` and apply it to both the burned-in captions and the SRT.
 - Series tag: captioned `<Series> #N` ("This is AI System Design #7."). Drop its comma in `caption_text.md`; in `work/config/build_timeline.json` set `"num": {"7": "seven"}` and `"display": [["design number seven", ["Design", "#7", ""]]]`.

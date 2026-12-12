@@ -7,6 +7,7 @@
 **Hindi brand:** <1 | 2 | 3 | 4> (optional, for the Hindi twin; delete the line to use the same brand)
 **Spine world:** <SystemCanvas | CodeMorph | DataStructureCanvas | SequenceWorld | ArticleWall | MapWorld> (`components/worlds.md`; delete the line to let the storyboard choose)
 **Raw:** <where the talking head is; never modify `raw/`>.
+**Carousel:** yes (optional; delete the line for no carousel)
 **Music:** <id | music/tracks/<file> | none | audition [id1,id2,id3]> (delete the line for ★house rotation)
 **Notes:** <series + episode, exceptions for this video, special assets/logos to reuse or download, caption spellings, number formatting, accent-highlight words, the 3 motion-test beats, components to build or extend, series-file updates>.
 **GPU:** `gpu-run` (PRIME offload) for Whisper, renders and encodes; see `CLAUDE.md` → GPU.
@@ -46,7 +47,7 @@ S3  find the source: <the fact>
 
 ## 60-second cut
 
-<the spoken lines of the short cut, in order; this IS the trailer. Leave the section out to get the default trailer from `pipeline/trailer.md`>
+<the spoken lines of the short cut, in order; this IS the trailer. Leave the section out for no trailer>
 
 # Hindi script
 

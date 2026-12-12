@@ -78,6 +78,7 @@ import {CoverWipe} from '../CoverWipe/CoverWipe';
 import {Hatch, HatchBar, WaveGrid} from '../Hatch/Hatch';
 import {LinkedSlider} from '../LinkedSlider/LinkedSlider';
 import {CubeField} from '../CubeField/CubeField';
+import {HexScramble} from '../HexScramble/HexScramble';
 
 /** the 972x970 grid card every scene is drawn in */
 const Stage: React.FC<{children: React.ReactNode}> = ({children}) => (
@@ -88,6 +89,7 @@ const Stage: React.FC<{children: React.ReactNode}> = ({children}) => (
 const At: React.FC<{x: number; y: number; children: React.ReactNode}> = ({x, y, children}) => <div style={{position: 'absolute', left: x, top: y}}>{children}</div>;
 
 const previews: Record<string, React.FC> = {
+  HexScramble: () => <Stage><At x={80} y={300}><HexScramble text="Hey, lunch today?" at={200} size={52} /></At><At x={80} y={440}><HexScramble text="Hey, lunch today?" at={53} size={52} /></At><At x={80} y={580}><HexScramble text="Hey, lunch today?" at={-100} size={52} /></At></Stage>,
   PhoneStrip: () => <Stage><At x={0} y={300}><PhoneStrip at={-100} calls={[{label: 'call 1', at: -100, hangAt: -60}, {label: 'call 2', at: -100}]} slot={{at: -100, label: 'kill switch', fillAt: -50, fillLabel: 'ac.abort()'}} /></At></Stage>,
   CallTimeline: () => <Stage><At x={36} y={240}><CallTimeline at={-200} seconds={40} leaveAt={2} tokRate={50} stopAt={40} run={{start: -190, leave: -170, end: -60}} money={{perTok: 0.0047, prefix: '₹'}} tag="example" foot="example · prices vary by model" verdict={{at: -50, text: 'read: 100 · paid: 2,000', tone: 'dim'}} /></At></Stage>,
   IncidentCard: () => <Stage><At x={40} y={120}><IncidentCard at={-100} tag="real incident · one report" rows={[{text: '5 requests', at: -90}, {text: 'kept generating', at: -80}]} stat={{value: '12,000+', unit: 'tokens each', at: -70}} source={{text: 'sample source line', at: -60}}><div style={{marginTop: 18}}><DefinitionChip term="token" def="a piece of text you pay for" at={-50} /></div></IncidentCard></At></Stage>,

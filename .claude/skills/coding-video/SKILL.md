@@ -39,17 +39,17 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 12. **Composition:** `pipeline/composition.md`. Storyboard by the `creative-director` subagent: spine world and acts, 2–3 options per key beat, a table (`beat · length · state · layers · world · camera / primary motion · transition in · components inside the world · evidence · ref card`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats): the director reviews their motion strips, then I watch the clips (**motion gate**: auto-OK after 10 min, `pipeline/motion.md`); bigger changes go in the summary.
 13. **Render:** `pipeline/render.md`. Launch the batch, then write the handoff and end the stage.
 
-**Stage 4 · Deliver** (render-independent work first, while the render runs: SRTs, thumbnail plan and covers on `--gl=swangle`, social copy, carousel plan; then QA and everything on the final file, `pipeline/stages.md`)
+**Stage 4 · Deliver** (render-independent work first, while the render runs: SRTs, thumbnail plan and covers on `--gl=swangle`, social copy, carousel plan if asked; then QA and everything on the final file, `pipeline/stages.md`)
 
 14. **Subtitles:** `pipeline/subtitles.md`.
-15. **Trailer:** `pipeline/trailer.md`. The prompt's `## 60-second cut` if given, else the default.
-16. **QA:** `pipeline/qa.md` on the main video and every trailer; `vision-qa` looks at every sheet and the motion strips. Run the fill check on the 9:16 outputs (`pipeline/fill-check.md`). Fix failures before reporting.
+15. **Trailer (only if the prompt asks):** `pipeline/trailer.md`. The prompt's `## 60-second cut` if given, else the default.
+16. **QA:** `pipeline/qa.md` on the main video and the trailer if there is one; `vision-qa` looks at every sheet and the motion strips. Run the fill check on the 9:16 outputs (`pipeline/fill-check.md`). Fix failures before reporting.
 17. **Thumbnail:** `pipeline/thumbnail.md`. Always.
-18. **Social copy:** `pipeline/social-copy.md` → `out/<name>_social.json`. A ≤ 2:59 video also gets `/carousel`.
+18. **Social copy:** `pipeline/social-copy.md` → `out/<name>_social.json`. A ≤ 2:59 video also gets `/carousel`, only if the prompt asks.
 19. **Save components:** `components/code/README.md`, Library rules; update "Used in" in `icons/icons.md`; with music, the checks and `finalize.py` in `pipeline/music.md`.
 20. **Report:** files in `out/`, durations, loudness, choices, lines worth re-recording, anything not done. Fold lessons into the toolkit.
 
 ## Deliverables (long-form)
-- Long-form (> 3:00) keeps 16:9 + 9:16 as before: every long-form video ships with the main video, exactly one trailer cut rendered in landscape 16:9 and portrait 9:16 (a short cut defined in the prompt IS the trailer; otherwise the default from `pipeline/trailer.md`; never both), an SRT for each, thumbnails in `out/thumbnail/` along with a ChatGPT kit (up to 3 static assets plus a ready prompt and a template for my own) (`pipeline/thumbnail.md`), and `<name>_social.json` with ready-to-paste titles, posts and hashtags for LinkedIn, X, Instagram, Facebook, Threads and YouTube (`pipeline/social-copy.md`). Don't wait to be asked.
+- Long-form (> 3:00) keeps 16:9 + 9:16 as before: every long-form video ships with the main video and its SRT, a trailer only if the prompt asks (landscape 16:9 + portrait 9:16, an SRT each, `pipeline/trailer.md`), thumbnails in `out/thumbnail/` along with a ChatGPT kit (up to 3 static assets plus a ready prompt and a template for my own) (`pipeline/thumbnail.md`), and `<name>_social.json` with ready-to-paste titles, posts and hashtags for LinkedIn, X, Instagram, Facebook, Threads and YouTube (`pipeline/social-copy.md`). Don't wait to be asked.
 
 Project log every turn (`pipeline/project-log.md`).
