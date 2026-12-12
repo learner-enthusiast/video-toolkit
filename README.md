@@ -920,7 +920,7 @@ Check the `public/icons` and `src/shared` links in the project's `work/remotion/
 
 <br>
 
-Its accent phrase isn't within one line, or a line is too long to fit at 52 px. Shorten the line or split it.
+The error names the constraint that failed, with numbers: `height:` (the box's height cap holds too few lines at 52 px: shorten the headline or give it a taller zone) or `width:` (the widest line is too wide). It asks for a shorter accent phrase only when the words fit without the accent.
 
 </details>
 

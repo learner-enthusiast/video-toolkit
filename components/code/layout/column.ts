@@ -71,8 +71,32 @@ export const fitHeadline = (words: string[], box: {w: number; h: number}, o: Fit
     }
   }
   const plain = real(text);
-  if (!found.length && keep) throw new Error(`fitHeadline: the accent "${keep}" cannot sit whole on one line of "${plain}" at ${minPx} px in ${box.w} px; ask for a shorter accent phrase`);
-  if (!found.length) throw new Error(`fitHeadline: "${plain}" does not fit ${box.w} px wide at ${minPx} px in ${maxLines} lines; shorten it`);
+  if (!found.length) {
+    // name the constraint that failed, with its numbers; blame the accent only when the words fit without it
+    const lineH = minPx * lineHeight;
+    const byHeight = Math.floor(tall / lineH);
+    const nMax = Math.min(maxLines, byHeight, all.length);
+    const heightNote = `text height ${Math.round(tall)} px (box ${box.h} px × maxHeightShare ${maxHeightShare} − 2 × padY ${padY}) holds ${byHeight} line(s) of ${Math.ceil(lineH)} px at ${minPx} px`;
+    let why: string;
+    if (nMax < 1) {
+      why = `height: ${heightNote}`;
+    } else {
+      let narrowest = Infinity;
+      for (let n = 1; n <= nMax; n++) {
+        for (const glued of splits(all, n)) narrowest = Math.min(narrowest, Math.max(...glued.map(real).map((l) => (measure(l) * minPx) / 100 + extra(l))));
+      }
+      const lines = byHeight < maxLines ? `${nMax} line(s), the height cap (${heightNote})` : `${nMax} line(s), maxLines`;
+      why = `width: in ${lines} the widest line needs ${Math.ceil(narrowest)} px at ${minPx} px; the box has ${Math.floor(room)} px (${box.w} px − 2 × padX ${padX}, ×${SPARE})`;
+    }
+    if (keep) {
+      let fitsWithout = false;
+      try { fitHeadline(words, box, {...o, keep: undefined}); fitsWithout = true; } catch { /* the words don't fit either */ }
+      const accentW = Math.ceil((measure(keep) * minPx) / 100 + extra(keep));
+      if (fitsWithout) throw new Error(`fitHeadline: the accent "${keep}" cannot sit whole on one line of "${plain}": it needs ${accentW} px at ${minPx} px, a line has ${Math.floor(room)} px (${why}); the words fit without it, so ask for a shorter accent phrase`);
+      throw new Error(`fitHeadline: "${plain}" does not fit, with or without the accent "${keep}" (${why}); shorten the headline or give it a bigger box`);
+    }
+    throw new Error(`fitHeadline: "${plain}" does not fit (${why}); shorten it or give it a bigger box`);
+  }
   // balanced splits only; if none fits (a kept phrase, a very long word) the most even one is used and flagged
   const even = found.filter((c) => c.balanced);
   const pool = even.length ? even : [...found].sort((a, b) => a.ratio - b.ratio).slice(0, 1);
