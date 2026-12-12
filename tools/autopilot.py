@@ -51,7 +51,8 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 SYNC_STAGES = ("deliver", "hindi-h2")
 STATUS = re.compile(r"^\W*(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$", re.M)
 INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$")
-LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:usage )?limit|\b429\b|overloaded", re.I)
+# "You've hit your 5-hour limit · resets 1:50am", "hit your weekly limit", "hit your usage limit", …
+LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:[\w-]+ )?limit|\b429\b|overloaded", re.I)
 MOTION_WAIT = 600          # seconds before the motion tests auto-approve
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
 MAX_CONTINUES = 3          # runs in a row without progress before it stops
@@ -504,9 +505,11 @@ class Pilot:
             result = str(data.get("result") or "")
             failed = rc != 0 or data.get("is_error") or not data
             if failed and LIMIT.search(result + stderr + other[-2000:]):
-                wait = self.reset_wait(result + " " + stderr)
-                self.log(stage, f"usage limit: waiting {wait // 60} min", secs, data.get("usage"))
-                self.set_waiting(f"usage limit, retrying at {hhmm(time.time() + wait)}")
+                wait = self.reset_wait(result + " " + stderr + " " + other[-2000:])
+                at = hhmm(time.time() + wait)
+                self.log(stage, f"usage limit: waiting {wait // 60} min, resuming at {at}", secs, data.get("usage"))
+                self.notify("autopilot: usage limit", f"{os.path.basename(project)} · {stage}: paused, resumes by itself at {at}")
+                self.set_waiting(f"usage limit, retrying at {at}")
                 time.sleep(wait)
                 self.set_waiting(None)
                 prompt = prompt.split("\n\n(Retry", 1)[0] + (
@@ -597,6 +600,8 @@ class Pilot:
             hour = int(m.group(1)) % 12 + (12 if m.group(3).lower() == "pm" else 0)
             t = datetime.now().replace(hour=hour, minute=int(m.group(2) or 0), second=0, microsecond=0)
             if t <= datetime.now():
+                if datetime.now() - t < timedelta(hours=1):   # the reset just passed: retry soon, not tomorrow
+                    return 180
                 t += timedelta(days=1)
             return int((t - datetime.now()).total_seconds()) + 60
         return LIMIT_RETRY
