@@ -56,3 +56,4 @@ Length (`pipeline/take-selection.md`), the listening gate (`pipeline/voice-clean
 
 ## Gotchas
 - tmux keeps it alive when the terminal closes; without tmux, closing the terminal stops the driver (re-run resumes).
+- A re-queued batch always runs again unless it finished with exit 0 and its file is unchanged; a finished run's exit code is never replayed.

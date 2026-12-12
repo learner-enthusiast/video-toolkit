@@ -632,6 +632,11 @@ class Pilot:
                    "pid": rec.get("pid") if same else None, "rc": rec.get("rc") if same else None}
             proc = self.bg.get(path)
             launched = bool(rec["pid"]) and rec["rc"] is None   # started earlier, result not read yet
+            if proc is not None and not launched:
+                # a finished run whose result is already recorded: a re-queue must run the batch again,
+                # never replay that old exit code
+                self.bg.pop(path, None)
+                proc = None
             if proc is None and not launched:
                 proc = subprocess.Popen(["bash", os.path.join(ROOT, "tools", "jobs", "batch.sh"), path], cwd=ROOT,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -653,6 +658,7 @@ class Pilot:
                 self.bg.pop(path, None)
                 return self.batch(ap, project, stage, path, background)
             self.unwatch(path)
+            self.bg.pop(path, None)
             rec.update({"rc": rc, "finished": now(), "pid": None})
             if rc != 0:
                 rec["fails"] = rec.get("fails", 0) + 1
