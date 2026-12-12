@@ -36,6 +36,7 @@ TWIN_STAGES = ("hindi-h1", "hindi-h2")
 LABEL = {"prep": "1 · Prep", "cut": "2 · Cut", "compose": "3 · Compose", "deliver": "4 · Deliver",
          "hindi-h1": "H1 · Prep + Cut (pipeline/hindi-twin.md)",
          "hindi-h2": "H2 · Map, render, deliver (pipeline/hindi-twin.md)"}
+STATE_STAGE = {"hindi-h1": "cut", "hindi-h2": "deliver"}   # project-state.json stage of each twin stage
 SHORT = {"prep": "Prep", "cut": "Cut", "compose": "Compose", "deliver": "Deliver", "hindi-h1": "H1", "hindi-h2": "H2"}
 ACTION = re.compile(r"^\d\d:\d\d · ")     # a progress line in log.txt (tool call, job, stage banner excluded)
 JOB_LANE = re.compile(r"^(gpu|enc|cpu|net)(,\S*)?$")
@@ -339,6 +340,19 @@ class Pilot:
                 self.banner(f"{name} started {hhmm(self.stage_t0)}")
             self.stage = stage
             self.write_live()
+
+    def mark_stage(self, project: str, stage: str) -> None:
+        """Set the stage in the project's project-state.json before each stage run: the log hook reads it when the
+        prompt is submitted and books the run's tokens to it."""
+        want = STATE_STAGE.get(stage, stage)
+        if self.dry:
+            return
+        with project_log_lock(project):
+            st, err = pst.try_load_state(project)
+            if err or st is None or (st.get("stage"), st.get("status")) == (want, "in_progress"):
+                return
+            st["stage"], st["status"] = want, "in_progress"
+            pst.save_state(project, st)
 
     def stage_done(self, ap: dict, stage: str) -> None:
         ap["done"].append(stage)
@@ -1044,6 +1058,7 @@ class Pilot:
                 if rec.get("rc") is None and rec.get("pid") and self.alive(rec["pid"]):
                     extra += (f"\n\nThe batch {rel(path)} is running in the background: do the work that does not "
                               f"need it first, then yield WAIT_BATCH {rel(path)}.")
+            self.mark_stage(project, stage)
             status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra))
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
             if (status == "STAGE_DONE" or then_next) and stage in SYNC_STAGES:
