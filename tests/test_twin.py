@@ -142,6 +142,19 @@ class GateTest(unittest.TestCase):
         self.assertIn("still call at()", old_style)
         self.assertIn("trailerRanges", self.reasons(trailer_data=False))
 
+    def test_h1_may_start_before_my_final_approval_but_not_before_final_qa(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            log = os.path.join(w.english, "log.md")
+            with open(log) as f:
+                text = f.read().replace("**Approval:** final=approved\n", "")
+            with open(log, "w") as f:
+                f.write(text)
+            self.assertIn("final approval", " ".join(gate.problems(w.twin)))
+            self.assertEqual(gate.problems(w.twin, h1=True), [])
+            py("project_state.py", "record-final-qa", w.english, "fail", cwd=td)
+            self.assertIn("passed final QA", " ".join(gate.problems(w.twin, h1=True)))
+
     def test_latest_final_qa_line_wins_and_missing_beats_refuse(self):
         with tempfile.TemporaryDirectory() as td:
             w = World(td)

@@ -1,6 +1,6 @@
 # Autopilot
 
-**Goal:** one command runs a whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when a Hindi recording exists) while I'm away. It stops only at the rough cut when the script match fails, and at the motion tests, which auto-approve after 10 minutes. Real errors still stop. This file is the only place that explains the driver, the status contract, the gates and the reply file.
+**Goal:** one command runs a whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when a Hindi recording exists) while I'm away. It stops only at the rough cut when the script match fails, the motion tests (auto-OK after 10 min) and, with a twin, my final approval before H2. Real errors still stop. This file is the only place that explains the driver, the status contract, the gates and the reply file.
 
 ## Run it
 `tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run] [--detach]` from the toolkit root. `--detach` runs it in its own session (survives closing the terminal or the Claude session; output in `work/autopilot/driver.out`); a second driver for the same project is refused.
@@ -37,6 +37,7 @@ A stage under autopilot ends its last message with exactly one status line:
 The driver notifies me with `notify-send` and a terminal bell and prints the file paths. I reply by typing in its terminal or by writing `work/autopilot/reply.txt`: `ok` approves; anything else is a change note for a fresh fix run of that stage, which re-renders and yields the gate again.
 - **Rough cut** (end of Cut; twin H1 too): `vt-python tools/qa/script_match.py <script.md> <cut transcript> --media <rough cut>` compares the cut's transcript with the script's spoken lines (normalised, fuzzy). It auto-approves only if the overall match ≥ 0.90, **every** script line ≥ 0.80, the length is under 2:59 and no retake is flagged. Then `rough_cut=approved (auto-approved (match 0.94))` goes into `log.md` through `project_state.py record-approval --note`. Any failed check waits for me with **no timeout**; the notification names it. Twin: give the romanized cut transcript (`hindi_captions.py --romanize-only`).
 - **Motion tests** (Compose): the 3 clips, with the `creative-director`'s fixes already applied. The driver waits 10 minutes, then records `stills=approved (auto-approved (timeout))` and continues to the render. A reply in time is used as above.
+- **Final** (before H2, unless `log.md` has `final=approved`): I watch the English main; `ok` records it, anything else stops. H1 runs first.
 - **Music:** the prompt's track, else the house rotation (`pipeline/music.md`), so there is no music question. An `audition` prompt line: Cut takes the audition's first passing track and flags it.
 
 ## Repair (the smoke alarm: Claude wakes only when something fails)

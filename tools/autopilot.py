@@ -818,6 +818,28 @@ class Pilot:
                            "Apply it, re-render the tests, and yield GATE motion again.")
         return "fix", f"Unknown gate '{kind}'. Use GATE rough_cut … or GATE motion …"
 
+    def final_gate(self, ap: dict, stage: str) -> str | None:
+        """Before H2: the English video needs my own final approval (tools/twin/gate.py). H1 runs without it, so I
+        watch the English video while the Hindi cut is made. Returns None when approved, else why it stopped."""
+        if pst.authoritative_approvals(self.project)["approvals"]["final"]["approved"]:
+            return None
+        main = sorted(f for f in os.listdir(os.path.join(self.project, "out"))
+                      if f.endswith("_9x16.mp4") and "-hindi" not in f and "trailer" not in f) \
+            if os.path.isdir(os.path.join(self.project, "out")) else []
+        video = rel(os.path.join(self.project, "out", main[0])) if main else rel(os.path.join(self.project, "out"))
+        self.notify(f"final approval needed ({os.path.basename(self.project)})",
+                    f"Watch {video}. 'ok' approves it and the Hindi twin's H2 starts; anything else stops autopilot.")
+        self.set_waiting(f"final gate · watch {video} · reply in the autopilot terminal or {rel(self.reply_file())}")
+        try:
+            reply = self.wait_reply(None)
+        finally:
+            self.set_waiting(None)
+        if self.is_ok(reply):
+            self.approve(self.project, "final", "user reply ok in autopilot (final gate before H2)")
+            self.decide(ap, f"{rel(self.project)} final approved by you before H2")
+            return None
+        return f"final approval refused before H2: {one_line(reply, 300)}"
+
     # ---------- self-repair (pipeline/autopilot.md → Repair) ----------
 
     def failed_logs(self, batch_path: str) -> list[str]:
@@ -1014,6 +1036,10 @@ class Pilot:
                 self.summary(ap, "Finished")
                 return 0
             project, stage = step
+            if stage == "hindi-h2":
+                why = self.final_gate(ap, stage)
+                if why:
+                    return self.fail(ap, stage, why)
             self.enter_stage(ap, stage)
             pend = ap.get("pending") if (ap.get("pending") or {}).get("stage") == stage else None
             if pend and pend["kind"] == "batch":
