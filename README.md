@@ -761,7 +761,8 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 |---|---|
 | `tools/compose/` | Face tracking, sound effect export, mixing |
 | `tools/worlds/` | Prepares code highlights and article captures |
-| `tools/capture_sources.mjs` | Captures the sources in a script |
+| `tools/capture_sources.mjs` | Captures the sources in a script; checks each quote is on the page and tries the `backup:` on a miss or a partial match |
+| `tools/capture_pdf.py` | PDF sources: finds the quote on any page and crops its paragraph (needs `poppler-utils`) |
 | `tools/motion/` | Motion tests and motion strips |
 | `tools/video_inspect/` | Video inspection (renamed from tools/inspect, which shadowed Python's `inspect` module) |
 | `tools/qa/` | Sync, loudness, clarity, mute and fill checks; `script_match.py` (rough cut vs script); `av_sync.py` (contrast-normalised picture match) |
