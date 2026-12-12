@@ -106,7 +106,7 @@ def check_cover_layout(twin: str) -> list:
 
 
 def check_twin(project: str) -> list:
-    """A Hindi twin ships exactly its video and trailer, each with an SRT, into the English out/ (-hindi names),
+    """A Hindi twin ships exactly its video (and trailer, if English has one), each with an SRT, into the English out/ (-hindi names),
     built on unchanged English code. Its own out/ holds only the rough cut (the A/V sync reference)."""
     from tools.twin import common, setup_remotion
 
@@ -132,7 +132,7 @@ def check_twin(project: str) -> list:
             errs.append(_err("FOREIGN_DELIVERABLE", "this twin has no record of writing it (work/twin/outputs.json)", file=path))
         if name.endswith(".srt"):
             errs += check_subtitles(path)
-    errs += [_err("UNEXPECTED_DELIVERABLE", "a twin ships only its video, trailer and their SRTs", file=os.path.join(out, name))
+    errs += [_err("UNEXPECTED_DELIVERABLE", "a twin ships only its video, the trailer if English has one, and their SRTs", file=os.path.join(out, name))
              for name in sorted(os.listdir(out)) if common.TAG in name and name not in wanted]
     errs += check_cover_layout(project)
     if os.path.isfile(os.path.join(project, "work", "twin", "english-src.json")):

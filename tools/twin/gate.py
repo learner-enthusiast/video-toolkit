@@ -77,7 +77,7 @@ def problems(twin: str, h1: bool = False) -> list[str]:
         left = len(AT_CALL.findall(re.sub(r"export const (at|end)\b.*", "", code)))
         if left:
             out.append(f"English scenes still call at()/end() with spoken phrases ({left} place(s))")
-        if not TRAILER_DATA.search(code):
+        if common.has_trailer(english) and not TRAILER_DATA.search(code):
             out.append("the English trailer doesn't read trailerRanges / public/data/trailer_ranges.json (pipeline/composition.md)")
     script = os.path.join(twin, "script.md")
     if not os.path.isfile(script):

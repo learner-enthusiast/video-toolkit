@@ -34,7 +34,7 @@ B01, B02–B03
 class World:
     """A delivered English project and its twin, in a temp projects/ folder."""
 
-    def __init__(self, td, delivered=True, named_cues=True, trailer_data=True):
+    def __init__(self, td, delivered=True, named_cues=True, trailer_data=True, trailer=True):
         self.english = os.path.join(td, "projects", "demo")
         r = os.path.join(self.english, "work", "remotion")
         for d in ("raw", "out", "work"):
@@ -43,6 +43,8 @@ class World:
         if delivered:
             log += "\n**Final QA:** pass\n**Approval:** final=approved\n"
             write(os.path.join(self.english, "out", "demo-video_9x16.mp4"), "x")
+            if trailer:
+                write(os.path.join(self.english, "out", "demo-video_trailer_9x16.mp4"), "x")
         write(os.path.join(self.english, "log.md"), log)
         code = "import {cue} from './lib/cues';\nexport const T = {scan: cue('B03.scan')};\n"
         if not named_cues:
@@ -382,6 +384,12 @@ class TwinOutputsTest(unittest.TestCase):
             self.assertEqual(common.hindi_out(w.english, "trailer_srt"), os.path.join(w.english, "out", NAMES[3]))
             with self.assertRaises(ValueError):
                 common.hindi_out(w.english, "social")
+
+    def test_no_english_trailer_means_no_twin_trailer(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td, trailer=False, trailer_data=False)
+            self.assertEqual(common.twin_deliverables(w.english), NAMES[:2])
+            self.assertFalse([p for p in gate.problems(w.twin) if "trailer" in p])
 
     def test_the_gate_still_picks_the_english_main_beside_hindi_files(self):
         with tempfile.TemporaryDirectory() as td:

@@ -55,7 +55,7 @@ Neither the Taarak Mehta avatars nor the junior-dev "you" story applies to a new
 - A next-episode tease: one line naming the next topic.
 - Plus the standard links from `brand.md`.
 
-**Deliverables:** the standard set from `CLAUDE.md` for reels (main video, one trailer and the cover/thumbnail, all 9:16 only; SRTs, ChatGPT kit, social JSON, carousel). No 16:9 output. Put "AI System Design · #N" in the social copy and thumbnail.
+**Deliverables:** the standard set from `CLAUDE.md` for reels (main video and cover/thumbnail, a trailer and a carousel only if the prompt asks, all 9:16 only; SRTs, ChatGPT kit, social JSON). No 16:9 output. Put "AI System Design · #N" in the social copy and thumbnail.
 
 **Episodes**
 | # | Folder | Topic |
@@ -74,3 +74,4 @@ Neither the Taarak Mehta avatars nor the junior-dev "you" story applies to a new
 | 12 | `projects/system-design-of-ai/12-Tokenizer-V2/` | Tokenizers (V2, re-recorded script; one folder for English + Hindi; the old edit stays in `12-tokenizers/`). Exception: no characters or avatars; explaining style is observation → normal way → money example → named problem → fixes chained with "But…"; real sources only as name + logo + source cards. |
 | 14 | `projects/system-design-of-ai/14-agent-memory/` (Hindi twin `14-agent-memory-hi/`) | Agent memory: how AI remembers you (+ Claude dreaming). Brand 4. Exception: no characters; generic illustrated avatars only; end card "AI System Design · #14" with no next-episode tease (none given). |
 | 15 | `projects/system-design-of-ai/15-ai-math/` (Hindi twin `15-ai-math-hi/`) | How did AI get SO good at math (thinking, training with verifiable rewards, checker loop). Brand 4. Exception: one recurring StickFigure learner, no other characters or avatars; hook → "AI System Design, part 15."; three stages; end card "AI System Design · #15" with no next-episode tease (none given). |
+| 17 | `projects/system-design-of-ai/17-self-hosting-llms/` (Hindi twin `17-self-hosting-llms-hi/`) | Why companies don't self-host open-source models: the inference engineering layer (KV cache, continuous batching, paged KV, prefix caching, smart routing + disaggregated serving, acquisitions). Brand 4. No characters, avatars or everyday analogies; technical only. End card `AI System Design · #17`, no next-episode tease. |

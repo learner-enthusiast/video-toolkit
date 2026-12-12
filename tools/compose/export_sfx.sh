@@ -9,6 +9,7 @@ mkdir -p audio scripts
   --log-level=warning --outfile=../scripts/.export_cues.cjs)
 node scripts/.export_cues.cjs audio
 for which in main trailer; do
+  [ "$which" = trailer ] && [ ! -f audio/sfx_cues_trailer.json ] && continue   # no trailer asked for
   vt-python "$HERE/mix.py" "$which"        # lays the voice stem out and mixes voice + SFX
   rc=0; vt-python "$HERE/../sound/music_bed.py" "$which" || rc=$?
   case $rc in

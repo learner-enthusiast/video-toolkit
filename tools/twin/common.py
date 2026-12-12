@@ -60,9 +60,19 @@ def hindi_out(english_project: str, kind: str) -> str:
     return os.path.join(english_project, "out", stem + TAG + KINDS[kind])
 
 
+def has_trailer(english: str) -> bool:
+    """The trailer is opt-in: a twin makes one only when the English video delivered one."""
+    stem = english_stem(english)
+    return bool(stem) and os.path.isfile(os.path.join(english, "out", stem + KINDS["trailer"]))
+
+
+def twin_kinds(english: str) -> list[str]:
+    return [kind for kind in KINDS if has_trailer(english) or not kind.startswith("trailer")]
+
+
 def twin_deliverables(english: str) -> list[str] | None:
-    """The only four files a twin ships, by name; they live in the English out/."""
-    return [os.path.basename(hindi_out(english, kind)) for kind in KINDS] if english_stem(english) else None
+    """The only files a twin ships, by name; they live in the English out/."""
+    return [os.path.basename(hindi_out(english, kind)) for kind in twin_kinds(english)] if english_stem(english) else None
 
 
 def project_of(work_dir: str) -> str:
