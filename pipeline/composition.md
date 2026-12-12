@@ -14,7 +14,7 @@
 - Cue phrases live in `public/data/cues.json`: `{"B07.tableScan": {"beat": "B07", "phrase": "full table"}}`, with optional `from` (a frame or `"B07.other+5"`) and `"edge": "end"`.
 - The trailer composition reads its ranges from `trailerRanges` (`public/data/trailer_ranges.json`, written by `tools/twin/trailer_ranges.py --beats "B01, B02, B05–B07"` or from the cue frames), and `export_cues.ts` uses the same ones.
 - The video's one light grade is recorded in `work/config/grade.json` (`{"filter": "<ffmpeg filter>"}`) and applied to the working copy; a Hindi twin copies it.
-- After every timeline step, from `work/remotion/`: `vt-python tools/captions/resolve_cues.py --src src`. It writes `cue_frames.json` and fails on a missing or ambiguous phrase. Projects made before named cues keep `at()` and `tools/captions/check_phrases.py`.
+- After every timeline step, from `work/remotion/`: `vt-python tools/captions/resolve_cues.py --src src`. It writes `cue_frames.json` and fails on a missing or ambiguous phrase. Renders rerun it (`--ensure`). Pre-cue projects keep `at()` and `tools/captions/check_phrases.py`.
 - The voice is one continuous WAV on the output timeline; picture segments are cut separately (J/L cuts).
 
 **Build**
@@ -45,7 +45,7 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Code in a 972 px card is ≥ 28 px JetBrains Mono: wrap lines and drop trailing comments, don't shrink.
 - Lay out for the box, never scale a square into FULL; first FULL use adds a `⇕` tall layout (`components/README.md`).
 - A typing question card starts after the kicker's words, and the kicker lands on the first spoken word (`kickerAt`).
-- `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle, picked inside its window, not N frames after a trigger.
+- `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle, inside its window, not N frames after a trigger.
 - Dark HEAD punch: me full frame, dimmed (`brightness(0.38) saturate(0.6)`), graphic above my head (y ≈ 96–500).
 - Whisper can put short words up to 1 s early in a pause: pin from the envelope (`pins`) and recheck trailer segments starting there.
 - Small UI slots take the official mark, not the wordmark; wide wordmarks get a wide box (`logoW`), never a square.
