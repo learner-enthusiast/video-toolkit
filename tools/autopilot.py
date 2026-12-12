@@ -1171,6 +1171,59 @@ def show_status(project: str) -> int:
     return 0
 
 
+PASTE = re.compile(r"^\s*<pasted_content[^>]*>\n?(.*?)\n?</pasted_content>\s*$", re.S)
+MIN_PROMPT = 400           # characters: shorter saved prompts are commands ("run autopilot"), not editing prompts
+
+
+def prompt_from_log(project: str, dry: bool = False) -> str | None:
+    """<project>/editing-prompt.md from the newest saved prompt that is an editing prompt for this project.
+    The prompt hook saves every prompt to work/prompts/<time>.md, a pasted one inside its paste wrapper."""
+    pdir = os.path.join(project, "work", "prompts")
+    if not os.path.isdir(pdir):
+        return None
+    for name in sorted(os.listdir(pdir), reverse=True):
+        if not name.endswith(".md"):
+            continue
+        with open(os.path.join(pdir, name), encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        m = PASTE.match(text)
+        body = (m.group(1) if m else text).strip()
+        if len(body) >= MIN_PROMPT and os.path.basename(os.path.normpath(project)) in body:
+            out = os.path.join(project, "editing-prompt.md")
+            if not dry:
+                with open(out, "w", encoding="utf-8") as f:
+                    f.write(body + "\n")
+            print(f"autopilot: editing prompt taken from work/prompts/{name}" + (" (dry run: not written)" if dry else ""))
+            return out
+    return None
+
+
+def ensure_scaffold(project: str, dry: bool = False) -> list[str]:
+    """Create what /new-video would have made and is missing (the prompt hook may have made the folder with only
+    raw/ and log.md). Never overwrites a file. Returns what was (or, dry, would be) created."""
+    made = [d for d in ("raw", "assets", os.path.join("work", "logs"), "out")
+            if not os.path.isdir(os.path.join(project, d))]
+    log = os.path.join(project, "log.md")
+    if not os.path.isfile(log):
+        made.append("log.md")
+    if not os.path.isfile(pst.state_path(project)):
+        made.append("project-state.json")
+    if dry and made:
+        print(f"autopilot: would scaffold {', '.join(made)}")
+    if dry or not made:
+        return made
+    for d in (m for m in made if m not in ("log.md", "project-state.json")):
+        os.makedirs(os.path.join(project, d), exist_ok=True)
+    if "log.md" in made:
+        with open(log, "w", encoding="utf-8") as f:
+            f.write(f"# {os.path.basename(os.path.normpath(project))} log\n\n")
+    if "project-state.json" in made:
+        with project_log_lock(project):
+            pst.save_state(project, pst.default_state(project))
+    print(f"autopilot: scaffolded {', '.join(made)}")
+    return made
+
+
 def running_drivers(project: str) -> list[int]:
     """PIDs of other autopilot drivers already running for this project (not this process or its parent)."""
     mine = {os.getpid(), os.getppid()}
@@ -1208,6 +1261,10 @@ def main(argv=None) -> int:
     if args.status:
         return show_status(project)
     prompt = args.prompt or os.path.join(project, "editing-prompt.md")
+    if not args.detach:   # a detached run does this in the child
+        ensure_scaffold(project, args.dry_run)
+        if not args.prompt and not os.path.isfile(prompt):
+            prompt = prompt_from_log(project, args.dry_run) or prompt
     if not args.dry_run:
         running = running_drivers(project)
         if running:
