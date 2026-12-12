@@ -1,6 +1,6 @@
 # video_inspect.py: stages and exact settings
 
-Reference for anyone changing `tools/inspect/video_inspect.py`; no pipeline stage reads it. How to run it and read its report: `pipeline/video-inspect.md`.
+Reference for anyone changing `tools/video_inspect/video_inspect.py`; no pipeline stage reads it. How to run it and read its report: `pipeline/video-inspect.md`.
 
 | Stage | Tool and exact settings |
 |---|---|

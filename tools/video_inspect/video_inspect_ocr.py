@@ -1,4 +1,4 @@
-# OCR stage for video_inspect.py (PaddleOCR venv). usage: gpu-run vt-ocr-python tools/inspect/video_inspect_ocr.py list.json out.json
+# OCR stage for video_inspect.py (PaddleOCR venv). usage: gpu-run vt-ocr-python tools/video_inspect/video_inspect_ocr.py list.json out.json
 import json, sys
 from PIL import Image
 from paddleocr import PaddleOCR

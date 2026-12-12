@@ -74,13 +74,66 @@ def _number(m: re.Match) -> str:
     return f" {out}{' percent' if m.group(4) else ''} "
 
 
+VALUE = {w: i for i, w in enumerate(ONES)} | {w: 10 * i for i, w in enumerate(TENS) if w != "_"}
+SCALE = {name: size for size, name in SCALES}
+
+
+def _chunks(run: list[str]) -> list[int]:
+    """Spoken pieces without a scale word: "twenty sixteen" -> [20, 16], "two fifty six" -> [2, 56]."""
+    out, i = [], 0
+    while i < len(run):
+        v = VALUE[run[i]]
+        if 20 <= v < 100 and v % 10 == 0 and i + 1 < len(run) and 0 < VALUE.get(run[i + 1], 0) < 10:
+            v, i = v + VALUE[run[i + 1]], i + 1
+        out.append(v)
+        i += 1
+    return out
+
+
+def _digits(run: list[str]) -> str:
+    """A run of number words as one digit string, however it was read: "two thousand sixteen", "twenty sixteen"
+    and "2016" all become 2016; "twenty five thousand five hundred nineteen" (Curve25519) becomes 25519."""
+    words = [w for w in run if w != "and"]
+    if any(w in SCALE for w in words):
+        total = part = 0
+        for w in words:
+            if w in SCALE:
+                if SCALE[w] == 100:
+                    part = (part or 1) * 100
+                else:
+                    total, part = total + (part or 1) * SCALE[w], 0
+            else:
+                part += VALUE[w]
+        return str(total + part)
+    first, *rest = _chunks(words)
+    return str(first) + "".join(f"{c:02d}" if c >= 10 or first >= 10 else str(c) for c in rest)   # 19|84, 2|56, 1|2|3
+
+
+def _collapse(tokens: list[str]) -> list[str]:
+    out, run = [], []
+    for k, w in enumerate(tokens + [""]):
+        in_run = w in VALUE or w in SCALE or (
+            w == "and" and run and run[-1] in SCALE and k + 1 < len(tokens) and tokens[k + 1] in VALUE)
+        if in_run:
+            run.append(w)
+            continue
+        if run:
+            out.append(_digits(run))
+            run = []
+        if w:
+            out.append(w)
+    return out
+
+
 def normalise(text: str) -> list[str]:
+    """Words for matching. Numbers become digit strings on both sides, whichever way they were written or heard."""
     text = text.lower().replace("’", "'")
+    text = re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])(?!(?:st|nd|rd|th)\b)", " ", text)   # curve25519, 5g
     text = NUMBER.sub(_number, text)
     text = re.sub(r"[-–—/_]", " ", text)
     text = re.sub(r"'", "", text)
     text = re.sub(r"[^\w\s]", " ", text)
-    return text.split()
+    return _collapse(text.split())
 
 
 def script_lines(script_text: str) -> list[tuple[str, str]]:

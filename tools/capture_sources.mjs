@@ -5,13 +5,16 @@
 //
 // usage: node tools/capture_sources.mjs <project dir> [--only S2,S5] [--force] [--viewport mobile|desktop|split]
 //        [--color-scheme light|dark] [--parse-only]
+// A PDF source (a .pdf URL, a download, or application/pdf) is fetched into captures/ and cut by tools/capture_pdf.py:
+// the quoted paragraph from the page it is on, and page 1's title as the head file. Its quote is checked like a page's.
 // writes <project>/work/captures/: manifest.json, captures.md, contact.png, <id>-<slug>.png + .boxes.json;
 // and <project>/work/captures.json (type, pixel size, device scale, text height: pipeline/fill-check.md)
 // exit 0 = manifest written (a failed page is data, not an error) · 2 = bad arguments or a bad Sources section
 import fs from 'node:fs';
 import path from 'node:path';
-import {execSync} from 'node:child_process';
+import {execFileSync, execSync} from 'node:child_process';
 import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
 import {buildIndex, capturesMd, classify, findQuote, lineRects, parseSources, printedDate, rangeOf, slug, tileLabel, unionRect} from './capture_lib.mjs';
 
 const args = process.argv.slice(2);
@@ -172,6 +175,49 @@ const quoteRects = (page, range) =>
     return [...r.getClientRects()].map((c) => ({x: c.x + window.scrollX, y: c.y + window.scrollY, width: c.width, height: c.height}));
   }, range);
 
+const TOOLS = path.dirname(fileURLToPath(import.meta.url));
+const PDF_URL = /\.pdf($|[?#])/i;
+
+/** a PDF: the browser's own download (as a reader's click gets it), else a request from the same context; then capture_pdf.py (poppler) */
+async function pdfAttempt(context, source, url, quote, result) {
+  const name = `${source.id}-${slug(url)}`;
+  let body = null;
+  const page = await context.newPage();
+  try {
+    const download = page.waitForEvent('download', {timeout: 60000});
+    page.goto(url, {timeout: 60000}).catch(() => {});   // a download aborts the navigation: expected
+    const d = await download;
+    const at = await d.path();
+    if (at) body = fs.readFileSync(at);
+  } catch { /* no download: the request below */ } finally {
+    await page.close().catch(() => {});
+  }
+  if (!body) {
+    let res;
+    try {
+      res = await context.request.get(url, {timeout: 90000});
+    } catch (e) {
+      return {...result, ...classify({navError: e.message.split('\n')[0]})};
+    }
+    result.http = res.status();
+    if (result.http >= 400) return {...result, ...classify({http: result.http})};   // an HTTP error is classified before the body is read
+    body = await res.body();
+  }
+  if (body.subarray(0, 5).toString('latin1') !== '%PDF-') return {...result, status: 'error', reason: 'the download is not a PDF'};
+  const file = path.join(outDir, `${name}.pdf`);
+  fs.writeFileSync(file, body);
+  const argv = ['-I', path.join(TOOLS, 'capture_pdf.py'), file, '--out-dir', outDir, '--stem', name, '--url', url];
+  if (quote) argv.push('--quote', quote);
+  for (const q of source.also ?? []) argv.push('--also', q);
+  let pdf;
+  try {
+    pdf = JSON.parse(execFileSync('python3', argv, {encoding: 'utf8'}));
+  } catch (e) {
+    return {...result, status: 'error', reason: `capture_pdf.py failed: ${e.message.split('\n')[0]}`};
+  }
+  return {...result, ...pdf, pdf: `${name}.pdf`, viewport: pdf.page ? `pdf page ${pdf.page}, element crop` : 'pdf', scale: 1};
+}
+
 async function attempt(browser, source, url, quote) {
   const view = source.view ?? defaultView;
   const viewport = VIEWPORTS[view];
@@ -179,12 +225,16 @@ async function attempt(browser, source, url, quote) {
   const page = await context.newPage();
   const result = {url, viewport: `${viewport.width}x${viewport.height} @${SCALE}x`, captured_at: new Date().toISOString(), http: null, title: null, outlet: null, date: null, quote_found: quote ? false : null, file: null, boxes: null, head_file: null};
   try {
+    if (PDF_URL.test(url)) return await pdfAttempt(context, source, url, quote, result);
     let response;
     try {
       response = await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000});
     } catch (e) {
+      // Chromium downloads a PDF it is sent instead of showing it
+      if (/Download is starting/i.test(e.message)) return await pdfAttempt(context, source, url, quote, result);
       return {...result, ...classify({navError: e.message.split('\n')[0]})};
     }
+    if (/application\/pdf/i.test(response?.headers()['content-type'] ?? '')) return await pdfAttempt(context, source, url, quote, result);
     result.http = response?.status() ?? null;
     await page.waitForLoadState('networkidle', {timeout: 15000}).catch(() => {});
     // a refused page is read as it came: nothing is clicked or waited out
@@ -262,10 +312,17 @@ async function capture(browser, s) {
   // drop this source's earlier files, so a stale shot never outlives a new status
   for (const f of fs.readdirSync(outDir)) if (f.startsWith(`${s.id}-`)) fs.rmSync(path.join(outDir, f));
   const attempts = [await attempt(browser, s, s.url, s.quote)];
-  if (attempts[0].status !== 'ok' && s.backup) attempts.push(await attempt(browser, s, s.backup, s.backup_quote ?? s.quote));
-  const used = attempts.at(-1);
+  // a miss, or only the quote's first words (an edition that rewrote it), tries the backup; an exact match wins
+  const partial = (a) => a.status === 'ok' && a.quote_found === 'prefix';
+  if ((attempts[0].status !== 'ok' || partial(attempts[0])) && s.backup) attempts.push(await attempt(browser, s, s.backup, s.backup_quote ?? s.quote));
+  const used = attempts.find((a) => a.status === 'ok' && a.quote_found !== 'prefix') ?? attempts.find((a) => a.status === 'ok') ?? attempts.at(-1);
+  for (const a of attempts) {
+    if (a !== used && a.file) for (const f of [a.file, a.head_file, a.boxes, a.pdf]) if (f) fs.rmSync(path.join(outDir, f), {force: true});
+  }
   const {url: usedUrl, http, ...rest} = used;
-  return {...base, ...rest, used_url: usedUrl, attempts: attempts.map((a) => ({url: a.url, status: a.status, reason: a.reason, http: a.http}))};
+  // quote_missing: a quote was asked for and no try found all of it (pipeline/web-capture.md)
+  const quoteMissing = !!s.quote && !attempts.some((a) => a.quote_found === 'exact');
+  return {...base, ...rest, used_url: usedUrl, quote_missing: quoteMissing, attempts: attempts.map((a) => ({url: a.url, status: a.status, reason: a.reason, http: a.http, quote_found: a.quote_found}))};
 }
 
 /** every capture on one labelled sheet, each tile cut around its focus box, the boxes drawn on it */
@@ -320,8 +377,8 @@ for (const e of entries) {
   if (!e.file) continue;
   const bx = e.boxes && fs.existsSync(path.join(outDir, e.boxes)) ? JSON.parse(fs.readFileSync(path.join(outDir, e.boxes), 'utf8')) : {};
   const textPx = median((bx.rects ?? []).map((r) => r[3]));
-  capList.push({file: `captures/${e.file}`, source: e.id, type: 'element', w: bx.imgW ?? null, h: bx.imgH ?? null, scale: SCALE, text_px: textPx});
-  if (e.head_file) capList.push({file: `captures/${e.head_file}`, source: e.id, type: 'element', w: bx.imgW ?? null, h: null, scale: SCALE, text_px: null});
+  capList.push({file: `captures/${e.file}`, source: e.id, type: 'element', w: bx.imgW ?? null, h: bx.imgH ?? null, scale: e.scale ?? SCALE, text_px: textPx});
+  if (e.head_file) capList.push({file: `captures/${e.head_file}`, source: e.id, type: 'element', w: bx.imgW ?? null, h: null, scale: e.scale ?? SCALE, text_px: null});
 }
 fs.writeFileSync(path.join(project, 'work', 'captures.json'), JSON.stringify({written_by: 'tools/capture_sources.mjs', captures: capList}, null, 2) + '\n');
 const mdPath = path.join(outDir, 'captures.md');

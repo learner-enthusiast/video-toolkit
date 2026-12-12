@@ -23,7 +23,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if REPO not in sys.path:
     sys.path.insert(0, REPO)
 from tools import project_state as pst  # noqa: E402
-from tools.inspect import caption_reference  # noqa: E402
+from tools.video_inspect import caption_reference  # noqa: E402
 from tools.music import analyze, house, library, pick  # noqa: E402
 from tools.qa import clarity  # noqa: E402
 from tools.sound import music_bed  # noqa: E402

@@ -269,7 +269,7 @@ def main(argv=None) -> int:
             sys.exit(f"{args.video}: no frame at {t} s")
     with open(f"{args.out}/ocr_list.json", "w") as f:
         json.dump(list(stills.values()), f)
-    ocr_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "inspect", "video_inspect_ocr.py")
+    ocr_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "video_inspect", "video_inspect_ocr.py")
     subprocess.run(["vt-ocr-python", ocr_script, f"{args.out}/ocr_list.json", f"{args.out}/ocr.json"], check=True)
     with open(f"{args.out}/ocr.json", encoding="utf-8") as f:
         raw = json.load(f)

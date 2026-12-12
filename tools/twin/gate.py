@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """May /hindi-twin start? Only on a delivered, approved English project that a twin can reuse.
 
-usage: vt-python tools/twin/gate.py projects/<name>-hi      exit 0 = go, 1 = refused (reasons listed)
+usage: vt-python tools/twin/gate.py projects/<name>-hi [--h1]      exit 0 = go, 1 = refused (reasons listed)
 """
 import glob
 import json
@@ -46,7 +46,8 @@ def final_qa_passed(english: str) -> bool:
     return False
 
 
-def problems(twin: str) -> list[str]:
+def problems(twin: str, h1: bool = False) -> list[str]:
+    """h1: the Hindi cut may start before my final approval of the English video (autopilot asks for it before H2)."""
     state = common.read_state(twin)
     if state.get("language") != "hi" or not state.get("twin_of"):
         return [f"{twin} is not a Hindi twin project (tools/twin/new_twin.py)"]
@@ -55,7 +56,7 @@ def problems(twin: str) -> list[str]:
         return [f"English project not found: {english}"]
     out = []
     approval = pst.authoritative_approvals(english)["approvals"]["final"]
-    if not approval["approved"]:
+    if not approval["approved"] and not h1:
         out.append(f"English has no final approval in log.md (**Approval:** final=approved); status: {approval['status']}")
     if not final_qa_passed(english):
         out.append("English has no passed final QA (**Final QA:** pass in log.md, or a Deliver record with fresh_final_qa_passed)")
@@ -94,9 +95,10 @@ def problems(twin: str) -> list[str]:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if a != "--h1"]
+    if len(args) != 1:
         sys.exit(__doc__)
-    found = problems(sys.argv[1])
+    found = problems(args[0], h1="--h1" in sys.argv[1:])
     if found:
         print("Hindi twin REFUSED:\n- " + "\n- ".join(found))
         return 1

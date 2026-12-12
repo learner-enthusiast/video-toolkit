@@ -52,6 +52,10 @@ if [ -n "$TARGETS" ]; then
 else
   mkdir -p "$OUT"
 fi
+# Named cues before any render: a cue added since the last timeline step fails here, not 40 s into Chromium.
+if [ "${ENCODE_ONLY:-}" != 1 ]; then
+  python3 "$TOOLS/captions/resolve_cues.py" --ensure --src src || { echo "cue_frames.json is stale or a cue fails: fix it, then render" >&2; exit 2; }
+fi
 SEGPY="$TOOLS/jobs/segments.py"
 # One Remotion render with the house settings; out of memory -> once more at concurrency - 2.
 master() {  # <comp> <out.mov> <log> [extra flags]

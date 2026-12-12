@@ -174,7 +174,7 @@ ffmpeg -hide_banner -loglevel error -y -f lavfi -i color=s=64x64:d=1 -f lavfi -i
             r = run(["bash", tool("qa/qa_inspect.sh"), "main_9x16.mp4", "main_trailer_9x16.mp4"], cwd=td, env=env)
             calls = [c for c in self.log(td).splitlines() if "video_inspect.py" in c]
             self.assertTrue(os.path.isfile(os.path.join(td, "inspect", "main_9x16", "sheet_01.jpg")))
-        self.assertIn(f"{TOOLS}/inspect/video_inspect.py main_9x16.mp4 --thorough", calls[0])
+        self.assertIn(f"{TOOLS}/video_inspect/video_inspect.py main_9x16.mp4 --thorough", calls[0])
         self.assertNotIn("--thorough", calls[1])
         self.assertIn("EXIT sheets main_trailer_9x16 0", r.stdout)
 
@@ -212,7 +212,7 @@ class PaddleOCR:
             write(os.path.join(td, "stubs", "PIL", "Image.py"),
                   "class _I:\n    size = (100, 200)\ndef open(p): return _I()\n")
             write_json(os.path.join(td, "list.json"), ["f.png"])
-            run([sys.executable, tool("inspect/video_inspect_ocr.py"), "list.json", "out.json"], cwd=td,
+            run([sys.executable, tool("video_inspect/video_inspect_ocr.py"), "list.json", "out.json"], cwd=td,
                 env={"PYTHONPATH": os.path.join(td, "stubs")})
             with open(os.path.join(td, "out.json")) as f:
                 self.assertEqual(f.read(), '{"f.png": [["Hi", 0.99, [0.1, 0.1, 0.5, 0.2]]]}')

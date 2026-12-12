@@ -344,7 +344,7 @@ class ClarityTest(unittest.TestCase):
             inspect.write_text(json.dumps({"words": [[0, 1, "hi"]]}))
             self.assertEqual(clarity.words(str(whisper)), clarity.words(str(inspect)))
         self.assertIn("--vad_filter", clarity.FLAGS)
-        self.assertIn("vad_filter=True", (ROOT / "tools" / "inspect" / "video_inspect.py").read_text())
+        self.assertIn("vad_filter=True", (ROOT / "tools" / "video_inspect" / "video_inspect.py").read_text())
 
 
 class DeliverableTest(LibraryCase):

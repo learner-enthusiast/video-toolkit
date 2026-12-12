@@ -1,5 +1,5 @@
 # video-inspect (pipeline/video-inspect.md).
-# usage (from work/): gpu-run vt-python tools/inspect/video_inspect.py VIDEO [--start S --end E] [--thorough] [--glossary ../script.md] [--out-dir inspect]
+# usage (from work/): gpu-run vt-python tools/video_inspect/video_inspect.py VIDEO [--start S --end E] [--thorough] [--glossary ../script.md] [--out-dir inspect]
 # --cpu-test is for CI only: FFmpeg detectors and scene detection on the CPU; Whisper, OCR, face and VLM are skipped and the report says so.
 import argparse, json, os, re, subprocess, sys, base64, urllib.request
 ap = argparse.ArgumentParser(); ap.add_argument('video'); ap.add_argument('--start', type=float, default=0); ap.add_argument('--end', type=float)
@@ -113,7 +113,7 @@ if ML: ollama({'model': 'qwen2.5vl:3b', 'keep_alive': 0})
 # what captions are compared with: Whisper's words, or the caption timeline itself (times on the inspected range's clock)
 if a.captions:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')))
-    from tools.inspect import caption_reference
+    from tools.video_inspect import caption_reference
     ref = [[s - S, e - S, w] for s, e, w in caption_reference.load(a.captions, a.caption_ranges) if S <= s < E]
     notes_ref = [f'caption checks use {os.path.basename(a.captions)}, not Whisper']
 else:

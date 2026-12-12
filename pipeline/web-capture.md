@@ -36,10 +36,12 @@ One exact command; **no model reads the pages.** It's the cheap tier: a Prep bat
 | `error` | no page to judge: other HTTP errors, a timeout, or `find the source` not resolved yet |
 | `not-captured` | `use: context` |
 
-Not `ok` and there's a `backup`: it's captured at once, and both tries are recorded (`attempts`).
+Not `ok`, or only the quote's first words matched (`quote_found: prefix`), and there's a `backup`: it's captured at once, both tries are recorded (`attempts`), and an exact match wins. `quote_missing: true` = no try had the whole quote.
+
+**PDF sources** (a `.pdf` URL, a download, or `application/pdf`): the browser's download is saved as `<id>-<slug>.pdf` and `tools/capture_pdf.py` (poppler) finds the quote on any page, renders its paragraph 1200 px wide with the same `boxes.json` (+ `pdfPage`), and page 1's title as the head file. Same statuses; a quote in no page is `text-not-found`.
 
 **Outputs** (`projects/<name>/work/captures/`; per project, no shared cache; never in `assets/` or `raw/`)
-- `manifest.json`: per source `{id, url, used_url, status, reason, file, boxes, head_file, title, outlet, date, quote_found, beat, use, priority, attempts}`. `date` is what the page's metadata or headline area says: check it against the page before it goes on a chip.
+- `manifest.json`: per source `{id, url, used_url, status, reason, file, boxes, head_file, title, outlet, date, quote_found, quote_missing, beat, use, priority, attempts}` (PDF: also `pdf`, `page`). `date` is what the page's metadata or headline area says: check it against the page before it goes on a chip.
 - `captures.md`: one row per source (its block is rewritten each run; add hand-taken stills and clips below it, same columns).
 - `contact.png`: every capture on one sheet, labelled (`S2 · ok`, `S5 · blocked`), focus boxes drawn.
 - A **Hindi twin** reuses these files and never re-captures (the script refuses).
@@ -66,6 +68,7 @@ Not `ok` and there's a `backup`: it's captured at once, and both tries are recor
 Never open every capture, and don't draw check copies of boxes. Final QA sees evidence beats in the normal motion strips (`pipeline/qa.md`); there is no separate capture review.
 
 ## Gotchas
+- Headless (autopilot) stages may use WebSearch/WebFetch for `find the source` and `python3 tools/fetch_source.py projects/<name> <url>` for a file that isn't a page (saved to `work/captures/downloads/`); never `curl`/`wget` (unapproved).
 - Some pages reflow once scrolled (Wikipedia: boxes 14 px low). Measure boxes in the state the shot is taken in: back at the top.
 - SVG figures shrink to unreadable at 430 px wide: take that element at desktop width (1200).
 - A proof beat that needs two phrases from one page: add `also-quote: "…"` lines under the source; `boxes.json` gets `extra[]` (own rects) and the shot grows to hold them.

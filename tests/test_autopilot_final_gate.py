@@ -1,0 +1,50 @@
+"""Before H2 the driver asks for my final approval of the English video (pipeline/autopilot.md → Gates)."""
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+import autopilot as ap  # noqa: E402
+from tools import project_state as pst  # noqa: E402
+
+
+class FinalGateTest(unittest.TestCase):
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.proj = os.path.join(self.td.name, "demo")
+        os.makedirs(os.path.join(self.proj, "out"))
+        open(os.path.join(self.proj, "out", "demo_9x16.mp4"), "w").close()
+        with open(os.path.join(self.proj, "log.md"), "w") as f:
+            f.write("# demo log\n\n**Final QA:** pass\n")
+        pst.save_state(self.proj, pst.default_state(self.proj))
+        self.pilot = ap.Pilot(self.proj, None, dry=False)
+        self.pilot.notify = lambda *a: None
+        self.state = {"decisions": [], "batches": {}}
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def reply(self, text):
+        os.makedirs(self.pilot.dir, exist_ok=True)
+        with open(self.pilot.reply_file(), "w") as f:
+            f.write(text)
+
+    def test_ok_records_my_final_approval(self):
+        self.reply("ok")
+        self.assertIsNone(self.pilot.final_gate(self.state, "hindi-h2"))
+        self.assertTrue(pst.authoritative_approvals(self.proj)["approvals"]["final"]["approved"])
+
+    def test_a_note_stops_it(self):
+        self.reply("the end card is wrong")
+        self.assertIn("end card", self.pilot.final_gate(self.state, "hindi-h2"))
+        self.assertFalse(pst.authoritative_approvals(self.proj)["approvals"]["final"]["approved"])
+
+    def test_already_approved_never_waits(self):
+        with open(os.path.join(self.proj, "log.md"), "a") as f:
+            f.write("**Approval:** final=approved\n")
+        self.assertIsNone(self.pilot.final_gate(self.state, "hindi-h2"))
+
+
+if __name__ == "__main__":
+    unittest.main()

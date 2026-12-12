@@ -4,6 +4,10 @@
 usage (from work/remotion/): vt-python tools/captions/resolve_cues.py [--cues public/data/cues.json]
     [--timeline public/data/timeline.json] [--out public/data/cue_frames.json] [--src src]
 Run it after every timeline step (build, retime, fix_starts). It writes nothing if any cue fails.
+--ensure (render_chain.sh and motion_test.sh run it before any Remotion render): no cues.json = nothing to do;
+    a Hindi twin only checks that cue_frames.json has every cue and is newer than cues.json and the timeline
+    (else exit 1 naming tools/twin/map_cues.py); any other project re-resolves, so a cue added since the last
+    timeline step can't reach a render.
 
 cues.json: {"B07.tableScan": {"beat": "B07", "phrase": "full table", "from": ..., "edge": "end"}}
   phrase  matched like at(): case and punctuation ignored (so hyphen and possessive tokens are one
@@ -144,13 +148,51 @@ def source_problems(src: str, cues: dict, spans: dict) -> tuple[list[str], list[
     return errors, sorted(set(cues) - called)
 
 
+def _is_twin(remotion_dir: str) -> bool:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+    from tools.twin import common  # noqa: E402  (lazy: only --ensure needs the project state)
+    return common.is_twin(common.project_of(os.path.dirname(os.path.abspath(remotion_dir))))
+
+
+def twin_problems(cues_path: str, timeline_path: str, out_path: str) -> list[str]:
+    """A twin's cue_frames.json comes from map_cues.py: check it, never re-resolve it from English phrases."""
+    if not os.path.isfile(out_path):
+        return [f"{out_path} is missing"]
+    with open(cues_path, encoding="utf-8") as f:
+        cues = json.load(f)
+    with open(out_path, encoding="utf-8") as f:
+        frames = json.load(f)
+    problems = [f"{name}: in cues.json but not in {out_path}" for name in sorted(set(cues) - set(frames))]
+    made = os.path.getmtime(out_path)
+    problems += [f"{out_path} is older than {p}" for p in (cues_path, timeline_path)
+                 if os.path.isfile(p) and os.path.getmtime(p) > made]
+    return problems
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cues", default="public/data/cues.json")
     ap.add_argument("--timeline", default="public/data/timeline.json")
     ap.add_argument("--out", default="public/data/cue_frames.json")
     ap.add_argument("--src", help="also check every cue()/beatAt() call under this folder")
+    ap.add_argument("--ensure", action="store_true", help="before a render: re-resolve, or check a twin's frames")
     args = ap.parse_args(argv)
+    if args.ensure:
+        empty = not os.path.isfile(args.cues)
+        if not empty:
+            with open(args.cues, encoding="utf-8") as f:
+                empty = not json.load(f)
+        if empty:
+            print(f"{args.cues}: no named cues to resolve")
+            return 0
+        if _is_twin("."):
+            problems = twin_problems(args.cues, args.timeline, args.out)
+            if problems:
+                print("\n".join(problems), file=sys.stderr)
+                print("stale twin cues: from the twin's work/ run vt-python tools/twin/map_cues.py, then render", file=sys.stderr)
+                return 1
+            print(f"{args.out} is current (twin)")
+            return 0
     with open(args.cues, encoding="utf-8") as f:
         cues = json.load(f)
     with open(args.timeline, encoding="utf-8") as f:

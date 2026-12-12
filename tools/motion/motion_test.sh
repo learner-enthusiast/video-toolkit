@@ -26,6 +26,8 @@ for c in clips:
 PY
 ) || { echo "bad config $CFG" >&2; exit 2; }
 OUT="$W/qa/motion"; mkdir -p "$OUT/strips" "$W/logs"; cd "$W/remotion"; fail=0; STRIPPED=()
+# named cues first (resolve_cues.py --ensure): a stale cue_frames.json fails here, before any clip renders
+python3 "$TOOLS/captions/resolve_cues.py" --ensure --src src || { echo "cue_frames.json is stale or a cue fails: fix it, then rerun" >&2; exit 2; }
 # the cut voice for Studio previews (Main.tsx plays it only outside a render, pipeline/sound.md)
 [ -f "$W/audio/voice.wav" ] && mkdir -p public && cp "$W/audio/voice.wav" public/voice.wav
 while IFS=$'\t' read -r name comp from to; do

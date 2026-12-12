@@ -49,7 +49,7 @@ Failures return exit 1 and a JSON `errors[]` with `code`, `message`, `file`.
 ```bash
 # After inspect completes:
 vt-python tools/inspect_cache.py store projects/<name> out/main.mp4 work/inspect/main --mode thorough \
-  --inspect-script tools/inspect/video_inspect.py
+  --inspect-script tools/video_inspect/video_inspect.py
 
 # Before intermediate QA:
 vt-python tools/inspect_cache.py lookup projects/<name> out/main.mp4 --mode default

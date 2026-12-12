@@ -718,7 +718,7 @@ def add_common(sp):
     sp.add_argument("--mode", default="default")
     sp.add_argument("--start", type=float)
     sp.add_argument("--end", type=float)
-    sp.add_argument("--inspect-script", help="tools/inspect/video_inspect.py, for its hash")
+    sp.add_argument("--inspect-script", help="tools/video_inspect/video_inspect.py, for its hash")
     sp.add_argument("--ocr-script")
     sp.add_argument("--config-hash", default="")
     sp.add_argument("--model-id", default="", help="ML model id when inspection uses local models")

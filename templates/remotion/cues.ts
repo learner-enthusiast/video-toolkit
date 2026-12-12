@@ -2,12 +2,19 @@
 // another language only swaps public/data/. cue_frames.json comes from tools/captions/resolve_cues.py.
 import timeline from '../../public/data/timeline.json';
 import cueFrames from '../../public/data/cue_frames.json';
+import cueList from '../../public/data/cues.json';
 import trailerData from '../../public/data/trailer_ranges.json';
 
 /** The trailer's [from, to] ranges on the main timeline (data, so a Hindi twin brings its own). */
 export const trailerRanges = (trailerData as unknown as {ranges: [number, number][]}).ranges;
 
 const CUES = cueFrames as unknown as Record<string, number>;
+// Fail on the first frame of any render or still (project stills scripts included), not at the scene that
+// calls the missing cue: cue_frames.json must hold every cue in cues.json.
+const STALE = Object.keys(cueList as Record<string, unknown>).filter((name) => CUES[name] === undefined);
+if (STALE.length) {
+  throw new Error(`cue_frames.json is stale: ${STALE.join(', ')} not resolved (run resolve_cues.py --src src; a twin: tools/twin/map_cues.py)`);
+}
 const WORDS = (timeline as unknown as {words: {s: number; e: number; b?: string}[]}).words;
 
 /** Output frame of a named cue. */

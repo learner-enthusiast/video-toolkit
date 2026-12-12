@@ -30,6 +30,17 @@ class VerdictTest(unittest.TestCase):
         self.assertTrue(av_sync.verdict([], 8, clip=True)[0])
 
 
+class DimmedHeadTest(unittest.TestCase):
+    def test_a_dimmed_head_matches_its_own_frame_not_a_flat_one(self):
+        import numpy as np
+        rng = np.random.default_rng(7)
+        ref = rng.integers(0, 256, (6, 40, 30)).astype(np.uint8)
+        ref[2] = 128 + rng.integers(-2, 3, (40, 30))   # a flat, low-contrast frame (head turned away, blur)
+        dimmed = (ref[4].astype(np.float32) * 0.3 + 40).astype(np.uint8)   # the SPLIT inset: darker, flatter
+        d = av_sync.distances(ref, dimmed, np.ones((40, 30), bool))
+        self.assertEqual(int(d.argmin()), 4)
+
+
 class TimelineSegmentsTest(unittest.TestCase):
     def test_a_hold_shifts_everything_after_it(self):
         segs, held = timeline_segments.segments([[0, 2], [3, 4]], [[30, 6]], 1.0)

@@ -103,7 +103,7 @@ Used by `pipeline/video-inspect.md`: local tools scan every frame and write a te
 
 **1. System packages**
 ```bash
-sudo apt install ffmpeg python3-venv wamerican
+sudo apt install ffmpeg python3-venv wamerican poppler-utils   # poppler: PDF sources (tools/capture_pdf.py)
 ```
 
 **2. Shared venv** (skip if `/setup` already made it; Ubuntu 24.04 blocks `pip install --user`)

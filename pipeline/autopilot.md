@@ -1,12 +1,14 @@
 # Autopilot
 
-**Goal:** one command runs a whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when a Hindi recording exists) while I'm away. It stops only at the rough cut when the script match fails, and at the motion tests, which auto-approve after 10 minutes. Real errors still stop. This file is the only place that explains the driver, the status contract, the gates and the reply file.
+**Goal:** one command runs a whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when a Hindi recording exists) while I'm away. It stops only at the rough cut when the script match fails, the motion tests (auto-OK after 10 min) and, with a twin, my final approval before H2. Real errors still stop. This file is the only place that explains the driver, the status contract, the gates and the reply file.
 
 ## Run it
-`tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run]` from the toolkit root, inside `tmux`.
+`tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run] [--detach]` from the toolkit root. `--detach` runs it in its own session (survives closing the terminal or the Claude session; output in `work/autopilot/driver.out`); a second driver for the same project is refused.
 - The driver is plain Python (0 tokens). It wraps itself in `systemd-inhibit --what=sleep:idle`, reads `project-state.json`, and runs each stage as a fresh headless session: `claude -p "<stage prompt>" --model <config/model-routing.json → autopilot.stages> --output-format stream-json --verbose --permission-mode acceptEdits`, with the allow/deny lists in `.claude/settings.json` (never a full permission skip). The first stage's prompt also carries the editing prompt.
+- Before each stage run it sets `project-state.json`'s stage (twin: H1 `cut`, H2 `deliver`) so the log hook books tokens right.
 - **Resume:** run the same command again. Its state lives under `autopilot` in the English `project-state.json` (stages done, batches with their file hash and exit code, the pending step, auto-decisions); a finished stage or batch never runs twice.
-- **Usage limits:** the driver waits until the reset time `claude -p` prints (else retries every 30 min) and logs the wait.
+- **Usage limits:** any limit message ("You've hit your 5-hour limit · resets 1:50am", weekly, usage) on a stage or repair run is never a failure: the driver logs it, sends a notification, sleeps until the printed reset (a reset that just passed: retries in 3 min; none printed: every 30 min) and resumes the same step, every time.
+- **Setup:** `raw/` + `log.md` is enough: the driver adds missing `/new-video` pieces (never overwrites) and, with no `editing-prompt.md`, saves the newest `work/prompts/` prompt that names the project (≥ 400 chars, unwrapped) as it.
 - `--dry-run` prints the plan from the current state and runs nothing.
 - **Live progress** (0 tokens: the driver reads the stream): one line per tool call (`21:34 · Compose · Bash: render beat stills`), one per batch job start and end (id, lane, seconds, from `work/jobs/*.status`), `=== 3 · Compose started 21:20 ===` / `=== done in 42 min ===` around each stage, and after 60 s of silence `still running · 14 min · last: <action>`. The final status comes from the stream's `result` event.
 - Repairs print `🔧 repair 1/2 · Compose · motion.batch`, their tool lines with `🔧`, then `🔧 repaired · <cause → fix>` or `🔧 gave up · <why>`.
@@ -35,6 +37,7 @@ A stage under autopilot ends its last message with exactly one status line:
 The driver notifies me with `notify-send` and a terminal bell and prints the file paths. I reply by typing in its terminal or by writing `work/autopilot/reply.txt`: `ok` approves; anything else is a change note for a fresh fix run of that stage, which re-renders and yields the gate again.
 - **Rough cut** (end of Cut; twin H1 too): `vt-python tools/qa/script_match.py <script.md> <cut transcript> --media <rough cut>` compares the cut's transcript with the script's spoken lines (normalised, fuzzy). It auto-approves only if the overall match ≥ 0.90, **every** script line ≥ 0.80, the length is under 2:59 and no retake is flagged. Then `rough_cut=approved (auto-approved (match 0.94))` goes into `log.md` through `project_state.py record-approval --note`. Any failed check waits for me with **no timeout**; the notification names it. Twin: give the romanized cut transcript (`hindi_captions.py --romanize-only`).
 - **Motion tests** (Compose): the 3 clips, with the `creative-director`'s fixes already applied. The driver waits 10 minutes, then records `stills=approved (auto-approved (timeout))` and continues to the render. A reply in time is used as above.
+- **Final** (before H2, unless `log.md` has `final=approved`): I watch the English main; `ok` records it, anything else stops. H1 runs first.
 - **Music:** the prompt's track, else the house rotation (`pipeline/music.md`), so there is no music question. An `audition` prompt line: Cut takes the audition's first passing track and flags it.
 
 ## Repair (the smoke alarm: Claude wakes only when something fails)
@@ -55,4 +58,5 @@ The driver notifies me with `notify-send` and a terminal bell and prints the fil
 Length (`pipeline/take-selection.md`), the listening gate (`pipeline/voice-cleaning.md`), the approval stills (folded into the motion tests), the thumbnail plan, the carousel outline and look, a missing HOOK TEXT and a twin beat needing a visual change: decide, log, flag in the summary.
 
 ## Gotchas
-- tmux keeps it alive when the terminal closes; without tmux, closing the terminal stops the driver (re-run resumes).
+- Without `--detach` or tmux, closing the terminal (or the Claude session that started it) stops the driver; re-run resumes.
+- A re-queued batch always runs again unless it finished with exit 0 and its file is unchanged; a finished run's exit code is never replayed.
