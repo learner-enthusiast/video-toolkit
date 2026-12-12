@@ -3,7 +3,7 @@
 **Goal:** one command runs a whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when a Hindi recording exists) while I'm away. It stops only at the rough cut when the script match fails, and at the motion tests, which auto-approve after 10 minutes. Real errors still stop. This file is the only place that explains the driver, the status contract, the gates and the reply file.
 
 ## Run it
-`tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run]` from the toolkit root, inside `tmux`.
+`tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run] [--detach]` from the toolkit root. `--detach` runs it in its own session (survives closing the terminal or the Claude session; output in `work/autopilot/driver.out`); a second driver for the same project is refused.
 - The driver is plain Python (0 tokens). It wraps itself in `systemd-inhibit --what=sleep:idle`, reads `project-state.json`, and runs each stage as a fresh headless session: `claude -p "<stage prompt>" --model <config/model-routing.json → autopilot.stages> --output-format stream-json --verbose --permission-mode acceptEdits`, with the allow/deny lists in `.claude/settings.json` (never a full permission skip). The first stage's prompt also carries the editing prompt.
 - **Resume:** run the same command again. Its state lives under `autopilot` in the English `project-state.json` (stages done, batches with their file hash and exit code, the pending step, auto-decisions); a finished stage or batch never runs twice.
 - **Usage limits:** any limit message ("You've hit your 5-hour limit · resets 1:50am", weekly, usage) on a stage or repair run is never a failure: the driver logs it, sends a notification, sleeps until the printed reset (a reset that just passed: retries in 3 min; none printed: every 30 min) and resumes the same step, every time.
@@ -55,5 +55,5 @@ The driver notifies me with `notify-send` and a terminal bell and prints the fil
 Length (`pipeline/take-selection.md`), the listening gate (`pipeline/voice-cleaning.md`), the approval stills (folded into the motion tests), the thumbnail plan, the carousel outline and look, a missing HOOK TEXT and a twin beat needing a visual change: decide, log, flag in the summary.
 
 ## Gotchas
-- tmux keeps it alive when the terminal closes; without tmux, closing the terminal stops the driver (re-run resumes).
+- Without `--detach` or tmux, closing the terminal (or the Claude session that started it) stops the driver; re-run resumes.
 - A re-queued batch always runs again unless it finished with exit 0 and its file is unchanged; a finished run's exit code is never replayed.

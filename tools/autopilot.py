@@ -1171,6 +1171,24 @@ def show_status(project: str) -> int:
     return 0
 
 
+def running_drivers(project: str) -> list[int]:
+    """PIDs of other autopilot drivers already running for this project (not this process or its parent)."""
+    mine = {os.getpid(), os.getppid()}
+    found = []
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                args = [a.decode(errors="replace") for a in f.read().split(b"\0") if a]
+        except OSError:
+            continue
+        if int(pid) in mine or len(args) < 3 or not os.path.basename(args[0]).startswith("python"):
+            continue
+        if args[1].endswith("autopilot.py") and "--status" not in args and "--dry-run" not in args \
+                and os.path.normpath(args[2]).endswith(os.path.normpath(project)):
+            found.append(int(pid))
+    return found
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1178,6 +1196,9 @@ def main(argv=None) -> int:
     ap.add_argument("--prompt", help="the editing prompt (default: <project>/editing-prompt.md)")
     ap.add_argument("--dry-run", action="store_true", help="print the planned steps; run nothing")
     ap.add_argument("--status", action="store_true", help="show the running autopilot's progress (read-only)")
+    ap.add_argument("--detach", action="store_true",
+                    help="run in its own session (survives closing the terminal or the Claude session); "
+                         "output goes to <project>/work/autopilot/driver.out")
     args = ap.parse_args(argv)
     project = os.path.normpath(args.project if os.path.isabs(args.project) else os.path.join(os.getcwd(), args.project))
     project = os.path.relpath(project, ROOT) if project.startswith(ROOT + os.sep) else project
@@ -1188,13 +1209,29 @@ def main(argv=None) -> int:
         return show_status(project)
     prompt = args.prompt or os.path.join(project, "editing-prompt.md")
     if not args.dry_run:
+        running = running_drivers(project)
+        if running:
+            sys.exit(f"autopilot: already running for {project} (pid {', '.join(map(str, running))}); "
+                     f"follow it with --status")
+    if args.detach and not args.dry_run:
+        out = os.path.join(project, "work", "autopilot", "driver.out")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        rest = [a for a in argv if a != "--detach"]
+        with open(out, "a", encoding="utf-8") as f, open(os.devnull) as null:
+            proc = subprocess.Popen([sys.executable, os.path.abspath(__file__), *rest], cwd=ROOT, stdin=null,
+                                    stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+        print(f"autopilot: running detached (pid {proc.pid}) for {project}\n"
+              f"  follow: tail -f {out}\n  status: python3 tools/autopilot.py {project} --status\n"
+              f"  It waits out usage limits and resumes by itself; re-run the same command if it ever stops.")
+        return 0
+    if not args.dry_run:
         if not os.environ.get("AUTOPILOT_INHIBITED") and shutil.which("systemd-inhibit"):
             env = dict(os.environ, AUTOPILOT_INHIBITED="1")
             os.execvpe("systemd-inhibit", ["systemd-inhibit", "--what=sleep:idle", "--who=video-toolkit autopilot",
                                            "--why=a video edit is running", sys.executable, os.path.abspath(__file__),
                                            *argv], env)
-        if not os.environ.get("TMUX"):
-            print("Tip: run autopilot inside tmux (tmux new -s edit), so closing the terminal doesn't stop it.")
+        if not os.environ.get("TMUX") and os.isatty(1):
+            print("Tip: add --detach (or run inside tmux), so closing the terminal doesn't stop it.")
     return Pilot(project, prompt if os.path.isfile(prompt) else None, args.dry_run).run()
 
 
