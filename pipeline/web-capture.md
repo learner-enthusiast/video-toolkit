@@ -68,6 +68,7 @@ Not `ok`, or only the quote's first words matched (`quote_found: prefix`), and t
 Never open every capture, and don't draw check copies of boxes. Final QA sees evidence beats in the normal motion strips (`pipeline/qa.md`); there is no separate capture review.
 
 ## Gotchas
+- Headless (autopilot) stages may use WebSearch/WebFetch for `find the source` and `python3 tools/fetch_source.py projects/<name> <url>` for a file that isn't a page (saved to `work/captures/downloads/`); never `curl`/`wget` (unapproved).
 - Some pages reflow once scrolled (Wikipedia: boxes 14 px low). Measure boxes in the state the shot is taken in: back at the top.
 - SVG figures shrink to unreadable at 430 px wide: take that element at desktop width (1200).
 - A proof beat that needs two phrases from one page: add `also-quote: "…"` lines under the source; `boxes.json` gets `extra[]` (own rects) and the shot grows to hold them.
