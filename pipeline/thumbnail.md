@@ -83,6 +83,7 @@ Also give me what I need to make my own thumbnail in ChatGPT (image generation),
 - **The whole mic and boom arm are always in the thumbnail, recognisable at 180x320.** Have vision list the parts that survived the cutout.
 - Missing mic parts: segment the mic region alone and union it (`tools/thumbnail/mic_union.py`); arm off the canvas edge, feather only the other side, place from the head top.
 - Never run rembg/birefnet (~9 GB RAM) beside a Remotion render.
+- OpenCV 5 ships no haar cascades: find the face box with MediaPipe `FaceDetector`, as `tools/compose/face_track.py` does.
 - Rasterise SVG logos with `cairosvg` (ImageMagick can output blank) and check alpha mean > 0.
 - Design the full 9:16: keeping a reel cover inside a centre crop left the top ~250 px as flat background (`nearest-drivers`).
 - Over 2 MB: re-save the PNG lossless (PIL `optimize=True`); 256-colour quantising speckles the skin and bands the glows.

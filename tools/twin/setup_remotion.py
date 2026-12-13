@@ -98,6 +98,16 @@ def setup(twin: str) -> str:
     for name in sorted(os.listdir(data_in)):
         if name not in OWN_DATA and os.path.isfile(os.path.join(data_in, name)):
             shutil.copyfile(os.path.join(data_in, name), os.path.join(data_out, name))
+    # The English code imports these even when nothing uses them: no trailer -> empty ranges (else
+    # trailer_ranges.py writes them); Cover.tsx reads ../../../thumb/cut.json.
+    if not common.has_trailer(common.english_of(twin)):
+        with open(os.path.join(data_out, "trailer_ranges.json"), "w") as f:
+            json.dump({"ranges": []}, f)
+    cut_in = os.path.join(common.english_of(twin), "work", "thumb", "cut.json")
+    cut_out = os.path.join(twin, "work", "thumb", "cut.json")
+    if os.path.isfile(cut_in) and not os.path.exists(cut_out):
+        os.makedirs(os.path.dirname(cut_out), exist_ok=True)
+        shutil.copyfile(cut_in, cut_out)
     os.makedirs(os.path.join(twin, "work", "twin"), exist_ok=True)
     with open(os.path.join(twin, "work", "twin", "english-src.json"), "w") as f:
         json.dump(source_hashes(os.path.join(english, "src")), f, indent=1)
