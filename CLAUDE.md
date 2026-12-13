@@ -5,11 +5,11 @@ Per-video code lives in `projects/<name>/work/`, never in the toolkit. Every vid
 ## House numbers
 The only copy of these values; other files point here.
 - **Reel length:** a reel is any video with final length ≤ 2:59 (or the prompt's limit). No shorter target, no "cut to one idea".
-- **Length:** final always under 2:59: cuts, then speed-up to 1.3x, then more until it fits; no stop (`pipeline/take-selection.md`).
+- **Length:** final incl. end card under 2:59: cut to the script, then speed-up to 1.3x, then cut lines until it fits (`pipeline/take-selection.md`).
 - **Opener:** hook first: text hook at frame 0 (`pipeline/hook.md`), spoken hook within 3 s. Series: then the spoken **series tag** ("This is AI System Design, number seven.") + a `<Series> · #N` badge. One-offs skip it. **No greeting.** Legacy: a recorded "Namoshkar!" stays after the hook (or tag), never cut.
 - **Pauses:** 0.2–0.3 s; `//` beats 0.4–0.5 s.
 - **Close:** one-line recap, then "Bye bye, sayonara!" with a wave.
-- **Pace:** ~160 wpm. Max spoken words = 160 × minutes, minus room for clips (3 min ≈ 430–450). If over, cut points; never plan to speed up the script.
+- **Pace:** ~160 wpm. Max spoken words = 160 × minutes, minus room for clips (3 min ≈ 430–450). Over is fine: Length fits it.
 - **Loudness:** every deliverable is −16 ± 0.5 LUFS integrated, true peak ≤ −1.5 dBTP.
 - **Music:** instrumental only; 20 dB under my voice (fail < 15 dB), 1.5 s fade-in, ducking holds 0.3 s pauses (`pipeline/music.md`).
 
@@ -45,8 +45,8 @@ The only copy of these values; other files point here.
 ## Creative direction
 - My script's visual cues say **what the viewer must understand**. They are the baseline, not a limit: bring your own take where it explains better or holds attention (`pipeline/composition.md`).
 - **You may change:** how a cue is visualised, animation style, reveal order within a beat, the layout state of a beat (HEAD / FULL / SPLIT, `brand.md`) and its switch points (within a beat or two), extra graphics, emphasis, SFX, zooms.
-- **You may NOT change:** spoken lines (never cut or reword any line), the facts or code shown, `brand.md`, the length limit, or the intent of a cue (what the viewer must understand).
-- **Priority order:** `brand.md` → hard rules (length, never cut lines, never modify raw footage) → intent of my script cues → your creative take → skill defaults.
+- **You may NOT change:** spoken lines (never reword; cut only at Length's last step), the facts or code shown, `brand.md`, the length limit, or the intent of a cue (what the viewer must understand).
+- **Priority order:** `brand.md` → hard rules (length step order, never modify raw footage) → intent of my script cues → your creative take → skill defaults.
 
 ## Skills
 - `CLAUDE.md` and `brand.md` win over any tool's or skill's defaults: colors, fonts, caption style, pacing, motion. Skills decide how a step is done, never the look or feel. See `SKILLS.md`.

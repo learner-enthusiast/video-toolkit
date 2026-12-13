@@ -12,7 +12,7 @@
 **Notes:** <series + episode, exceptions for this video, special assets/logos to reuse or download, caption spellings, number formatting, accent-highlight words, the 3 motion-test beats, components to build or extend, series-file updates>.
 **GPU:** `gpu-run` (PRIME offload) for Whisper, renders and encodes; see `CLAUDE.md` → GPU.
 
-Everything else (quality bar, layout states, length rule, never cutting lines, checkpoints, deliverables, logging) is fixed in `/reel` or `/coding-video`.
+Everything else (quality bar, layout states, length rule and its step order, checkpoints, deliverables, logging) is fixed in `/reel` or `/coding-video`.
 
 ---
 

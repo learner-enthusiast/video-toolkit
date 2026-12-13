@@ -5,18 +5,18 @@
 **Do**
 - Match the transcript to `script.md` paragraph by paragraph.
 - For each paragraph keep the **LAST complete, clean take**. Earlier takes are rehearsals.
-- "Bye bye, sayonara!" and the series tag are script lines; so is a recorded "Namoshkar!" in older projects. Never cut them.
+- "Bye bye, sayonara!" and the series tag are script lines; so is a recorded "Namoshkar!" in older projects. Never cut them, not even at Length step 4.
 - Remove false starts ("a story, ranked set…" → "ranked set…"), fillers, coughs, restarts and dead pauses.
 - Compress pauses over 0.4 s to the House numbers pause length (`CLAUDE.md`), between and within sentences and between beats. A `//` beat in `script.md` holds the House numbers beat pause instead. Marks are never part of take matching (`tools/script_marks.py --clean`).
 - Snap every cut to a 30 fps frame boundary. Cut in the silence just before a word's onset, never mid-word.
 - Keep what I actually said. Captions follow my real words. If a slip changes the meaning, prefer cutting the phrase over faking it, and tell me.
 - `work/cutlist.md`: per beat, the output range, then a table of source in/out and spoken text.
 
-**Length** (House numbers: the final video is always under 2:59, or the prompt's limit; never stop for it)
-1. Cut retakes, fillers and dead pauses as above.
-2. Then a pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default **1.3x**), with the sync-safe chain (`setpts=PTS/k,fps=30` + `atempo=k`).
-3. Still too long at the cap: keep raising it in 0.05 steps until it fits, without stopping, and flag the final speed in the summary (`work/autopilot/flags.md`) and the handoff.
-4. Never cut a script line.
+**Length** (House numbers: the final video, end card included, is always under 2:59, or the prompt's limit; never stop for it). Stop at the first step that fits:
+1. Cut to the script: retakes, fillers and dead pauses as above. Every script line stays.
+2. Measure: cut length + the end card (≤ 2 s after the sign-off). Under the limit: done, at 1x.
+3. Over: a pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default **1.3x**), with the sync-safe chain (`setpts=PTS/k,fps=30` + `atempo=k`). Never above the cap.
+4. Still over at the cap: cut whole script lines, fewest first, until it fits. Pick lines whose loss keeps every cue's intent and the facts on screen true; drop their visuals with them. Never cut the hook, series tag, a recorded greeting (legacy), the recap or the sign-off. List each cut line (beat, text, seconds saved) in `work/autopilot/flags.md` and the handoff.
 
 **Tools** (run from `work/`; paths relative to the toolkit root; settings in `work/config/`, `pipeline/job-results.md`)
 - `vt-python tools/cut/build_cfg.py --config config/build_cfg.json` writes `config/build_edl.json` from the CTC source decode: sentence/beat onsets, pauses, `//` beats from `../script.md` (`mark_gap`; one with under `mark_min` s of silence is listed: top it up with `render_cut.py --topup`), `pins`, `insert_after`, `end`/`last_out` from `bye_end`.

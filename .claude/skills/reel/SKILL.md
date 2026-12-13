@@ -20,12 +20,12 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 - **Caption prep (Prep).** In the `script.md` Glossary: caption spellings, number formatting (digits, ₹, %, separators) and orange-highlight words, from the prompt's notes, else derived from the script and listed in the handoff. Captions follow my actual words.
 - **Teleprompter (Prep).** `vt-python tools/teleprompter.py projects/<name>` writes `work/teleprompter.txt` (+ `_hi` with a Hindi script); run it as soon as `script.md` is saved and report its warnings. Marks never reach captions; `**power words**` are highlighted.
 - **Sources (Prep).** Save the prompt's `## Sources` into `script.md` (cues cite `[S2]`) and capture them with `tools/capture_sources.mjs` (`pipeline/web-capture.md`, mobile viewport). Search only for a source marked `find the source`.
-- **Never cut any script line**, including one-word lines, the series tag, a recorded greeting (legacy), the recap and the sign-off. Only retakes, fillers and dead pauses go.
-- **HARD RULE: length (final under 2:59, or the prompt's limit).** In this order, stop at the first step that fits:
+- **Never cut a script line before the speed cap**; never the hook, series tag, a recorded greeting (legacy), recap or sign-off.
+- **HARD RULE: length (final + end card under 2:59, or the prompt's limit).** In this order, stop at the first step that fits:
   1. Cut retakes: keep the last complete, clean take of each paragraph (`/cut-video`, `pipeline/take-selection.md`).
   2. Tighten pauses and hold each `//` beat (House numbers; `build_cfg.py` places them from `script.md`); remove fillers and restarts; keep the deliberate pauses (`//` beats) and the pause before the sign-off.
-  3. Pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default 1.3x), sync-safe (`pipeline/take-selection.md`, Length).
-  4. Still over at the cap: keep raising it in 0.05 steps until it fits, without stopping; flag the final speed. Never cut a line.
+  3. Over (measured with the end card): pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default 1.3x), sync-safe (`pipeline/take-selection.md`, Length).
+  4. Still over at the cap: cut whole lines, fewest first, until it fits, without stopping; flag each (`pipeline/take-selection.md`).
 - **Opener and hook.** House numbers; the first 4 s: `pipeline/hook.md` (storyboard, stills, captions, Mute test). Hook style: `/scriptwriting`. A series episode shows `SeriesTag` while the tag is spoken. If the strongest line is mid-recording, move it to the very start.
 - **Fast pace.** The visual changes every 1.5–3 s. No beat holds still.
 - **Captions.** `components/specs/Captions.md` (reel mode): 1–3 words, ~80 px, placed per state. Text stays clear of the right ~15% and bottom ~20%.
