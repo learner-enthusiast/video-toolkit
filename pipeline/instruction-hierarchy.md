@@ -3,7 +3,7 @@
 When instructions conflict, resolve in this order:
 
 1. **`brand.md`** — visual system, fonts, captions, layout states  
-2. **Hard rules in `CLAUDE.md`** — never cut lines, never modify `raw/`, GPU policy, deliverables, voice gate  
+2. **Hard rules in `CLAUDE.md`** — length step order (lines cut only after the speed cap), never modify `raw/`, GPU policy, deliverables, voice gate  
 3. **Series rules** — `series/<playlist>.md` when the project is in a playlist  
 4. **`pipeline/stages.md`** — stage order and checkpoints  
 5. **Stage pipeline docs** — e.g. `voice-cleaning.md`, `transcribe.md`, `composition.md`  

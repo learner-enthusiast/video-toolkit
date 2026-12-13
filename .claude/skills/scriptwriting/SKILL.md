@@ -25,7 +25,7 @@ The brain can only take in so many words in one breath. Mark the script so I say
 - **One idea per breath,** about ≤ 12 words a sentence. Split a run-on into 2–3 sentences.
 - **1–2 power words a sentence,** marked `**word**`. Never filler, never more than 2.
 - **Vary the rhythm:** a longer line, then a 2–3 word punch. Ask the question before the answer (this beats the question-then-answer ban for a real setup).
-- `/` is a short breath; `//` is the beat before a reveal or punchline. Pauses cost time: budget words with room for the `//` beats (`CLAUDE.md` → House numbers: pace and beat length). Over budget: cut points, never plan a speed-up.
+- `/` is a short breath; `//` is the beat before a reveal or punchline. Pauses cost time: budget words with room for the `//` beats (`CLAUDE.md` → House numbers: pace and beat length). Over budget is allowed: the cut fits it (speed-up to the cap, then line cuts; `pipeline/take-selection.md`).
 - Check: `vt-python tools/teleprompter.py projects/<name>` gives the word count, the time with beats and any warnings; read it aloud from `work/teleprompter.txt`.
 
 # Scriptwriting
