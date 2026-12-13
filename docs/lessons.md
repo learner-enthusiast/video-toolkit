@@ -339,3 +339,10 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 
 ## whatsapp-e2ee (2026-12-12)
 - av_sync read one point as -788 frames: a small dimmed SPLIT head matched a lower-contrast wrong frame. It now normalises contrast as well as brightness.
+
+## uber-surge-pricing autopilot audit (2026-12-13)
+- 14 h wall clock, ~$24 list price. 4 h waited on a Hindi rough-cut gate (fixed by #67), 3 h 43 m slept on usage limits; Compose cost ~$7.4 over 4 runs handing off at 200–215k context.
+- Three productive Compose handoffs were counted as a CONTINUE loop and woke a repair: a CONTINUE is now a stall only when no work file changed.
+- Deliver made 7 Claude runs; 3 were cover fix batches (re-render, vision-qa, fix). Fix rounds now re-render the changed cover in the session.
+- The Hindi gate failed on "gyara" for "eleven" and "search hyper lokal" for "surge hyperlocal": Hindi number words and a twin-only spelling fold; a short line's window can now reach back 3 words.
+- S4, S5 and S7 were 403/404 live; the Wayback snapshot (main URL, then backup) captured all three with exact quotes.

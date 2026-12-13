@@ -73,6 +73,9 @@ Also give me what I need to make my own thumbnail in ChatGPT (image generation),
 - Render from the twin's `work/remotion/` (its `.env` holds the Hindi brand) in H2 (`pipeline/hindi-twin.md`), never by editing the English project's `.env`.
 - Colours hard-coded in a project's cover or still script (an `envVariables` brand) would keep the English brand: use theme tokens and the `.env`.
 
+**Fix rounds** (`uber-surge-pricing`: 3 batches, 3 fresh runs, for 2 small fixes)
+- The first cover set (cutout + all stills) goes in Deliver's one batch. After `vision-qa`, a fix re-renders only the changed covers **in the session**: one `REMOTION_GL=swangle npx remotion still … --gl=swangle` command per cover (seconds, not a batch; never beside rembg), then `vision-qa` on those covers only. At most 2 rounds; a blocker left after them: export the best cover without one and flag it.
+
 **Report**
 - Show me all three and recommend one with a one-line reason.
 - List the assets in the ChatGPT kit and where the prompt file is.
