@@ -56,7 +56,7 @@ INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:[\w-]+ )?limit|\b429\b|overloaded", re.I)
 GATE_WAIT = 180            # seconds any gate waits for a reply before it auto-approves
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
-MAX_CONTINUES = 3          # runs in a row without progress before it stops
+MAX_CONTINUES = 3          # CONTINUE runs in a row that changed no work file before it stops
 CONTRACT = ("End your last message with exactly one status line: STAGE_DONE · WAIT_BATCH <batch file> [--then-next] · "
             "GATE rough_cut <cut transcript> <rough cut video> · GATE motion <clip> <clip> <clip> · CONTINUE · "
             "FAIL <reason>. A voice-cleaning gate failure on the recording itself: FAIL voice-gate <reason>.")
@@ -554,7 +554,8 @@ class Pilot:
         """Run claude -p with stream-json: one line per tool call as it happens.
         Returns (exit code, the result event, stderr, non-JSON stdout lines)."""
         self.calls = []
-        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1,
+                                env=dict(os.environ, VT_AUTOPILOT="1"))   # context_guard.py: autopilot levels
         err: list[str] = []
         reader = threading.Thread(target=lambda: err.extend(proc.stderr), daemon=True)
         reader.start()
@@ -778,7 +779,8 @@ class Pilot:
             tr, media = (self.resolve(project, p) for p in paths[:2])
             out = os.path.join(project, "work", "autopilot", "script_match.json")
             res = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "qa", "script_match.py"),
-                                  os.path.join(project, "script.md"), tr, "--media", media, "--json", out],
+                                  os.path.join(project, "script.md"), tr, "--media", media, "--json", out,
+                                  *(["--romanized"] if stage in TWIN_STAGES else [])],
                                  capture_output=True, text=True)
             line = (res.stdout.strip() or res.stderr.strip()).splitlines()[-1:] or ["no output"]
             self.log(stage, line[0])
@@ -1108,6 +1110,7 @@ class Pilot:
                     extra += (f"\n\nThe batch {rel(path)} is running in the background: do the work that does not "
                               f"need it first, then yield WAIT_BATCH {rel(path)}.")
             self.mark_stage(project, stage)
+            run_start = time.time()
             status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra))
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
             if (status == "STAGE_DONE" or then_next) and stage in SYNC_STAGES:
@@ -1149,8 +1152,8 @@ class Pilot:
             elif status == "CRASH":   # claude -p crashed twice: the same run is retried after a repair
                 if not self.repair(ap, project, stage, "claude -p", arg):
                     return self.fail(ap, stage, self.why(stage, "claude -p", arg))
-            else:   # CONTINUE (context handoff) or no status line
-                stalls += 1
+            else:   # CONTINUE (context handoff) or no status line: a stall only if the run changed no work file
+                stalls = 0 if self.changed_since(project, run_start) else stalls + 1
                 if stalls >= MAX_CONTINUES:
                     why = f"{MAX_CONTINUES} runs in a row ended without progress ({arg})"
                     if not self.repair(ap, project, stage, "CONTINUE loop", why):
@@ -1159,6 +1162,26 @@ class Pilot:
                 ap["pending"] = {"stage": stage, "kind": "continue",
                                  "arg": "The previous run handed off mid-stage; pick up from its handoff."}
             self.save(ap)
+
+    @staticmethod
+    def changed_since(project: str, t0: float) -> bool:
+        """Progress test for a CONTINUE: did the run make or change a work file? log.md, state, prompts, logs and the
+        driver's own files don't count: a run that only rewrites its handoff has not moved."""
+        skip_dirs = {"node_modules", ".git", "raw", "assets", ".cache", "__pycache__"}
+        skip_work = {"autopilot", "logs", "prompts", "metrics", "context"}
+        skip_files = {"log.md", "log.md.lock", "project-state.json"}
+        for root, dirs, files in os.walk(project):
+            here = os.path.relpath(root, project)
+            dirs[:] = [d for d in dirs if d not in skip_dirs and not (here == "work" and d in skip_work)]
+            for name in files:
+                if here == "." and name in skip_files:
+                    continue
+                try:
+                    if os.path.getmtime(os.path.join(root, name)) > t0:
+                        return True
+                except OSError:
+                    continue
+        return False
 
     def why(self, stage: str, step: str, reason: str) -> str:
         n = self.repairs.get(f"{stage}:{step}", 0)

@@ -213,6 +213,9 @@ class OutputTest(unittest.TestCase):
         base = {"id": "S5", "url": "https://a", "used_url": "https://a", "quote_found": None}
         self.assertEqual(call("tileLabel", {**base, "status": "blocked"}), "S5 · blocked")
         self.assertEqual(call("tileLabel", {**base, "status": "ok", "used_url": "https://b"}), "S5 · ok · backup")
+        archived = call("archiveUrl", "https://a/x")
+        self.assertEqual(archived, "https://web.archive.org/web/2if_/https://a/x")
+        self.assertEqual(call("tileLabel", {**base, "status": "ok", "used_url": archived}), "S5 · ok · archive")
 
     def test_captures_md_keeps_hand_written_rows(self):
         entry = {"id": "S2", "url": "https://a", "used_url": "https://a", "status": "ok", "file": "S2-a.png"}

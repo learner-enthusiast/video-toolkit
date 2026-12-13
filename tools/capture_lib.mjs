@@ -281,7 +281,14 @@ export const slug = (url) => {
 };
 
 /** the contact-sheet tile label, e.g. `S2 · ok`, `S5 · blocked`, `S5 · ok · backup` */
-export const tileLabel = (e) => [e.id, e.status, e.quote_found === 'prefix' ? 'prefix' : null, e.status === 'ok' && e.used_url !== e.url ? 'backup' : null].filter(Boolean).join(' · ');
+/** The Wayback Machine's newest snapshot of a page, without its toolbar (`if_`): the last try for a blocked or gone page. */
+export const archiveUrl = (url) => `https://web.archive.org/web/2if_/${url}`;
+export const isArchive = (url) => /^https?:\/\/web\.archive\.org\/web\//.test(url ?? '');
+/** Statuses an archived copy can fix: the site refused us or the page is gone; a paywall or a missing quote it cannot. */
+export const ARCHIVE_FIXES = ['blocked', 'error'];
+
+export const tileLabel = (e) => [e.id, e.status, e.quote_found === 'prefix' ? 'prefix' : null,
+  e.status === 'ok' && isArchive(e.used_url) ? 'archive' : e.status === 'ok' && e.used_url !== e.url ? 'backup' : null].filter(Boolean).join(' · ');
 
 const START = '<!-- capture_sources:start (rewritten on every run; add hand-taken captures below the end marker) -->';
 const END = '<!-- capture_sources:end -->';

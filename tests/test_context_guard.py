@@ -53,6 +53,20 @@ class GuardTest(Base):
     def test_a_subagent_call_is_ignored(self):
         self.assertIsNone(self.say(900000, agent_id="a1"))
 
+    def test_autopilot_runs_hand_off_earlier_with_continue(self):
+        with open(os.path.join(self.root, "config", "context.json"), "w") as f:
+            json.dump({**CFG, "autopilot": {"warn_tokens": 160000, "handoff_tokens": 200000}}, f)
+        with mock.patch.dict(os.environ, {"VT_AUTOPILOT": "1"}):
+            self.assertIsNone(self.say(150000))
+            self.assertIn("After the current step", self.say(165000))
+            text = self.say(215000)
+        self.assertIn("Now:", text)
+        self.assertIn("CONTINUE", text)
+        self.assertNotIn("/clear", text)
+        with mock.patch.dict(os.environ, {"VT_AUTOPILOT": ""}):
+            self.assertIsNone(self.say(100000))          # back to the interactive levels (and a reset)
+            self.assertIsNone(self.say(170000))
+
 
 class LoggingGapTest(Base):
     def setUp(self):

@@ -38,6 +38,8 @@ One exact command; **no model reads the pages.** It's the cheap tier: a Prep bat
 
 Not `ok`, or only the quote's first words matched (`quote_found: prefix`), and there's a `backup`: it's captured at once, both tries are recorded (`attempts`), and an exact match wins. `quote_missing: true` = no try had the whole quote.
 
+**Archive:** no live try `ok` and one was `blocked` or `error` (403, 404, timeout): the newest Wayback snapshot (`web.archive.org/web/2if_/<url>`, no toolbar) of the URL, then of the `backup`. `archived: true`, tile `S7 · ok · archive`; its `used_url` (the archive address) goes on the `UrlPill`, and the flag says the still is an archived copy. `--no-archive` skips it.
+
 **PDF sources** (a `.pdf` URL, a download, or `application/pdf`): the browser's download is saved as `<id>-<slug>.pdf` and `tools/capture_pdf.py` (poppler) finds the quote on any page, renders its paragraph 1200 px wide with the same `boxes.json` (+ `pdfPage`), and page 1's title as the head file. Same statuses; a quote in no page is `text-not-found`.
 
 **Outputs** (`projects/<name>/work/captures/`; per project, no shared cache; never in `assets/` or `raw/`)
