@@ -59,6 +59,8 @@ class ConvertTest(unittest.TestCase):
         self.assertIn('`[B01 | 00:00–00:04 | SPLIT]` · "Your app has a **MILLION** users and the CPU is fine"', md)
         self.assertIn("S2  https://example.com/redis", md)
         self.assertIn("Redis", meta["names"])
+        self.assertEqual(prep.glossary(["So a user in Los Angeles searched. Tinder's filter, Google's S2."])[0],
+                         ["Los Angeles", "Tinder", "Google", "S2"])
         self.assertIn("6379", md.split("Numbers as digits:")[1].splitlines()[0])
         prep.check_script(md, spoken, DOCS)
         self.assertIn("[B02 | FULL]", hindi)

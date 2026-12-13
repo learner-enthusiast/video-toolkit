@@ -132,6 +132,7 @@ def glossary(spoken: list[str]) -> tuple[list[str], list[str]]:
         plain = line.replace("**", "")
         for sent in re.split(r"(?<=[.?!])\s+", plain):
             tokens = re.findall(r"[A-Za-z][A-Za-z0-9'’\-]*|\d[\d,.]*", sent)
+            run_end = -2
             for i, tok in enumerate(tokens):
                 possessive = bool(re.search(r"['’]s$", tok))
                 tok = re.sub(r"['’]s?$", "", tok)
@@ -141,8 +142,12 @@ def glossary(spoken: list[str]) -> tuple[list[str], list[str]]:
                     continue
                 proper = tok[0].isupper() and not tok.isupper() and (i > 0 or possessive)
                 code = any(c.isdigit() for c in tok) or (re.search(r"[a-z][A-Z]", tok) is not None)
-                if (proper or code) and tok not in names:
-                    names.append(tok)
+                if proper or code:
+                    if run_end == i - 1 and names and not code:   # "Los Angeles": one name
+                        names[-1] = f"{names[-1]} {tok}"
+                    elif tok not in names:
+                        names.append(tok)
+                    run_end = i
     return names, numbers
 
 
