@@ -185,7 +185,7 @@ stateDiagram-v2
     Repair --> Stopped: GIVE_UP
     NextStage --> RunStage: more stages
     NextStage --> [*]: all done, summary.md
-    Stopped --> [*]: notify you; re-run resumes
+    Stopped --> [*]: notify you, a re-run resumes
 ```
 
 - **`CONTINUE`** means the session's context got large (`config/context.json`: autopilot runs hand off at 160k–200k tokens). The next run starts clean from the handoff. Three `CONTINUE`s in a row that changed no work file count as stuck.
@@ -332,7 +332,7 @@ CLIs and models are installed user-wide. Libraries such as Remotion are installe
 1. Put recordings in `raw/`, and private files in `assets/`.
 2. Write `script.md` from [a template](templates/script-reel.md).
 3. Run `/reel my-first-reel` (or `/coding-video` for long-form).
-4. Review the rough cut when the agent stops and asks.
+4. Review the rough cut if the agent stops (only when it doesn't match the script).
 5. Collect the results from `out/`.
 
 <details>
@@ -458,6 +458,7 @@ flowchart LR
     WB -- fails --> FL(["flagged: supply one in assets/"])
     AR -- "no: paywall, quote missing" --> FL
 ```
+
 - Export a teleprompter text with `vt-python tools/teleprompter.py projects/<name>`.
 
 </details>
@@ -468,9 +469,9 @@ flowchart LR
 <br>
 
 - Select takes ([`pipeline/take-selection.md`](pipeline/take-selection.md), `/cut-video`).
-- Fit the length in order: remove retakes, tighten pauses, then speed up with pitch preserved, up to the cap in your prompt. If it is still too long, the agent stops and asks. **It never cuts a line.**
+- Fit the length in order: remove retakes, tighten pauses, then speed up with pitch preserved, up to the cap in your prompt (default 1.3x). If it is still too long, the speed keeps rising in 0.05 steps until it fits, with no stop, and the final speed is flagged. **It never cuts a line.**
 - Pick or audition background music ([`pipeline/music.md`](pipeline/music.md)). You choose the track.
-- **Checkpoint:** you watch the rough cut and say OK (autopilot: auto-approved when the script match passes, else after 3 minutes).
+- **Checkpoint:** auto-approved when the script match passes; otherwise you watch the rough cut and say OK (autopilot: auto-OK after 3 minutes, flagged).
 
 **How the rough-cut gate decides** (`tools/qa/script_match.py`):
 
@@ -814,8 +815,6 @@ flowchart LR
     H2 --> OUT[("out/name-hindi_9x16.mp4 + .srt")]
 ```
 
-Only the voice, face footage, cue timing and captions change; graphics, English on-screen text and sound design are reused.
-
 ---
 
 ## Quality checks
@@ -989,9 +988,9 @@ sequenceDiagram
     CC->>H: UserPromptSubmit → log_prompt.sh, context_guard.py
     H->>L: prompt saved, entry opened
     CC->>H: PreToolUse Read → read_guard.py
-    H-->>CC: blocks raw/, whole lookup tables, binaries,<br/>made images in the main session
+    H-->>CC: blocks reading raw/, whole lookup tables, binaries,<br/>made images in the main session
     CC->>H: PostToolUse → context_guard.py
-    H-->>CC: at 200k (autopilot 160k): finish the step and hand off
+    H-->>CC: warn at 200k, hand off at 300k<br/>(autopilot: 160k / 200k, then CONTINUE)
     CC->>H: Stop → log_tokens.sh
     H->>L: time, tokens, cost for this turn
 ```
@@ -1000,7 +999,7 @@ sequenceDiagram
 |---|---|---|
 | A session starts | `tools/hooks/session_brief.py` | Shows the current project's state and latest handoff |
 | You send a prompt | `tools/hooks/log_prompt.sh` | Saves the prompt and opens a log entry |
-| Before a file is read | `tools/hooks/read_guard.py` | Blocks `raw/` writes, whole lookup tables, binary media, and images from `work/` or `out/` in the main session (subagents may) |
+| Before a file is read | `tools/hooks/read_guard.py` | Blocks reading `raw/` (probe it with ffprobe) and any write to it, whole lookup tables, binary media, and images from `work/` or `out/` in the main session (subagents may) |
 | After each tool call, and on a prompt | `tools/hooks/context_guard.py` | Warns at 200k context and calls the handoff at 300k; autopilot runs at 160k / 200k with `CONTINUE` |
 | A turn ends | `tools/hooks/log_tokens.sh` | Adds time and token use |
 
@@ -1316,7 +1315,7 @@ English productions, plus a Hindi twin of a delivered English reel.
 
 <br>
 
-No. It removes retakes and dead pauses, then speeds up within your cap. If that isn't enough, it asks you.
+No. It removes retakes and dead pauses, then speeds up to your cap (default 1.3x). If that isn't enough, it keeps raising the speed until the video fits, and flags the final speed. It never cuts or rewords a line.
 
 </details>
 
