@@ -38,7 +38,7 @@
 
 An automatic approval names its basis: `--note "auto-approved (match 0.94)"` writes `**Approval:** rough_cut=approved (auto-approved (match 0.94))` (`pipeline/autopilot.md`).
 
-Allowed keys: `script`, `rough_cut`, `storyboard`, `stills` (the 3 motion tests: my OK or the 10-min auto-OK), `final`. Values: `approved`, `rejected`, `pending`. Newest line wins. `tools/project_state.py sync-handoff` mirrors these into `project-state.json`; validators read **this file**, not inferred stage.
+Allowed keys: `script`, `rough_cut`, `storyboard`, `stills` (the 3 motion tests: my OK or autopilot's 3-min auto-OK), `final`. Values: `approved`, `rejected`, `pending`. Newest line wins. `tools/project_state.py sync-handoff` mirrors these into `project-state.json`; validators read **this file**, not inferred stage.
 
 **Stage handoff** (`pipeline/stages.md`)
 - The last entry of every stage is a normal entry followed by a handoff block:
