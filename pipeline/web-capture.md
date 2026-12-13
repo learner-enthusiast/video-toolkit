@@ -20,6 +20,7 @@ S2  https://www.uber.com/blog/...
 ## Capture (`tools/capture_sources.mjs`)
 One exact command; **no model reads the pages.** It's the cheap tier: a Prep batch job (`pipeline/delegation.md` §5), no LLM runner. From `work/`:
 `node "$(git rev-parse --show-toplevel)/tools/capture_sources.mjs" ..` (`--viewport desktop` for long-form; `--color-scheme dark` on a dark brand; `--only S2,S5` or `--force` to recapture; `--parse-only` checks the section).
+- A plain re-run after a completed capture of an unchanged script exits 0 and captures nothing.
 - One browser. Viewport: mobile 430x932 (default), desktop 1440x900, split 1200x900, at scale 2.
 - Waits for network, fonts and lazy images; hides cookie banners, pop-ups, chat widgets, sticky bars, ads and video players, never a paywall. **Never alter the content:** no edited text, numbers, dates or headlines.
 - **Quote:** matched across links and text nodes, whitespace, quote marks and dashes normalised, never inside a longer word or number. No exact match: its first 6 words (never dropping a number), marked `prefix`: **compare the page's wording before showing it.**
