@@ -554,7 +554,8 @@ class Pilot:
         """Run claude -p with stream-json: one line per tool call as it happens.
         Returns (exit code, the result event, stderr, non-JSON stdout lines)."""
         self.calls = []
-        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+        proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1,
+                                env=dict(os.environ, VT_AUTOPILOT="1"))   # context_guard.py: autopilot levels
         err: list[str] = []
         reader = threading.Thread(target=lambda: err.extend(proc.stderr), daemon=True)
         reader.start()
