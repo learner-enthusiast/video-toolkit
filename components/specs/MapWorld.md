@@ -3,7 +3,7 @@ code: components/code/MapWorld/MapWorld.tsx
 props: "w, h, cameraKeys, layers, overlay, tilesUrl, attributionCorner"
 preview: components/code/MapWorld/preview.png
 variants: "none"
-last_used: nearest-drivers
+last_used: uber-surge-pricing
 ---
 # MapWorld
 
