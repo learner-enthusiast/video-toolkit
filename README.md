@@ -46,6 +46,7 @@ Pick what you want to do.
 ## Contents
 
 - [What you get](#what-you-get)
+- [How it works: the big picture](#how-it-works-the-big-picture)
 - [Run a whole edit](#run-a-whole-edit)
 - [Quick start](#quick-start)
 - [The pipeline](#the-pipeline)
@@ -85,9 +86,146 @@ You bring talking-head and screen recordings plus a script. The toolkit provides
 
 ---
 
+## How it works: the big picture
+
+The toolkit is **not an app you click through**. It is a repository that an AI agent (Claude Code) works inside. The agent reads the rules, calls the skills, runs the tools, and writes everything into one project folder per video. You talk to the agent; the agent does the editing.
+
+```mermaid
+flowchart LR
+    YOU(["You<br/>record + write script.md"])
+
+    subgraph AGENT["Claude Code session (the editor)"]
+      direction TB
+      RULES["Rules<br/>CLAUDE.md · brand.md · pipeline/*.md"]
+      SKILLS["Skills + subagents<br/>/reel · /cut-video · creative-director · vision-qa"]
+      HOOKS["Hooks<br/>session brief · read guard · context guard · token log"]
+    end
+
+    subgraph TOOLS["Deterministic tools (0 tokens)"]
+      direction TB
+      PY["tools/*.py · *.mjs · *.sh<br/>clean · transcribe · cut · capture · QA"]
+      BATCH["tools/jobs/batch.sh<br/>heavy jobs in lanes"]
+      REM["Remotion + shared components<br/>components/code"]
+    end
+
+    subgraph HW["Your machine"]
+      GPU["NVIDIA GPU<br/>Whisper · OCR · renders"]
+      CPU["CPU<br/>ffmpeg · checks · fallback"]
+    end
+
+    PROJ[("projects/name/<br/>raw · work · out · log.md")]
+
+    YOU -- "prompt" --> AGENT
+    AGENT -- "runs" --> TOOLS
+    BATCH --> GPU
+    BATCH --> CPU
+    TOOLS -- "read / write" --> PROJ
+    AGENT -- "decisions, handoffs" --> PROJ
+    PROJ -- "out/ deliverables" --> YOU
+```
+
+### The three layers
+
+Every decision comes from one of three layers. Higher layers win.
+
+```mermaid
+flowchart TB
+    L1["<b>1 · Rules</b> (what must be true)<br/>CLAUDE.md House numbers · brand.md · brands/brand-N.md<br/>pipeline/*.md: one guide per step, each rule has one home"]
+    L2["<b>2 · Skills and subagents</b> (how a step is done)<br/>.claude/skills/*: /reel, /coding-video, /cut-video, /hindi-twin …<br/>.claude/agents/: creative-director, vision-qa (Opus)"]
+    L3["<b>3 · Tools</b> (doing the work, deterministically)<br/>tools/: Python, Node and shell scripts · tests/ prove them<br/>components/: approved Remotion code with specs"]
+    L1 --> L2 --> L3
+    L3 -. "lessons from each video" .-> L1
+```
+
+When two instructions disagree, the order is: `brand.md` → hard rules (length, never cut a spoken line, never modify raw footage) → the intent of your script's cues → the agent's creative take → skill defaults ([`pipeline/instruction-hierarchy.md`](pipeline/instruction-hierarchy.md)).
+
+### Words you'll see everywhere
+
+| Word | Means |
+|---|---|
+| **Beat** | One numbered unit of the script (`B07`): a line or two of speech plus what the viewer must see |
+| **Layout state** | How a beat fills the frame: `HEAD` (you), `FULL` (graphic), `SPLIT` (graphic above, you below) |
+| **World** | One big canvas a whole section lives on, with the camera moving across it (`SystemCanvas`, `MapWorld` …) |
+| **Cue** | A named moment tied to a spoken word (`B10.send`); visuals fire on cues, never on fixed times |
+| **Stage** | One of Prep, Cut, Compose, Deliver (plus H1/H2 for a Hindi twin); one fresh agent session each |
+| **Handoff** | The `### Handoff` block a session writes in `log.md` so the next session can continue with no memory |
+| **Gate** | A checkpoint (rough cut, motion tests, final). Under autopilot each auto-approves after 3 minutes |
+| **Batch / lane** | A file of heavy jobs run by `batch.sh`; jobs run side by side in lanes: `gpu`, `enc`, `cpu`, `net` |
+| **Flag** | Something the agent decided without you, or a check's lead; collected in `work/autopilot/summary.md` |
+| **Twin** | The Hindi version of a delivered English reel, made from the same composition |
+
+---
+
+
 ## Run a whole edit
 
 `tools/autopilot.py` runs the whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when there is a Hindi recording) without you. It is plain Python and uses no tokens itself: each stage is a fresh headless Claude session, and the heavy work runs through `tools/jobs/batch.sh`. Full reference: [`pipeline/autopilot.md`](pipeline/autopilot.md).
+
+### How the driver runs a stage
+
+The driver never edits anything itself. It starts a fresh headless `claude -p` session per step and reacts to the **one status line** the session ends with.
+
+```mermaid
+stateDiagram-v2
+    [*] --> RunStage: next stage from project-state.json
+    RunStage --> NextStage: STAGE_DONE
+    RunStage --> Batch: WAIT_BATCH file
+    RunStage --> Gate: GATE rough_cut / motion
+    RunStage --> RunStage: CONTINUE (context handoff)
+    RunStage --> Repair: FAIL reason
+    RunStage --> Sleep: usage limit
+    Sleep --> RunStage: after the printed reset
+
+    Batch --> RunStage: continuation run + job table
+    Batch --> Repair: batch failed twice
+    Gate --> NextStage: script match passes, ok, or 3 min
+    Gate --> RunStage: your change note (fix run)
+
+    Repair --> RunStage: REPAIRED (max 2 per failure)
+    Repair --> Stopped: GIVE_UP
+    NextStage --> RunStage: more stages
+    NextStage --> [*]: all done, summary.md
+    Stopped --> [*]: notify you; re-run resumes
+```
+
+- **`CONTINUE`** means the session's context got large (`config/context.json`: autopilot runs hand off at 160k–200k tokens). The next run starts clean from the handoff. Three `CONTINUE`s in a row that changed no work file count as stuck.
+- **`WAIT_BATCH … --then-next`** (the final render) lets the next stage start its render-independent work while the render runs.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant D as autopilot.py (0 tokens)
+    participant C as claude -p (stage session)
+    participant B as batch.sh (heavy jobs)
+    participant P as projects/name
+    participant U as You
+    D->>P: set stage in project-state.json
+    D->>C: stage prompt + latest handoff
+    C->>P: read script, write configs, scenes, log.md
+    C-->>D: WAIT_BATCH work/jobs/render.batch
+    D->>B: run the batch (lanes: gpu, enc, cpu, net)
+    B->>P: outputs + jobs/*.status
+    D->>C: fresh continuation run + job table
+    C-->>D: GATE motion clip1 clip2 clip3
+    D->>U: notify-send + bell
+    U-->>D: ok / change note / nothing for 3 min
+    D->>C: next stage …
+    D->>P: work/autopilot/summary.md at the end
+```
+
+### The full run, start to finish
+
+```mermaid
+flowchart LR
+    S1["1 · Prep"] --> S2["2 · Cut"] --> G1{{"rough-cut gate"}} --> S3["3 · Compose"] --> G2{{"motion gate"}} --> S4["4 · Deliver"]
+    S4 --> H1["H1 · Hindi<br/>prep + cut"] --> G3{{"final approval"}} --> H2["H2 · Hindi<br/>map, render, deliver"]
+    S4 --> DONE(["summary.md"])
+    H2 --> DONE
+```
+
+H1 and H2 run only when `raw/` holds a Hindi recording.
+
+### Using it
 
 **1. Prepare the project.** `projects/<name>/raw/` with the recording is enough.
 
@@ -117,6 +255,8 @@ Reply by typing in the driver's terminal or by writing `projects/<name>/work/aut
 **4. What it handles on its own.**
 
 - **Usage limits.** A "You've hit your 5-hour limit · resets 1:50am" (or weekly) message on any run is never counted as a failure. The driver notifies you, sleeps until the printed reset (+1 min; a reset that just passed: 3 min; none printed: 30 min) and resumes the same step.
+- **Context.** A session that grows past 160k–200k tokens writes its handoff and yields `CONTINUE`; a fresh run picks up. Only 3 runs in a row that changed no work file count as stuck.
+- **GPU trouble.** A busy, out-of-memory or broken GPU sends same-output jobs (Whisper, OCR, cleaning, music checks) to the CPU, flagged in the summary; renders never move.
 - **Failures.** A failed stage or batch gets up to 2 Sonnet repair runs per failure point. Each repair either fixes this video only, or fixes a toolkit file and runs its tests. Repairs are listed first in the summary.
 - **Batches.** A batch re-queued after a fix runs again: it never replays the earlier exit code. A finished stage or batch never runs twice when you re-run the command.
 - **Bookkeeping.** The project stage is set before each stage session, so `log.md` books tokens and cost to the right stage.
@@ -243,26 +383,56 @@ flowchart TD
       C1["Pick takes"] --> C2["Rough cut"]
     end
 
-    C2 --> OK1{{"You approve<br/>the rough cut"}}
+    C2 --> OK1{{"Rough-cut gate<br/>script match, or you,<br/>or auto-OK after 3 min"}}
     OK1 -- changes --> C1
     OK1 -- OK --> M
 
     subgraph M["3 · Compose"]
-      M1["Storyboard"] --> M2["3 motion tests"]
+      M1["Storyboard<br/>creative-director"] --> M15["Scenes + sound map"] --> M2["3 motion tests"]
     end
 
-    M2 --> OK2{{"You approve<br/>the motion tests"}}
+    M2 --> OK2{{"Motion gate<br/>you, or auto-OK after 3 min"}}
     OK2 -- changes --> M1
-    OK2 -- OK --> M3["Sound + full render"]
+    OK2 -- OK --> M3["Full render<br/>in the background"]
     M3 --> D
 
     subgraph D["4 · Deliver"]
-      D1["Subtitles + trailer"] --> D2["Final QA"]
-      D2 --> D3["Thumbnail, social, carousel if asked"]
+      D1["Subtitles, covers, social copy<br/>while the render runs"] --> D2["Final QA on the render"]
+      D2 --> D3["Trailer / carousel if asked<br/>save components"]
     end
 
     D3 --> Z(["out/ is ready to post"])
 ```
+
+### What each stage reads and writes
+
+Every arrow is a file in `projects/<name>/`. Nothing is passed in memory between sessions, which is why any stage can resume after a crash.
+
+```mermaid
+flowchart LR
+    RAW[("raw/<br/>recording, screen")] --> CLEAN["work/audio/<br/>clean voice"]
+    SCRIPT[("script.md<br/>beats + cues + sources")] --> CAP["work/captures/<br/>screenshots + boxes.json"]
+    CLEAN --> TR["work/transcript/<br/>Whisper words"]
+    TR --> EDL["work/edl.json<br/>cutlist.md"]
+    SCRIPT --> EDL
+    EDL --> TL["remotion/public/data/<br/>timeline.json · cues.json<br/>cue_frames.json · face.json"]
+    SCRIPT --> SB["work/storyboard.md"]
+    SB --> SRC["work/remotion/src/<br/>scenes using shared components"]
+    TL --> SRC
+    CAP --> SRC
+    SRC --> MP4[("out/name_9x16.mp4")]
+    TL --> SRT[("out/name_9x16.srt")]
+    MP4 --> QA["work/inspect/ · work/qa/<br/>reports"]
+    MP4 --> THUMB[("out/thumbnail/<br/>covers + ChatGPT kit")]
+    SCRIPT --> SOC[("out/name_social.json")]
+```
+
+| Stage | Main inputs | Main outputs |
+|---|---|---|
+| Prep | `raw/`, `script.md` | `work/audio/` (cleaned voice), `work/transcript/`, `work/captures/` |
+| Cut | transcript, script | `work/edl.json`, `work/cutlist.md`, `out/roughcut_preview.mp4`, `work/autopilot/script_match.json` |
+| Compose | EDL, script, captures | `work/storyboard.md`, `work/remotion/` (scenes, `timeline.json`, cues), motion tests in `work/qa/motion/`, the final render |
+| Deliver | the final render | `.srt`, covers in `out/thumbnail/`, `_social.json`, QA reports, saved components |
 
 <details>
 <summary><b>Stage 1 · Prep</b></summary>
@@ -273,6 +443,21 @@ flowchart TD
 - Pass the voice-cleaning gate ([`pipeline/voice-cleaning.md`](pipeline/voice-cleaning.md)). **No transcription of talking-head audio happens before this**, unless you explicitly approve it.
 - Transcribe with Whisper ([`pipeline/transcribe.md`](pipeline/transcribe.md)).
 - Capture the pages listed under `## Sources` in your script ([`pipeline/web-capture.md`](pipeline/web-capture.md)).
+
+**How a source gets captured** (`tools/capture_sources.mjs`):
+
+```mermaid
+flowchart LR
+    U["URL in ## Sources"] --> L{"Live page ok<br/>and quote found?"}
+    L -- yes --> OK(["screenshot + boxes.json"])
+    L -- no --> BK{"backup: URL?"}
+    BK -- "ok" --> OK
+    BK -- "no / fails" --> AR{"blocked or gone?<br/>403, 404, timeout"}
+    AR -- yes --> WB["Wayback snapshot<br/>of the URL, then the backup"]
+    WB -- ok --> OKA(["screenshot, tagged · archive"])
+    WB -- fails --> FL(["flagged: supply one in assets/"])
+    AR -- "no: paywall, quote missing" --> FL
+```
 - Export a teleprompter text with `vt-python tools/teleprompter.py projects/<name>`.
 
 </details>
@@ -285,7 +470,19 @@ flowchart TD
 - Select takes ([`pipeline/take-selection.md`](pipeline/take-selection.md), `/cut-video`).
 - Fit the length in order: remove retakes, tighten pauses, then speed up with pitch preserved, up to the cap in your prompt. If it is still too long, the agent stops and asks. **It never cuts a line.**
 - Pick or audition background music ([`pipeline/music.md`](pipeline/music.md)). You choose the track.
-- **Checkpoint:** you watch the rough cut and say OK.
+- **Checkpoint:** you watch the rough cut and say OK (autopilot: auto-approved when the script match passes, else after 3 minutes).
+
+**How the rough-cut gate decides** (`tools/qa/script_match.py`):
+
+```mermaid
+flowchart TD
+    A["Cut transcript"] --> N["Normalise both sides<br/>case, punctuation, numbers as digits<br/>Hindi number words, romanized spellings (twin)"]
+    S["script.md spoken lines"] --> N
+    N --> M["Fuzzy-match each script line<br/>in order"]
+    M --> Q{"overall ≥ 0.90<br/>every line ≥ 0.80<br/>length &lt; 2:59<br/>no retake left?"}
+    Q -- yes --> AUTO(["auto-approved, logged"])
+    Q -- no --> W(["waits for you<br/>auto-OK after 3 min, flagged"])
+```
 
 </details>
 
@@ -606,25 +803,54 @@ A Hindi version of a delivered English reel, made from the **same composition**:
 
 It ships video and subtitles, plus a trailer and its subtitles if the English video has one (plus new covers if the Hindi version uses a different brand). A gate refuses to start unless the English final is approved and passed QA. Under autopilot, H1 (cut and captions) runs before the approval (`tools/twin/gate.py --h1`); the driver asks for your final approval before H2. Details: [`pipeline/hindi-twin.md`](pipeline/hindi-twin.md).
 
+```mermaid
+flowchart LR
+    EN[("English project<br/>composition, captures, sound")] --> GATE{"tools/twin/gate.py<br/>English final approved<br/>+ QA passed?"}
+    HI[("raw/ Hindi recording<br/>+ Hindi script")] --> H1
+    GATE -- "--h1: H1 may start early" --> H1["H1 · clean, transcribe,<br/>cut, romanized captions"]
+    H1 --> RC{{"rough-cut gate<br/>--romanized"}}
+    RC --> FA{{"final approval<br/>of the English video"}}
+    FA --> H2["H2 · map English cues to Hindi words<br/>plate timeline, render, QA"]
+    H2 --> OUT[("out/name-hindi_9x16.mp4 + .srt")]
+```
+
+Only the voice, face footage, cue timing and captions change; graphics, English on-screen text and sound design are reused.
+
 ---
 
 ## Quality checks
 
 ```mermaid
-flowchart LR
-    A["Validators<br/>and ffprobe"] --> B["video-inspect<br/>report.json"]
-    B --> C["Visual QA<br/>by the vision subagent"]
-    C --> D{"Pass?"}
-    D -- no --> E["Fix + re-run"] --> A
-    D -- yes --> F["Your approval"]
+flowchart TD
+    subgraph CHEAP["1 · Scripts first (no model)"]
+      V["vt_validate.py<br/>layout, stage gates, SRT, specs"]
+      CC["check_cut.py<br/>picture, voice, EDL lengths"]
+      FC["fill_check.py + layout QA<br/>empty FULL beats, overlaps"]
+      AV["av_sync.py<br/>lip sync at many points"]
+      LU["loudness<br/>−16 LUFS, −1.5 dBTP"]
+      VM["voice_over_music.py<br/>music 20 dB under, clarity"]
+    end
+    subgraph INSPECT["2 · video-inspect (local, GPU)"]
+      direction LR
+      I1["scenes"] --> I2["keyframes + caption band"] --> I3["Whisper · OCR · face"] --> I4["flags"] --> I5["VLM hint<br/>flagged scenes only"]
+    end
+    subgraph EYES["3 · Eyes (Opus)"]
+      VQ["vision-qa subagent<br/>contact sheets, flagged frames, keyframes"]
+    end
+    CHEAP --> INSPECT --> EYES --> R{"Pass?"}
+    R -- no --> FIX["Fix, re-render only the dirty segments"] --> CHEAP
+    R -- yes --> OK(["final=approved, record-final-qa pass"])
 ```
+
+Flags and VLM hints are **leads, not verdicts**. `vision-qa` decides. Stage sessions never open made images themselves: a hook sends them to `vision-qa`, whose context is thrown away after its text report.
 
 | Check | Tool or guide |
 |---|---|
 | Project layout, stage gates, subtitles, render specs | `tools/validate/vt_validate.py` |
 | Scenes, flags, on-screen text, captions, face | [`pipeline/video-inspect.md`](pipeline/video-inspect.md) |
 | The muted first 5 seconds (reels) | `tools/qa/mute_test.py` |
-| Audio against picture sync | `tools/qa/qa_sync_direct.py` |
+| Audio against picture sync | `tools/qa/av_sync.py` (every deliverable, at the end of Deliver) |
+| Rough cut against the script | `tools/qa/script_match.py` |
 | Voice over music | `tools/qa/voice_over_music.py` |
 | Motion across transitions | `tools/motion/motion_strip.py` |
 | Empty-looking FULL beats | `tools/qa/fill_check.py` |
@@ -650,6 +876,25 @@ flowchart LR
 | Creative (Opus) | Storyboard, motion review, and all visual QA, through the `creative-director` and `vision-qa` subagents |
 | Worker (Haiku) | Last resort for boilerplate only |
 
+```mermaid
+flowchart LR
+    subgraph MAIN["Main session: Sonnet"]
+      S["script checks, cuts, scenes,<br/>configs, batches, fixes"]
+    end
+    subgraph OPUS["Subagents: Opus"]
+      CD["creative-director<br/>storyboard, motion review"]
+      VQ["vision-qa<br/>every look at an image"]
+    end
+    subgraph CHAIN["Boilerplate chain, multi-file only"]
+      direction LR
+      CO["Copilot"] --> CX["Codex"] --> CU["cursor-agent"] --> HK["Haiku"]
+    end
+    S -- "creative checkpoints" --> CD
+    S -- "stills, sheets, frames" --> VQ
+    S -- "final-spec boilerplate" --> CHAIN
+    S -- "heavy jobs" --> BJ["batch.sh<br/>no model at all"]
+```
+
 Model IDs are set in [`config/model-routing.json`](config/model-routing.json); policy is in [`pipeline/model-routing.md`](pipeline/model-routing.md).
 
 </details>
@@ -662,7 +907,41 @@ Model IDs are set in [`config/model-routing.json`](config/model-routing.json); p
 - Single commands are run directly.
 - Only multi-file boilerplate with a final spec is delegated, in this order: Copilot → Codex → cursor-agent → Haiku. Results are verified.
 - **Never delegated:** the script, cuts, storyboard, layout, sound map, brand, final visuals, render settings or QA.
-- Heavy jobs (voice cleaning, renders, Whisper, final encodes, inspection, installs) run in the background through `tools/jobs/batch.sh`. It runs one job at a time and stops at the first failure.
+- Heavy jobs (voice cleaning, renders, Whisper, final encodes, inspection, installs) run in the background through `tools/jobs/batch.sh`, in lanes; the first failure stops new starts.
+
+**Heavy jobs run in lanes** (`tools/jobs/batch.sh`). Each batch line is `id | timeout | output | lane[,after=…][,mem=…] | command`. A job starts when its lane has a free slot and its `after` jobs are done.
+
+```mermaid
+flowchart LR
+    subgraph GPU_L["gpu lane · 1 slot"]
+      R["01-render"] --> I["05-inspect"] --> MU["07-music check"]
+    end
+    subgraph CPU_L["cpu lane · several slots"]
+      SRT["02-srt"]
+      FILL["04-fill check"]
+      COV["03-covers<br/>stills on swangle"]
+    end
+    subgraph NET_L["net lane · 2 slots"]
+      CAP["capture sources"]
+    end
+    R -. "after=01-render" .-> FILL
+```
+
+**GPU or CPU?** Same-output jobs go through `tools/jobs/gpu_or_cpu.sh`:
+
+```mermaid
+flowchart TD
+    J["Whisper · OCR / inspect · voice cleaning<br/>CTC · music checks"] --> W{"≥ 2 GB free on the GPU<br/>within 10 min?"}
+    W -- yes --> G["run on the GPU"]
+    G --> E{"CUDA error or OOM?"}
+    E -- no --> OK(["done"])
+    E -- yes --> C
+    W -- no --> C["run again on the CPU<br/>VT_DEVICE=cpu"]
+    C --> F(["done, flagged:<br/>CPU FALLBACK in log + summary"])
+    RN["Remotion renders, encodes"] --> GO["GPU only, never the CPU"]
+```
+
+Measured on the same machine: Whisper gives identical words (2.75× slower on the CPU), OCR identical text, CTC identical output.
 
 More: [`pipeline/delegation.md`](pipeline/delegation.md).
 
@@ -674,8 +953,8 @@ More: [`pipeline/delegation.md`](pipeline/delegation.md).
 <br>
 
 - Prefix GPU work with `gpu-run`, and check first that the card and CUDA are visible.
-- **Never fall back to the CPU silently.** Fix the cause or stop and report.
-- If the GPU is busy with a heavy job, small side work such as stills may run on the CPU, and must be reported. Main renders, transcription and final encodes stay on the GPU.
+- **Never fall back to the CPU silently.** Same-output jobs may fall back through `gpu_or_cpu.sh`, logged and flagged; renders and encodes never.
+- If the GPU is busy with a heavy job, small side work such as stills may run on the CPU (`--gl=swangle`), and is reported.
 
 More: [`pipeline/gpu.md`](pipeline/gpu.md).
 
@@ -698,11 +977,31 @@ Sessions don't remember each other, so the project folder does.
 
 <br>
 
+```mermaid
+sequenceDiagram
+    participant U as You / autopilot
+    participant CC as Claude Code
+    participant H as Hooks (tools/hooks)
+    participant L as projects/name/log.md
+    CC->>H: SessionStart → session_brief.py
+    H-->>CC: project state, approvals, latest handoff
+    U->>CC: prompt
+    CC->>H: UserPromptSubmit → log_prompt.sh, context_guard.py
+    H->>L: prompt saved, entry opened
+    CC->>H: PreToolUse Read → read_guard.py
+    H-->>CC: blocks raw/, whole lookup tables, binaries,<br/>made images in the main session
+    CC->>H: PostToolUse → context_guard.py
+    H-->>CC: at 200k (autopilot 160k): finish the step and hand off
+    CC->>H: Stop → log_tokens.sh
+    H->>L: time, tokens, cost for this turn
+```
+
 | When | Script | Does |
 |---|---|---|
 | A session starts | `tools/hooks/session_brief.py` | Shows the current project's state and latest handoff |
-| Before a file is read | `tools/hooks/read_guard.py` | Blocks files that should never be loaded whole |
 | You send a prompt | `tools/hooks/log_prompt.sh` | Saves the prompt and opens a log entry |
+| Before a file is read | `tools/hooks/read_guard.py` | Blocks `raw/` writes, whole lookup tables, binary media, and images from `work/` or `out/` in the main session (subagents may) |
+| After each tool call, and on a prompt | `tools/hooks/context_guard.py` | Warns at 200k context and calls the handoff at 300k; autopilot runs at 160k / 200k with `CONTINUE` |
 | A turn ends | `tools/hooks/log_tokens.sh` | Adds time and token use |
 
 Contract and format: [`pipeline/project-log.md`](pipeline/project-log.md). To total token use:
@@ -761,7 +1060,7 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 |---|---|
 | `tools/compose/` | Face tracking, sound effect export, mixing |
 | `tools/worlds/` | Prepares code highlights and article captures |
-| `tools/capture_sources.mjs` | Captures the sources in a script; checks each quote is on the page and tries the `backup:` on a miss or a partial match |
+| `tools/capture_sources.mjs` | Captures the sources in a script; checks each quote is on the page, tries the `backup:` on a miss or a partial match, then a Wayback snapshot when the page is blocked or gone |
 | `tools/fetch_source.py` | Downloads a source file into the project's `work/captures/downloads/` only (allowed in headless stages; `curl` is not) |
 | `tools/capture_pdf.py` | PDF sources: finds the quote on any page and crops its paragraph (needs `poppler-utils`) |
 | `tools/motion/` | Motion tests and motion strips |
@@ -780,7 +1079,8 @@ Run Python tools with `vt-python`. Per-video settings go in `work/config/`; tool
 
 | Tool | Purpose |
 |---|---|
-| `tools/jobs/batch.sh` | Runs heavy jobs one at a time, with status files |
+| `tools/jobs/batch.sh` | Runs heavy jobs in lanes (`gpu`, `enc`, `cpu`, `net`) with `after=` dependencies and status files |
+| `tools/jobs/gpu_or_cpu.sh` | Runs a same-output job on the GPU, or on the CPU when the GPU is busy, out of memory or broken (flagged) |
 | `tools/job_report.py` | Summarizes job status |
 | `tools/asset_cache.py` | Reuses probe and preprocessing results when inputs match |
 | `tools/inspect_cache.py` | Reuses inspection reports between drafts (never for final QA) |
@@ -877,7 +1177,7 @@ Check the environment and that `~/bin` is on your `PATH` ([`setup.md`](setup.md)
 
 <br>
 
-Run `gpu-run nvidia-smi`, then confirm that `torch.cuda.is_available()` is `True` inside the environment. Don't switch to the CPU; fix the cause.
+Run `gpu-run nvidia-smi`, then confirm that `torch.cuda.is_available()` is `True` inside the environment. Jobs run through `gpu_or_cpu.sh` keep going on the CPU (flagged in `work/logs/cpu-fallback.log`), but fix the cause: renders need the GPU.
 
 </details>
 
