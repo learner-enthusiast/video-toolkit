@@ -346,3 +346,5 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 - Deliver made 7 Claude runs; 3 were cover fix batches (re-render, vision-qa, fix). Fix rounds now re-render the changed cover in the session.
 - The Hindi gate failed on "gyara" for "eleven" and "search hyper lokal" for "surge hyperlocal": Hindi number words and a twin-only spelling fold; a short line's window can now reach back 3 words.
 - S4, S5 and S7 were 403/404 live; the Wayback snapshot (main URL, then backup) captured all three with exact quotes.
+- Stage sessions opened 57 made images (31 in Compose); each stays in context and is re-sent every turn. read_guard.py now blocks images in work/ and out/ in the main session; subagents (agent_id set, proven live) still read them.
+- CPU fallback measured on the same machine: Whisper large-v3 int8 words identical (44 s vs 16 s per minute of audio), PaddleOCR 30/30 frames identical, CTC identical.

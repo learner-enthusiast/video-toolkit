@@ -65,6 +65,20 @@ class ReadGuardTest(unittest.TestCase):
         self.assertEqual(call("Edit", "icons/icons.md").returncode, 0)
         self.assertEqual(self.run_hook("not json").returncode, 0)  # fails open
 
+    def test_made_images_stay_out_of_the_main_session(self):
+        def read(path, **extra):
+            return self.run_hook(json.dumps({"tool_name": "Read", "tool_input": {"file_path": path}, **extra}))
+
+        for path in ("projects/demo/work/qa/stills/f1208.png", "projects/demo/work/captures/contact.png",
+                     "projects/series/01-x/work/qa/sheet_01.JPG", "projects/demo/out/thumbnail/thumb_a.png"):
+            r = read(path)
+            self.assertEqual(r.returncode, 2, path)
+            self.assertIn("vision-qa", r.stderr)
+            self.assertEqual(read(path, agent_id="a1", agent_type="vision-qa").returncode, 0, path)
+        for path in ("projects/demo/assets/reference.png", "components/specs/preview.png",
+                     "projects/demo/work/qa/fill_check.json", "projects/demo/work/captures/S2-a.boxes.json"):
+            self.assertEqual(read(path).returncode, 0, path)
+
 
 class SettingsTest(unittest.TestCase):
     def test_shell_lookups_are_not_denied(self):

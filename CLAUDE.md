@@ -40,6 +40,7 @@ The only copy of these values; other files point here.
 ## Inspecting a video
 - Any request to check, review, QA or "look at" a video, frames, captions or cuts: follow `pipeline/video-inspect.md`. Run video-inspect first, never dump frames as images, and let `vision-qa` judge them.
 - Flags and VLM captions are leads, not verdicts.
+- Images in `work/`, `out/`: only subagents open them (`vision-qa`); a hook blocks the main session.
 
 ## Creative direction
 - My script's visual cues say **what the viewer must understand**. They are the baseline, not a limit: bring your own take where it explains better or holds attention (`pipeline/composition.md`).
