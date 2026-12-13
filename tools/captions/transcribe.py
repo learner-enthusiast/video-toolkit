@@ -4,7 +4,8 @@
 usage (from work/): vt-python tools/captions/transcribe.py <project> <wav> --out-dir transcript/A \
     [--language hi] [--model large-v3] [--force] -- <other whisper-ctranslate2 flags, e.g. --compute_type int8>
 
-Run the voice-cleaning gate first (pipeline/voice-cleaning.md). Always on the GPU. A pass succeeds only if
+Run the voice-cleaning gate first (pipeline/voice-cleaning.md). On the GPU; VT_DEVICE=cpu only via
+tools/jobs/gpu_or_cpu.sh (pipeline/gpu.md). A pass succeeds only if
 its JSON exists: whisper-ctranslate2 exits 0 on CUDA out-of-memory.
 """
 import argparse
@@ -77,7 +78,10 @@ def main(argv=None) -> int:
 
     if os.path.exists(out_json):
         os.remove(out_json)  # a stale JSON must not pass for this run's output
-    cmd = ["gpu-run", "whisper-ctranslate2", args.wav, "--model", args.model, "--device", "cuda",
+    device = os.environ.get("VT_DEVICE", "cuda")   # cpu: tools/jobs/gpu_or_cpu.sh fallback (same model, same words)
+    if device == "cpu":   # CTranslate2 has no float16 on the CPU
+        extra = ["int8" if "float16" in x else x for x in extra]
+    cmd = ["gpu-run", "whisper-ctranslate2", args.wav, "--model", args.model, "--device", device,
            "--output_format", "json", "--output_dir", args.out_dir, *extra]
     rc = subprocess.run(cmd).returncode
     if rc or not readable_json(out_json):

@@ -24,7 +24,7 @@ The only copy of these values; other files point here.
 - After the final render, save every new or extended component that worked, same commit (`components/code/README.md`, Library rules).
 
 ## GPU
-- GPU work runs via `gpu-run`, verified first; never a silent CPU fallback: fix the cause or stop and tell me (`pipeline/gpu.md`: verify steps, busy-GPU exception).
+- GPU work runs via `gpu-run`, verified first. Renders and encodes never move to the CPU; same-output jobs may, never silently (`pipeline/gpu.md`).
 
 ## Model routing
 - **Sonnet** by default. **Opus** only at creative checkpoints and visual QA, via the `creative-director` and `vision-qa` subagents; **Haiku** only as the boilerplate chain's last resort (`pipeline/model-routing.md`).
@@ -40,6 +40,7 @@ The only copy of these values; other files point here.
 ## Inspecting a video
 - Any request to check, review, QA or "look at" a video, frames, captions or cuts: follow `pipeline/video-inspect.md`. Run video-inspect first, never dump frames as images, and let `vision-qa` judge them.
 - Flags and VLM captions are leads, not verdicts.
+- Images in `work/`, `out/`: only subagents open them (`vision-qa`); a hook blocks the main session.
 
 ## Creative direction
 - My script's visual cues say **what the viewer must understand**. They are the baseline, not a limit: bring your own take where it explains better or holds attention (`pipeline/composition.md`).

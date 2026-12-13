@@ -37,7 +37,7 @@ No ★house track that fits → no bed; **say so in the Cut handoff**. A Hindi t
 - Values used go to `work/config/sound_music.json`; a twin reuses the English `params`.
 
 ## Voice-safety checks (Deliver, after the final render)
-`gpu-run vt-python tools/qa/voice_over_music.py <project> <out/video.mp4>` for each deliverable; a failure is a blocker. `--mix-transcript inspect/<stem>/report.json` reuses the fresh video-inspect transcript.
+`tools/jobs/gpu_or_cpu.sh gpu-run vt-python tools/qa/voice_over_music.py <project> <out/video.mp4>` for each deliverable; a failure is a blocker. `--mix-transcript inspect/<stem>/report.json` reuses the fresh video-inspect transcript.
 1. **Gap:** voice vs music stem loudness in 400 ms windows where words say I speak; median, worst, time, beat. Stale or missing stems fail. **This is the check that protects my voice.**
 2. **Clarity:** Whisper must hear in the mix every word it **reliably** hears in the voice stem (same model, settings, language). Reliable = also heard when the voice is 0.5 dB quieter and 50 ms later; a loss must repeat on a second pass of the mix. It's a backstop: Whisper heard every word through noise 10 dB louder than my voice, and failed at 20 dB.
 3. **Master:** House loudness and true peak on the final file.

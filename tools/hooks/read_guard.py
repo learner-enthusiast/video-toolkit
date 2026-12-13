@@ -54,6 +54,26 @@ def blocked_reason(file_path: str, root: str, limit=None) -> str | None:
     return None
 
 
+# Made images (stills, sheets, strips, captures, covers) stay out of the main session: each costs ~1.5k tokens
+# and is re-sent on every later turn (uber-surge-pricing: 57 of them in the stage sessions). Subagents
+# (vision-qa, creative-director) may Read them; a user's own reference in assets/ may be read anywhere.
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif")
+IMAGE_DIRS = ("projects/*/work/*", "projects/*/*/work/*", "projects/*/out/*", "projects/*/*/out/*")
+IMAGE_WHY = ("made images go to the vision-qa subagent (Agent, subagent_type vision-qa): give it the paths and "
+             "what to check, and act on its text report; read json/boxes/fill_check numbers yourself")
+
+
+def image_in_main(file_path: str, root: str) -> bool:
+    if not file_path.lower().endswith(IMAGE_EXT):
+        return False
+    root = os.path.realpath(root)
+    for path in (os.path.abspath(os.path.join(root, file_path)), os.path.realpath(os.path.join(root, file_path))):
+        rel = os.path.relpath(path, root).replace(os.sep, "/")
+        if any(fnmatch.fnmatchcase(rel, pat) for pat in IMAGE_DIRS):
+            return True
+    return False
+
+
 WRITE_TOOLS = ("Edit", "Write", "NotebookEdit", "MultiEdit")
 
 
@@ -84,6 +104,8 @@ def main() -> int:
         args = data.get("tool_input") or {}
         path = args.get("file_path") or ""
         why = blocked_reason(path, root, args.get("limit")) if path else None
+        if not why and path and not data.get("agent_id") and image_in_main(path, root):
+            why = IMAGE_WHY
     except Exception:
         return 0
     if why:
