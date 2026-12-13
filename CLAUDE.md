@@ -71,8 +71,8 @@ The only copy of these values; other files point here.
 - For each paragraph, keep my LAST complete, clean take. Captions follow my actual words, not the script.
 - Series episodes live in `projects/<playlist>/<NN>-<topic>/` and also obey `series/<playlist>.md`.
 - One session per stage: Prep, Cut, Compose, Deliver (`pipeline/stages.md`). Start from the session brief, never the whole log (`log.md` wins on conflict); end with a handoff in it. `/compact` only as a fallback.
-- Rough cut: script match passes → go on, else wait for my OK (`pipeline/take-selection.md`).
-- Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); stops only at the rough cut (when the script match fails) and the motion tests (10-min auto-OK); self-repairs failures (Sonnet, max 2 per failure, listed in the summary).
+- Rough cut: script match passes → go on, else wait for my OK (autopilot: 3 min, then auto-OK) (`pipeline/take-selection.md`).
+- Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); no gate waits longer than 3 min, then auto-OK; only real errors stop it; self-repairs failures (Sonnet, max 2 per failure, listed in the summary).
 - Logs go to `work/logs/`, never into the chat. Report a summary.
 - Every project turn gets a `log.md` entry (`pipeline/project-log.md`): hooks write prompt, header, time, tokens; you write only **Changes / Decisions / Not done / Handoff**. Append only.
 - Lessons from a video update the toolkit too: a one-line rule (≤ 200 chars) in the pipeline file's Gotchas, merged with duplicates; the story in `docs/lessons.md`.

@@ -3,7 +3,7 @@ code: components/code/SourceChip/SourceChip.tsx
 preview: components/code/SourceChip/preview.png
 props: "at, logo {file,w,h}, children, size"
 variants: "with/without logo"
-last_used: whatsapp-e2ee
+last_used: uber-surge-pricing
 ---
 # SourceChip
 

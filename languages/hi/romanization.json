@@ -9,6 +9,11 @@
   "count": 1,
   "last_project": "loop-engineering-is-dead-hi"
  },
+ "अग": {
+  "roman": "aag",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "अगर": {
   "roman": "agar",
   "count": 40,
@@ -61,13 +66,13 @@
  },
  "अपना": {
   "roman": "apna",
-  "count": 18,
-  "last_project": "amazon-ergo-hi"
+  "count": 28,
+  "last_project": "uber-surge-pricing-hi"
  },
  "अपनी": {
   "roman": "apni",
-  "count": 6,
-  "last_project": "14-agent-memory-hi"
+  "count": 11,
+  "last_project": "uber-surge-pricing-hi"
  },
  "अपने": {
   "roman": "apne",
@@ -81,13 +86,13 @@
  },
  "अब": {
   "roman": "ab",
-  "count": 30,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 40,
+  "last_project": "uber-surge-pricing-hi"
  },
  "अभी": {
   "roman": "abhi",
-  "count": 5,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 10,
+  "last_project": "uber-surge-pricing-hi"
  },
  "अमजन": {
   "roman": "amazon",
@@ -111,8 +116,8 @@
  },
  "अलग": {
   "roman": "alag",
-  "count": 8,
-  "last_project": "16-loop-engineering-hi"
+  "count": 18,
+  "last_project": "uber-surge-pricing-hi"
  },
  "अलरेडी": {
   "roman": "already",
@@ -136,8 +141,8 @@
  },
  "असली": {
   "roman": "asli",
-  "count": 7,
-  "last_project": "amazon-ergo-hi"
+  "count": 12,
+  "last_project": "uber-surge-pricing-hi"
  },
  "आ": {
   "roman": "aa",
@@ -148,6 +153,11 @@
   "roman": "answer",
   "count": 2,
   "last_project": "15-ai-math-hi"
+ },
+ "आइडिया": {
+  "roman": "idea",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "आउटपूट": {
   "roman": "output",
@@ -204,15 +214,20 @@
   "count": 1,
   "last_project": "loop-engineering-is-dead-hi"
  },
+ "आने": {
+  "roman": "aane",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "आप": {
   "roman": "aap",
-  "count": 72,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 77,
+  "last_project": "uber-surge-pricing-hi"
  },
  "आपका": {
   "roman": "aapka",
-  "count": 53,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 58,
+  "last_project": "uber-surge-pricing-hi"
  },
  "आपकी": {
   "roman": "aapki",
@@ -239,6 +254,11 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "आफ": {
+  "roman": "of",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "आम": {
   "roman": "aam",
   "count": 2,
@@ -248,6 +268,11 @@
   "roman": "aaya",
   "count": 7,
   "last_project": "loop-engineering-is-dead-hi"
+ },
+ "आये": {
+  "roman": "aaye",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "आर्गो": {
   "roman": "ergo",
@@ -266,13 +291,13 @@
  },
  "आसपास": {
   "roman": "aas-paas",
-  "count": 1,
-  "last_project": "nearest-drivers-hi"
+  "count": 11,
+  "last_project": "uber-surge-pricing-hi"
  },
  "आसान": {
   "roman": "aasaan",
-  "count": 1,
-  "last_project": "01-connect-100-people-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "इंग्रिश": {
   "roman": "english",
@@ -308,6 +333,11 @@
   "roman": "internet",
   "count": 2,
   "last_project": "01-connect-100-people-hi"
+ },
+ "इंडिया": {
+  "roman": "india",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "इंडेक्स": {
   "roman": "index.js",
@@ -384,6 +414,11 @@
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "इव": {
+  "roman": "eve",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "इस": {
   "roman": "is",
   "count": 20,
@@ -406,8 +441,8 @@
  },
  "इसलिए": {
   "roman": "isliye",
-  "count": 47,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 57,
+  "last_project": "uber-surge-pricing-hi"
  },
  "इससे": {
   "roman": "isse",
@@ -424,6 +459,11 @@
   "count": 7,
   "last_project": "amazon-ergo-hi"
  },
+ "उचलता": {
+  "roman": "uchhalta",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "उठाता": {
   "roman": "uthata",
   "count": 1,
@@ -433,6 +473,11 @@
   "roman": "utna",
   "count": 2,
   "last_project": "01-connect-100-people-hi"
+ },
+ "उतनी": {
+  "roman": "utni",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "उतने": {
   "roman": "utne",
@@ -456,8 +501,8 @@
  },
  "उन्हें": {
   "roman": "unhe",
-  "count": 7,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 12,
+  "last_project": "uber-surge-pricing-hi"
  },
  "उन्होंने": {
   "roman": "unhone",
@@ -466,8 +511,8 @@
  },
  "उपर": {
   "roman": "upar",
-  "count": 4,
-  "last_project": "16-loop-engineering-hi"
+  "count": 19,
+  "last_project": "uber-surge-pricing-hi"
  },
  "उपस": {
   "roman": "opus",
@@ -481,8 +526,8 @@
  },
  "उबर": {
   "roman": "uber",
-  "count": 27,
-  "last_project": "nearest-drivers-hi"
+  "count": 62,
+  "last_project": "uber-surge-pricing-hi"
  },
  "उल्टा": {
   "roman": "ulta",
@@ -491,8 +536,8 @@
  },
  "उस": {
   "roman": "us",
-  "count": 17,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 22,
+  "last_project": "uber-surge-pricing-hi"
  },
  "उसका": {
   "roman": "uska",
@@ -576,8 +621,8 @@
  },
  "एक": {
   "roman": "ek",
-  "count": 228,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 278,
+  "last_project": "uber-surge-pricing-hi"
  },
  "एकदम": {
   "roman": "ekdum",
@@ -649,6 +694,11 @@
   "count": 1,
   "last_project": "amazon-ergo-hi"
  },
+ "एमरजेंसिस": {
+  "roman": "emergencies",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "एमाज़न": {
   "roman": "amazon",
   "count": 5,
@@ -658,6 +708,16 @@
   "roman": "amazon",
   "count": 1,
   "last_project": "amazon-ergo-hi"
+ },
+ "एरिया": {
+  "roman": "area",
+  "count": 15,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "एवरेज": {
+  "roman": "average",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "एस्ट्रा": {
   "roman": "astra",
@@ -681,8 +741,8 @@
  },
  "ओनलाइन": {
   "roman": "online",
-  "count": 1,
-  "last_project": "uber-live-location-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "ओपन": {
   "roman": "open",
@@ -701,8 +761,13 @@
  },
  "और": {
   "roman": "aur",
-  "count": 263,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 333,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "कंट्रोल": {
+  "roman": "control",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कंडिशन": {
   "roman": "condition",
@@ -723,6 +788,11 @@
   "roman": "complete",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "कंफर्म": {
+  "roman": "confirm",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कई": {
   "roman": "kai",
@@ -779,6 +849,11 @@
   "count": 1,
   "last_project": "amazon-ergo-hi"
  },
+ "कमाल": {
+  "roman": "kamaal",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "कमेंट्स": {
   "roman": "comments",
   "count": 1,
@@ -786,8 +861,8 @@
  },
  "कर": {
   "roman": "kar",
-  "count": 51,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 56,
+  "last_project": "uber-surge-pricing-hi"
  },
  "करके": {
   "roman": "karke",
@@ -796,8 +871,8 @@
  },
  "करता": {
   "roman": "karta",
-  "count": 100,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 120,
+  "last_project": "uber-surge-pricing-hi"
  },
  "करती": {
   "roman": "karti",
@@ -846,8 +921,8 @@
  },
  "करो": {
   "roman": "karo",
-  "count": 55,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 60,
+  "last_project": "uber-surge-pricing-hi"
  },
  "करोड": {
   "roman": "crore",
@@ -869,6 +944,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "कर्स": {
+  "roman": "cars",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "कवर": {
   "roman": "cover",
   "count": 3,
@@ -876,8 +956,8 @@
  },
  "कहता": {
   "roman": "kehta",
-  "count": 8,
-  "last_project": "01-connect-100-people-hi"
+  "count": 18,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कहते": {
   "roman": "kehte",
@@ -896,8 +976,8 @@
  },
  "का": {
   "roman": "ka",
-  "count": 155,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 190,
+  "last_project": "uber-surge-pricing-hi"
  },
  "काउंट": {
   "roman": "count",
@@ -906,8 +986,8 @@
  },
  "काट": {
   "roman": "kaat",
-  "count": 5,
-  "last_project": "uber-live-location-hi"
+  "count": 10,
+  "last_project": "uber-surge-pricing-hi"
  },
  "काठता": {
   "roman": "kaatta",
@@ -926,8 +1006,8 @@
  },
  "काम": {
   "roman": "kaam",
-  "count": 55,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 60,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कार": {
   "roman": "car",
@@ -939,10 +1019,15 @@
   "count": 1,
   "last_project": "01-connect-100-people-hi"
  },
+ "कार्ड्स": {
+  "roman": "cars",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "कार्स": {
   "roman": "cars",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कि": {
   "roman": "ki",
@@ -961,8 +1046,8 @@
  },
  "किया": {
   "roman": "kiya",
-  "count": 39,
-  "last_project": "16-loop-engineering-hi"
+  "count": 44,
+  "last_project": "uber-surge-pricing-hi"
  },
  "किये": {
   "roman": "kiye",
@@ -976,13 +1061,13 @@
  },
  "किसी": {
   "roman": "kisi",
-  "count": 17,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 22,
+  "last_project": "uber-surge-pricing-hi"
  },
  "की": {
   "roman": "ki",
-  "count": 42,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 67,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कीमी": {
   "roman": "kimi",
@@ -991,8 +1076,8 @@
  },
  "कुछ": {
   "roman": "kuch",
-  "count": 27,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 32,
+  "last_project": "uber-surge-pricing-hi"
  },
  "के": {
   "roman": "ke",
@@ -1006,8 +1091,8 @@
  },
  "कैप": {
   "roman": "cap",
-  "count": 1,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कैसे": {
   "roman": "kaise",
@@ -1018,6 +1103,11 @@
   "roman": "context",
   "count": 5,
   "last_project": "16-loop-engineering-hi"
+ },
+ "कॉंसर्ट": {
+  "roman": "concert",
+  "count": 10,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कॉन्टेक्स": {
   "roman": "context",
@@ -1061,8 +1151,8 @@
  },
  "को": {
   "roman": "ko",
-  "count": 134,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 179,
+  "last_project": "uber-surge-pricing-hi"
  },
  "कोई": {
   "roman": "koi",
@@ -1101,8 +1191,8 @@
  },
  "क्या": {
   "roman": "kya",
-  "count": 19,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 24,
+  "last_project": "uber-surge-pricing-hi"
  },
  "क्यू": {
   "roman": "kyun",
@@ -1121,8 +1211,8 @@
  },
  "क्यों": {
   "roman": "kyun",
-  "count": 6,
-  "last_project": "amazon-ergo-hi"
+  "count": 11,
+  "last_project": "uber-surge-pricing-hi"
  },
  "क्योंकि": {
   "roman": "kyunki",
@@ -1164,6 +1254,11 @@
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "खड़ी": {
+  "roman": "khadi",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "खड़े": {
   "roman": "khade",
   "count": 3,
@@ -1173,6 +1268,11 @@
   "roman": "khatam",
   "count": 5,
   "last_project": "17-self-hosting-llms-hi"
+ },
+ "खत्म": {
+  "roman": "khatam",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "खरीदने": {
   "roman": "kharidne",
@@ -1199,10 +1299,20 @@
   "count": 1,
   "last_project": "14-agent-memory-hi"
  },
+ "खाली": {
+  "roman": "khaali",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "खीच": {
+  "roman": "kheench",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "खुद": {
   "roman": "khud",
-  "count": 25,
-  "last_project": "16-loop-engineering-hi"
+  "count": 30,
+  "last_project": "uber-surge-pricing-hi"
  },
  "खुल": {
   "roman": "khul",
@@ -1226,8 +1336,8 @@
  },
  "खोलते": {
   "roman": "kholte",
-  "count": 8,
-  "last_project": "16-loop-engineering-hi"
+  "count": 13,
+  "last_project": "uber-surge-pricing-hi"
  },
  "खोला": {
   "roman": "khola",
@@ -1241,18 +1351,23 @@
  },
  "गई": {
   "roman": "gayi",
-  "count": 2,
-  "last_project": "uber-live-location-hi"
+  "count": 12,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गए": {
   "roman": "gaye",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गया": {
   "roman": "gaya",
   "count": 21,
   "last_project": "whatsapp-e2ee-hi"
+ },
+ "गये": {
+  "roman": "gaye",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गलत": {
   "roman": "galat",
@@ -1264,20 +1379,45 @@
   "count": 1,
   "last_project": "loop-engineering-is-dead-hi"
  },
+ "गाइडलाइन्स": {
+  "roman": "guidelines",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "गाएब": {
+  "roman": "gaayab",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "गायब": {
   "roman": "gayab",
   "count": 1,
   "last_project": "01-connect-100-people-hi"
+ },
+ "गार्डेंज": {
+  "roman": "gardens",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गिट": {
   "roman": "git",
   "count": 4,
   "last_project": "16-loop-engineering-hi"
  },
+ "गिन": {
+  "roman": "gin",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "गिनता": {
   "roman": "ginta",
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
+ },
+ "गिनना": {
+  "roman": "ginna",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गिनने": {
   "roman": "ginne",
@@ -1286,18 +1426,28 @@
  },
  "गिनो": {
   "roman": "gino",
-  "count": 3,
-  "last_project": "12-Tokenizer-V2-hi"
+  "count": 8,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गिर": {
   "roman": "gir",
-  "count": 1,
-  "last_project": "01-connect-100-people-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "गिरने": {
+  "roman": "girne",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गिरा": {
   "roman": "gira",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "गिली": {
+  "roman": "geeli",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गिव": {
   "roman": "give",
@@ -1326,8 +1476,8 @@
  },
  "गैप": {
   "roman": "gap",
-  "count": 1,
-  "last_project": "uber-live-location-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "गैलरी": {
   "roman": "gallery",
@@ -1353,6 +1503,11 @@
   "roman": "grid",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "ग्रीड": {
+  "roman": "grid",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "ग्रूप": {
   "roman": "group",
@@ -1391,8 +1546,8 @@
  },
  "चल": {
   "roman": "chal",
-  "count": 7,
-  "last_project": "14-agent-memory-hi"
+  "count": 12,
+  "last_project": "uber-surge-pricing-hi"
  },
  "चलके": {
   "roman": "chalke",
@@ -1401,8 +1556,8 @@
  },
  "चलता": {
   "roman": "chalta",
-  "count": 25,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 35,
+  "last_project": "uber-surge-pricing-hi"
  },
  "चलती": {
   "roman": "chalti",
@@ -1431,8 +1586,8 @@
  },
  "चलाता": {
   "roman": "chalata",
-  "count": 10,
-  "last_project": "16-loop-engineering-hi"
+  "count": 15,
+  "last_project": "uber-surge-pricing-hi"
  },
  "चलाते": {
   "roman": "chalate",
@@ -1491,8 +1646,8 @@
  },
  "चाहिए": {
   "roman": "chahiye",
-  "count": 26,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 31,
+  "last_project": "uber-surge-pricing-hi"
  },
  "चिकर": {
   "roman": "checker",
@@ -1539,6 +1694,11 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "चुपा": {
+  "roman": "chhupa",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "चेक": {
   "roman": "check",
   "count": 28,
@@ -1584,6 +1744,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "छूती": {
+  "roman": "chhooti",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "छूने": {
   "roman": "chhoone",
   "count": 1,
@@ -1611,8 +1776,8 @@
  },
  "जब": {
   "roman": "jab",
-  "count": 32,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 37,
+  "last_project": "uber-surge-pricing-hi"
  },
  "जबकि": {
   "roman": "jabki",
@@ -1701,8 +1866,8 @@
  },
  "जाता": {
   "roman": "jaata",
-  "count": 55,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 65,
+  "last_project": "uber-surge-pricing-hi"
  },
  "जाती": {
   "roman": "jaati",
@@ -1711,8 +1876,8 @@
  },
  "जाते": {
   "roman": "jaate",
-  "count": 6,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 11,
+  "last_project": "uber-surge-pricing-hi"
  },
  "जादा": {
   "roman": "zyada",
@@ -1743,6 +1908,11 @@
   "roman": "jitna",
   "count": 2,
   "last_project": "01-connect-100-people-hi"
+ },
+ "जितनी": {
+  "roman": "jitni",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "जिन": {
   "roman": "jin",
@@ -1778,6 +1948,11 @@
   "roman": "jismein",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "जिसे": {
+  "roman": "jisse",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "जीतना": {
   "roman": "jeetna",
@@ -1851,13 +2026,18 @@
  },
  "जो": {
   "roman": "jo",
-  "count": 83,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 103,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "जोर": {
+  "roman": "zor",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "ज्यादा": {
   "roman": "zyada",
-  "count": 1,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "टक्कर": {
   "roman": "takkar",
@@ -1891,8 +2071,8 @@
  },
  "टाइम्स": {
   "roman": "times",
-  "count": 3,
-  "last_project": "15-ai-math-hi"
+  "count": 8,
+  "last_project": "uber-surge-pricing-hi"
  },
  "टास्क": {
   "roman": "task",
@@ -1953,6 +2133,11 @@
   "roman": "tests",
   "count": 1,
   "last_project": "amazon-ergo-hi"
+ },
+ "टैक्सिस": {
+  "roman": "taxis",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "टॉप": {
   "roman": "top",
@@ -2024,6 +2209,11 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "ट्रैप": {
+  "roman": "trap",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "ट्विस्ट": {
   "roman": "twist",
   "count": 1,
@@ -2046,8 +2236,8 @@
  },
  "डबल": {
   "roman": "double",
-  "count": 11,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 16,
+  "last_project": "uber-surge-pricing-hi"
  },
  "डाउनलोड": {
   "roman": "download",
@@ -2058,6 +2248,11 @@
   "roman": "database",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "डार्क": {
+  "roman": "dark",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "डाल": {
   "roman": "daal",
@@ -2103,6 +2298,11 @@
   "roman": "DETECTION",
   "count": 1,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "डिमांड": {
+  "roman": "demand",
+  "count": 30,
+  "last_project": "uber-surge-pricing-hi"
  },
  "डिलीट": {
   "roman": "delete",
@@ -2171,8 +2371,8 @@
  },
  "ड्राइवर्स": {
   "roman": "drivers",
-  "count": 12,
-  "last_project": "nearest-drivers-hi"
+  "count": 32,
+  "last_project": "uber-surge-pricing-hi"
  },
  "ड्रीम": {
   "roman": "DREAM",
@@ -2188,6 +2388,11 @@
   "roman": "dhoondho",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "ढूंढता": {
+  "roman": "dhoondhta",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "ढूंढने": {
   "roman": "dhoondhne",
@@ -2211,8 +2416,8 @@
  },
  "तक": {
   "roman": "tak",
-  "count": 20,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 35,
+  "last_project": "uber-surge-pricing-hi"
  },
  "तब": {
   "roman": "tab",
@@ -2221,13 +2426,13 @@
  },
  "तभी": {
   "roman": "tabhi",
-  "count": 3,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 8,
+  "last_project": "uber-surge-pricing-hi"
  },
  "तरफ": {
   "roman": "taraf",
-  "count": 9,
-  "last_project": "16-loop-engineering-hi"
+  "count": 14,
+  "last_project": "uber-surge-pricing-hi"
  },
  "तरह": {
   "roman": "tarah",
@@ -2279,6 +2484,11 @@
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "तूटता": {
+  "roman": "tootta",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "तूटा": {
   "roman": "tuta",
   "count": 1,
@@ -2309,6 +2519,11 @@
   "count": 31,
   "last_project": "17-self-hosting-llms-hi"
  },
+ "थाउजन्स": {
+  "roman": "thousands",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "थिंकिंग": {
   "roman": "thinking",
   "count": 1,
@@ -2316,8 +2531,8 @@
  },
  "थी": {
   "roman": "thi",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "uber-surge-pricing-hi"
  },
  "थे": {
   "roman": "the",
@@ -2328,6 +2543,11 @@
   "roman": "thode",
   "count": 7,
   "last_project": "amazon-ergo-hi"
+ },
+ "थोड़ी": {
+  "roman": "thodi",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "थ्री": {
   "roman": "three",
@@ -2344,6 +2564,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "दबाया": {
+  "roman": "dabaya",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "दान": {
   "roman": "daan",
   "count": 3,
@@ -2353,6 +2578,11 @@
   "roman": "dikh",
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
+ },
+ "दिखता": {
+  "roman": "dikhta",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "दिखा": {
   "roman": "dikha",
@@ -2381,8 +2611,8 @@
  },
  "दिया": {
   "roman": "diya",
-  "count": 7,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 12,
+  "last_project": "uber-surge-pricing-hi"
  },
  "दिये": {
   "roman": "diye",
@@ -2416,13 +2646,13 @@
  },
  "दूसरे": {
   "roman": "doosre",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "uber-surge-pricing-hi"
  },
  "दे": {
   "roman": "de",
-  "count": 24,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 29,
+  "last_project": "uber-surge-pricing-hi"
  },
  "देकर": {
   "roman": "dekar",
@@ -2436,8 +2666,8 @@
  },
  "देखता": {
   "roman": "dekhta",
-  "count": 15,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 20,
+  "last_project": "uber-surge-pricing-hi"
  },
  "देखते": {
   "roman": "dekhte",
@@ -2451,8 +2681,8 @@
  },
  "देखा": {
   "roman": "dekha",
-  "count": 11,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 16,
+  "last_project": "uber-surge-pricing-hi"
  },
  "देखे": {
   "roman": "dekhe",
@@ -2471,8 +2701,8 @@
  },
  "देगा": {
   "roman": "dega",
-  "count": 2,
-  "last_project": "15-ai-math-hi"
+  "count": 7,
+  "last_project": "uber-surge-pricing-hi"
  },
  "देता": {
   "roman": "deta",
@@ -2481,8 +2711,8 @@
  },
  "देती": {
   "roman": "deti",
-  "count": 5,
-  "last_project": "amazon-ergo-hi"
+  "count": 10,
+  "last_project": "uber-surge-pricing-hi"
  },
  "देते": {
   "roman": "dete",
@@ -2511,8 +2741,8 @@
  },
  "दो": {
   "roman": "do",
-  "count": 30,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 45,
+  "last_project": "uber-surge-pricing-hi"
  },
  "दोनों": {
   "roman": "dono",
@@ -2601,13 +2831,18 @@
  },
  "नहीं": {
   "roman": "nahi",
-  "count": 145,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 160,
+  "last_project": "uber-surge-pricing-hi"
  },
  "ना": {
   "roman": "na",
   "count": 11,
   "last_project": "loop-engineering-is-dead-hi"
+ },
+ "नापा": {
+  "roman": "naapa",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "नापो": {
   "roman": "naapo",
@@ -2641,13 +2876,13 @@
  },
  "नीचे": {
   "roman": "neeche",
-  "count": 2,
-  "last_project": "14-agent-memory-hi"
+  "count": 7,
+  "last_project": "uber-surge-pricing-hi"
  },
  "ने": {
   "roman": "ne",
-  "count": 78,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 103,
+  "last_project": "uber-surge-pricing-hi"
  },
  "नेटवर्क": {
   "roman": "network",
@@ -2694,6 +2929,11 @@
   "count": 2,
   "last_project": "loop-engineering-is-dead-hi"
  },
+ "पड़ते": {
+  "roman": "padte",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "पड़ा": {
   "roman": "pada",
   "count": 1,
@@ -2736,8 +2976,8 @@
  },
  "पर": {
   "roman": "pe",
-  "count": 20,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 35,
+  "last_project": "uber-surge-pricing-hi"
  },
  "परमीटर": {
   "roman": "parameters",
@@ -2756,18 +2996,18 @@
  },
  "पहला": {
   "roman": "pehla",
-  "count": 12,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 17,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पहले": {
   "roman": "pehle",
-  "count": 22,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 27,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पहुँच": {
   "roman": "pahunch",
-  "count": 1,
-  "last_project": "14-agent-memory-hi"
+  "count": 11,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पहुंचता": {
   "roman": "pahunchana",
@@ -2781,8 +3021,8 @@
  },
  "पाया": {
   "roman": "paaya",
-  "count": 4,
-  "last_project": "15-ai-math-hi"
+  "count": 9,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पार": {
   "roman": "paar",
@@ -2801,8 +3041,8 @@
  },
  "पास": {
   "roman": "paas",
-  "count": 33,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 38,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पिंग": {
   "roman": "ping",
@@ -2856,8 +3096,8 @@
  },
  "पुराना": {
   "roman": "purana",
-  "count": 17,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 22,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पुरानी": {
   "roman": "purani",
@@ -2891,18 +3131,18 @@
  },
  "पूरी": {
   "roman": "poori",
-  "count": 28,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 38,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पूरे": {
   "roman": "poore",
-  "count": 4,
-  "last_project": "15-ai-math-hi"
+  "count": 9,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पे": {
   "roman": "pe",
-  "count": 183,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 193,
+  "last_project": "uber-surge-pricing-hi"
  },
  "पेरामिटर": {
   "roman": "parameters",
@@ -2953,6 +3193,11 @@
   "roman": "private",
   "count": 11,
   "last_project": "whatsapp-e2ee-hi"
+ },
+ "प्राइस": {
+  "roman": "price",
+  "count": 45,
+  "last_project": "uber-surge-pricing-hi"
  },
  "प्रैक्टिकली": {
   "roman": "practically",
@@ -3094,10 +3339,20 @@
   "count": 2,
   "last_project": "01-connect-100-people-hi"
  },
+ "फियर": {
+  "roman": "fare",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "फिर": {
   "roman": "phir",
   "count": 63,
   "last_project": "whatsapp-e2ee-hi"
+ },
+ "फीडबैक": {
+  "roman": "feedback",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "फून": {
   "roman": "phone",
@@ -3113,6 +3368,11 @@
   "roman": "famous",
   "count": 5,
   "last_project": "16-loop-engineering-hi"
+ },
+ "फेयर": {
+  "roman": "fare",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "फेल": {
   "roman": "fail",
@@ -3153,6 +3413,11 @@
   "roman": "phones",
   "count": 11,
   "last_project": "whatsapp-e2ee-hi"
+ },
+ "फोरकास": {
+  "roman": "forecasts",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "फ्री": {
   "roman": "free",
@@ -3201,8 +3466,8 @@
  },
  "बजे": {
   "roman": "baje",
-  "count": 6,
-  "last_project": "16-loop-engineering-hi"
+  "count": 11,
+  "last_project": "uber-surge-pricing-hi"
  },
  "बटन": {
   "roman": "button",
@@ -3224,10 +3489,20 @@
   "count": 5,
   "last_project": "15-ai-math-hi"
  },
+ "बढ़": {
+  "roman": "badh",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "बढ़ता": {
   "roman": "padta",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "बढ़ा": {
+  "roman": "badha",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "बतलब": {
   "roman": "matlab",
@@ -3238,6 +3513,11 @@
   "roman": "batao",
   "count": 1,
   "last_project": "loop-engineering-is-dead-hi"
+ },
+ "बताता": {
+  "roman": "batata",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "बताना": {
   "roman": "batana",
@@ -3321,8 +3601,8 @@
  },
  "बस": {
   "roman": "bas",
-  "count": 28,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 33,
+  "last_project": "uber-surge-pricing-hi"
  },
  "बहतर": {
   "roman": "behtar",
@@ -3331,13 +3611,13 @@
  },
  "बहुत": {
   "roman": "bahut",
-  "count": 10,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 15,
+  "last_project": "uber-surge-pricing-hi"
  },
  "बाइ": {
   "roman": "bye",
-  "count": 52,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 62,
+  "last_project": "uber-surge-pricing-hi"
  },
  "बाकि": {
   "roman": "baaki",
@@ -3389,6 +3669,16 @@
   "count": 18,
   "last_project": "17-self-hosting-llms-hi"
  },
+ "बारिश": {
+  "roman": "baarish",
+  "count": 15,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "बारी": {
+  "roman": "baarish",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "बारे": {
   "roman": "baare",
   "count": 4,
@@ -3396,8 +3686,8 @@
  },
  "बाहर": {
   "roman": "bahar",
-  "count": 28,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 33,
+  "last_project": "uber-surge-pricing-hi"
  },
  "बिजनेस": {
   "roman": "business",
@@ -3444,6 +3734,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "बुकिंग्स": {
+  "roman": "bookings",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "बेकार": {
   "roman": "bekaar",
   "count": 1,
@@ -3458,6 +3753,11 @@
   "roman": "becho",
   "count": 4,
   "last_project": "amazon-ergo-hi"
+ },
+ "बेस": {
+  "roman": "base",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "बेस्ट": {
   "roman": "best",
@@ -3549,10 +3849,15 @@
   "count": 1,
   "last_project": "whatsapp-e2ee-hi"
  },
+ "भड़ता": {
+  "roman": "bharta",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "भर": {
   "roman": "bhar",
-  "count": 18,
-  "last_project": "16-loop-engineering-hi"
+  "count": 23,
+  "last_project": "uber-surge-pricing-hi"
  },
  "भरोसा": {
   "roman": "bharosa",
@@ -3566,13 +3871,18 @@
  },
  "भी": {
   "roman": "bhi",
-  "count": 103,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 108,
+  "last_project": "uber-surge-pricing-hi"
  },
  "भीना": {
   "roman": "bina",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "भीर": {
+  "roman": "bheed",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "भूल": {
   "roman": "bhool",
@@ -3689,10 +3999,15 @@
   "count": 2,
   "last_project": "01-connect-100-people-hi"
  },
+ "मिनिंट्स": {
+  "roman": "minute",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "मिनिट": {
   "roman": "minute",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "uber-surge-pricing-hi"
  },
  "मिनिट्स": {
   "roman": "minutes",
@@ -3756,8 +4071,8 @@
  },
  "मुश्किल": {
   "roman": "mushkil",
-  "count": 18,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 23,
+  "last_project": "uber-surge-pricing-hi"
  },
  "मूविंग": {
   "roman": "moving",
@@ -3766,8 +4081,8 @@
  },
  "में": {
   "roman": "mein",
-  "count": 199,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 274,
+  "last_project": "uber-surge-pricing-hi"
  },
  "मेमोरी": {
   "roman": "memory",
@@ -3793,6 +4108,11 @@
   "roman": "max",
   "count": 2,
   "last_project": "12-Tokenizer-V2-hi"
+ },
+ "मैच": {
+  "roman": "match",
+  "count": 4,
+  "last_project": "uber-surge-pricing-hi"
  },
  "मैप": {
   "roman": "map",
@@ -3884,6 +4204,21 @@
   "count": 16,
   "last_project": "amazon-ergo-hi"
  },
+ "येर्स": {
+  "roman": "year's",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "यॉर्क": {
+  "roman": "york",
+  "count": 10,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "यौक": {
+  "roman": "york",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "रख": {
   "roman": "rakh",
   "count": 1,
@@ -3891,8 +4226,8 @@
  },
  "रखता": {
   "roman": "rakhta",
-  "count": 6,
-  "last_project": "14-agent-memory-hi"
+  "count": 11,
+  "last_project": "uber-surge-pricing-hi"
  },
  "रखती": {
   "roman": "rakhti",
@@ -3903,6 +4238,11 @@
   "roman": "rakhna",
   "count": 4,
   "last_project": "01-connect-100-people-hi"
+ },
+ "रखा": {
+  "roman": "rakha",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "रखे": {
   "roman": "rakhe",
@@ -3946,8 +4286,8 @@
  },
  "रहा": {
   "roman": "raha",
-  "count": 13,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 18,
+  "last_project": "uber-surge-pricing-hi"
  },
  "रहे": {
   "roman": "rahe",
@@ -3974,10 +4314,20 @@
   "count": 1,
   "last_project": "uber-live-location-hi"
  },
+ "राइडर्स": {
+  "roman": "riders",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "राइवर्स": {
+  "roman": "drivers",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "रात": {
   "roman": "raat",
-  "count": 16,
-  "last_project": "16-loop-engineering-hi"
+  "count": 21,
+  "last_project": "uber-surge-pricing-hi"
  },
  "रास्ता": {
   "roman": "raasta",
@@ -4029,6 +4379,11 @@
   "count": 4,
   "last_project": "16-loop-engineering-hi"
  },
+ "रिसर्चर्स": {
+  "roman": "researchers",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "रिसेंट": {
   "roman": "recent",
   "count": 1,
@@ -4043,6 +4398,11 @@
   "roman": "REPLAY",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "रुक": {
+  "roman": "ruk",
+  "count": 10,
+  "last_project": "uber-surge-pricing-hi"
  },
  "रुकना": {
   "roman": "rukna",
@@ -4146,8 +4506,8 @@
  },
  "रोड": {
   "roman": "road",
-  "count": 6,
-  "last_project": "nearest-drivers-hi"
+  "count": 11,
+  "last_project": "uber-surge-pricing-hi"
  },
  "लंबी": {
   "roman": "lambi",
@@ -4171,8 +4531,8 @@
  },
  "लगबख": {
   "roman": "lagbhag",
-  "count": 12,
-  "last_project": "16-loop-engineering-hi"
+  "count": 17,
+  "last_project": "uber-surge-pricing-hi"
  },
  "लगबग": {
   "roman": "lagbhag",
@@ -4193,6 +4553,11 @@
   "roman": "lagata",
   "count": 11,
   "last_project": "whatsapp-e2ee-hi"
+ },
+ "लगी": {
+  "roman": "lagi",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "लगे": {
   "roman": "lage",
@@ -4251,13 +4616,13 @@
  },
  "लिए": {
   "roman": "liye",
-  "count": 49,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 54,
+  "last_project": "uber-surge-pricing-hi"
  },
  "लिख": {
   "roman": "likh",
-  "count": 2,
-  "last_project": "15-ai-math-hi"
+  "count": 7,
+  "last_project": "uber-surge-pricing-hi"
  },
  "लिखता": {
   "roman": "likhta",
@@ -4304,6 +4669,11 @@
   "count": 1,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "लिया": {
+  "roman": "liya",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "लिये": {
   "roman": "li",
   "count": 1,
@@ -4336,8 +4706,8 @@
  },
  "लूप": {
   "roman": "loop",
-  "count": 49,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 54,
+  "last_project": "uber-surge-pricing-hi"
  },
  "ले": {
   "roman": "le",
@@ -4351,8 +4721,8 @@
  },
  "लेकिन": {
   "roman": "lekin",
-  "count": 79,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 89,
+  "last_project": "uber-surge-pricing-hi"
  },
  "लेटेस्ट": {
   "roman": "latest",
@@ -4416,8 +4786,8 @@
  },
  "लो": {
   "roman": "lo",
-  "count": 22,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 27,
+  "last_project": "uber-surge-pricing-hi"
  },
  "लोकेशन": {
   "roman": "location",
@@ -4431,8 +4801,8 @@
  },
  "लोगों": {
   "roman": "logon",
-  "count": 1,
-  "last_project": "15-ai-math-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "लोड": {
   "roman": "load",
@@ -4571,8 +4941,8 @@
  },
  "वेट": {
   "roman": "wait",
-  "count": 7,
-  "last_project": "16-loop-engineering-hi"
+  "count": 12,
+  "last_project": "uber-surge-pricing-hi"
  },
  "वेबसाइट": {
   "roman": "website",
@@ -4596,8 +4966,13 @@
  },
  "वो": {
   "roman": "woh",
-  "count": 107,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 122,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "व्लॉग": {
+  "roman": "blog",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "व्हाट्सएप": {
   "roman": "whatsapp",
@@ -4609,10 +4984,20 @@
   "count": 1,
   "last_project": "loop-engineering-is-dead-hi"
  },
+ "शहर": {
+  "roman": "shehar",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "शहरों": {
   "roman": "shehron",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "शांत": {
+  "roman": "shaant",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "शादी": {
   "roman": "shaadi",
@@ -4651,8 +5036,8 @@
  },
  "शुरू": {
   "roman": "shuru",
-  "count": 9,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 14,
+  "last_project": "uber-surge-pricing-hi"
  },
  "शेयर": {
   "roman": "share",
@@ -4684,6 +5069,11 @@
   "count": 5,
   "last_project": "15-ai-math-hi"
  },
+ "सत": {
+  "roman": "saath",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "सथ": {
   "roman": "saath",
   "count": 1,
@@ -4694,10 +5084,15 @@
   "count": 1,
   "last_project": "14-agent-memory-hi"
  },
+ "सप्लाई": {
+  "roman": "supply",
+  "count": 20,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "सब": {
   "roman": "sab",
-  "count": 21,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 31,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सबका": {
   "roman": "sabka",
@@ -4769,6 +5164,11 @@
   "count": 6,
   "last_project": "nearest-drivers-hi"
  },
+ "सर्ज": {
+  "roman": "surge",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "सर्वर": {
   "roman": "server",
   "count": 86,
@@ -4776,8 +5176,8 @@
  },
  "सवाल": {
   "roman": "sawaal",
-  "count": 5,
-  "last_project": "amazon-ergo-hi"
+  "count": 10,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सस्तर": {
   "roman": "sasta",
@@ -4793,6 +5193,11 @@
   "roman": "saste",
   "count": 4,
   "last_project": "amazon-ergo-hi"
+ },
+ "सहर": {
+  "roman": "shehar",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सही": {
   "roman": "sahi",
@@ -4821,13 +5226,13 @@
  },
  "साथ": {
   "roman": "saath",
-  "count": 27,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 32,
+  "last_project": "uber-surge-pricing-hi"
  },
  "साफ": {
   "roman": "saaf",
-  "count": 1,
-  "last_project": "uber-live-location-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "साबित": {
   "roman": "saabit",
@@ -4851,8 +5256,8 @@
  },
  "सारी": {
   "roman": "saari",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 9,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सारे": {
   "roman": "saare",
@@ -4901,8 +5306,8 @@
  },
  "सिगनल": {
   "roman": "signal",
-  "count": 11,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 16,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सिटी": {
   "roman": "City",
@@ -4931,8 +5336,8 @@
  },
  "सिर्फ": {
   "roman": "sirf",
-  "count": 82,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 102,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सिस्टम": {
   "roman": "system",
@@ -4956,8 +5361,8 @@
  },
  "सी": {
   "roman": "si",
-  "count": 2,
-  "last_project": "14-agent-memory-hi"
+  "count": 7,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सीकरेट": {
   "roman": "secret",
@@ -4996,13 +5401,13 @@
  },
  "से": {
   "roman": "se",
-  "count": 184,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 214,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सेंटर": {
   "roman": "centre",
-  "count": 1,
-  "last_project": "01-connect-100-people-hi"
+  "count": 6,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सेकेंट": {
   "roman": "second",
@@ -5026,8 +5431,8 @@
  },
  "सेट": {
   "roman": "set",
-  "count": 2,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 7,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सेफ": {
   "roman": "save",
@@ -5041,8 +5446,8 @@
  },
  "सेम": {
   "roman": "same",
-  "count": 13,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 18,
+  "last_project": "uber-surge-pricing-hi"
  },
  "सेल": {
   "roman": "cell",
@@ -5133,6 +5538,11 @@
   "roman": "stage",
   "count": 2,
   "last_project": "15-ai-math-hi"
+ },
+ "स्टेडियम": {
+  "roman": "stadium",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
  },
  "स्टेप": {
   "roman": "step",
@@ -5241,8 +5651,8 @@
  },
  "हर": {
   "roman": "har",
-  "count": 134,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 159,
+  "last_project": "uber-surge-pricing-hi"
  },
  "हराता": {
   "roman": "harata",
@@ -5259,10 +5669,20 @@
   "count": 5,
   "last_project": "12-Tokenizer-V2-hi"
  },
+ "हिक्सागॉन": {
+  "roman": "hexagon",
+  "count": 15,
+  "last_project": "uber-surge-pricing-hi"
+ },
+ "हिली": {
+  "roman": "hili",
+  "count": 5,
+  "last_project": "uber-surge-pricing-hi"
+ },
  "हिसाब": {
   "roman": "hisaab",
-  "count": 10,
-  "last_project": "amazon-ergo-hi"
+  "count": 15,
+  "last_project": "uber-surge-pricing-hi"
  },
  "हिस्ट्री": {
   "roman": "history",
@@ -5276,8 +5696,8 @@
  },
  "ही": {
   "roman": "hi",
-  "count": 97,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 112,
+  "last_project": "uber-surge-pricing-hi"
  },
  "हुआ": {
   "roman": "hua",
@@ -5286,8 +5706,8 @@
  },
  "हुई": {
   "roman": "hui",
-  "count": 8,
-  "last_project": "amazon-ergo-hi"
+  "count": 13,
+  "last_project": "uber-surge-pricing-hi"
  },
  "हुगली": {
   "roman": "Hooghly",
@@ -5296,8 +5716,8 @@
  },
  "हेक्सागॉन्स": {
   "roman": "hexagons",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "uber-surge-pricing-hi"
  },
  "हेलो": {
   "roman": "hello",
@@ -5316,13 +5736,13 @@
  },
  "हैं": {
   "roman": "hain",
-  "count": 74,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 94,
+  "last_project": "uber-surge-pricing-hi"
  },
  "हो": {
   "roman": "ho",
-  "count": 148,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 153,
+  "last_project": "uber-surge-pricing-hi"
  },
  "होकर": {
   "roman": "hokar",
@@ -5336,8 +5756,8 @@
  },
  "होता": {
   "roman": "hota",
-  "count": 41,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 46,
+  "last_project": "uber-surge-pricing-hi"
  },
  "होती": {
   "roman": "hoti",
@@ -5346,8 +5766,8 @@
  },
  "होते": {
   "roman": "hote",
-  "count": 11,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 16,
+  "last_project": "uber-surge-pricing-hi"
  },
  "होना": {
   "roman": "hona",

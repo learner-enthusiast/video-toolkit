@@ -4,7 +4,7 @@
 
 **A rulebook, a set of tools and a component library for making coding videos with an AI agent.**
 
-You record. The agent cleans, cuts, composes, checks and packages. It stops only when the rough cut doesn't match the script, and at the motion tests (10-min auto-OK).
+You record. The agent cleans, cuts, composes, checks and packages. Under autopilot no approval waits longer than 3 minutes; only real errors stop it.
 
 [![ci](https://github.com/learner-enthusiast/video-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/learner-enthusiast/video-toolkit/actions/workflows/ci.yml)
 ![reels](https://img.shields.io/badge/reels-9%3A16%20%C2%B7%20%E2%89%A4%202%3A59-E4572E)
@@ -104,13 +104,13 @@ tools/autopilot.py projects/<name> --status    # from another tab: stage, last a
 
 `--detach` survives closing the terminal or the Claude session, so you don't need `tmux`. A second driver for the same project is refused. Without `--detach` it runs in the foreground.
 
-**3. Walk away.** It stops for you in only three places:
+**3. Walk away.** It pauses in three places, for 3 minutes each, then carries on:
 
 | Stop | When | Your reply |
 |---|---|---|
-| Rough cut | Only when `tools/qa/script_match.py` fails: overall match < 0.90, any line < 0.80, over 2:59, or a flagged retake. Numbers match however they were written or heard ("Curve25519", "April twenty sixteen" = 2016). | `ok`, or a change note |
-| Motion tests | Always, after Compose's 3 clips. Auto-approved after 10 minutes. | `ok`, a change note, or nothing |
-| Final approval | Only with a Hindi twin, before H2, unless `log.md` already has `final=approved`. H1 runs first, so the wait costs no time. | `ok` records it; anything else stops |
+| Rough cut | Only when `tools/qa/script_match.py` fails: overall match < 0.90, any line < 0.80, over 2:59, or a flagged retake. Numbers match however they were written or heard ("Curve25519", "April twenty sixteen" = 2016). Auto-approved after 3 minutes, flagged in the summary. | `ok`, a change note, or nothing |
+| Motion tests | Always, after Compose's 3 clips. Auto-approved after 3 minutes. | `ok`, a change note, or nothing |
+| Final approval | Only with a Hindi twin, before H2, unless `log.md` already has `final=approved`. H1 runs first, so the wait costs no time. Auto-approved after 3 minutes, flagged in the summary. | `ok` records it; anything else stops; nothing approves |
 
 Reply by typing in the driver's terminal or by writing `projects/<name>/work/autopilot/reply.txt`. A change note starts a fix run for that stage, which yields the same gate again.
 

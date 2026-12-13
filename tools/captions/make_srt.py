@@ -39,7 +39,7 @@ def cues(words, offset=0):
             while len(cur) > 1 and not cur[-1]['p'] and cur[-1]['t'].lower() in ('a', 'an', 'the', 'your', 'to', 'of', 'in', 'with'): carry.insert(0, cur.pop())
             flush(); cur.extend(carry)
         cur.append(w)
-        if w['p'] in '.?!' and w['p'] and len(' '.join(x['t'] for x in cur)) > 20: flush()
+        if w['p'] in '.?!' and w['p'] and len(' '.join(x['t'] for x in cur)) > 8: flush()
         elif w['p'] == ',' and len(' '.join(x['t'] for x in cur)) > 40: flush()
     flush()
     res = []

@@ -68,6 +68,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | fastapi | `logos/fastapi.svg` | SVG | https://raw.githubusercontent.com/fastapi/fastapi/HEAD/docs/en/docs/img/logo-margin/logo-teal.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | firebase | `logos/firebase.svg` | SVG | https://commons.wikimedia.org/wiki/File:Firebase_Logo_(No_wordmark | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-03 | — |
 | firebase-wordmark | `logos/firebase-wordmark.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/3/37/Firebase_Logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-06 (est.) | — |
+| flink | `logos/flink.svg` | SVG | https://flink.apache.org/flink-header-logo.svg | Official site header logo (squirrel + wordmark); Apache trademark | 2026-12-12 | uber-surge-pricing |
 | flutter | `logos/flutter.svg` | SVG | https://cdn.simpleicons.org/flutter/02569B | CC0 (mobile logo pick | 2026-11-14 | — |
 | gemini | `logos/gemini.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/1/1d/Google_Gemini_icon_2025.svg | Wikimedia Commons copy of the official Gemini mark; trademark of Google | 2026-11-20 | system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation |
 | git-icon | `logos/git-icon.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | —, loop-engineering-is-dead |
@@ -87,7 +88,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | irdai | `logos/irdai.svg` | SVG | https://irdai.gov.in/o/irdai-theme/images/svg/logo/irdai-logo1.svg | Trademark of owner (license not recorded) | 2026-11-20 | system-design-of-ai/09-prompt-caching |
 | javascript | `logos/javascript.svg` | SVG | https://cdn.simpleicons.org/javascript/F7DF1E | CC0 glyph  | 2026-11-14 | — |
 | jira | `logos/jira.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/8/8a/Jira_Logo.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | —, loop-engineering-is-dead |
-| kafka | `logos/kafka.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/0/01/Apache_Kafka_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-10-31 | — |
+| kafka | `logos/kafka.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/0/01/Apache_Kafka_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-10-31 | uber-surge-pricing |
 | kafka-simple | `logos/kafka-simple.svg` | SVG | https://cdn.simpleicons.org/apachekafka/231F20 | CC0  | 2026-11-14 | — |
 | keycloak | `logos/keycloak.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/b/b4/Logo_of_Keycloak.svg | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | kilocode | `logos/kilocode.svg` | SVG | https://raw.githubusercontent.com/Kilo-Org/cloud/main/apps/web/public/kilo-v2.svg | Repo asset; trademark of owner | 2026-11-19 (est.) | — |
@@ -169,8 +170,8 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | nvidia | `logos/nvidia.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/nvidia.svg | cc0 (simple-icons; trademark NVIDIA) | 2026-11-24 | jensen-returns, system-design-of-ai/17-self-hosting-llms |
 | nasdaq | `logos/nasdaq.svg` | SVG | https://commons.wikimedia.org/wiki/File:NASDAQ_Logo.svg (Author: Nasdaq) | Wikimedia Commons, trademark (Nasdaq) | 2026-11-24 | jensen-returns |
 | dennys | `logos/dennys.svg` | SVG | https://commons.wikimedia.org/wiki/File:Denny's_Logo_06.2022.svg | Wikimedia Commons copy of official 2022 mark; trademark of Denny's | 2026-11-24 | jensen-returns |
-| h3 | `logos/h3.svg` | SVG | https://h3geo.org/images/h3Logo-color.svg | Official H3 site mark; trademark of owner (license not recorded) | 2026-11-27 | nearest-drivers |
-| uber | `logos/uber.svg` | SVG | https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg | Wikimedia Commons copy of official mark (Commons: public domain); trademark of owner | 2026-11-27 | nearest-drivers, uber-live-location |
+| h3 | `logos/h3.svg` | SVG | https://h3geo.org/images/h3Logo-color.svg | Official H3 site mark; trademark of owner (license not recorded) | 2026-11-27 | nearest-drivers, uber-surge-pricing |
+| uber | `logos/uber.svg` | SVG | https://commons.wikimedia.org/wiki/File:Uber_logo_2018.svg | Wikimedia Commons copy of official mark (Commons: public domain); trademark of owner | 2026-11-27 | nearest-drivers, uber-live-location, uber-surge-pricing |
 | wave-hand | `ui/wave-hand.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/hand.svg | ISC (Lucide) | 2026-11-27 | nearest-drivers, system-design-of-ai/13-voice-ai-latency, zoom-system-design/01-connect-100-people |
 | moon | `ui/moon.svg` | SVG | https://unpkg.com/lucide-static@latest/icons/moon.svg | ISC (Lucide 1.87.0) | 2026-12-04 | system-design-of-ai/14-agent-memory |
 | mic (generic UI) | `ui/mic.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/mic.svg | ISC (Lucide) | 2026-11-30 | system-design-of-ai/13-voice-ai-latency |
@@ -203,7 +204,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | shield (generic UI) | `ui/shield.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/shield.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
 | receipt (generic UI) | `ui/receipt.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/receipt.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
 | chart-column (generic UI) | `ui/chart-column.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/chart-column.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
-| siren (generic UI) | `ui/siren.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/siren.svg | ISC (Lucide) | 2026-12-02 | uber-live-location |
+| siren (generic UI) | `ui/siren.svg` | SVG | https://github.com/lucide-icons/lucide/blob/main/icons/siren.svg | ISC (Lucide) | 2026-12-02 | uber-live-location, uber-surge-pricing |
 | YouTube Shorts safe-zone overlay (QA only) | `ui/overlays/youtube-shorts.png` | PNG | https://www.markstudios.com/assets/tools/safe-zones/youtube-shorts-safe-zone-template-1080x1920.png | Free download by Mark Studios (third party, no license stated; specs checked 2026-10-10); never shown in a video | 2026-12-04 | mute test |
 | Instagram Reels safe-zone overlay (QA only) | `ui/overlays/instagram-reels.png` | PNG | https://www.markstudios.com/assets/tools/safe-zones/instagram-reels-safe-zone-template-1080x1920.png | Free download by Mark Studios (third party, no license stated; specs checked 2026-10-10); never shown in a video | 2026-12-04 | mute test |
 | deepseek-lockup | `logos/deepseek-lockup.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/e/ec/DeepSeek_logo.svg (from github.com/deepseek-ai) | Wikimedia Commons copy of official mark; trademark of owner | 2026-12-05 | system-design-of-ai/15-ai-math, system-design-of-ai/17-self-hosting-llms |

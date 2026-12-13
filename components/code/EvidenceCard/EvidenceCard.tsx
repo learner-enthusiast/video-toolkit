@@ -25,6 +25,8 @@ export type EvidenceShot = {
   keepText?: boolean;
   /** mark with a line under the words instead (text printed in the accent's own hue) */
   underline?: boolean;
+  /** the underline's colour (default: the brand text colour, for dark captures) */
+  underlineColor?: string;
 };
 
 export type EvidenceCardProps = {
@@ -103,7 +105,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({shot, source, date, l
             {/* the torn edge: the page between the headline and the quote is left out, and says so */}
             {shot.head && <div style={{position: 'absolute', left: 0, top: shot.head.imgH + TEAR / 2 - 3, width: shot.imgW, borderTop: `6px dashed ${C.textDim}`}} />}
             {page(shot.src, headH, shot.imgH)}
-            <Marker m={{id: 'quote', page: 'quote', rects, at: sweep[0], dur: Math.max(8, sweep[1] - sweep[0])}} k={1} f={f} dark={shot.dark} keepText={shot.keepText} underline={shot.underline} />
+            <Marker m={{id: 'quote', page: 'quote', rects, at: sweep[0], dur: Math.max(8, sweep[1] - sweep[0])}} k={1} f={f} dark={shot.dark} keepText={shot.keepText} underline={shot.underline} color={shot.underlineColor} />
           </div>
         </div>
       </div>

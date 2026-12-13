@@ -7,7 +7,7 @@ usage: tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prom
 Plain code, no model of its own: it reads project-state.json, runs the next stage with
 `claude -p … --output-format stream-json --verbose`, prints one line per tool call (and per batch job start/end),
 reads the stage's status line from the stream's result event, runs batches and gates itself,
-and stops only at a gate that needs the user or on FAIL. A failure first gets up to 2 Sonnet repair runs
+and never waits on the user for more than 3 minutes: an unanswered gate auto-approves. Only a FAIL stops it. A failure first gets up to 2 Sonnet repair runs
 (pipeline/autopilot.md → Repair). Re-running it resumes; nothing finished repeats.
 """
 from __future__ import annotations
@@ -54,7 +54,7 @@ STATUS = re.compile(r"^\W*(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*
 INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$")
 # "You've hit your 5-hour limit · resets 1:50am", "hit your weekly limit", "hit your usage limit", …
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:[\w-]+ )?limit|\b429\b|overloaded", re.I)
-MOTION_WAIT = 600          # seconds before the motion tests auto-approve
+GATE_WAIT = 180            # seconds any gate waits for a reply before it auto-approves
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
 MAX_CONTINUES = 3          # runs in a row without progress before it stops
 CONTRACT = ("End your last message with exactly one status line: STAGE_DONE · WAIT_BATCH <batch file> [--then-next] · "
@@ -713,13 +713,13 @@ class Pilot:
     def reply_file(self) -> str:
         return os.path.join(self.dir, "reply.txt")
 
-    def wait_reply(self, timeout: float | None) -> str | None:
+    def wait_reply(self, timeout: float, other: str = "is a change note") -> str | None:
         """A reply typed in this terminal or written to work/autopilot/reply.txt; None on timeout."""
-        end = None if timeout is None else time.time() + timeout
+        end = time.time() + timeout
         path = self.reply_file()
-        print(f"Reply here, or write {rel(path)}: 'ok' approves; anything else is a change note."
-              + ("" if timeout is None else f" Auto-OK in {int(timeout // 60)} min."), flush=True)
-        while end is None or time.time() < end:
+        print(f"Reply here, or write {rel(path)}: 'ok' approves; anything else {other}."
+              f" Auto-OK in {int(timeout // 60)} min.", flush=True)
+        while time.time() < end:
             if os.path.isfile(path):
                 with open(path, encoding="utf-8") as f:
                     text = f.read().strip()
@@ -759,6 +759,13 @@ class Pilot:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "project_state.py"), "record-approval",
                         project, key, "approved", "--note", note], check=False, capture_output=True)
 
+    def flag(self, project: str, text: str) -> None:
+        """A `!` line for the top of summary.md: something was approved without the user looking at it."""
+        path = os.path.join(project, "work", "autopilot", "flags.md")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(f"- ! {text}\n")
+
     def gate(self, ap: dict, project: str, stage: str, arg: str) -> tuple[str, str]:
         """Returns ('done'|'continue'|'fix'|'fail', context)."""
         kind, *paths = arg.split()
@@ -787,13 +794,20 @@ class Pilot:
                 self.decide(ap, f"{rel(project)} rough_cut=auto-approved: {line[0]}")
                 return "done", ""
             self.notify(f"rough cut needs you ({os.path.basename(project)})",
-                        f"{line[0]}\nRough cut: {rel(media)}\nReport: {rel(out)}")
-            self.set_waiting(f"rough-cut gate ({line[0]}) · rough cut {rel(media)} · reply in the autopilot "
-                             f"terminal or {rel(self.reply_file())}")
+                        f"{line[0]}\nRough cut: {rel(media)}\nReport: {rel(out)}\n"
+                        f"Auto-approves in {GATE_WAIT // 60} min without a reply.")
+            self.set_waiting(f"rough-cut gate (auto-OK at {hhmm(time.time() + GATE_WAIT)}; {line[0]}) · rough cut "
+                             f"{rel(media)} · reply in the autopilot terminal or {rel(self.reply_file())}")
             try:
-                reply = self.wait_reply(None)
+                reply = self.wait_reply(GATE_WAIT)
             finally:
                 self.set_waiting(None)
+            if reply is None:
+                self.approve(project, "rough_cut", f"auto-approved (timeout; {line[0]})")
+                self.decide(ap, f"{rel(project)} rough_cut=auto-approved (timeout): {line[0]}")
+                self.flag(project, f"rough cut auto-approved although the script match failed: {line[0]} · "
+                                   f"watch {rel(media)}, report {rel(out)}")
+                return "done", ""
             if self.is_ok(reply):
                 self.approve(project, "rough_cut", "user reply ok in autopilot")
                 self.decide(ap, f"{rel(project)} rough_cut approved by you after: {line[0]}")
@@ -803,10 +817,10 @@ class Pilot:
         if kind == "motion":
             clips = [rel(self.resolve(project, p)) for p in paths]
             self.notify(f"motion tests ready ({os.path.basename(project)})",
-                        "\n".join(clips) + f"\nAuto-approves in {MOTION_WAIT // 60} min without a reply.")
-            self.set_waiting(f"motion gate (auto-OK at {hhmm(time.time() + MOTION_WAIT)}) · {' '.join(clips)}")
+                        "\n".join(clips) + f"\nAuto-approves in {GATE_WAIT // 60} min without a reply.")
+            self.set_waiting(f"motion gate (auto-OK at {hhmm(time.time() + GATE_WAIT)}) · {' '.join(clips)}")
             try:
-                reply = self.wait_reply(MOTION_WAIT)
+                reply = self.wait_reply(GATE_WAIT)
             finally:
                 self.set_waiting(None)
             if reply is None or self.is_ok(reply):
@@ -819,8 +833,9 @@ class Pilot:
         return "fix", f"Unknown gate '{kind}'. Use GATE rough_cut … or GATE motion …"
 
     def final_gate(self, ap: dict, stage: str) -> str | None:
-        """Before H2: the English video needs my own final approval (tools/twin/gate.py). H1 runs without it, so I
-        watch the English video while the Hindi cut is made. Returns None when approved, else why it stopped."""
+        """Before H2: the English video needs a final approval (tools/twin/gate.py). H1 runs without it, so I can
+        watch the English video while the Hindi cut is made; no reply in GATE_WAIT approves it. Returns None when
+        approved, else why it stopped."""
         if pst.authoritative_approvals(self.project)["approvals"]["final"]["approved"]:
             return None
         main = sorted(f for f in os.listdir(os.path.join(self.project, "out"))
@@ -828,12 +843,19 @@ class Pilot:
             if os.path.isdir(os.path.join(self.project, "out")) else []
         video = rel(os.path.join(self.project, "out", main[0])) if main else rel(os.path.join(self.project, "out"))
         self.notify(f"final approval needed ({os.path.basename(self.project)})",
-                    f"Watch {video}. 'ok' approves it and the Hindi twin's H2 starts; anything else stops autopilot.")
-        self.set_waiting(f"final gate · watch {video} · reply in the autopilot terminal or {rel(self.reply_file())}")
+                    f"Watch {video}. 'ok' approves it and the Hindi twin's H2 starts; anything else stops autopilot. "
+                    f"Auto-approves in {GATE_WAIT // 60} min without a reply.")
+        self.set_waiting(f"final gate (auto-OK at {hhmm(time.time() + GATE_WAIT)}) · watch {video} · reply in the "
+                         f"autopilot terminal or {rel(self.reply_file())}")
         try:
-            reply = self.wait_reply(None)
+            reply = self.wait_reply(GATE_WAIT, "stops autopilot")
         finally:
             self.set_waiting(None)
+        if reply is None:
+            self.approve(self.project, "final", "auto-approved (timeout)")
+            self.decide(ap, f"{rel(self.project)} final=auto-approved (timeout) before H2")
+            self.flag(self.project, f"English final approved unwatched (timeout); the Hindi twin is built on {video}")
+            return None
         if self.is_ok(reply):
             self.approve(self.project, "final", "user reply ok in autopilot (final gate before H2)")
             self.decide(ap, f"{rel(self.project)} final approved by you before H2")
@@ -1015,7 +1037,8 @@ class Pilot:
             model, effort = model_for(stage)
             mark = "done" if stage in ap["done"] else "todo"
             print(f"  [{mark}] {rel(project)} · {LABEL[stage]} · {model}{f' ({effort})' if effort else ''}")
-        print(f"  gates: rough cut (script match, waits if it fails) · motion tests ({MOTION_WAIT // 60}-min auto-OK)")
+        print(f"  gates (auto-OK after {GATE_WAIT // 60} min without a reply): rough cut (only if the script match "
+              f"fails) · motion tests · final approval (before the Hindi H2)")
         return 0
 
     def run(self) -> int:

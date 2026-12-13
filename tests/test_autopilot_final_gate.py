@@ -1,8 +1,9 @@
-"""Before H2 the driver asks for my final approval of the English video (pipeline/autopilot.md → Gates)."""
+"""Before H2 the driver asks for a final approval of the English video (auto-OK without a reply) (pipeline/autopilot.md → Gates)."""
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import autopilot as ap  # noqa: E402
@@ -39,6 +40,13 @@ class FinalGateTest(unittest.TestCase):
         self.reply("the end card is wrong")
         self.assertIn("end card", self.pilot.final_gate(self.state, "hindi-h2"))
         self.assertFalse(pst.authoritative_approvals(self.proj)["approvals"]["final"]["approved"])
+
+    def test_no_reply_approves_and_flags_it(self):
+        with mock.patch.object(ap, "GATE_WAIT", 0):
+            self.assertIsNone(self.pilot.final_gate(self.state, "hindi-h2"))
+        self.assertTrue(pst.authoritative_approvals(self.proj)["approvals"]["final"]["approved"])
+        with open(os.path.join(self.proj, "work", "autopilot", "flags.md")) as f:
+            self.assertTrue(f.read().startswith("- ! English final approved unwatched"))
 
     def test_already_approved_never_waits(self):
         with open(os.path.join(self.proj, "log.md"), "a") as f:
