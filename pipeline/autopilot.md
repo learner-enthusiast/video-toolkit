@@ -9,7 +9,7 @@
 - **Resume:** run the same command again. Its state lives under `autopilot` in the English `project-state.json` (stages done, batches with their file hash and exit code, the pending step, auto-decisions); a finished stage or batch never runs twice.
 - **Usage limits:** any limit message ("You've hit your 5-hour limit · resets 1:50am", weekly, usage) on a stage or repair run is never a failure: the driver logs it, sends a notification, sleeps until the printed reset (a reset that just passed: retries in 3 min; none printed: every 30 min) and resumes the same step, every time.
 - **Setup:** `raw/` + `log.md` is enough: the driver adds missing `/new-video` pieces (never overwrites) and, with no `editing-prompt.md`, saves the newest `work/prompts/` prompt that names the project (≥ 400 chars, unwrapped) as it.
-- `--dry-run` prints the plan from the current state and runs nothing.
+- `--dry-run` prints the plan only.
 - **Live progress** (0 tokens: the driver reads the stream): one line per tool call (`21:34 · Compose · Bash: render beat stills`), one per batch job start and end (id, lane, seconds, from `work/jobs/*.status`), `=== 3 · Compose started 21:20 ===` / `=== done in 42 min ===` around each stage, and after 60 s of silence `still running · 14 min · last: <action>`. The final status comes from the stream's `result` event.
 - Repairs print `🔧 repair 1/2 · Compose · motion.batch`, their tool lines with `🔧`, then `🔧 repaired · <cause → fix>` or `🔧 gave up · <why>`.
 - `--status` (another tab, read-only): stage, minutes, last 10 actions, running batch jobs, GPU, any waiting gate, repairs so far; reads `work/autopilot/live.json` and `log.txt`.
@@ -24,7 +24,7 @@ A stage under autopilot ends its last message with exactly one status line:
 | `WAIT_BATCH <batch file>` | heavy work queued | runs `tools/jobs/batch.sh` itself, then starts a fresh continuation run from the short handoff the stage wrote before yielding, plus the `job_report.py` table |
 | `WAIT_BATCH <batch file> --then-next` | the handoff is written and the stage is done; only the batch remains (Compose's final render) | starts the batch in the background and moves to the next stage, which does the render-independent work first and then yields `WAIT_BATCH <same file>` |
 | `GATE rough_cut <cut transcript> <rough cut video>` · `GATE motion <clips>` | needs approval | runs the gate (below) |
-| `CONTINUE` | context handoff mid-stage (`context_guard.py`) | fresh continuation run; 3 in a row without progress (no file changed in the project but `log.md`, state, `work/autopilot|logs|prompts|metrics|context`) is a `FAIL` |
+| `CONTINUE` | context handoff mid-stage (`context_guard.py`) | fresh continuation run; 3 in a row that changed no work file (`log.md` and the driver's files don't count) is a `FAIL` |
 | `FAIL <reason>` | real error | notifies and stops; I fix it and re-run the same command |
 
 - Before yielding `WAIT_BATCH` or `GATE`, write a short `### Handoff` in `log.md` (what is done, what the continuation does next), so the fresh run can pick up.
@@ -35,7 +35,7 @@ A stage under autopilot ends its last message with exactly one status line:
 
 ## Gates (3 minutes, then auto-OK)
 The driver notifies me with `notify-send` and a terminal bell and prints the file paths. I reply by typing in its terminal or by writing `work/autopilot/reply.txt`: `ok` approves; anything else is a change note for a fresh fix run of that stage, which re-renders and yields the gate again. No reply in 3 minutes (`GATE_WAIT`) is OK.
-- **Rough cut** (end of Cut; twin H1 too): `vt-python tools/qa/script_match.py <script.md> <cut transcript> --media <rough cut>` compares the cut's transcript with the script's spoken lines (normalised, fuzzy). It auto-approves only if the overall match ≥ 0.90, **every** script line ≥ 0.80, the length is under 2:59 and no retake is flagged. Then `rough_cut=approved (auto-approved (match 0.94))` goes into `log.md` through `project_state.py record-approval --note`. A failed check is named in the notification; a timeout records `(auto-approved (timeout; <match line>))` with a `!` flag. Twin: give the romanized cut transcript (`hindi_captions.py --romanize-only`); the driver adds `--romanized` (spellings folded on both sides, `lokal` = `local`; same thresholds). Hindi number words count as numbers everywhere (`gyara` = eleven).
+- **Rough cut** (end of Cut; twin H1 too): `vt-python tools/qa/script_match.py <script.md> <cut transcript> --media <rough cut>` compares the cut's transcript with the script's spoken lines (normalised, fuzzy). It auto-approves only if the overall match ≥ 0.90, **every** script line ≥ 0.80, the length is under 2:59 and no retake is flagged. Then `rough_cut=approved (auto-approved (match 0.94))` goes into `log.md` through `project_state.py record-approval --note`. A failed check is named in the notification; a timeout records `(auto-approved (timeout; <match line>))` with a `!` flag. Twin: the romanized cut transcript (`hindi_captions.py --romanize-only`); the driver adds `--romanized` (`lokal` = `local`, same thresholds). Hindi numbers count (`gyara` = eleven).
 - **Motion tests** (Compose): the 3 clips, with the `creative-director`'s fixes already applied. A timeout records `stills=approved (auto-approved (timeout))`, then the render.
 - **Final** (before H2, unless `log.md` has `final=approved`): I can watch the English main (H1 runs first); `ok` records it, anything else stops; a timeout records it with a `!` flag.
 - **Music:** the prompt's track, else the house rotation (`pipeline/music.md`), so there is no music question. An `audition` prompt line: Cut takes the audition's first passing track and flags it.
@@ -58,5 +58,5 @@ The driver notifies me with `notify-send` and a terminal bell and prints the fil
 Length (`pipeline/take-selection.md`), the listening gate (`pipeline/voice-cleaning.md`), the approval stills (folded into the motion tests), the thumbnail plan, the carousel outline and look (only if asked), a missing HOOK TEXT and a twin beat needing a visual change: decide, log, flag in the summary.
 
 ## Gotchas
-- Without `--detach` or tmux, closing the terminal (or the Claude session that started it) stops the driver; re-run resumes.
+- Without `--detach` or tmux, closing the terminal stops the driver; re-run resumes.
 - A re-queued batch always runs again unless it finished with exit 0 and its file is unchanged; a finished run's exit code is never replayed.
