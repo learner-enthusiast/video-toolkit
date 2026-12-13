@@ -24,7 +24,7 @@ A stage under autopilot ends its last message with exactly one status line:
 | `WAIT_BATCH <batch file>` | heavy work queued | runs `tools/jobs/batch.sh` itself, then starts a fresh continuation run from the short handoff the stage wrote before yielding, plus the `job_report.py` table |
 | `WAIT_BATCH <batch file> --then-next` | the handoff is written and the stage is done; only the batch remains (Compose's final render) | starts the batch in the background and moves to the next stage, which does the render-independent work first and then yields `WAIT_BATCH <same file>` |
 | `GATE rough_cut <cut transcript> <rough cut video>` · `GATE motion <clips>` | needs approval | runs the gate (below) |
-| `CONTINUE` | context handoff mid-stage (`context_guard.py`) | fresh continuation run; 3 in a row without progress is a `FAIL` |
+| `CONTINUE` | context handoff mid-stage (`context_guard.py`) | fresh continuation run; 3 in a row without progress (no file changed in the project but `log.md`, state, `work/autopilot|logs|prompts|metrics|context`) is a `FAIL` |
 | `FAIL <reason>` | real error | notifies and stops; I fix it and re-run the same command |
 
 - Before yielding `WAIT_BATCH` or `GATE`, write a short `### Handoff` in `log.md` (what is done, what the continuation does next), so the fresh run can pick up.
