@@ -9,7 +9,7 @@
 
 **Transcript provenance gate:** this Whisper pass is a QA transcript only. For talking-head production footage, it may run only on a deliverable whose audio comes from the Prep-verified cleaned recording (`pipeline/stages.md`, `pipeline/voice-cleaning.md`); it must never be used to bootstrap Prep or to transcribe raw/unverified source audio. If provenance is unknown, omit the transcript stage and report why.
 
-**Run the tracked tool** from `work/` (never copy or rebuild it): `gpu-run vt-python tools/video_inspect/video_inspect.py <video> [--thorough] [--start S --end E] [--glossary ../script.md]` (paths from the toolkit root). It calls `tools/video_inspect/video_inspect_ocr.py` through `vt-ocr-python` (PaddleOCR's own venv, `setup.md`) and writes `inspect/<deliverable>/`. Run it as a heavy job (`tools/jobs/batch.sh`, `pipeline/delegation.md` §5). `--cpu-test` is for CI only and is never a QA result. Run the GPU stages one after another, never at the same time (4 GB card). All times are in source seconds (add `--start`), 2 decimals; boxes are normalised 0–1, 3 decimals.
+**Run the tracked tool** from `work/` (never copy or rebuild it): `tools/jobs/gpu_or_cpu.sh gpu-run vt-python tools/video_inspect/video_inspect.py <video> [--thorough] [--start S --end E] [--glossary ../script.md]` (paths from the toolkit root). It calls `tools/video_inspect/video_inspect_ocr.py` through `vt-ocr-python` (PaddleOCR's own venv, `setup.md`) and writes `inspect/<deliverable>/`. Run it as a heavy job (`tools/jobs/batch.sh`, `pipeline/delegation.md` §5). `--cpu-test` is for CI only and is never a QA result. Run the GPU stages one after another, never at the same time (4 GB card). All times are in source seconds (add `--start`), 2 decimals; boxes are normalised 0–1, 3 decimals.
 
 **Stages** (all in the tool, one decode for the FFmpeg detectors): probe → black / freeze / silence / loudness → scenes (PySceneDetect) → keyframes (`--thorough` adds scene edges and every 1 s) → caption band → Whisper large-v3 → PaddleOCR → MediaPipe face (CPU) → qwen2.5vl captions (a hint only, never a verdict) → flags → 48-tile contact sheet. Exact settings: `tools/video_inspect/README.md` (for tool changes).
 
@@ -61,7 +61,7 @@ Every look at images runs in a subagent; the main session reads its text report,
 - The job's batch or log includes `nvidia-smi --query-compute-apps=pid,used_memory --format=csv` sampled during the Whisper and OCR stages, and the Ollama log line `offloaded N/N layers to GPU`. Any stage on the CPU (except MediaPipe) is a failure, not a pass (`pipeline/gpu.md`).
 
 **Gotchas**
-- Dark brands give 100+ false scenes (VLM ~50 min): pass `--no-vlm`.
+- Dark brands: 100+ false scenes: `--no-vlm`.
 - Never name a script `inspect.py` (shadows the stdlib; numpy import fails).
 - Phone footage has a 90° rotation flag: read rotation and swap width/height.
 - Use `qwen2.5vl:3b` (7b on ≥ 8 GB), not moondream; partial offload on 4 GB is a stated limit.

@@ -24,7 +24,7 @@ The only copy of these values; other files point here.
 - After the final render, save every new or extended component that worked, same commit (`components/code/README.md`, Library rules).
 
 ## GPU
-- GPU work runs via `gpu-run`, verified first; never a silent CPU fallback: fix the cause or stop and tell me (`pipeline/gpu.md`: verify steps, busy-GPU exception).
+- GPU work runs via `gpu-run`, verified first. Renders and encodes never move to the CPU; same-output jobs may, never silently (`pipeline/gpu.md`).
 
 ## Model routing
 - **Sonnet** by default. **Opus** only at creative checkpoints and visual QA, via the `creative-director` and `vision-qa` subagents; **Haiku** only as the boilerplate chain's last resort (`pipeline/model-routing.md`).

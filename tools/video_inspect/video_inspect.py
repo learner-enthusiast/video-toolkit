@@ -20,7 +20,8 @@ vs = next(s for s in pr['streams'] if s['codec_type'] == 'video'); DUR = float(p
 Wd, Hd = vs['width'], vs['height']; S = a.start; E = a.end or DUR; portrait = Hd > Wd
 rng = ['-ss', str(S), '-to', str(E)]
 # ---- detectors
-err = run(['ffmpeg', '-hide_banner', '-nostats', *(['-hwaccel', 'cuda'] if ML else []), *rng, '-i', V, '-vf', 'blackdetect=d=0.03:pix_th=0.10,freezedetect=n=-60dB:d=3', '-af', 'silencedetect=n=-40dB:d=0.6,ebur128=peak=true', '-f', 'null', '-']).stderr
+DEVICE = os.environ.get('VT_DEVICE', 'cuda')   # cpu: tools/jobs/gpu_or_cpu.sh fallback
+err = run(['ffmpeg', '-hide_banner', '-nostats', *(['-hwaccel', 'cuda'] if ML and DEVICE == 'cuda' else []), *rng, '-i', V, '-vf', 'blackdetect=d=0.03:pix_th=0.10,freezedetect=n=-60dB:d=3', '-af', 'silencedetect=n=-40dB:d=0.6,ebur128=peak=true', '-f', 'null', '-']).stderr
 fl = lambda p: [float(x) for x in re.findall(p, err)]
 black = list(zip(fl(r'black_start:([\d.]+)'), fl(r'black_end:([\d.]+)')))
 fs, fe = fl(r'freeze_start: ([\d.]+)'), fl(r'freeze_end: ([\d.]+)'); fe += [E - S] * (len(fs) - len(fe))
@@ -61,7 +62,7 @@ if ML:
     ollama({'model': 'qwen2.5vl:3b', 'keep_alive': 0})
     wav = f'{OUT}/a16.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', *rng, '-i', V, '-vn', '-ac', '1', '-ar', '16000', wav])
     from faster_whisper import WhisperModel
-    m = WhisperModel('large-v3', device='cuda', compute_type='int8')
+    m = WhisperModel('large-v3', device=DEVICE, compute_type='int8')
     segs, _ = m.transcribe(wav, language=a.language, word_timestamps=True, vad_filter=True, best_of=1, condition_on_previous_text=False)
     words = [[round(w.start, 2), round(w.end, 2), w.word.strip()] for s_ in segs for w in s_.words]
     del m

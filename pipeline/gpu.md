@@ -1,12 +1,13 @@
 # GPU
 
-**Goal:** every GPU-capable step runs on the NVIDIA card, verified, never a silent CPU fallback.
+**Goal:** every GPU-capable step runs on the NVIDIA card, verified, never a silent CPU fallback; renders and encodes never on the CPU.
 
 **Do**
 - Run only if `nvidia-smi` exists (otherwise say there is no NVIDIA GPU and ask how to proceed).
 - Create `~/bin/gpu-run` (chmod +x) that exports `__NV_PRIME_RENDER_OFFLOAD=1`, `__GLX_VENDOR_LIBRARY_NAME=nvidia`, prepends `/usr/lib/x86_64-linux-gnu` to `LD_LIBRARY_PATH`, then runs `exec "$@"`.
 - Make sure `~/bin` is on PATH for both login shells and new terminals.
 - **Exception (GPU busy):** when the GPU is busy with another heavy job, run small side jobs (stills, thumbnails, rembg, contact sheets) on the CPU without waiting (Remotion: no `gpu-run`, `--gl=swangle`). Log and report it. Never move the main render, transcription or final encodes to the CPU.
+- **CPU fallback (same output, slower):** wrap Whisper (`transcribe.py`), video-inspect (Whisper + OCR), `clean_audio.py`, CTC and the music checks in `tools/jobs/gpu_or_cpu.sh gpu-run …`. The card busy past `VT_GPU_WAIT` (600 s), a CUDA error or OOM, or no working GPU: it re-runs with `VT_DEVICE=cpu`, prints `CPU FALLBACK`, logs `work/logs/cpu-fallback.log` and flags it in `autopilot/flags.md`. Measured (uber-surge-pricing): Whisper words identical (CPU 2.75x slower), OCR 30/30 frames identical, CTC identical. Never wrap a Remotion render or an encode.
 - Prefix every GPU command with it: Whisper, torch scripts, ffmpeg with NVENC, Remotion renders.
 - `gpu-run` is equivalent to setting these for every GPU command (Whisper, Remotion render, FFmpeg GPU encode). Prepend rather than overwrite `LD_LIBRARY_PATH`, so venv CUDA libs still load:
   ```bash
