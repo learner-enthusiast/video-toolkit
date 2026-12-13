@@ -778,7 +778,8 @@ class Pilot:
             tr, media = (self.resolve(project, p) for p in paths[:2])
             out = os.path.join(project, "work", "autopilot", "script_match.json")
             res = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "qa", "script_match.py"),
-                                  os.path.join(project, "script.md"), tr, "--media", media, "--json", out],
+                                  os.path.join(project, "script.md"), tr, "--media", media, "--json", out,
+                                  *(["--romanized"] if stage in TWIN_STAGES else [])],
                                  capture_output=True, text=True)
             line = (res.stdout.strip() or res.stderr.strip()).splitlines()[-1:] or ["no output"]
             self.log(stage, line[0])

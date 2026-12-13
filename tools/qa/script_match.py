@@ -7,6 +7,7 @@ The transcript is a Whisper JSON (segments/words), a word list ([{word|text, sta
 Both sides are normalised (case, punctuation, hyphens, digits → words) and compared line by line,
 in order. PASS (exit 0) only when all hold: overall match ≥ 0.90, every script line ≥ 0.80, length
 < --limit seconds, no flagged retakes (a run of ≥ 4 extra words that repeats a script line).
+Hindi number words count as numbers ("gyara" = eleven); --romanized (twin) also folds spellings on both sides.
 Prints one line; FAIL (exit 1) names each failed check. Exit 2: bad input.
 """
 from __future__ import annotations
@@ -76,6 +77,23 @@ def _number(m: re.Match) -> str:
 
 VALUE = {w: i for i, w in enumerate(ONES)} | {w: 10 * i for i, w in enumerate(TENS) if w != "_"}
 SCALE = {name: size for size, name in SCALES}
+# A Hindi twin's romanized transcript reads numbers in Hindi ("raat ke gyara baje" for "eleven"). Only spellings no
+# English line uses: never "do" (2), "teen" (3), "bees" (20), "tees" (30).
+HINDI_NUMBERS = {
+    "ek": "one", "chaar": "four", "char": "four", "paanch": "five", "panch": "five", "chhe": "six", "chhah": "six",
+    "saat": "seven", "aath": "eight", "aat": "eight", "nau": "nine", "das": "ten",
+    **dict.fromkeys(("gyarah", "gyara", "gyaarah", "gyaara", "igyarah"), "eleven"),
+    **dict.fromkeys(("barah", "bara", "baarah", "baara"), "twelve"),
+    **dict.fromkeys(("terah", "tera", "teraah"), "thirteen"),
+    **dict.fromkeys(("chaudah", "chauda", "choudah"), "fourteen"),
+    **dict.fromkeys(("pandrah", "pandra", "pandhrah"), "fifteen"),
+    **dict.fromkeys(("solah", "sola"), "sixteen"),
+    **dict.fromkeys(("satrah", "satra", "sattrah"), "seventeen"),
+    **dict.fromkeys(("atharah", "athara", "attharah"), "eighteen"),
+    **dict.fromkeys(("unnis", "unees", "unnees"), "nineteen"),
+    "chaalis": "forty", "chalis": "forty", "pachaas": "fifty", "pachas": "fifty", "saath": "sixty",
+    "sattar": "seventy", "assi": "eighty", "nabbe": "ninety", "sau": "hundred", "hazaar": "thousand", "hazar": "thousand",
+}
 
 
 def _chunks(run: list[str]) -> list[int]:
@@ -125,6 +143,17 @@ def _collapse(tokens: list[str]) -> list[str]:
     return out
 
 
+ROMANIZED = False   # --romanized: a Hindi twin's transcript, spelt however the romanizer heard it
+
+
+def fold(word: str) -> str:
+    """One spelling for a romanized word: "lokal"/"local", "saayonaara"/"sayonara", "chhupa"/"chupa"."""
+    word = re.sub(r"(?<=[bcdfgjklmnpqrstvwxz])h", "", word)
+    for a, b in (("c", "k"), ("q", "k"), ("z", "j"), ("w", "v"), ("y", "i"), ("ee", "i"), ("oo", "u"), ("aa", "a")):
+        word = word.replace(a, b)
+    return re.sub(r"(.)\1+", r"\1", word)
+
+
 def normalise(text: str) -> list[str]:
     """Words for matching. Numbers become digit strings on both sides, whichever way they were written or heard."""
     text = text.lower().replace("’", "'")
@@ -133,7 +162,8 @@ def normalise(text: str) -> list[str]:
     text = re.sub(r"[-–—/_]", " ", text)
     text = re.sub(r"'", "", text)
     text = re.sub(r"[^\w\s]", " ", text)
-    return _collapse(text.split())
+    words = _collapse([HINDI_NUMBERS.get(w, w) for w in text.split()])
+    return [fold(w) for w in words] if ROMANIZED else words
 
 
 def script_lines(script_text: str) -> list[tuple[str, str]]:
@@ -231,7 +261,7 @@ def match(lines: list[tuple[str, str]], words: list[str]) -> dict:
         hits = [pos[i] for i in idx if i in pos]
         if hits:
             lo, hi = min(hits), max(hits) + 1
-            pad = max(1, len(nl) // 4)
+            pad = max(3, len(nl) // 4)   # a short line whose first words were misheard ("search hyper lokal hai")
             score, s, e = best_window(nl, toks, max(cursor, lo - pad), hi + pad)
         else:
             score, s, e = best_window(nl, toks, cursor, cursor + 3 * len(nl) + 20)
@@ -271,7 +301,11 @@ def main(argv=None) -> int:
     ap.add_argument("--duration", type=float, help="cut length in seconds")
     ap.add_argument("--limit", type=float, default=179.0, help="length must be below this (default 2:59)")
     ap.add_argument("--json", help="write the full report here")
+    ap.add_argument("--romanized", action="store_true",
+                    help="Hindi twin: fold romanized spellings (lokal = local) on both sides; thresholds unchanged")
     args = ap.parse_args(argv)
+    global ROMANIZED
+    ROMANIZED = args.romanized
     try:
         with open(args.script, encoding="utf-8") as f:
             lines = script_lines(f.read())
