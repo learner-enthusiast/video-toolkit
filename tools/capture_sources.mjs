@@ -15,7 +15,7 @@ import path from 'node:path';
 import {execFileSync, execSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
-import {buildIndex, capturesMd, classify, findQuote, lineRects, parseSources, printedDate, rangeOf, slug, tileLabel, unionRect} from './capture_lib.mjs';
+import {ARCHIVE_FIXES, archiveUrl, buildIndex, capturesMd, classify, findQuote, lineRects, parseSources, printedDate, rangeOf, slug, tileLabel, unionRect} from './capture_lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -315,14 +315,23 @@ async function capture(browser, s) {
   // a miss, or only the quote's first words (an edition that rewrote it), tries the backup; an exact match wins
   const partial = (a) => a.status === 'ok' && a.quote_found === 'prefix';
   if ((attempts[0].status !== 'ok' || partial(attempts[0])) && s.backup) attempts.push(await attempt(browser, s, s.backup, s.backup_quote ?? s.quote));
-  const used = attempts.find((a) => a.status === 'ok' && a.quote_found !== 'prefix') ?? attempts.find((a) => a.status === 'ok') ?? attempts.at(-1);
+  // every live try refused or gone (403, 404, timeout): the newest Wayback snapshot of the main URL, then of the
+  // backup, flagged `archived`
+  if (!flag('--no-archive') && !attempts.some((a) => a.status === 'ok') && attempts.some((a) => ARCHIVE_FIXES.includes(a.status))) {
+    for (const [u, q] of [[s.url, s.quote], [s.backup, s.backup_quote ?? s.quote]]) {
+      if (!u) continue;
+      attempts.push({...(await attempt(browser, s, archiveUrl(u), q)), archived: true});
+      if (attempts.at(-1).status === 'ok') break;
+    }
+  }
+  const used = attempts.find((a) => a.status === 'ok' && a.quote_found !== 'prefix') ?? attempts.find((a) => a.status === 'ok') ?? attempts.filter((a) => !a.archived).at(-1);
   for (const a of attempts) {
     if (a !== used && a.file) for (const f of [a.file, a.head_file, a.boxes, a.pdf]) if (f) fs.rmSync(path.join(outDir, f), {force: true});
   }
   const {url: usedUrl, http, ...rest} = used;
   // quote_missing: a quote was asked for and no try found all of it (pipeline/web-capture.md)
   const quoteMissing = !!s.quote && !attempts.some((a) => a.quote_found === 'exact');
-  return {...base, ...rest, used_url: usedUrl, quote_missing: quoteMissing, attempts: attempts.map((a) => ({url: a.url, status: a.status, reason: a.reason, http: a.http, quote_found: a.quote_found}))};
+  return {...base, ...rest, used_url: usedUrl, archived: !!used.archived, quote_missing: quoteMissing, attempts: attempts.map((a) => ({url: a.url, status: a.status, reason: a.reason, http: a.http, quote_found: a.quote_found}))};
 }
 
 /** every capture on one labelled sheet, each tile cut around its focus box, the boxes drawn on it */
