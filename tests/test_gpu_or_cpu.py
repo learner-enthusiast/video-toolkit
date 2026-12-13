@@ -23,8 +23,9 @@ class FallbackTest(unittest.TestCase):
     def fake_smi(self, works=True, busy=False):
         with open(os.path.join(self.bin, "nvidia-smi"), "w") as f:
             f.write("#!/bin/bash\n" + ("exit 9\n" if not works else
-                    ("for a in \"$@\"; do [[ $a == --query-compute-apps* ]] && { "
-                     + ("echo 123; echo ollama >/dev/null; " if busy else "") + "exit 0; }; done\necho GPU 0\n")))
+                    "for a in \"$@\"; do [[ $a == --query-gpu=memory.free* ]] && { echo %d; exit 0; }; "
+                    "[[ $a == --query-compute-apps* ]] && { echo python; exit 0; }; done\necho GPU 0\n"
+                    % (300 if busy else 3800)))
         os.chmod(os.path.join(self.bin, "nvidia-smi"), 0o755)
 
     def run_job(self, **env):
@@ -62,6 +63,11 @@ class FallbackTest(unittest.TestCase):
         r = self.run_job()
         self.assertIn("device=cpu", r.stdout)
         self.assertIn("no working NVIDIA GPU", self.flags())
+
+    def test_an_idle_desktop_app_is_not_busy(self):
+        self.fake_smi()   # 3800 MB free while a terminal holds a little memory
+        self.assertIn("device=cuda", self.run_job().stdout)
+        self.assertEqual(self.flags(), "")
 
     def test_a_plain_failure_is_not_retried_on_the_cpu(self):
         self.fake_smi()

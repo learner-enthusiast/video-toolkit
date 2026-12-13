@@ -15,7 +15,7 @@
 
 **report.json** (compact JSON, no indent)
 - `summary`: duration, resolution, fps, LUFS/TP/LRA, scene count, flag counts by type. Read this first.
-- `scenes`: `[{i, t:[in,out], kf, vlm, ocr:[[text,score,box]], face:{n, box, blink:[l,r]}}]`.
+- `scenes`: `[{i, t:[in,out], kf, vlm, ocr:[[text,score,box]], face:{n, box, blink:[l,r]}}]`; `vlm` only on flagged scenes (`--vlm-all`: all).
 - `words`: `[[start,end,"word"]]`; `captions`: `[[first_seen,last_seen,"text"]]`; `black`, `freeze`, `silence`: `[[start,end]]`.
 - `flags`: `[{t, type, detail, frame}]`, sorted by time. Read slices with `jq '{summary,flags}'` and `jq '.scenes'`, not the whole file.
 
@@ -61,7 +61,6 @@ Every look at images runs in a subagent; the main session reads its text report,
 - The job's batch or log includes `nvidia-smi --query-compute-apps=pid,used_memory --format=csv` sampled during the Whisper and OCR stages, and the Ollama log line `offloaded N/N layers to GPU`. Any stage on the CPU (except MediaPipe) is a failure, not a pass (`pipeline/gpu.md`).
 
 **Gotchas**
-- Dark brands: 100+ false scenes: `--no-vlm`.
 - Never name a script `inspect.py` (shadows the stdlib; numpy import fails).
 - Phone footage has a 90° rotation flag: read rotation and swap width/height.
 - Use `qwen2.5vl:3b` (7b on ≥ 8 GB), not moondream; partial offload on 4 GB is a stated limit.

@@ -15,10 +15,12 @@ cpu_run() {   # cpu_run <why> <cmd...>
   echo "- GPU · ${JOB_ID:-a job} ran on the CPU · $why (same output, slower)" >> autopilot/flags.md 2>/dev/null
   VT_DEVICE=cpu CUDA_VISIBLE_DEVICES="" "$@"
 }
-busy() { [ "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | grep -c .)" != "0" ]; }
+# busy = less than VT_GPU_NEED_MB free (default 2000): an idle desktop app (a terminal holds ~200 MB) is not busy
+need=${VT_GPU_NEED_MB:-2000}
+busy() { local free; free=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -dc 0-9); [ "${free:-0}" -lt "$need" ]; }
 if ! nvidia-smi -L >/dev/null 2>&1; then cpu_run "no working NVIDIA GPU (nvidia-smi failed)" "$@"; exit $?; fi
 for ((k = 0; k < wait_s; k += 5)); do busy || break; sleep 5; done
-if busy; then cpu_run "GPU busy for ${wait_s}s ($(nvidia-smi --query-compute-apps=process_name --format=csv,noheader | xargs -n1 basename | sort -u | tr '\n' ' '))" "$@"; exit $?; fi
+if busy; then cpu_run "GPU busy for ${wait_s}s (${need} MB not free; $(nvidia-smi --query-compute-apps=process_name --format=csv,noheader | xargs -n1 basename | sort -u | tr '\n' ' '))" "$@"; exit $?; fi
 log=$(mktemp); "$@" 2>&1 | tee "$log"; rc=${PIPESTATUS[0]}
 why=$(grep -oiE "out of memory|CUDA (error|driver)[^.]{0,60}|no CUDA[^.]{0,40}|CUBLAS_STATUS[A-Z_]*|cudnn[^.]{0,40}" -m1 "$log")
 rm -f "$log"

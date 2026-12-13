@@ -6,6 +6,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('video'); ap.add_argument('--sta
 ap.add_argument('--thorough', action='store_true'); ap.add_argument('--glossary', default='../script.md')
 ap.add_argument('--out-dir', default='inspect'); ap.add_argument('--cpu-test', action='store_true')
 ap.add_argument('--no-vlm', action='store_true', help='skip the per-scene VLM hint (slow on false scene cuts); no check uses it')
+ap.add_argument('--vlm-all', action='store_true', help='VLM hint on every scene (default: only scenes with a flag; ~20 s each on a 4 GB card)')
 ap.add_argument('--language', default='en', help='spoken language for the Whisper transcript (a Hindi twin: hi); OCR stays en')
 ap.add_argument('--captions', help='caption timeline.json: check on-screen captions against it instead of Whisper and script.md')
 ap.add_argument('--caption-ranges', help='trailer_ranges.json, when --captions is the main timeline and VIDEO is the trailer')
@@ -95,21 +96,16 @@ def vlm(p):
     small = p.replace('.jpg', '_512.jpg'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-vf', 'scale=512:-2', '-update', '1', small])
     r_ = ollama({'model': 'qwen2.5vl:3b', 'prompt': 'Describe this video frame in one short sentence.', 'images': [base64.b64encode(open(small, 'rb').read()).decode()], 'stream': False, 'keep_alive': '30s', 'options': {'temperature': 0, 'num_predict': 40, 'num_ctx': 2048}})
     return r_.get('response', '').strip() or None
-first = True
+def vram_note():
+    try:
+        ps = json.loads(urllib.request.urlopen('http://localhost:11434/api/ps', timeout=10).read())
+        mm = ps.get('models', [{}])[0]
+        if mm and mm.get('size') and mm.get('size_vram', 0) < mm['size']: notes.append(f"VLM on GPU {100*mm['size_vram']/mm['size']:.0f}% (4 GB card limit)")
+    except Exception: pass
 scene_out = []
 for i, (t0, t1) in enumerate(scenes):
     p = f'{OUT}/keyframes/s{i:03d}_0.jpg'
-    d = vlm(p)
-    if first and ML and not a.no_vlm:
-        ps = ollama({}, '/api/ps') if False else None
-        try:
-            ps = json.loads(urllib.request.urlopen('http://localhost:11434/api/ps', timeout=10).read())
-            mm = ps.get('models', [{}])[0]
-            if mm and mm.get('size') and mm.get('size_vram', 0) < mm['size']: notes.append(f"VLM on GPU {100*mm['size_vram']/mm['size']:.0f}% (4 GB card limit)")
-        except Exception: pass
-        first = False
-    scene_out.append({'i': i, 't': [t0, t1], 'kf': p, 'vlm': d, 'ocr': ocr.get(p, []), 'face': face(p)})
-if ML: ollama({'model': 'qwen2.5vl:3b', 'keep_alive': 0})
+    scene_out.append({'i': i, 't': [t0, t1], 'kf': p, 'vlm': None, 'ocr': ocr.get(p, []), 'face': face(p)})
 # ---- captions from band OCR
 # what captions are compared with: Whisper's words, or the caption timeline itself (times on the inspected range's clock)
 if a.captions:
@@ -168,6 +164,16 @@ for c0, c1, txt in captions:
     d = c0 - min(cand, key=lambda x: abs(x - c0))
     if d > 0.4 + 1 / cf or d < -0.6 - 1 / cf: flag(c0, 'caption_desync', f'{txt!r} seen {d:+.2f}s vs speech')
 flags.sort(key=lambda x: x['t'])
+# ---- VLM hints (a lead for vision-qa, never a check): only scenes with a flag, unless --vlm-all
+def flagged(sc_):
+    return any(sc_['t'][0] - 0.01 <= f_['t'] <= sc_['t'][1] + 0.01 for f_ in flags)
+targets = [sc_ for sc_ in scene_out if a.vlm_all or flagged(sc_)]
+if ML and not a.no_vlm:
+    for k_, sc_ in enumerate(targets):
+        sc_['vlm'] = vlm(sc_['kf'])
+        if k_ == 0: vram_note()
+    ollama({'model': 'qwen2.5vl:3b', 'keep_alive': 0})
+    if not a.vlm_all: notes.append(f'VLM hints on the {len(targets)}/{len(scene_out)} scenes with a flag (--vlm-all: every scene)')
 for fl2 in flags:
     if fl2['frame'] and os.path.exists(fl2['frame']):
         dst = f"{OUT}/keyframes/flag_{fl2['t']:07.2f}_{fl2['type']}.jpg"; subprocess.run(['cp', fl2['frame'], dst]); fl2['frame'] = dst
