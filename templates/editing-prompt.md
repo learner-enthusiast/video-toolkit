@@ -12,6 +12,8 @@
 **Notes:** <series + episode, exceptions for this video, special assets/logos to reuse or download, caption spellings, number formatting, accent-highlight words, the 3 motion-test beats, components to build or extend, series-file updates>.
 **GPU:** `gpu-run` (PRIME offload) for Whisper, renders and encodes; see `CLAUDE.md` → GPU.
 
+Keep this layout (beat lines, the `S2  https://…` Sources block): then `tools/prep.py` runs Prep with no Claude session.
+
 Everything else (quality bar, layout states, length rule and its step order, checkpoints, deliverables, logging) is fixed in `/reel` or `/coding-video`.
 
 ---

@@ -503,6 +503,22 @@ class Pilot:
             text += f"\n\n{extra}"
         return text
 
+    def prep_py(self, project: str) -> tuple[int, str]:
+        """tools/prep.py: Prep without Claude on a normal run. Exit 0 = Prep done; else Claude continues."""
+        t0, tail = time.time(), []
+        cmd = [sys.executable, os.path.join(ROOT, "tools", "prep.py"), project]
+        if self.prompt_file:
+            cmd += ["--prompt", self.prompt_file]
+        proc = subprocess.Popen(cmd, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        for line in proc.stdout:
+            line = line.rstrip()
+            tail = (tail + [line])[-40:]
+            if line:
+                self.say("prep", f"prep.py: {one_line(line, 160)}")
+        rc = proc.wait()
+        self.log("prep", f"prep.py exit {rc}", time.time() - t0)
+        return rc, "\n".join(tail)
+
     def run_claude(self, project: str, stage: str, prompt: str, repair: bool = False) -> tuple[str, str]:
         """Run one headless session; wait out usage limits. Returns (status, argument).
         A stage run crashing twice is ('CRASH', why); a repair run ends REPAIRED or GIVE_UP."""
@@ -1038,7 +1054,9 @@ class Pilot:
         for project, stage in plan(self.project):
             model, effort = model_for(stage)
             mark = "done" if stage in ap["done"] else "todo"
-            print(f"  [{mark}] {rel(project)} · {LABEL[stage]} · {model}{f' ({effort})' if effort else ''}")
+            who = (f"tools/prep.py (then {model} only if it stops)" if stage == "prep" and "prep_py" not in ap
+                   else f"{model}{f' ({effort})' if effort else ''}")
+            print(f"  [{mark}] {rel(project)} · {LABEL[stage]} · {who}")
         print(f"  gates (auto-OK after {GATE_WAIT // 60} min without a reply): rough cut (only if the script match "
               f"fails) · motion tests · final approval (before the Hindi H2)")
         return 0
@@ -1110,6 +1128,18 @@ class Pilot:
                     extra += (f"\n\nThe batch {rel(path)} is running in the background: do the work that does not "
                               f"need it first, then yield WAIT_BATCH {rel(path)}.")
             self.mark_stage(project, stage)
+            if stage == "prep" and "prep_py" not in ap:   # deterministic Prep first; Claude only if it stops
+                rc, out = self.prep_py(project)
+                ap["prep_py"] = rc
+                self.save(ap)
+                if rc == 0:
+                    self.stage_done(ap, stage)
+                    ap["pending"] = None
+                    self.save(ap)
+                    continue
+                extra = (f"tools/prep.py ran first and stopped (exit {rc}). Its last lines:\n{out}\n\nContinue Prep "
+                         "from there: keep what it finished (script.md, batch files, cleaned WAVs, reports, transcripts) "
+                         "and do only the rest.\n\n" + extra)
             run_start = time.time()
             status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra))
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]

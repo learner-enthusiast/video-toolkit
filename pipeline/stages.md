@@ -15,6 +15,8 @@ In Compose, be a creative co-director: script cues are the baseline, not a limit
 
 ## Stage 1 · Prep execution order
 
+**`vt-python tools/prep.py projects/<name>` runs Prep without Claude** on a normal run (autopilot runs it first): `script.md` from a template-form editing prompt, inventory, preflight, both batches, every report check of the voice gate, voice-store, handoff table, `log.md` entry. Exit 0 = Prep done. Exit 10 (`NEEDS_CLAUDE`: free-form prompt or prose Sources, unclear recordings) or 1 (a real failure): Claude's Prep session continues from its output, keeping what it finished.
+
 **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval.** The gate file holds the full Prep order (probe → inventory → preflight → clean → report checks → listening → Whisper → transcript review → per-recording handoff table) and the failure handling.
 
 ## Delegation
