@@ -72,8 +72,9 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | flink | `logos/flink.svg` | SVG | https://flink.apache.org/flink-header-logo.svg | Official site header logo (squirrel + wordmark); Apache trademark | 2026-12-12 | uber-surge-pricing |
 | flutter | `logos/flutter.svg` | SVG | https://cdn.simpleicons.org/flutter/02569B | CC0 (mobile logo pick | 2026-11-14 | — |
 | gemini | `logos/gemini.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/1/1d/Google_Gemini_icon_2025.svg | Wikimedia Commons copy of the official Gemini mark; trademark of Google | 2026-11-20 | system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation |
-| git-icon | `logos/git-icon.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | —, loop-engineering-is-dead |
-| git-logo | `logos/git-logo.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | — |
+| git-icon | `logos/git-icon.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | —, loop-engineering-is-dead, git-storage |
+| git-lfs | `logos/git-lfs.svg` | SVG | https://simpleicons.org/?q=git%20lfs (npm simple-icons) | CC0 (file); trademark of owner | 2026-12-14 | git-storage |
+| git-logo | `logos/git-logo.svg` | SVG | https://git-scm.com/downloads/logos | CC BY 3.0 | 2026-11-06 | git-storage |
 | github | `logos/github.svg` | SVG | https://commons.wikimedia.org/wiki/File:GitHub_Invertocat_Logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-03 | — |
 | github-lockup | `logos/github-lockup.svg` | SVG | https://brand.github.com/GitHub_Logos.zip | Official brand toolkit | 2026-11-06 | — |
 | github-mark | `logos/github-mark.svg` | SVG | https://brand.github.com/GitHub_Logos.zip | Official brand toolkit | 2026-11-06 | system-design-of-ai/06-cancellation, system-design-of-ai/16-loop-engineering |

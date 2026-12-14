@@ -74,11 +74,11 @@ const Node: React.FC<{n: SystemNode; f: number; states: StateKey[]}> = ({n, f, s
   const pulse = state === 'overload' ? (key?.still ? Math.max(0, 1 - since / 18) : 0.5 + 0.5 * Math.sin(since / 3)) : state === 'hit' ? Math.max(0, 1 - since / 18) : 0;
   const look = stateLook(state, pulse);
   const appear = popIn(f, n.at ?? -100);
-  if ((n.at !== undefined && f < n.at) || (n.out !== undefined && f >= n.out)) return null;
+  if ((n.at !== undefined && f < n.at) || (n.out !== undefined && f >= n.out) || (n.opacity ?? 1) <= 0.01) return null;
   const jolt = key && state === 'failure' ? shake(f, key.at, 12) : 0;
   const scale = key ? bump(f, key.at) : 1;
   return (
-    <div {...fillBox('key', n.id)} style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, transform: `translateX(${jolt}px) scale(${scale})`}}>
+    <div {...(n.backdrop ? {} : fillBox('key', n.id))} style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, opacity: n.opacity, transform: `translateX(${jolt}px) scale(${scale})`}}>
       <div style={{...appear, width: '100%', height: '100%'}}>
         {n.content ?? (
           <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: R, border: `3px solid ${look.border}`, background: look.fill, boxShadow: look.shadow, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12}}>
@@ -112,11 +112,11 @@ const resolveEdges = (data: SystemData) => {
     const b = byId.get(e.to);
     if (!a || !b) throw new Error(`SystemCanvas: edge "${e.id}" joins an unknown node (${e.from} -> ${e.to})`);
     const d = edgePath(nodeBox(a), nodeBox(b), e.sides, e.bend);
-    return {...e, d, length: pathLength(d)};
+    return {...e, d, length: pathLength(d), opacity: Math.min(a.opacity ?? 1, b.opacity ?? 1)};
   });
 };
 
-const Wire: React.FC<{e: SystemEdge & {d: string; length: number}; f: number; states: StateKey[]}> = ({e, f, states}) => {
+const Wire: React.FC<{e: SystemEdge & {d: string; length: number; opacity: number}; f: number; states: StateKey[]}> = ({e, f, states}) => {
   const at = e.at ?? -100;
   if (f < at || (e.out !== undefined && f >= e.out)) return null;
   const line = draw(f, at, at + (e.drawFrames ?? 16), e.length);
@@ -125,7 +125,7 @@ const Wire: React.FC<{e: SystemEdge & {d: string; length: number}; f: number; st
   const tip = pointAt(e.d, line.progress, e.length);
   const dashed = e.dashed || state === 'miss' || state === 'failure';
   return (
-    <g opacity={state === 'dim' ? 0.35 : 1}>
+    <g opacity={(state === 'dim' ? 0.35 : 1) * e.opacity}>
       {/* a dashed line can't also use the dash pattern to draw on, so it is revealed through a mask */}
       {dashed && (
         <mask id={`reveal-${e.id}`} maskUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}>
