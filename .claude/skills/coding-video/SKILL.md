@@ -27,7 +27,7 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
   3. Over (measured with the end card): pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default 1.3x), sync-safe (`pipeline/take-selection.md`, Length).
   4. Still over at the cap: cut whole lines, fewest first, until it fits, without stopping; flag each (`pipeline/take-selection.md`).
 
-**Stage 1 · Prep** (steps 1–9). Probe every original source (`pipeline/probe-and-trim.md`; never modify `raw/` or `assets/`), then **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval.** It defines steps 2–9, through Whisper (`pipeline/transcribe.md`) and the handoff table. No cut selection with an unverified voice recording.
+**Stage 1 · Prep** (steps 1–9). Probe every original source (`pipeline/probe-and-trim.md`; never modify `raw/` or `assets/`), then **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my approval (that file → Approval).** It defines steps 2–9, through Whisper (`pipeline/transcribe.md`) and the handoff table. No cut selection with an unverified voice recording.
 
 **Stage 2 · Cut**
 

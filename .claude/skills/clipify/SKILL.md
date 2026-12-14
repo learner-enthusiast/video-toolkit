@@ -57,7 +57,7 @@ Working dir: `projects/<name>/work/clipify/` (mkdir at start, leave artifacts fo
 
 ### Step 0 — Gate dialogue/hybrid transcription on voice cleaning
 
-Before Step 1A (or the dialogue portion of Hybrid): **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval.** If the Prep handoff in `log.md` already maps this recording to a cleaned WAV whose gate passed, use that WAV (`projects/<name>/work/audio/cleaned/<recording-id>.wav`); otherwise (standalone use) run the gate yourself. Use only the verified cleaned WAV for all ASR, including the full-source candidate scan and clip-level caption timestamps, and for the clip's delivered audio. Keep each recording's files separate. Action mode's transient detector does not invoke Whisper; if Hybrid contains talking-head dialogue, gate that portion before its Whisper pass.
+Before Step 1A (or the dialogue portion of Hybrid): **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my approval (that file → Approval).** If the Prep handoff in `log.md` already maps this recording to a cleaned WAV whose gate passed, use that WAV (`projects/<name>/work/audio/cleaned/<recording-id>.wav`); otherwise (standalone use) run the gate yourself. Use only the verified cleaned WAV for all ASR, including the full-source candidate scan and clip-level caption timestamps, and for the clip's delivered audio. Keep each recording's files separate. Action mode's transient detector does not invoke Whisper; if Hybrid contains talking-head dialogue, gate that portion before its Whisper pass.
 
 ### Step 1A — Find dialogue moments (dialogue mode)
 

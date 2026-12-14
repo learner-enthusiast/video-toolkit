@@ -38,7 +38,7 @@ References (load only when needed): `references/upstream-notes.md` (the incident
 
 ## Step 0 — Inspect source and pass the voice-cleaning gate
 
-**Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval.** If the Prep handoff in `log.md` already maps this recording to a cleaned WAV whose gate passed, use that WAV (`projects/<name>/work/audio/cleaned/<recording-id>.wav`); otherwise (standalone use) run the gate yourself.
+**Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my approval (that file → Approval).** If the Prep handoff in `log.md` already maps this recording to a cleaned WAV whose gate passed, use that WAV (`projects/<name>/work/audio/cleaned/<recording-id>.wav`); otherwise (standalone use) run the gate yourself.
 
 ## Step 0.5 — Make a video-only proxy
 

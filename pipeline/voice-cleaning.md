@@ -12,6 +12,13 @@ Every talking-head source recording must pass this gate before any Whisper trans
 
 Applies to `/coding-video`, `/reel`, `/cut-video`, `/add-zooms` and `/clipify` dialogue/hybrid modes (action mode runs no Whisper; a Hybrid's dialogue portion is gated). Skills invoked inside a production reuse the Prep-verified WAVs; they run the gate themselves only when invoked standalone. Cleaning runs and Whisper are heavy jobs (`pipeline/delegation.md`); report inspection and the gate decision stay with Claude, and Whisper is not launched until Claude has recorded that every source passed.
 
+## Approval (what counts as my OK)
+Only my approval excuses a check in this file. Every "approval" below means this.
+- **Interactive session:** my message saying so. No reply is **not** approval: wait.
+- **Autopilot:** no reply to a failure notice **is** approval. The driver grants it, never the stage: a stage whose recording fails still ends `FAIL voice-gate <reason>`. After the first 3 minutes of silence the driver orders one retry (clean again; cleaner settings may change; never edit `raw/`, a report or a threshold). After the next, its prompt says "It was waived" (`pipeline/autopilot-failures.md`).
+- **After a waiver** (that prompt, or my `ok`): go on, and don't stop on the same failure again. Record the handoff row as `waived`, never `passed`, flag it `- ! …` in `work/autopilot/flags.md`, and don't `voice-store` it. A cleaner run that failed published no WAV: never use a file at its output path.
+- **Original audio stays off limits:** no waiver allows transcribing or editing it. A recording with no cleaned WAV is listed as missing (`- ! …`), and whatever depends on it is left out.
+
 ## Preflight first
 
 Before cleaning anything, run `vt-python tools/voice_preflight.py` (about 5 s, read-only). It checks FFmpeg, the WPE libraries, the DeepFilterNet 3 launcher and environment, the versions pinned in `tools/deepfilternet.lock.txt`, CUDA and the cached model. `READY` (exit 0): go on. `NOT READY` (exit 1): stop Prep, show the user the `FAIL` lines and their `fix:` commands, and install or rebuild nothing without approval. Don't debug a failed cleaning run when the preflight would have caught it. `WARN` lines (e.g. no CUDA) don't block; note them in the log.
@@ -54,11 +61,11 @@ A non-zero exit means the gate failed: read the `*.run-<run_id>.failed.json` nex
 - `output_measurements`: integrated LUFS about −16 (±1), true peak ≤ −1.0 dBTP; `input_clipping_suspected` and `output_clipping_suspected` false.
 - `warnings` is empty, or each warning is explained in the handoff.
 
-Stop (autopilot: `FAIL`) if the cleaner fails, if a stage is `failed`, `disabled` or `not_attempted`, or if a report is missing, unparsable, mismatched or fails any check above. Report the recording ID, failed stage, report/error and the next blocking action. Do not change modes, bypass the cleaner, route around the gate through another skill, use another pipeline, transcribe original audio, reinstall dependencies or edit the cleaner's settings without the user's explicit approval. `balanced` and `performance` never pass this gate.
+Stop (autopilot: `FAIL`; then **Approval**) if the cleaner fails, if a stage is `failed`, `disabled` or `not_attempted`, or if a report is missing, unparsable, mismatched or fails any check above. Report the recording ID, failed stage, report/error and the next blocking action. Do not change modes, bypass the cleaner, route around the gate through another skill, use another pipeline, transcribe original audio, reinstall dependencies or edit the cleaner's settings without my approval (**Approval**). `balanced` and `performance` never pass this gate.
 
 ## Listening gate (no stop)
 
-Passing the automated checks above is the gate: go straight to Whisper and record "listening: automated pass (<setup or new setup>), tone change max <x> dB" in the handoff. Check also that every `tone_change_db` band is within ±6 dB (the cleaner warns past that) and that the only warning is the headroom note (`applied … dB headroom`); anything else is a failed gate. A failed gate is a real error, never an approval question: stop (autopilot: `FAIL <recording> <check>`, `pipeline/autopilot.md`).
+Passing the automated checks above is the gate: go straight to Whisper and record "listening: automated pass (<setup or new setup>), tone change max <x> dB" in the handoff. Check also that every `tone_change_db` band is within ±6 dB (the cleaner warns past that) and that the only warning is the headroom note (`applied … dB headroom`); anything else is a failed gate. A failed gate is a real error, never a question the session asks: stop (autopilot: `FAIL voice-gate <recording> <check>`; then **Approval**).
 
 A recording that matches no row in **Known setups** (new phone, mic, room or placement) still passes on the checks: flag it in the summary (`work/autopilot/flags.md`) with both file paths, so I can listen later, and add a row once I say it sounds right.
 
@@ -76,6 +83,6 @@ A recording that matches no row in **Known setups** (new phone, mic, room or pla
 
 ## Handoff
 
-Record a table in the Prep handoff with one row per recording: ID, source path, cleaned WAV, report, run_id, stage statuses, LUFS/true peak/duration delta, warnings, listening result (automated pass, known or new setup), and transcript path. Only recordings with a passed gate may be used for Whisper or editing.
+Record a table in the Prep handoff with one row per recording: ID, source path, cleaned WAV, report, run_id, stage statuses, LUFS/true peak/duration delta, warnings, listening result (automated pass, known or new setup), and transcript path. Only recordings with a passed or waived gate (**Approval**) may be used for Whisper or editing.
 
 **Files:** Originals in `raw/` stay untouched; each recording gets its own cleaned WAV and report (`--mode quality` only).

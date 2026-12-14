@@ -1,4 +1,4 @@
-"""A failure that needs the user is waived when they don't answer; only they stop a run (pipeline/autopilot.md → Failures)."""
+"""A failure that needs the user is waived when they don't answer; only they stop a run (pipeline/autopilot-failures.md)."""
 import os
 import sys
 import tempfile
