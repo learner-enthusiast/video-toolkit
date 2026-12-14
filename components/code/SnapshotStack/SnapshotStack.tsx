@@ -29,7 +29,7 @@ const TILT = 26;
 const FAR = 0.55; // screen scale of the last copy
 const GLYPH = 0.6; // mono advance / font size
 const LIP = 16; // the tray's front edge
-const MIN_TEXT = 28;
+const MIN_TEXT = 31; // the tip shrinks card text by about 10%: 31 reads as 28 on screen
 
 /** "1.3 MB" -> [1.3, 1 decimal, " MB"] */
 const parseSize = (s: string): [number, number, string] => {
@@ -105,9 +105,9 @@ export const SnapshotStack: React.FC<SnapshotStackProps> = ({
   const cardW = (TW - pad * 2 - gap * (files.length - 1)) / files.length;
   const cardH = TH - pad * 2;
   const textW = cardW - 32;
-  const nameFs = Math.min(...files.map((fl) => fitText(fl.name, textW, Math.round(box.fs(32)))));
+  const nameFs = Math.min(...files.map((fl) => fitText(fl.name, textW, Math.round(box.fs(34)))));
   const lines = files.flatMap((fl) => fl.lines ?? []);
-  const lineFs = lines.length ? Math.min(...lines.map((l) => fitText(l, textW, Math.min(nameFs, Math.round(box.fs(28)))))) : MIN_TEXT;
+  const lineFs = lines.length ? Math.min(...lines.map((l) => fitText(l, textW, Math.min(nameFs, Math.round(box.fs(31)))))) : MIN_TEXT;
   const maxLines = Math.max(0, Math.floor((cardH - 32 - nameFs * 1.3 - 12) / (lineFs * 1.45)));
 
   const quad = (x0: number, y0: number, x1: number, y1: number, s: number, ccy: number) =>
@@ -195,7 +195,10 @@ export const SnapshotStack: React.FC<SnapshotStackProps> = ({
         <div style={{position: 'absolute', left: (W - panelW) / 2, top: top - 6, width: panelW, opacity: Math.min(1, panelP * 1.6), transform: `translateX(${(1 - panelP) * W * 0.12}px)`}}>
           <div {...fillBox('key', 'snap-panel')} style={{boxSizing: 'border-box', padding: 14, border: BORDER, borderRadius: R, background: C.surface, boxShadow: SHADOW}}>
             {panel.rows.map((row, i) => {
-              const fill = row.accent ? ease(f, panel.at + 14, panel.at + 28) : 0;
+              // the wipe starts once the row has settled, and runs under the words
+              const settled = panel.at + 18 + i * 5;
+              const fill = row.accent ? ease(f, settled, settled + 10) : 0;
+              const onFill = row.accent ? ease(f, settled + 8, settled + 13) : 0;
               const look = (color: string) => (
                 <div style={{display: 'flex', justifyContent: 'space-between', gap: 24, padding: '10px 18px', fontFamily: mono, fontWeight: 700, fontSize: rowFs, color, whiteSpace: 'nowrap', fontVariantLigatures: 'none'}}>
                   <span>{row.label}</span>
@@ -204,10 +207,9 @@ export const SnapshotStack: React.FC<SnapshotStackProps> = ({
               );
               return (
                 <div key={i} style={{position: 'relative', ...popIn(f, panel.at + 4 + i * 5)}}>
-                  {look(C.text)}
-                  {fill > 0 && (
-                    <div style={{position: 'absolute', inset: 0, borderRadius: R, background: C.accent, clipPath: `inset(0 ${(1 - fill) * 100}% 0 0 round ${R}px)`}}>{look(C.onAccent)}</div>
-                  )}
+                  {fill > 0 && <div style={{position: 'absolute', inset: 0, borderRadius: R, background: C.accent, clipPath: `inset(0 ${(1 - fill) * 100}% 0 0 round ${R}px)`}} />}
+                  <div style={{position: 'relative', opacity: 1 - onFill}}>{look(C.text)}</div>
+                  {onFill > 0 && <div style={{position: 'absolute', inset: 0, opacity: onFill}}>{look(C.onAccent)}</div>}
                 </div>
               );
             })}

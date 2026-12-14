@@ -79,7 +79,7 @@ const Cell: React.FC<{s: DsStructure; item: DsItem; st: DsState; f: number}> = (
   );
 };
 
-const ROW = 28; // box rows, px
+const ROW = 30; // box rows, px: stays over 28 on screen at any shot zoom of 0.94 or more
 const CUBE_DEPTH = 0.22; // a cube's side and top, as a share of its front
 
 /** a shaped graph node's box in structure px at frame f (a cube: its front face plus depth) */

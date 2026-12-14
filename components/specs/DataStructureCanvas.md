@@ -28,7 +28,8 @@ From motion-refs 84ae0847. In a **`graph`** structure an item may set `shape`: `
 - Op `{type: 'morph', id, x?, y?, w?, h?, shape?, value?, rows?, dur?: 20}`: one node glides and changes (card → name label → tree box); its wires follow. Old words leave in the first 40%, new ones arrive in the last 40%.
 - Two files with the same content: two edges to **one** blob item, then `mark` it `active`.
 - **Wires pick the facing sides**, so keep a parent above its child through every morph, or the wire jumps to another side.
-- A box row wider than its box throws: widen the box or shorten the row (28 px mono, 17 px a character).
+- A box row wider than its box throws: widen the box or shorten the row (30 px mono, 18 px a character). Never shrink the text: shorten hashes to 7 characters and trim rows.
+- Keep shot zoom at 0.94 or more (rows then read at 28 px or more). In 9:16 FULL, frame the lowest node and its name above the caption band (`dy`, `maxZoom`).
 - The camera box covers every look a node takes, so frame shots with literal rects (`focus: {x, y, w, h}`).
 - Preview: `code/_preview/code/index.tsx` (its own entry: it needs `--code`), `Preview-DataStructureCanvasGitTree` (frame 290 = `preview-gittree.png`) and `Clip-DataStructureCanvasGitTree`; data in `gitTree.ts` beside it.
 

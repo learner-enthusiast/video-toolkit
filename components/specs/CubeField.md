@@ -11,7 +11,7 @@ status: draft
 
 - **Not three.js (decision):** this is a **2.5D SVG projection** with manual perspective math (seeded, deterministic, no GL). Reasons: `@remotion/three` is not installed in the render project, 3D in Remotion needs a GL backend (swangle = CPU, forbidden by `pipeline/gpu.md`), and wireframe cubes are cheap as a few SVG paths. `Scene3DWorld` (remotion-bits) is CSS 3D for panels, not for 1000 edges.
 - **Look:** cube edges in `textDim`, fan lines in `text` at low alpha, one accent (`accent`) for the marked cube, the "new blob" chip and the highlighted line. Commit nodes are `surface` circles with a `text` outline and a mono chip. Transparent background: sits on the page grid.
-- **Box-aware (⇕):** reads `useBox()`. A tall (FULL) box gets a deeper field low in the box and the commits high; a square (SPLIT) box a wide shallow field. A FULL ↔ SPLIT switch blends the two. The 34 x 30 grid (at 1000) is the same in both, so no cube changes place. With `w`/`h` given, they override the box.
+- **Box-aware (⇕):** reads `useBox()`. A tall (FULL) box gets a deeper field with its near rows just above the caption band, and the commits high; a square (SPLIT) box a wide shallow field. A FULL ↔ SPLIT switch blends the two. The 34 x 30 grid (at 1000) is the same in both, so no cube changes place. With `w`/`h` given, they override the box.
 - **Rise:** over `riseDur` frames (default 30) cubes lift from a seeded disc (seen flat, so an ellipse) into the grid while the camera elevation tips from flat to tilted; each cube has its own seeded delay (spread, not linear).
 - **Commits:** `commits[k] = {at, x, label?, highlightIndex?}`. `x` is the node's horizontal position as a fraction of the width: keep neighbours **at least 0.3 apart**, or their labels overlap. At `at` the node pops in and its lines draw down to every cube (nearest first, over `fanDur`, default 24). When the next commit lands, the earlier fan dims. `highlightIndex` (`'mark'` = the marked cube) draws one accent line once the fan has landed.
 - **Mark:** `markAt` rings cube `markIndex` in accent (default: a cube left of centre, above the caption band). `newBlobAt` adds the `newBlobLabel` chip ("new blob"). The chip and `markLabel` sit above the field with a leader line down to the cube, never over the cubes.
@@ -19,4 +19,4 @@ status: draft
 - **Rules:** `count` up to about 1500 (1000 renders 210 frames in under 20 s on the GTX 1650); cube order for `markIndex` is row-major, near row first. Set every `at` to its cue word. One SFX on the rise and on the highlighted line (`pipeline/sound.md`). Needs about 600 x 500 px minimum to read.
 
 ## Gotchas
-- In FULL the near rows of the field run under the caption band (the field is low and wide on purpose); the mark and labels stay above it.
+- In FULL the whole field stays above the caption band (captions win over a low field), so it is a little narrower than the box and the strip under the band is empty.

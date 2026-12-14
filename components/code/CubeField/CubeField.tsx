@@ -52,14 +52,15 @@ const rad = (d: number) => (d * Math.PI) / 180;
  * The field's shape in a box: a tall box gets a deeper, flatter-perspective plane, a square one a wide shallow one.
  * The half width `pw` is the largest that keeps the near edge inside `w` and the field between `top` and the bottom.
  */
-const fieldShape = (w: number, h: number, tall: boolean) => {
-  const q = tall ? 1.3 : 0.72; // depth / width
+const fieldShape = (w: number, h: number, tall: boolean, keepOut?: {y: number} | null) => {
+  const q = tall ? 1 : 0.72; // depth / width
   const m = tall ? 4 : 2; // focal length / half width
   const el1 = tall ? 56 : 50;
   const kNear = m / (m - q * Math.cos(rad(el1)));
   const kFar = m / (m + q * Math.cos(rad(el1)));
-  const bottom = h - 16;
-  const top = h * (tall ? 0.32 : 0.42);
+  // the near rows stay above the caption band
+  const bottom = (keepOut ? keepOut.y : h) - 16;
+  const top = h * (tall ? 0.27 : 0.42);
   const sin = Math.sin(rad(el1));
   const pw = Math.min((w * 0.48) / kNear, (bottom - top) / (q * sin * (kNear + kFar)));
   return {pw, pd: pw * q, focal: pw * m, el1, cy: bottom - q * pw * sin * kNear, top: bottom - q * pw * sin * (kNear + kFar)};
@@ -80,7 +81,7 @@ export const CubeField: React.FC<CubeFieldProps> = ({
   const cols = Math.max(2, Math.round(Math.sqrt(count * 1.15)));
   const rows = Math.ceil(count / cols);
   const shape = (k: 'pw' | 'pd' | 'focal' | 'el1' | 'cy' | 'top') =>
-    wProp !== undefined || hProp !== undefined ? fieldShape(w, h, h / w >= 1.15)[k] : box.px((b) => fieldShape(b.w, b.h, b.aspect === 'tall')[k]);
+    wProp !== undefined || hProp !== undefined ? fieldShape(w, h, h / w >= 1.15)[k] : box.px((b) => fieldShape(b.w, b.h, b.aspect === 'tall', b.keepOut)[k]);
   const PW = shape('pw'), PD = shape('pd'), F = shape('focal'), EL1 = shape('el1'), cy = shape('cy'), fieldTop = shape('top');
   const cx = w / 2;
   const cell = Math.min((2 * PW) / cols, (2 * PD) / rows);
@@ -162,7 +163,7 @@ export const CubeField: React.FC<CubeFieldProps> = ({
   const callout = markOn && (Boolean(markLabel) || blobOn);
   const calloutW = Math.max(markLabel.length * labelFs * 0.62 + 30, newBlobLabel.length * blobFs * 0.62 + 40);
   const calloutX = Math.max(calloutW / 2 + 8, Math.min(w - calloutW / 2 - 8, rb.x + rb.w / 2));
-  const calloutY = fieldTop - 18; // its bottom edge
+  const calloutY = fieldTop - 6; // its bottom edge
   const leader = callout ? ease(f, markLabel ? markAt! : newBlobAt!, (markLabel ? markAt! : newBlobAt!) + 12) : 0;
 
   return (
