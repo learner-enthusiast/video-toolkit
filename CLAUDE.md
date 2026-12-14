@@ -58,7 +58,7 @@ The only copy of these values; other files point here.
 - Load keys from `.env`. Never print, log or copy them.
 
 ## Voice cleanup
-- **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval (an unanswered autopilot failure is one).**
+- **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my approval; silence on an autopilot failure is approval.**
 
 ## Installs
 - CLIs and models: global or user-wide (apt, `npm i -g`, pipx, one shared user venv; models in `~/.cache`).
