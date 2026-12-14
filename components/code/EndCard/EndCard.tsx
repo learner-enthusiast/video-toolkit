@@ -4,16 +4,19 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, inter, bgA} from '../theme';
 import {ease, enter} from '../anim';
 
-export const EndCard: React.FC<{at: number; end: number; title: string; tagline?: string; links: string[]}> = ({at, end, title, tagline, links}) => {
+export const EndCard: React.FC<{at: number; end: number; title: string; tagline?: string; links: string[]; /** top of the text block, px */ top?: number; /** smaller, tighter link pills, for a short band */ compact?: boolean; /** dim only the top band of this height, so a talking head below stays clear (the last frames still fade out fully) */ scrimH?: number}> = ({at, end, title, tagline, links, top = 640, scrimH, compact}) => {
   const f = useCurrentFrame();
   if (f < at) return null;
+  const dim = 0.82 * ease(f, at, at + 10);
+  const out = ease(f, end - 8, end - 1);
   return (
-    <AbsoluteFill style={{background: bgA(Math.max(0.82 * ease(f, at, at + 10), ease(f, end - 8, end - 1)))}}>
-      <div style={{opacity: ease(f, end - 8, end - 1, 1, 0), position: 'absolute', left: 65, width: 950, top: 640, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24}}>
+    <AbsoluteFill style={{background: scrimH ? bgA(out) : bgA(Math.max(dim, out))}}>
+      {scrimH ? <div style={{position: 'absolute', left: 0, top: 0, width: '100%', height: scrimH, background: `linear-gradient(${bgA(dim)} ${scrimH - 120}px, ${bgA(0)})`}} /> : null}
+      <div style={{opacity: ease(f, end - 8, end - 1, 1, 0), position: 'absolute', left: 65, width: 950, top,display: 'flex', flexDirection: 'column', alignItems: 'center', gap: compact ? 14 : 24}}>
         <div style={{...enter(f, at + 2), fontFamily: inter, fontWeight: 800, fontSize: 84, lineHeight: 1.05, color: C.accent, textAlign: 'center'}}>{title}</div>
         {tagline ? <div style={{...enter(f, at + 7), fontFamily: inter, fontWeight: 800, fontSize: 40, color: C.text, textAlign: 'center'}}>{tagline}</div> : null}
-        <div style={{marginTop: 22, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center'}}>
-          {links.map((l, i) => <div key={l} style={{...enter(f, at + 6 + i * 3), fontFamily: inter, fontWeight: 700, fontSize: i === 0 ? 44 : 36, color: C.text, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: '12px 30px'}}>{l}</div>)}
+        <div style={{marginTop: compact ? 0 : 22, display: 'flex', flexDirection: 'column', gap: compact ? 8 : 16, alignItems: 'center'}}>
+          {links.map((l, i) => <div key={l} style={{...enter(f, at + 6 + i * 3), fontFamily: inter, fontWeight: 700, fontSize: compact ? (i === 0 ? 36 : 30) : i === 0 ? 44 : 36, color: C.text, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: compact ? '6px 26px' : '12px 30px'}}>{l}</div>)}
         </div>
       </div>
     </AbsoluteFill>

@@ -38,8 +38,14 @@ def run(args):
     try:
         p = subprocess.run(args, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     except subprocess.CalledProcessError as e:
-        tail = [l for l in ((e.stderr or "") + (e.stdout or "")).strip().splitlines() if l.strip()][-6:]
-        raise RuntimeError(f"{Path(str(args[0])).name} exited with status {e.returncode}: {' | '.join(tail) or 'no output'}") from e
+        # The full output goes to our stderr (the job log), so tools/jobs/gpu_or_cpu.sh can see an OOM or CUDA error
+        # and fall back to the CPU. The message keeps the error lines first: a 6-line tail of INFO logs hid them.
+        out = [l for l in ((e.stdout or "") + "\n" + (e.stderr or "")).splitlines() if l.strip()]
+        if out:
+            print("\n".join(out[-200:]), file=sys.stderr)
+        bad = [l for l in out if re.search(r"error|out of memory|traceback|killed|cuda", l, re.I)][-4:]
+        tail = bad + [l for l in out[-6:] if l not in bad]
+        raise RuntimeError(f"{Path(str(args[0])).name} exited with status {e.returncode}: {' | '.join(tail[:8]) or 'no output'}") from e
     return p.stdout + p.stderr
 
 

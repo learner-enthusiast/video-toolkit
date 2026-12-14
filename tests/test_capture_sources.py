@@ -248,6 +248,24 @@ class CliTest(unittest.TestCase):
             self.assertEqual(twin.returncode, 2)
             self.assertIn("never re-capture", twin.stderr)
 
+    def test_a_rerun_batch_after_a_completed_capture_is_done_not_failed(self):
+        with tempfile.TemporaryDirectory() as td:
+            script = os.path.join(td, "script.md")
+            write(script, "## Sources\nS1  https://a.example/\n")
+            write(os.path.join(td, "work", "captures", "manifest.json"),
+                  '{"sources": [{"id": "S1", "url": "https://a.example/", "status": "blocked"}]}')
+            index = os.path.join(td, "work", "captures.json")
+            write(index, '{"captures": []}')
+            os.utime(script, (1, 1))
+            done = self.cli(td)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("already captured", done.stdout)
+            write(script, "## Sources\nS1  https://b.example/\n")   # changed source: still refused
+            os.utime(index, (1, 1))
+            changed = self.cli(td)
+            self.assertEqual(changed.returncode, 2)
+            self.assertIn("--only", changed.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

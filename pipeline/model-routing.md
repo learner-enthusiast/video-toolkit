@@ -35,6 +35,10 @@ Do **not** spawn Opus for every component tweak, file rename, or validator run.
 
 See `pipeline/escalation.md`. Escalate when two materially different fixes failed or quality risk is high.
 
+## Deterministic stages
+
+Prep runs as `tools/prep.py` (no model) whenever the editing prompt follows `templates/editing-prompt.md`; Claude's Prep session starts only when it stops (`pipeline/stages.md`).
+
 ## Effort
 
 Use `--effort` per `config/model-routing.json` → `default_by_task_class`. Do not use `high` effort for grep, ffprobe, or validators.

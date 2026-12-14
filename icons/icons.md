@@ -10,6 +10,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 
 | Name | File | Type | Source URL | License / brand guidelines | Downloaded | Used in |
 |------|------|------|------------|----------------------------|------------|---------|
+| tinder | `logos/tinder.svg` | SVG | simple-icons npm package, icons/tinder.svg (official download needs network approval) | Simple Icons (CC0 glyph); brand trademark of owner | 2026-12-13 | tinder-geosharding |
 | gnu-bash | `logos/gnu-bash.svg` | SVG | https://github.com/odb/official-bash-logo | MIT | 2026-12-07 | system-design-of-ai/16-loop-engineering, loop-engineering-is-dead |
 | lighthouse | `logos/lighthouse.svg` | SVG | simple-icons npm package, icons/lighthouse.svg (official repo asset URL returned 404) | Simple Icons (CC0 glyph); brand trademark of owner | 2026-12-07 | system-design-of-ai/16-loop-engineering |
 | a2a-black | `logos/a2a-black.svg` | SVG | https://github.com/a2aproject/A2A (docs/assets/a2a-logo-black.svg) | Trademark of owner (license not recorded) | 2026-11-04 | — |

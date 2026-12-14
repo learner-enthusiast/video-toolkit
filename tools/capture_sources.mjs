@@ -15,7 +15,7 @@ import path from 'node:path';
 import {execFileSync, execSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
-import {ARCHIVE_FIXES, archiveUrl, buildIndex, capturesMd, classify, findQuote, lineRects, parseSources, printedDate, rangeOf, slug, tileLabel, unionRect} from './capture_lib.mjs';
+import {ARCHIVE_FIXES, archiveUrl, isArchive, buildIndex, capturesMd, classify, findQuote, lineRects, parseSources, printedDate, rangeOf, slug, tileLabel, unionRect} from './capture_lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -48,7 +48,15 @@ const outDir = path.join(project, 'work', 'captures');
 const manifestPath = path.join(outDir, 'manifest.json');
 const previous = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null;
 const only = option('--only', null)?.split(',');
-if (previous && !only && !flag('--force')) die(`${manifestPath} exists. Recapture some with --only S2,S5, or all with --force.`);
+if (previous && !only && !flag('--force')) {
+  // a re-run batch: a completed capture of this unchanged script is done, not a failure
+  const index = path.join(project, 'work', 'captures.json'); // written only when a run completes
+  const complete = fs.existsSync(index) && fs.statSync(index).mtimeMs >= fs.statSync(scriptPath).mtimeMs &&
+    parsed.sources.every((s) => previous.sources.some((e) => e.id === s.id && e.url === s.url));
+  if (!complete) die(`${manifestPath} exists. Recapture some with --only S2,S5, or all with --force.`);
+  console.log(`already captured · ${manifestPath}`);
+  process.exit(0);
+}
 if (only && only.some((id) => !parsed.sources.some((s) => s.id === id))) die(`--only names an unknown source: ${only.join(', ')}`);
 fs.mkdirSync(outDir, {recursive: true});
 
@@ -228,7 +236,8 @@ async function attempt(browser, source, url, quote) {
     if (PDF_URL.test(url)) return await pdfAttempt(context, source, url, quote, result);
     let response;
     try {
-      response = await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000});
+      // the Wayback Machine serves a page's scripts slowly: an archived Medium post took 46 s to DOMContentLoaded
+      response = await page.goto(url, {waitUntil: 'domcontentloaded', timeout: isArchive(url) ? 150000 : 45000});
     } catch (e) {
       // Chromium downloads a PDF it is sent instead of showing it
       if (/Download is starting/i.test(e.message)) return await pdfAttempt(context, source, url, quote, result);
