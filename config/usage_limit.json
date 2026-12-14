@@ -1,0 +1,9 @@
+{
+  "note": "tools/usage_limit.py: at these utilizations (0-1) of the Claude 5-hour / weekly window the work is checkpointed in a short note and restarted after the reset (pipeline/usage-resume.md).",
+  "five_hour": 0.98,
+  "seven_day": 0.99,
+  "snapshot_max_age_s": 900,
+  "note_max_age_s": 129600,
+  "resume_grace_s": 90,
+  "resume_attempts": 3
+}

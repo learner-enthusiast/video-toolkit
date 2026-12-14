@@ -33,6 +33,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from tools import autopilot_ui as ui  # noqa: E402
 from tools import project_state as pst  # noqa: E402
+from tools import usage_limit as ul  # noqa: E402
 from tools.project_log_lock import project_log_lock  # noqa: E402
 
 EN_STAGES = ("prep", "cut", "compose", "deliver")
@@ -50,7 +51,7 @@ REPAIR_MAX = 2             # repair runs per failure point (same stage and step)
 REPAIR = re.compile(r"\b(REPAIRED|GIVE_UP)\b[ \t:]*(.*)$")
 NO_REPAIR = re.compile(r"voice[- ]?(?:clean\w*|gate)|cleaning gate|listening gate|re-?record", re.I)
 GLOBAL_DIRS = ("tools/", "components/", "pipeline/", "templates/", "config/", ".claude/skills/", ".claude/agents/")
-FORBIDDEN = re.compile(r"(^|/)raw/|^tools/autopilot\.py$|^\.claude/settings[^/]*\.json$|^tools/hooks/|^\.claude/hooks/"
+FORBIDDEN = re.compile(r"(^|/)raw/|^tools/autopilot\.py$|^tools/usage_\w+\.py$|^\.claude/settings[^/]*\.json$|^tools/hooks/|^\.claude/hooks/"
                        r"|^tools/autopilot_ui\.py$|^tools/qa/[^/]*\.json$|^CLAUDE\.md$|^brand\.md$|^brands/|^projects/[^/]+/script\.md$")
 TEST_CMD = re.compile(r"unittest|pytest|\btests/|test_\w+\.py")
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -259,6 +260,8 @@ class Pilot:
         self.deadline: float | None = None   # when the current wait ends
         self.applying: dict | None = None    # your comment being worked on: {n, stage, project, text, since}
         self.result = ""                     # last message of the last claude run
+        self.windows: dict = {}              # 5-hour / weekly utilization from the stream's rate_limit_event
+        self.ulcfg = ul.config(ROOT)
 
     # ---------- state (in the English project's project-state.json) ----------
 
@@ -652,10 +655,50 @@ class Pilot:
         self.log("prep", f"prep.py exit {rc}", time.time() - t0)
         return rc, "\n".join(tail)
 
+    def note_file(self) -> str:
+        return os.path.join(self.dir, "resume.md")
+
+    def write_resume_note(self, stage: str, hit: dict | None) -> str:
+        """The checkpoint (pipeline/usage-resume.md): what the run was doing, from data the driver already holds.
+        0 tokens; the fresh run reads this instead of the old conversation."""
+        pend = self.load().get("pending") if not self.dry else None
+        task = f"Autopilot stage {LABEL.get(stage, stage)} of {rel(self.project)}, tool call #{self.steps.get(stage, 0)}."
+        if pend:
+            task += f" Pending step: {pend.get('kind')} {one_line(pend.get('arg') or '', 200)}"
+        if self.applying:
+            task += f" Your comment #{self.applying['n']} was being worked on: {one_line(self.applying['text'], 300)}"
+        running = [rel(p) for p, w in self.watch.items()]
+        extra = [f"## Running batches\n" + "\n".join(f"- {r}" for r in running)] if running else []
+        note = ul.build_note(f"autopilot {SHORT.get(stage, stage)}", hit, task, [c.split(" · ")[0] for c in self.calls[-8:]], extra)
+        if not self.dry:
+            ul.write_note(self.note_file(), note)
+        return note
+
+    def hold_for_reset(self, stage: str) -> None:
+        """The 5-hour window is at 98 % (weekly 99 %): write the note now, and wait for the reset before the next run
+        instead of starting one that would be cut off."""
+        hit = ul.over(self.windows, self.ulcfg)
+        if not hit:
+            return
+        self.write_resume_note(stage, hit)
+        wait = ul.wait_seconds(hit["resets"], self.ulcfg["resume_grace_s"])
+        at = hhmm(time.time() + wait)
+        self.log(stage, f"usage limit: {hit['name']} at {hit['util']:.0%}, waiting {wait // 60} min, resuming at {at}")
+        self.notify("autopilot: usage limit", f"{os.path.basename(self.project)} · {stage}: {hit['util']:.0%} used, "
+                                              f"next run starts at {at}")
+        self.set_waiting(f"usage limit, resuming at {at}")
+        ui.sleep(wait, f"usage limit · resumes at {at} · in", self.ui)
+        self.set_waiting(None)
+        self.windows = {}
+
     def run_claude(self, project: str, stage: str, prompt: str, repair: bool = False) -> tuple[str, str]:
         """Run one headless session; wait out usage limits. Returns (status, argument).
         A stage run crashing twice is ('CRASH', why); a repair run ends REPAIRED or GIVE_UP."""
         model, effort = (sonnet(), None) if repair else model_for(stage)
+        self.hold_for_reset(stage)
+        note = ul.take_note(self.note_file(), self.ulcfg)   # also one left by a driver that was stopped at a limit
+        if note:
+            prompt += "\n\n" + note
         cmd = ["claude", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
                "--permission-mode", "acceptEdits"]
         if effort:
@@ -668,16 +711,20 @@ class Pilot:
             result = str(data.get("result") or "")
             failed = rc != 0 or data.get("is_error") or not data
             if failed and LIMIT.search(result + stderr + other[-2000:]):
-                wait = self.reset_wait(result + " " + stderr + " " + other[-2000:])
+                text = result + " " + stderr + " " + other[-2000:]
+                hit = ul.over(self.windows, self.ulcfg)
+                wait = ul.wait_seconds(hit["resets"], self.ulcfg["resume_grace_s"]) if hit and hit["resets"] \
+                    else self.reset_wait(text)
+                note = self.write_resume_note(stage, hit)
                 at = hhmm(time.time() + wait)
                 self.log(stage, f"usage limit: waiting {wait // 60} min, resuming at {at}", secs, data.get("usage"))
                 self.notify("autopilot: usage limit", f"{os.path.basename(project)} · {stage}: paused, resumes by itself at {at}")
                 self.set_waiting(f"usage limit, retrying at {at}")
                 ui.sleep(wait, f"usage limit · resumes at {at} · in", self.ui)
                 self.set_waiting(None)
-                prompt = prompt.split("\n\n(Retry", 1)[0] + (
-                    "\n\n(Retry after a usage limit: an earlier run of this step may have done part of it; check "
-                    "log.md and work/ before redoing anything.)")
+                self.windows = {}
+                ul.take_note(self.note_file(), self.ulcfg)   # used below; a leftover file must not repeat it
+                prompt = prompt.split("\n\n(Retry", 1)[0].split("\n\n# Resume note", 1)[0] + "\n\n(Retry after a usage limit.)\n\n" + note
                 cmd[2] = prompt
                 continue
             m = self.parse_repair(result) if repair else self.parse_status(result)
@@ -734,6 +781,10 @@ class Pilot:
                         self.step(stage, self.tag + call)
             elif ev.get("type") == "result":
                 result = ev
+            elif ev.get("type") == "rate_limit_event":
+                self.windows = {**self.windows, **ul.windows_from_event(ev)}
+                if not self.dry:
+                    ul.save_snapshot(self.windows, "stream", ROOT)
         rc = proc.wait()
         reader.join(5)
         return rc, result, "".join(err), "\n".join(other)
