@@ -36,10 +36,22 @@ class FinalGateTest(unittest.TestCase):
         self.assertIsNone(self.pilot.final_gate(self.state, "hindi-h2"))
         self.assertTrue(pst.authoritative_approvals(self.proj)["approvals"]["final"]["approved"])
 
-    def test_a_note_stops_it(self):
-        self.reply("the end card is wrong")
-        self.assertIn("end card", self.pilot.final_gate(self.state, "hindi-h2"))
+    def test_a_note_queues_a_fix_run_on_the_english_video(self):
+        self.reply("2\nthe end card is wrong")
+        self.state["done"] = ["prep", "cut", "compose", "deliver", "hindi-h1"]
+        self.assertEqual(self.pilot.final_gate(self.state, "hindi-h2"), "")
+        self.assertNotIn("deliver", self.state["done"])
+        self.assertIn("end card", self.state["pending"]["arg"])
         self.assertFalse(pst.authoritative_approvals(self.proj)["approvals"]["final"]["approved"])
+
+    def test_stop_still_stops_it(self):
+        self.reply("stop")
+        self.assertIn("refused", self.pilot.final_gate(self.state, "hindi-h2"))
+
+    def test_option_1_is_ok(self):
+        self.reply("1")
+        self.assertIsNone(self.pilot.final_gate(self.state, "hindi-h2"))
+        self.assertTrue(pst.authoritative_approvals(self.proj)["approvals"]["final"]["approved"])
 
     def test_no_reply_approves_and_flags_it(self):
         with mock.patch.object(ap, "GATE_WAIT", 0):

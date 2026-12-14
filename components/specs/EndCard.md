@@ -2,7 +2,7 @@
 code: components/code/EndCard/EndCard.tsx
 props: "at, end, title, tagline, links, top, compact, scrimH"
 variants: ""
-last_used: tinder-geosharding
+last_used: git-storage
 ---
 # EndCard
 

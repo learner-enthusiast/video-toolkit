@@ -2,8 +2,8 @@
 code: components/code/worlds/SystemCanvas/SystemCanvas.tsx
 props: "data (SystemData), shots, layout, frames, overview, hud; bg (WorldStage); LayoutKey cut"
 preview: components/code/worlds/SystemCanvas/preview.png
-variants: "hosted nodes (content), queues, counters, records, latency timers"
-last_used: uber-surge-pricing
+variants: "hosted nodes (content), queues, counters, records, latency timers, node opacity, backdrop node"
+last_used: git-storage
 ---
 # SystemCanvas
 
@@ -19,6 +19,8 @@ last_used: uber-surge-pricing
 - **Record** `{keys: [{at, text, tone?}]}`: the value a node holds ("user:7 → Sam"); it flashes when it changes. Empty text clears it. **Staleness needs its cause on screen:** the write reaches the source, its record changes, the cache's doesn't, and the reader gets the old value.
 - **Queue** `{cap, keys}`: slots fill; with `overload` they turn accent2.
 - **`content`** hosts an existing component as a node, drawn inside the node's w×h (`CircuitBreakerMCB`, `QueueShield`, `ProviderNode`, `RetryStorm`, …).
+
+- **`opacity`** (0..1, default 1) on a node: fade a card the camera cuts off; its wires fade with it. **`backdrop`**: decoration behind the world; layout QA does not count it as content.
 
 ## Camera
 `shots` focus node ids. Prefer wires that leave a clear gap for labels (`sides: ['bottom', 'top']` in portrait). Add nodes act by act; end on `overview`.

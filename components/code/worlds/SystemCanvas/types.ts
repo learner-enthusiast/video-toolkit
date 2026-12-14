@@ -34,6 +34,10 @@ export type SystemNode = {
   queue?: {cap: number; keys: ValueKey[]};
   /** host an existing component as this node, drawn inside the node's w×h */
   content?: React.ReactNode;
+  /** 0..1 (default 1): the caller fades a card the camera cuts off; its wires fade with it */
+  opacity?: number;
+  /** decoration behind the world: the layout QA does not treat it as content */
+  backdrop?: boolean;
 };
 
 export type SystemEdge = {
