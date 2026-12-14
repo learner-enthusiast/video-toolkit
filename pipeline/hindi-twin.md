@@ -43,23 +43,23 @@ ffmpeg -nostdin -v error -y -sseof -1 -i remotion/public/main.mp4 -update 1 remo
 `main_last.png` is the end hold. `HeadVideo` seeks by `srcIn` at rate `k`: before any still or render, and after each `build_timeline.py`, run `vt-python tools/twin/plate_timeline.py <twin>` (toolkit root), then `map_cues.py`.
 
 **Gotchas**
-- Never resolve the twin's links to real paths (webpack `symlinks: false`, `--preserve-symlinks`), or the English code reads English timings.
+- Never resolve twin links (webpack `symlinks: false`, `--preserve-symlinks`), or it reads English timings.
 - Old-layout twin: `tools/twin/move_outputs.py <twin>` (dry run; `--apply` only on my OK).
 - Write script numbers as spoken ("teen sau"); tools show digits (a lone "ek"/"do" stays a word).
-- Relative cue timing is often a word off (`map-report.json` shows sources): check each cue, anchor if so; keep English cue order in a beat (else the render throws) and red punches ≤ 2 s.
+- Relative cues are often a word off (see `map-report.json`): check, anchor; keep English cue order per beat (else render throws), red punches ≤ 2 s.
 - A number said after a long pause can land in the next beat: check beat edges in `timeline.json`, move it in `transcript/caption_text.md`, rebuild.
 - Read every caption beat once: split or extra heard words have doubled or moved captions.
-- A full Whisper pass can hide a retake and there is no CTC here: check words > 1.5 s and scan the cut voice in 3.5–8 s chunks first.
+- No CTC, and a full Whisper pass can hide retakes: check words > 1.5 s, scan cut voice in 3.5–8 s chunks.
 - `trailer_ranges.py` writes no `speed` and can't read a `§` beat list: check the lines, then add `speed` (cap 1.2x) before `export_sfx.sh`.
 - Numbers come back split or wrong: verify every flagged `check` number against the script.
-- A recording can hold a line the script dropped (a series tag): cut it, tell me. Check the first 30 s against the script.
+- Check the first 30 s against the script; cut a dropped line (series tag), tell me.
 - A short `//` beat: `render_cut.py --topup`; re-time heard words if a hold changes.
 - A trailer join showing a missing beat's card: anchor the cue, cut the range on the word (`min(last word+4, next key−10)`).
-- `voice_over_music` clarity can FAIL on spelling (100/सौ) or a dropped stretch: test the window on voice, mix and mp4; report the verdict as it is.
+- `voice_over_music` can FAIL on spelling (100/सौ) or a drop: test voice, mix, mp4; report verdict as is.
 - The gate counts `at('…')`/`end('…')` calls in the English `src/`: name other helpers differently (`segOf`).
-- A twin has no hold inserts: scenes read `HOLDS[i]?.from` with a cue fallback.
+- No hold inserts in twins: scenes read `HOLDS[i]?.from`, cue fallback.
 - Sped trailer: `export_cues.ts` writes `TRAILER_SPEED` to `trailer_ranges.json`; SFX times ÷ speed, or `-shortest` cuts audio.
 - Copy English `config/hook.json` into the twin.
 - No Hindi cut at a trailer range's `cutBefore` sentence: add a segment edge (`picture_segments.py`).
-- Whisper can swallow 20+ s into one long segment (VAD pass too): re-transcribe any segment > 14 s alone and merge (`amazon-ergo-hi/work/scripts/hi_win.py`) before `hindi_captions.py`.
-- The English `src` imports `../../captures/*.boxes.json`: symlink the twin's `work/captures` to the English project's, or the bundle fails in 10 s.
+- Re-transcribe Whisper segments > 14 s alone, merge before `hindi_captions.py` (VAD too swallows 20+ s).
+- Symlink twin `work/captures` to English's (`src` imports its `*.boxes.json`).
