@@ -59,6 +59,9 @@ GATE_WAIT = 180            # seconds any gate waits for a reply before it auto-a
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
 MAX_CONTINUES = 3          # CONTINUE runs in a row that changed no work file before it fails
 WAIVE_MAX = 2              # waived re-runs of a stage; the next failure skips it
+VOICE_RETRY = ("The user did not answer. Retry once before anything is waived: find why the voice gate failed and fix "
+               "it however you can, clean the recording again and re-run the gate's report checks. Never edit raw/, a "
+               "report or a threshold. If it still fails, end with FAIL voice-gate <reason>.")
 WAIVED = ("It was waived: the user did not answer, so what failed counts as passed. Do not stop on it again: go on and "
           "complete everything the editing prompt asks. Leave out only what cannot be produced at all, and list every "
           "waived or missing item in work/autopilot/flags.md as '- ! …'. Report check results as they are: never edit "
@@ -820,6 +823,13 @@ class Pilot:
         if reply and not self.is_ok(reply):
             ap["pending"] = {"stage": stage, "kind": "fix",
                              "arg": f"The run failed: {reason}\nThe user's comment:\n{reply}"}
+            self.save(ap)
+            return None
+        if reply is None and NO_REPAIR.search(reason) and stage not in ap.setdefault("voice_retried", []):
+            ap["voice_retried"].append(stage)   # the voice gate gets a real retry before it can be waived
+            self.decide(ap, f"{rel(project)} {stage} voice gate: retried once (no reply)")
+            ap["pending"] = {"stage": stage, "kind": "continue",
+                             "arg": f"The last run failed at {step}: {reason}. {VOICE_RETRY}"}
             self.save(ap)
             return None
         n = ap.setdefault("waived", {}).get(stage, 0) + 1
