@@ -4,15 +4,15 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, headline, inter, mono, accentA, accent2A, surfaceA} from '../../theme';
-import {draw, ease, popIn, enter, sp, bump} from '../../anim';
+import {draw, ease, popIn, enter, sp, bump, typed} from '../../anim';
 import {WorldStage, type WorldProps} from '../_base/WorldStage';
 import {FRAMES_9x16_TEXT, type Box} from '../_base/framing';
 import {edgePath, pathLength} from '../_base/paths';
 import {Badge} from '../_base/bits';
 import {CodePane, codeHeight, type CodePaneProps} from '../CodeMorph/CodePane';
-import {CELL, cellSize, hopStart, layerCorners, layerCount, layerDrawAt, placePointer, shiftAt, slotPos, stateAtFrame, structureBox, swapPos, swapReach, titleRise, withPathMarks, type DsData, type DsItem, type DsState, type DsStructure, type Mark} from './model';
+import {CELL, cellSize, hopStart, layerCorners, layerCount, layerDrawAt, placePointer, shiftAt, slotPos, stateAtFrame, structureBox, swapPos, swapReach, titleRise, withPathMarks, isShaped, nodeAt, type DsData, type DsItem, type DsState, type DsStructure, type Mark} from './model';
 
-export type {DsData, DsStructure, DsItem, DsStep, DsOp, Mark, DsKind} from './model';
+export type {DsData, DsStructure, DsItem, DsStep, DsOp, Mark, DsKind, DsShape, DsRow} from './model';
 export {LAYER_W, LAYER_H} from './model';
 
 export type DataStructureCanvasProps = WorldProps & {
@@ -79,9 +79,75 @@ const Cell: React.FC<{s: DsStructure; item: DsItem; st: DsState; f: number}> = (
   );
 };
 
-const Links: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}) => {
+const ROW = 30; // box rows, px: stays over 28 on screen at any shot zoom of 0.94 or more
+const CUBE_DEPTH = 0.22; // a cube's side and top, as a share of its front
+
+/** a shaped graph node's box in structure px at frame f (a cube: its front face plus depth) */
+const shapeBox = (s: DsStructure, it: DsItem, st: DsState, f: number): Box => {
+  const g = nodeAt(it, st.morphs[it.id], f);
+  return {x: s.x + g.cx - g.w / 2, y: s.y + g.cy - g.h / 2, w: g.w, h: g.h};
+};
+
+/** commit = circle, file / label / tree = box, blob = cube. One node morphs between them. */
+const ShapeNode: React.FC<{s: DsStructure; item: DsItem; st: DsState; f: number}> = ({s, item, st, f}) => {
+  if ((item.at !== undefined && f < item.at) || (item.out !== undefined && f >= item.out)) return null;
+  const g = nodeAt(item, st.morphs[item.id], f);
+  const m = st.marks[item.id];
+  const look = markLook(m?.mark ?? 'none', false);
+  const box = shapeBox(s, item, st, f);
+  // during a morph the old words leave in the first 40% and the new ones arrive in the last 40%
+  const changed = g.prev.value !== g.value || g.prev.rows !== g.rows || g.prev.shape !== g.shape;
+  const old = changed && g.mix < 0.5;
+  const words = old ? g.prev : g;
+  const fade = !changed || g.mix >= 1 ? 1 : old ? 1 - ease(g.mix, 0, 0.4) : ease(g.mix, 0.6, 1);
+  const rows = words.rows ?? [];
+  // checked against the width it is growing to
+  const morphs = st.morphs[item.id];
+  const inner = (old ? g.prev.w : morphs?.[morphs.length - 1].to.w ?? g.w) - 40;
+  const isBox = g.shape === 'box';
+  if (words.shape === 'box') {
+    const long = rows.find((r) => r.text.length * ROW * 0.6 > inner);
+    if (long) throw new Error(`DataStructureCanvas: row "${long.text}" is wider than its box`);
+  }
+  if (g.shape === 'cube') {
+    const d = box.w * CUBE_DEPTH;
+    const front = {x: 0, y: d, s: box.w - d};
+    const p = draw(f, item.at ?? -100, (item.at ?? -100) + 16, 1000).progress;
+    const line = (path: string, len: number) => <path d={path} fill="none" stroke={look.border} strokeWidth={4} strokeLinejoin="round" strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - p)} />;
+    const F = front.s;
+    return (
+      <div style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, opacity: look.opacity, transform: `scale(${m ? bump(f, m.at) : 1})`}}>
+        <svg width={box.w} height={box.h} style={{overflow: 'visible', filter: m?.mark === 'active' ? `drop-shadow(0 0 10px ${accent2A(0.7)})` : undefined}}>
+          <path d={`M0 ${d}L${d} 0H${box.w}V${F}L${F} ${box.h}H0Z`} fill={look.fill} opacity={ease(f, (item.at ?? -100) + 8, (item.at ?? -100) + 18)} />
+          {line(`M0 ${d}H${F}V${box.h}H0Z`, F * 4)}
+          {line(`M0 ${d}L${d} 0H${box.w}L${F} ${d}`, F * 2 + d * 3)}
+          {line(`M${box.w} 0V${F}L${F} ${box.h}`, F + d * 2)}
+        </svg>
+        <div style={{position: 'absolute', left: -40, width: box.w + 80, top: box.h + 8, textAlign: 'center', fontFamily: mono, fontWeight: 700, fontSize: 32, color: C.text, opacity: ease(f, (item.at ?? -100) + 8, (item.at ?? -100) + 18), fontVariantLigatures: 'none'}}>{words.value}</div>
+      </div>
+    );
+  }
+  return (
+    <div style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h}}>
+      <div style={{width: '100%', height: '100%', ...popIn(f, item.at ?? -100, item.out ?? 1e9)}}>
+        <div style={{width: '100%', height: '100%', boxSizing: 'border-box', overflow: 'hidden', borderRadius: isBox ? R : 999, border: `4px solid ${look.border}`, background: look.fill, boxShadow: look.shadow, opacity: look.opacity, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: rows.length ? 'stretch' : 'center', transform: `scale(${m ? bump(f, m.at) : 1})`}}>
+          <div style={{opacity: fade, display: 'flex', flexDirection: 'column', alignItems: rows.length ? 'stretch' : 'center', padding: rows.length ? '0 16px' : 0}}>
+            <span style={{fontFamily: mono, fontWeight: 700, fontSize: 34, color: look.text, whiteSpace: 'nowrap', fontVariantLigatures: 'none'}}>{words.value}</span>
+            {rows.length > 0 && <div style={{height: 2, background: C.border, margin: '10px 0 8px'}} />}
+            {rows.map((r, i) => (
+              <div key={i} style={{height: ROW * 1.45, fontFamily: mono, fontWeight: 500, fontSize: ROW, lineHeight: 1.45, color: look.text, whiteSpace: 'pre', fontVariantLigatures: 'none'}}>{r.at === undefined ? r.text : typed(f, r.at, r.text)}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Links: React.FC<{s: DsStructure; st: DsState; f: number; data: DsData}> = ({s, st, f, data}) => {
   const size = cellSize(s.kind);
-  const box = (it: DsItem): Box => ({...itemPos(s, it, st, f), ...size});
+  const shaped = s.kind === 'graph' && s.items.some((i) => isShaped(data, i));
+  const box = (it: DsItem): Box => (shaped ? shapeBox(s, it, st, f) : {...itemPos(s, it, st, f), ...size});
   const live = (it?: DsItem) => Boolean(it) && !(it!.at !== undefined && f < it!.at) && !(it!.out !== undefined && f >= it!.out);
   const byId = (id: string) => s.items.find((i) => i.id === id);
   let pairs: [DsItem, DsItem, boolean][] = [];
@@ -100,7 +166,7 @@ const Links: React.FC<{s: DsStructure; st: DsState; f: number}> = ({s, st, f}) =
         const both = [a, b].every((n) => ['visited', 'found', 'active'].includes(st.marks[n.id]?.mark ?? ''));
         const end = box(b);
         return (
-          <g key={i}>
+          <g key={i} opacity={shaped ? Math.min(...[a, b].map((n) => (n.out === undefined ? 1 : ease(f, n.out - 8, n.out, 1, 0)))) : 1}>
             <path d={d} fill="none" stroke={both ? C.accent : C.line} strokeWidth={both ? 7 : s.kind === 'layers' ? 3 : 4} strokeDasharray={line.strokeDasharray} strokeDashoffset={line.strokeDashoffset} />
             {arrow && line.progress > 0.9 && <path d="M -16 -10 L 2 0 L -16 10 Z" fill={both ? C.accent : C.line} transform={`translate(${end.x} ${end.y + end.h / 2})`} />}
           </g>
@@ -229,7 +295,7 @@ export const DataStructureCanvas: React.FC<DataStructureCanvasProps> = ({data, c
   const boxes: Record<string, Box> = {};
   const shift = (s: DsStructure) => shiftAt(st.shifts[s.id], f);
   for (const s of data.structures) {
-    const b = structureBox(s, titleRise(data, s));
+    const b = structureBox(s, titleRise(data, s), data);
     const o = shift(s);
     boxes[s.id] = {...b, x: b.x + o.x, y: b.y + o.y};
   }
@@ -247,12 +313,14 @@ export const DataStructureCanvas: React.FC<DataStructureCanvasProps> = ({data, c
               ))}
               {s.kind === 'layers' && <Planes s={s} f={f} />}
               {s.kind === 'layers' && <Guides s={s} st={st} f={f} />}
-              <Links s={s} st={st} f={f} />
+              <Links s={s} st={st} f={f} data={data} />
               {s.kind === 'layers' && <PathLines s={s} st={st} f={f} />}
               {s.kind === 'array' && s.indices !== false && s.items.filter((it) => !(it.at !== undefined && f < it.at) && !(it.out !== undefined && f >= it.out)).map((_, i) => (
                 <div key={i} style={{position: 'absolute', left: s.x + i * CELL, top: s.y + CELL + 4, width: CELL, opacity: quiet(s, st, f), textAlign: 'center', fontFamily: mono, fontWeight: 500, fontSize: 34, color: C.textDim}}>{i}</div>
               ))}
-              {s.items.map((it) => <Cell key={it.id} s={s} item={it} st={st} f={f} />)}
+              {s.items.map((it) => (s.kind === 'graph' && s.items.some((i) => isShaped(data, i))
+                ? <ShapeNode key={it.id} s={s} item={it} st={st} f={f} />
+                : <Cell key={it.id} s={s} item={it} st={st} f={f} />))}
               <div style={{opacity: quiet(s, st, f)}}><Pointers s={s} st={st} f={f} /></div>
             </div>
           ))}

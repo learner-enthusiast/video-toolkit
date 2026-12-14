@@ -1,7 +1,7 @@
 // Preview harness for the component library: one Still per component with default props, used to make each <Name>/preview.png.
 // Content here (text, numbers) is sample data only. Render: see components/code/README.md.
 import React from 'react';
-import {Composition, useCurrentFrame} from 'remotion';
+import {Composition, Freeze, useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, gridBg, inter} from '../theme';
 import {TurnLanes} from '../TurnLanes/TurnLanes';
 import {PipelineLanes} from '../PipelineLanes/PipelineLanes';
@@ -78,6 +78,9 @@ import {CoverWipe} from '../CoverWipe/CoverWipe';
 import {Hatch, HatchBar, WaveGrid} from '../Hatch/Hatch';
 import {LinkedSlider} from '../LinkedSlider/LinkedSlider';
 import {CubeField} from '../CubeField/CubeField';
+import {SnapshotStack} from '../SnapshotStack/SnapshotStack';
+import {BoxProvider} from '../layout/BoxProvider';
+import type {LayoutKey} from '../worlds/_base/framing';
 import {HexScramble} from '../HexScramble/HexScramble';
 
 /** the 972x970 grid card every scene is drawn in */
@@ -208,12 +211,39 @@ const previews: Record<string, React.FC> = {
   CoverWipe: () => { const f = useCurrentFrame(); const Cell: React.FC<{x: number; y: number; kind: 'iris' | 'dot' | 'static' | 'pills'; at: number}> = ({x, y, kind, at}) => <div style={{position: 'absolute', left: x, top: y, width: 520, height: 520, overflow: 'hidden', borderRadius: R, border: BORDER}}><div style={{position: 'absolute', inset: 0, ...gridBg(), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: inter, fontWeight: 800, fontSize: 44, color: f < at ? C.text : C.accent}}>{f < at ? 'face' : 'board'} · {kind}</div><CoverWipe kind={kind} at={at} w={520} h={520} /></div>; return <div style={{width: 1080, height: 1080, background: C.bg, position: 'relative'}}><Cell x={13} y={13} kind="iris" at={64} /><Cell x={547} y={13} kind="dot" at={63} /><Cell x={13} y={547} kind="static" at={60} /><Cell x={547} y={547} kind="pills" at={58} /></div>; },
   Hatch: () => <Stage><At x={80} y={90}><HatchBar w={800} h={90} fill={0.12} fillAt={0} out={88} wasteLabel="wasted: idle GPU" fillLabel="busy" /></At><At x={80} y={250}><HatchBar w={800} h={90} fill={0.05} out={88} reserve reserveAt={10} fillAt={26} wasteAt={42} wasteLabel="wasted 1900 tokens" /></At><At x={80} y={410}><Hatch w={400} h={70} at={20} tone="dim" out={88} /></At><At x={80} y={560}><WaveGrid rows={4} cols={8} at={0} out={88} /></At></Stage>,
   LinkedSlider: () => <Stage><At x={43} y={170}><LinkedSlider ends={['Small batch', 'Big batch']} knob={[{at: 20, value: 0.08}, {at: 62, value: 0.92}]} bars={[{label: 'Throughput', fn: 'up', valueMax: 12000, unit: 'tok/s'}, {label: 'Latency per user', fn: 'up', cost: true, valueMax: 900, unit: 'ms'}]} tags={['low latency', 'high throughput']} recap={{text: 'One dial, one trade-off.', at: 26}} at={0} out={89} w={880} /></At></Stage>,
-  CubeField: () => <Stage><CubeField w={972} h={970} at={0} commits={[{at: 22, x: 0.3, label: 'commit #1'}, {at: 56, x: 0.7, label: 'commit #2', highlightIndex: 623}]} markIndex={623} markAt={44} newBlobAt={50} /></Stage>,
+  CubeField: () => <Freeze frame={118}><Stage><CubeField {...CUBES} /></Stage></Freeze>,
+  SnapshotStack: () => <Freeze frame={72}><Stage><SnapshotStack {...SNAPSHOT} /></Stage></Freeze>,
   TurnLanesWave: () => <Stage><At x={4} y={260}><TurnLanes wave scenes={[{at: 0, T: 6, caller: {label: 'Caller', icon: 'user'}, agent: {label: 'Agent', icon: 'bot'}, blocks: [{lane: 'caller', from: 0.2, to: 2.9, grow: [0, 30]}, {lane: 'agent', from: 2.3, to: 5.9, grow: [20, 45]}], bracket: {from: 2.3, keys: [{at: 10, to: 2.9, dur: 20}], readouts: [{at: 30, text: 'overlap', neutral: true}]}}]} /></At></Stage>,
+};
+
+const SNAPSHOT = {
+  files: [{name: 'app.py', lines: ['def main():', '  serve()']}, {name: 'db.py', lines: ['pool = 8', 'retry = 3']}, {name: 'README', lines: ['# shop', 'run: make']}],
+  at: 0, tipAt: 36, stackAt: 54, count: 500, countDur: 96,
+  sizeChip: {label: '.git', from: '0.1 MB', to: '1.0 MB', at: 154},
+  panel: {rows: [{label: 'code', value: '2.8 MB'}, {label: '.git', value: '1.0 MB', accent: true}], at: 180},
+};
+
+const CUBES = {
+  at: 0, riseDur: 36,
+  commits: [{at: 40, x: 0.14, label: 'commit #1'}, {at: 108, x: 0.52, label: 'commit #2', highlightIndex: 'mark' as const}, {at: 160, x: 0.87, label: 'commit #3'}],
+  markAt: 76, markLabel: 'db.py', newBlobAt: 90,
+};
+
+/** 9:16 clips for motion checks, one per layout state (not stills: render these as video) */
+const boxClip = (node: React.ReactNode, state: 'FULL' | 'SPLIT', layout?: LayoutKey[]): React.FC => () => (
+  <BoxProvider state={state} layout={layout}>{node}</BoxProvider>
+);
+const clips: Record<string, {C: React.FC; frames: number}> = {
+  CubeFieldFull: {C: boxClip(<CubeField {...CUBES} />, 'FULL'), frames: 210},
+  CubeFieldSplit: {C: boxClip(<CubeField {...CUBES} />, 'SPLIT'), frames: 210},
+  CubeFieldSwitch: {C: boxClip(<CubeField {...CUBES} />, 'FULL', [{at: 0, state: 'SPLIT'}, {at: 132, state: 'FULL'}]), frames: 210},
+  SnapshotStackFull: {C: boxClip(<SnapshotStack {...SNAPSHOT} />, 'FULL'), frames: 225},
+  SnapshotStackSplit: {C: boxClip(<SnapshotStack {...SNAPSHOT} />, 'SPLIT'), frames: 225},
 };
 
 export const Root: React.FC = () => (
   <>
     {Object.entries(previews).map(([name, C_]) => <Composition key={name} id={`Preview-${name}`} component={C_} width={1080} height={1080} fps={30} durationInFrames={90} />)}
+    {Object.entries(clips).map(([name, {C: C_, frames}]) => <Composition key={name} id={`Clip-${name}`} component={C_} width={1080} height={1920} fps={30} durationInFrames={frames} />)}
   </>
 );
