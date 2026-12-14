@@ -14,6 +14,13 @@ export type DsItem = {
   /** graph: the centre of the node, relative to the structure */
   x?: number;
   y?: number;
+  /** graph: the node's shape (default: a circle of NODE px): `circle` a commit, `box` a file, label or tree, `cube` a blob */
+  shape?: DsShape;
+  /** graph: size in px (box: needed for more than a label; cube and circle: the edge or diameter is `w`) */
+  w?: number;
+  h?: number;
+  /** graph box: lines under the value; a row with `at` types in from that frame */
+  rows?: DsRow[];
   /** hashmap: the bucket this entry hangs from */
   bucket?: number;
   key?: string;
@@ -23,6 +30,9 @@ export type DsItem = {
   at?: number;
   out?: number;
 };
+
+export type DsShape = 'circle' | 'box' | 'cube';
+export type DsRow = {text: string; at?: number};
 
 export type DsStructure = {
   id: string;
@@ -54,7 +64,9 @@ export type DsOp =
   /** a search path through item ids (layers: descends plane to plane): each hop draws in `dur` frames (default 16), the node it reaches goes active, the one before visited, the last `found` when `found` */
   | {type: 'path'; ids: string[]; dur?: number; found?: boolean}
   /** move a whole structure (its id is kept: a carried-over element morphs in place) so its top-left lands on `to` (world px) */
-  | {type: 'move'; id: string; to: {x: number; y: number}; dur?: number};
+  | {type: 'move'; id: string; to: {x: number; y: number}; dur?: number}
+  /** graph: one node glides and changes into something else (a file card into its name label into a tree box). `x`, `y` are the new centre */
+  | {type: 'morph'; id: string; x?: number; y?: number; w?: number; h?: number; shape?: DsShape; value?: string | number; rows?: DsRow[]; dur?: number};
 
 export type DsStep = {
   at: number;
@@ -99,6 +111,61 @@ const TREE_GAP = 56;
 export const CLEAR = 16;
 /** extra world room at a tree's or graph's sides, so a pointer beside an outer node stays inside the framed box */
 const POINTER_ROOM = 150;
+
+/** what a shaped graph node looks like: its centre (structure-local), size and content */
+export type NodeGeo = {cx: number; cy: number; w: number; h: number; shape?: DsShape; value: string | number; rows?: DsRow[]};
+/** a morph in force: from the look before it to the one after, between `at` and `at + dur` */
+export type Morph = {to: NodeGeo; at: number; dur: number};
+
+const SHAPE_SIZE: Record<DsShape, number> = {circle: NODE, box: 240, cube: 120};
+export const baseGeo = (it: DsItem): NodeGeo => {
+  const w = it.w ?? (it.shape ? SHAPE_SIZE[it.shape] : NODE);
+  const h = it.shape === 'box' ? it.h ?? 80 : w;
+  return {cx: it.x ?? 0, cy: it.y ?? 0, w, h, shape: it.shape, value: it.value, rows: it.rows};
+};
+/** true when a graph item needs per-node size: without it a graph draws exactly as before */
+export const isShaped = (data: DsData, it: DsItem) => Boolean(it.shape || it.w || data.steps.some((s) => s.ops.some((o) => o.type === 'morph' && o.id === it.id)));
+
+/** the node at frame f: its morphs applied in order, each from wherever the node is by then. `mix` is the last morph's progress */
+export const nodeAt = (it: DsItem, morphs: Morph[] | undefined, f: number): NodeGeo & {prev: NodeGeo; mix: number} => {
+  let cur = baseGeo(it);
+  let prev = cur;
+  let mix = 1;
+  for (const m of morphs ?? []) {
+    const t = smooth(m.at, m.at + m.dur, f);
+    const from = cur;
+    const lp = (a: number, b: number) => a + (b - a) * t;
+    prev = from;
+    mix = t;
+    cur = {cx: lp(from.cx, m.to.cx), cy: lp(from.cy, m.to.cy), w: lp(from.w, m.to.w), h: lp(from.h, m.to.h), shape: m.to.shape, value: m.to.value, rows: m.to.rows};
+  }
+  return {...cur, prev, mix};
+};
+
+/** every look a shaped node ever takes (for the camera box, so it never grows mid-shot) */
+export const nodeLooks = (data: DsData, it: DsItem): NodeGeo[] => {
+  const looks = [baseGeo(it)];
+  for (const step of [...data.steps].sort((a, b) => a.at - b.at)) {
+    for (const op of step.ops) {
+      if (op.type === 'morph' && op.id === it.id) looks.push(morphTarget(looks[looks.length - 1], op));
+    }
+  }
+  return looks;
+};
+
+const morphTarget = (from: NodeGeo, op: Extract<DsOp, {type: 'morph'}>): NodeGeo => {
+  const shape = op.shape ?? from.shape;
+  const w = op.w ?? (op.shape && op.shape !== from.shape ? SHAPE_SIZE[op.shape] : from.w);
+  return {
+    cx: op.x ?? from.cx,
+    cy: op.y ?? from.cy,
+    w,
+    h: shape === 'box' ? op.h ?? from.h : w,
+    shape,
+    value: op.value ?? from.value,
+    rows: op.rows ?? from.rows,
+  };
+};
 
 /** the top-left corner of the item in slot `slot` (its place in `items`), in world px */
 export const slotPos = (s: DsStructure, item: DsItem, slot: number): {x: number; y: number} => {
@@ -244,8 +311,15 @@ export const placePointer = (s: DsStructure, slot: number, w: number, h: number)
   return {side, box: spot[side]};
 };
 
-/** everything a structure can take up, plus room for indices and pointers */
-export const structureBox = (s: DsStructure, rise = 90): Box => {
+/** everything a structure can take up, plus room for indices and pointers. `data` is needed for shaped graph nodes */
+export const structureBox = (s: DsStructure, rise = 90, data?: DsData): Box => {
+  if (data && s.kind === 'graph' && s.items.some((i) => isShaped(data, i))) {
+    const looks = s.items.flatMap((i) => nodeLooks(data, i));
+    const x0 = s.x + Math.min(...looks.map((g) => g.cx - g.w / 2));
+    const y0 = s.y + Math.min(...looks.map((g) => g.cy - g.h / 2)) - (s.title ? rise + 6 : 40);
+    // a cube's name sits under it
+    return {x: x0, y: y0, w: s.x + Math.max(...looks.map((g) => g.cx + g.w / 2)) - x0, h: s.y + Math.max(...looks.map((g) => g.cy + g.h / 2 + (g.shape === 'cube' ? 50 : 0))) + 40 - y0};
+  }
   const size = cellSize(s.kind);
   const at = s.items.map((it, i) => slotPos(s, it, i));
   const xs = at.map((p) => p.x);
@@ -310,6 +384,8 @@ export type DsState = {
   /** whole-structure moves by structure id */
   shifts: Record<string, Shift>;
   note?: {text: string; at: number};
+  /** shaped graph nodes: the morphs each has gone through, in cue order */
+  morphs: Record<string, Morph[]>;
 };
 
 export const stateAtFrame = (data: DsData, f: number): DsState => {
@@ -321,7 +397,7 @@ export const stateAtFrame = (data: DsData, f: number): DsState => {
       owner[it.id] = s.id;
     });
   }
-  const state: DsState = {slot, moves: {}, marks: {}, pointers: {}, comparing: {}, step: 0, paths: [], shifts: {}};
+  const state: DsState = {slot, moves: {}, marks: {}, pointers: {}, comparing: {}, step: 0, paths: [], shifts: {}, morphs: {}};
   const need = (id: string) => {
     if (!(id in slot)) throw new Error(`DataStructureCanvas: no item "${id}"`);
   };
@@ -356,6 +432,13 @@ export const stateAtFrame = (data: DsData, f: number): DsState => {
         if (!sx) throw new Error(`DataStructureCanvas: no structure "${op.id}"`);
         const dur = op.dur ?? 24;
         state.shifts[op.id] = {from: shiftAt(state.shifts[op.id], step.at), to: {x: op.to.x - sx.x, y: op.to.y - sx.y}, at: step.at, dur};
+      } else if (op.type === 'morph') {
+        need(op.id);
+        const s = data.structures.find((x) => x.id === owner[op.id])!;
+        if (s.kind !== 'graph') throw new Error('DataStructureCanvas: morph only works in a graph');
+        const list = (state.morphs[op.id] ??= []);
+        const from = list.length ? list[list.length - 1].to : baseGeo(s.items.find((i) => i.id === op.id)!);
+        list.push({to: morphTarget(from, op), at: step.at, dur: op.dur ?? 20});
       } else if (op.type === 'compare') {
         for (const id of op.ids) {
           need(id);

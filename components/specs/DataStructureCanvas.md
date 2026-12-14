@@ -3,7 +3,7 @@ code: components/code/worlds/DataStructureCanvas/DataStructureCanvas.tsx
 props: "data (DsData), code, stepLabel, shots, layout, frames, overview, hud"
 preview: components/code/worlds/DataStructureCanvas/preview.png
 preview_hnsw: components/code/worlds/DataStructureCanvas/preview-hnsw.png
-variants: "array, linked list, tree, graph, hash map, stack, queue (array in motion; the rest on a still), layers (HNSW planes, draft: motion checked on stills), structure move (carry-over)"
+variants: "array, linked list, tree, graph, hash map, stack, queue (array in motion; the rest on a still), layers (HNSW planes, draft: motion checked on stills), structure move (carry-over), graph node shapes + morph (git graph, draft)"
 last_used: world-kits-demo
 ---
 # DataStructureCanvas
@@ -23,6 +23,15 @@ From motion-refs 90471d7e. `{kind: 'layers', layerLabels: ['Layer 2', 'Layer 1',
 - `pointer`, `mark` and `compare` work on layer nodes as on a graph. Node labels are 32 px: keep values to 1–2 characters.
 - Preview: `Preview-DataStructureCanvasHnsw` (frame 150 = `preview-hnsw.png`).
 
+## Shaped nodes and morph (git graph, draft)
+From motion-refs 84ae0847. In a **`graph`** structure an item may set `shape`: `circle` (a commit), `box` (a file card, its name label or a tree) or `cube` (a blob, with its name under it), plus `w`, `h` (box) and `rows` (box lines under the value; a row with `at` types in). A graph with no `shape`, `w` or `morph` draws as before. `tree` stays binary: it can't share a child or chain commits, so git objects use `graph`.
+- Op `{type: 'morph', id, x?, y?, w?, h?, shape?, value?, rows?, dur?: 20}`: one node glides and changes (card → name label → tree box); its wires follow. Old words leave in the first 40%, new ones arrive in the last 40%.
+- Two files with the same content: two edges to **one** blob item, then `mark` it `active`.
+- **Wires pick the facing sides**, so keep a parent above its child through every morph, or the wire jumps to another side.
+- A box row wider than its box throws: widen the box or shorten the row (28 px mono, 17 px a character).
+- The camera box covers every look a node takes, so frame shots with literal rects (`focus: {x, y, w, h}`).
+- Preview: `code/_preview/code/index.tsx` (its own entry: it needs `--code`), `Preview-DataStructureCanvasGitTree` (frame 290 = `preview-gittree.png`) and `Clip-DataStructureCanvasGitTree`; data in `gitTree.ts` beside it.
+
 ## Carry-over (a node or structure that stays between scenes)
 The world never remounts and one `DsData` runs the whole act, so identity is the **structure id** (and item id inside it). Do not swap `data` between scenes: that cuts. Instead keep everything in one `DsData` and use:
 - op `{type: 'move', id: <structure id>, to: {x, y}, dur?: 24}`: the structure glides (ease in-out) to the new top-left; its items keep identity and state, the camera box follows. Chain moves freely. Put the element to carry in its **own** structure (a one-node `graph`), and let the others leave with `out` and new ones arrive with `at`.
@@ -34,4 +43,4 @@ The world never remounts and one `DsData` runs the whole act, so identity is the
 - Every value, comparison and result on screen must be correct: walk the algorithm by hand against the steps.
 - Pointers and `active` use the brand's focus colour (`accent2`), `found` the good colour. On trees and graphs a pointer sits in the first free spot (below, the outer side, the other side, above), 16 px clear of every node and wire (`placePointer`); tree edges run bottom to top, and the camera box keeps room for it at the sides.
 - A structure that swaps gets a higher title (`titleRise`), so a lifted box never covers it; indices and pointers fade out during the swap.
-- Only `array` has run as a clip. The other kinds were checked on one still: check their motion before using them.
+- Run as clips: `array`, and `graph` with shaped nodes (+ morph, move). The other kinds, `tree` included, were checked on stills only: check their motion before using them.
