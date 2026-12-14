@@ -1216,6 +1216,16 @@ class Pilot:
                         bad = self.sync_failures(project)
                     problems = [self.why(stage, "A/V sync", " | ".join(bad))] if bad else []
                     qa = self.final_qa_failed(project)
+                    if qa and stage not in ap.setdefault("qa_retried", []):   # one retry before asking
+                        ap["qa_retried"].append(stage)
+                        ap["pending"] = {"stage": stage, "kind": "continue", "arg":
+                                         "Final QA recorded fail. Retry once: fix only what log.md says failed, then "
+                                         "re-run only the failed checks, not the whole QA (earlier passes stand). If "
+                                         "the fix needs a re-render, also check what that change touched. Record the "
+                                         "Final QA result."}
+                        self.save(ap)
+                        stalls = 0
+                        continue
                     if qa:
                         problems.append(f"{rel(project)} recorded Final QA: fail (see its log.md)")
                     if problems:

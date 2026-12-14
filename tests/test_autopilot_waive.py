@@ -94,7 +94,10 @@ class WaiveTest(unittest.TestCase):
             self.assertIn("**Skipped, not completed:**", f.read())
 
     def test_a_failed_final_qa_is_logged_passed_and_the_run_goes_on(self):
+        runs = []
+
         def run(project, stage, prompt, repair=False):
+            runs.append(stage)
             if stage == "deliver":
                 pst.append_log_line(self.proj, "**Final QA:** fail")
             return "STAGE_DONE", ""
@@ -103,6 +106,7 @@ class WaiveTest(unittest.TestCase):
         self.pilot.sync_failures = lambda project: []
         self.pilot.ticker = lambda: None
         self.assertEqual(self.pilot.run(), 0)
+        self.assertEqual(runs.count("deliver"), 2)   # retried once before it was waived
         self.assertFalse(ap.Pilot.final_qa_failed(self.proj))
         self.assertIn("final QA failed and was deemed passed", self.flags())
 
