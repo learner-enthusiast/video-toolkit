@@ -58,7 +58,7 @@ The only copy of these values; other files point here.
 - Load keys from `.env`. Never print, log or copy them.
 
 ## Voice cleanup
-- **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval.**
+- **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval (an unanswered autopilot failure is one).**
 
 ## Installs
 - CLIs and models: global or user-wide (apt, `npm i -g`, pipx, one shared user venv; models in `~/.cache`).
@@ -73,7 +73,7 @@ The only copy of these values; other files point here.
 - Series episodes live in `projects/<playlist>/<NN>-<topic>/` and also obey `series/<playlist>.md`.
 - One session per stage: Prep, Cut, Compose, Deliver (`pipeline/stages.md`). Start from the session brief, never the whole log (`log.md` wins on conflict); end with a handoff in it. `/compact` only as a fallback.
 - Rough cut: script match passes → go on, else wait for my OK (autopilot: 3 min, then auto-OK) (`pipeline/take-selection.md`).
-- Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); no gate waits longer than 3 min, then auto-OK; only real errors stop it; self-repairs failures (Sonnet, max 2 per failure, listed in the summary).
+- Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); gates and failures wait ≤ 3 min, then auto-OK / waived; only I stop it; self-repairs (Sonnet, max 2 per failure).
 - Logs go to `work/logs/`, never into the chat. Report a summary.
 - Every project turn gets a `log.md` entry (`pipeline/project-log.md`): hooks write prompt, header, time, tokens; you write only **Changes / Decisions / Not done / Handoff**. Append only.
 - Lessons from a video update the toolkit too: a one-line rule (≤ 200 chars) in the pipeline file's Gotchas, merged with duplicates; the story in `docs/lessons.md`.
