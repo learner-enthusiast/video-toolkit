@@ -13,7 +13,7 @@ Cyan stages · magenta batches · blue jobs · green done · red failed · yello
 
 ## Questions and your comment
 - Every question states why, what to look at, and two numbered options: `1` OK, `2` comment what to change; also what `stop` and no reply do.
-- `2` + Enter **stops the timer for good**: nothing is auto-approved, and the driver waits for the comment however long it takes, then acts on it. A comment typed without `2` still counts.
+- `2` + Enter, then type **or paste** the comment (Ctrl+Shift+V) and press Enter. `2` **stops the timer for good**: nothing is auto-approved, and the driver waits for the comment however long it takes, then acts on it. A comment typed without `2` still counts.
 - A live countdown (green, yellow under half, red in the last fifth). A detached run prints time left each minute; `--status --watch` in another tab ticks every second.
 - **Until `2` is chosen, every key restarts the countdown. Text typed but not sent when it ends counts as your comment**, not as silence.
 - Enter sends. A pasted block stays one comment; end a typed line with `\` for another line. Keys pressed before the question are dropped.

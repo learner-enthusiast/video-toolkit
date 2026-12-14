@@ -104,6 +104,15 @@ class TerminalTest(unittest.TestCase):
         got = self.ask(0.6, (0.3, "2\n"), (1.6, "move the logo"), (2.6, "\n"))
         self.assertEqual(got, ("move the logo", "typed"))
 
+    def test_a_pasted_comment_after_2_keeps_all_its_lines(self):
+        got = self.ask(0.6, (0.2, "2\n"), (1.2, "\x1b[200~fix the title\nand the logo\x1b[201~"), (1.6, "\n"))
+        self.assertEqual(got, ("fix the title\nand the logo", "typed"))
+
+    def test_a_paste_on_a_plain_terminal_keeps_all_its_lines(self):
+        self.console.animate = False
+        got = self.ask(3, (0.3, "fix the title\nand the logo\n"))
+        self.assertEqual(got, ("fix the title\nand the logo", "typed"))
+
     def test_a_2_without_enter_stops_the_timer_too(self):
         got = self.ask(0.5, (0.2, "2"), (1.4, "slower\n"))
         self.assertEqual(got, ("slower", "typed"))

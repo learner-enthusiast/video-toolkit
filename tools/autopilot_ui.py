@@ -161,7 +161,7 @@ def status_line(left: float | None, total: float, typed: str, columns: int) -> s
         shown = typed.replace("\n", "⏎ ").replace("\t", " ")
         shown = shown if len(shown) <= room else "…" + shown[-(room - 1):]
     else:
-        hint = "type what to change, then Enter" if left is None else "1 = OK · 2 = comment, then Enter"
+        hint = "type or paste your comment, then Enter" if left is None else "1 = OK · 2 = comment, then Enter"
         shown = paint(hint[:room], "quiet")
     head = paint("⏸ timer stopped", "ask") if left is None else countdown(left, total, bar)
     return f"{head}  {paint('›', 'ask')} {shown}"
@@ -191,6 +191,15 @@ class ReplyFile:
         return text or None
 
 
+def read_pasted(fd: int) -> str:
+    """One typed line, or every line of a paste (they arrive together); '' when the terminal is gone."""
+    data = chunk = os.read(fd, 65536)
+    while chunk and select.select([fd], [], [], 0.1)[0]:
+        chunk = os.read(fd, 65536)
+        data += chunk
+    return data.decode("utf-8", errors="replace")
+
+
 def ask(timeout: float, path: str, console: Console, on_deadline=lambda end: None) -> tuple[str | None, str]:
     """Wait for a reply typed here or written to `path`. Returns (text, source): source is 'typed', 'file',
     'unsent' (time ran out on a half-typed comment, which counts) or 'none' (silence; text is None).
@@ -211,7 +220,7 @@ def ask(timeout: float, path: str, console: Console, on_deadline=lambda end: Non
         if end is not None:
             end = None
             on_deadline(None)
-            console.line("   ⏸ timer stopped, nothing is approved. Type what to change, then Enter "
+            console.line("   ⏸ timer stopped, nothing is approved. Type or paste your comment, then Enter "
                          f"(or write it to {os.path.basename(path)}).", "ask")
         return None
 
@@ -227,7 +236,7 @@ def ask(timeout: float, path: str, console: Console, on_deadline=lambda end: Non
             if tty_in:
                 ready, _, _ = select.select([sys.stdin], [], [], 1)
                 if ready:
-                    line = sys.stdin.readline()
+                    line = read_pasted(sys.stdin.fileno())
                     if not line:
                         tty_in = False   # the terminal is gone: only the reply file is left
                     elif line.strip():

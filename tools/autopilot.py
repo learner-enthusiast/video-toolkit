@@ -498,7 +498,8 @@ class Pilot:
         """The choices shown in every question."""
         return (f"\nType a number, then Enter (here, or write it to {rel(self.reply_file())}):\n"
                 f"  1    → OK: {ok}\n"
-                f"  2    → comment what to change: the timer stops; type your comment, then Enter → {comment}\n"
+                f"  2    → comment what to change: press 2, Enter (the timer stops), then type or paste your comment, "
+                f"then Enter → {comment}\n"
                 f"  stop → {stop}\n"
                 f"  no reply in {ui.clock(GATE_WAIT)} → {silence}\n"
                 f"Enter sends; end a line with \\ for another line. Every key restarts the countdown.")
