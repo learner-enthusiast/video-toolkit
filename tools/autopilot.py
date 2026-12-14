@@ -2,7 +2,7 @@
 """Autopilot: run a whole edit, stage by stage, with fresh headless Claude sessions (pipeline/autopilot.md).
 
 usage: tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run]
-       tools/autopilot.py projects/<name> --status      (from another tab while it runs)
+       tools/autopilot.py projects/<name> --status [--watch]   (from another tab while it runs)
 
 Plain code, no model of its own: it reads project-state.json, runs the next stage with
 `claude -p … --output-format stream-json --verbose`, prints one line per tool call (and per batch job start/end),
@@ -14,7 +14,9 @@ waived. Only the user stops it. A failure first gets up to 2 Sonnet repair runs
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
+import io
 import json
 import os
 import re
@@ -29,6 +31,7 @@ from datetime import datetime, timedelta
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+from tools import autopilot_ui as ui  # noqa: E402
 from tools import project_state as pst  # noqa: E402
 from tools.project_log_lock import project_log_lock  # noqa: E402
 
@@ -39,7 +42,8 @@ LABEL = {"prep": "1 · Prep", "cut": "2 · Cut", "compose": "3 · Compose", "del
          "hindi-h2": "H2 · Map, render, deliver (pipeline/hindi-twin.md)"}
 STATE_STAGE = {"hindi-h1": "cut", "hindi-h2": "deliver"}   # project-state.json stage of each twin stage
 SHORT = {"prep": "Prep", "cut": "Cut", "compose": "Compose", "deliver": "Deliver", "hindi-h1": "H1", "hindi-h2": "H2"}
-ACTION = re.compile(r"^\d\d:\d\d · ")     # a progress line in log.txt (tool call, job, stage banner excluded)
+NAME = {**SHORT, "hindi-h1": "Hindi H1 · Prep + Cut", "hindi-h2": "Hindi H2 · map, render, deliver"}
+ACTION = re.compile(r"^\d\d:\d\d [│·] ")   # a progress line in log.txt (banners excluded)
 JOB_LANE = re.compile(r"^(gpu|enc|cpu|net)(,\S*)?$")
 HEARTBEAT = 60             # seconds of silence before a "still running" line
 REPAIR_MAX = 2             # repair runs per failure point (same stage and step)
@@ -47,7 +51,7 @@ REPAIR = re.compile(r"\b(REPAIRED|GIVE_UP)\b[ \t:]*(.*)$")
 NO_REPAIR = re.compile(r"voice[- ]?(?:clean\w*|gate)|cleaning gate|listening gate|re-?record", re.I)
 GLOBAL_DIRS = ("tools/", "components/", "pipeline/", "templates/", "config/", ".claude/skills/", ".claude/agents/")
 FORBIDDEN = re.compile(r"(^|/)raw/|^tools/autopilot\.py$|^\.claude/settings[^/]*\.json$|^tools/hooks/|^\.claude/hooks/"
-                       r"|^tools/qa/[^/]*\.json$|^CLAUDE\.md$|^brand\.md$|^brands/|^projects/[^/]+/script\.md$")
+                       r"|^tools/autopilot_ui\.py$|^tools/qa/[^/]*\.json$|^CLAUDE\.md$|^brand\.md$|^brands/|^projects/[^/]+/script\.md$")
 TEST_CMD = re.compile(r"unittest|pytest|\btests/|test_\w+\.py")
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 SYNC_STAGES = ("deliver", "hindi-h2")
@@ -249,6 +253,12 @@ class Pilot:
         self.calls: list[str] = []           # tool lines of the current claude run
         self.usage: dict = {}                # usage of the last claude run
         self.repairs: dict[str, int] = {}    # failure point -> repair runs this driver run
+        self.ui = ui.Console()
+        self.steps: dict[str, int] = {}      # stage -> number of its last tool call
+        self.batch_no: dict[str, int] = {}   # batch file -> its number in this run
+        self.deadline: float | None = None   # when the current wait ends
+        self.applying: dict | None = None    # your comment being worked on: {n, stage, project, text, since}
+        self.result = ""                     # last message of the last claude run
 
     # ---------- state (in the English project's project-state.json) ----------
 
@@ -298,18 +308,31 @@ class Pilot:
             with open(os.path.join(self.dir, "log.txt"), "a", encoding="utf-8") as f:
                 f.write(line + "\n")
 
-    def say(self, stage: str, text: str) -> None:
-        """One progress line: `21:34 · Compose · Bash: render beat stills`."""
+    def where(self, stage: str) -> str:
+        """`2/6 Cut`: the stage's number in this run's plan."""
+        order = [s for _, s in plan(self.project)]
+        name = SHORT.get(stage, stage)
+        return f"{order.index(stage) + 1}/{len(order)} {name}" if stage in order else name
+
+    def say(self, stage: str, text: str, style: str | None = None) -> None:
+        """One progress line: `21:34 │ 2/6 Cut     │ #012 Bash: render beat stills`."""
         with self.lock:
-            line = f"{hhmm()} · {SHORT.get(stage, stage)} · {text}"
-            print(line, flush=True)
+            if self.applying and self.applying["stage"] == stage:
+                text = f"🛠{self.applying['n']} {text}"
+            line = f"{hhmm()} │ {self.where(stage):<11} │ {text}"
+            self.ui.line(line, style)
             self.append_log(line)
             self.last, self.last_print = text, time.time()
 
-    def banner(self, text: str) -> None:
+    def step(self, stage: str, text: str) -> None:
+        """A numbered tool call of a stage (numbers run on across its runs and resumes)."""
+        self.steps[stage] = n = self.steps.get(stage, 0) + 1
+        self.say(stage, f"#{n:03d} {text}", "retry" if self.tag else "action")
+
+    def banner(self, text: str, style: str = "stage") -> None:
         with self.lock:
-            line = f"=== {text} ==="
-            print(line, flush=True)
+            line = f"══ {text} " + "═" * max(3, 76 - len(text))
+            self.ui.line("\n" + line, style)
             self.append_log(line)
             self.last_print = time.time()
 
@@ -320,6 +343,7 @@ class Pilot:
         with self.lock:
             data = {"pid": os.getpid(), "stage": self.stage, "label": LABEL.get(self.stage or "", ""),
                     "stage_started": self.stage_t0, "waiting": self.waiting, "updated": time.time(),
+                    "where": self.where(self.stage) if self.stage else "", "deadline": self.deadline,
                     "batches": {p: {"since": w["since"], "stage": w["stage"], "started": w["t_start"]}
                                 for p, w in self.watch.items()}}
             os.makedirs(self.dir, exist_ok=True)
@@ -331,6 +355,8 @@ class Pilot:
     def set_waiting(self, what: str | None) -> None:
         with self.lock:
             self.waiting = what
+            if not what:
+                self.deadline = None
             self.last_print = time.time()
             self.write_live()
 
@@ -338,15 +364,16 @@ class Pilot:
         if self.stage == stage:
             return
         started = ap.setdefault("stage_started", {})
-        name = LABEL[stage].split(" (")[0]
+        self.steps.setdefault(stage, ap.get("steps", {}).get(stage, 0))
+        name = f"STAGE {self.where(stage).split()[0]} · {NAME[stage]}"
         with self.lock:
             if stage in started:
                 self.stage_t0 = started[stage]
-                self.banner(f"{name} resumed {hhmm()} (started {hhmm(self.stage_t0)})")
+                self.banner(f"{name} · resumed {hhmm()} (started {hhmm(self.stage_t0)})")
             else:
                 self.stage_t0 = started[stage] = time.time()
                 self.save(ap)
-                self.banner(f"{name} started {hhmm(self.stage_t0)}")
+                self.banner(f"{name} · started {hhmm(self.stage_t0)}")
             self.stage = stage
             self.write_live()
 
@@ -366,7 +393,10 @@ class Pilot:
     def stage_done(self, ap: dict, stage: str) -> None:
         ap["done"].append(stage)
         t0 = ap.get("stage_started", {}).get(stage, self.stage_t0)
-        self.banner(f"done in {round((time.time() - t0) / 60)} min")
+        ap.setdefault("steps", {})[stage] = self.steps.get(stage, 0)
+        state = "SKIPPED (not completed)" if stage in ap.get("skipped", []) else "done"
+        self.banner(f"STAGE {self.where(stage).split()[0]} · {NAME[stage]} · {state} in {ui.dur(time.time() - t0)}",
+                    "fail" if state != "done" else "ok")
         with self.lock:
             self.stage = None
             self.write_live()
@@ -383,7 +413,9 @@ class Pilot:
         if not w:
             return True
         jobs_dir, changed = os.path.dirname(path), False
-        for jid, lane in w["jobs"]:
+        batch = f"batch {self.batch_no.get(path, '?')}"
+        for number, (jid, lane) in enumerate(w["jobs"], 1):
+            job = f"{batch} · job {number}/{len(w['jobs'])} {jid}"
             if jid in w["ended"]:
                 continue
             st = job_status(jobs_dir, jid, w["since"])
@@ -392,13 +424,14 @@ class Pilot:
             state = st.get("state", "?")
             if jid not in w["t_start"] and state != "skipped":
                 w["t_start"][jid] = time.time()
-                self.say(w["stage"], f"job {jid} started · {lane}")
+                self.say(w["stage"], f"▷ {job} started · {lane}", "job")
                 changed = True
             if state != "running":
                 w["ended"].add(jid)
                 w["t_start"].pop(jid, None)
                 secs = f" · {st['seconds']} s" if st.get("seconds") else ""
-                self.say(w["stage"], f"job {jid} {state} · {st.get('lane', lane)}{secs}")
+                mark, style = {"failed": ("✖", "fail"), "skipped": ("↷", "quiet")}.get(state, ("✔", "job"))
+                self.say(w["stage"], f"{mark} {job} {state} · {st.get('lane', lane)}{secs}", style)
                 changed = True
         if changed:
             self.write_live()
@@ -421,29 +454,106 @@ class Pilot:
                         self.unwatch(path)
                 if self.stage and not self.waiting and time.time() - self.last_print >= HEARTBEAT:
                     mins = int((time.time() - self.stage_t0) // 60)
-                    print(f"{hhmm()} · {SHORT[self.stage]} · still running · {mins} min · last: {self.last or 'none'}",
-                          flush=True)
+                    self.ui.line(f"{hhmm()} │ {self.where(self.stage):<11} │ … still running · {mins} min · "
+                                 f"last: {one_line(self.last or 'none', 90)}", "quiet")
                     self.last_print = time.time()
 
     # ---------- output ----------
 
     def log(self, stage: str, status: str, seconds: float = 0, usage: dict | None = None, cost=None) -> None:
-        u = usage or {}
-        line = (f"{now()} {stage:<9} {status[:120]:<40} {seconds:7.0f}s "
-                f"in={u.get('input_tokens', 0)} out={u.get('output_tokens', 0)} "
-                f"cache_w={u.get('cache_creation_input_tokens', 0)} cache_r={u.get('cache_read_input_tokens', 0)}"
-                + (f" cost=${cost:.2f}" if isinstance(cost, (int, float)) else ""))
-        print(line, flush=True)
-        if not self.dry:
-            os.makedirs(self.dir, exist_ok=True)
-            with open(os.path.join(self.dir, "log.txt"), "a", encoding="utf-8") as f:
-                f.write(line + "\n")
+        if re.match(r"(STAGE_DONE|REPAIRED)\b|.*\bexit 0$|.*already done", status):
+            mark, style = "✔", "ok"
+        elif re.match(r"(FAIL|GIVE_UP)\b|claude exited|.*\bexit [1-9]", status):
+            mark, style = "✖", "fail"
+        elif status.startswith("usage limit"):
+            mark, style = "⏸", "retry"
+        elif status.startswith("batch "):
+            mark, style = "▣", "batch"
+        else:
+            mark, style = "●", "run"
+        facts = [ui.dur(seconds)] if seconds else []
+        if usage:
+            facts.append(f"tokens in={usage.get('input_tokens', 0):,} out={usage.get('output_tokens', 0):,} "
+                         f"cache_w={usage.get('cache_creation_input_tokens', 0):,} "
+                         f"cache_r={usage.get('cache_read_input_tokens', 0):,}")
+        if isinstance(cost, (int, float)):
+            facts.append(f"${cost:.2f}")
+        self.say(stage, f"{mark} {one_line(status, 160)}" + (f"  ({' · '.join(facts)})" if facts else ""), style)
 
     def notify(self, title: str, body: str) -> None:
-        print(f"\a\n=== {title} ===\n{body}\n", flush=True)
+        with self.lock:
+            self.ui.line(f"\a\n╭─ 🔔 {title} " + "─" * max(3, 70 - len(title)), "ask")
+            for line in body.splitlines():
+                self.ui.line(f"│ {line}")
+            self.ui.line("╰" + "─" * 75, "ask")
+        self.append_log(f"{hhmm()} 🔔 {title}: {one_line(body, 400)}")
         if shutil.which("notify-send"):
             subprocess.run(["notify-send", "-u", "critical", f"Autopilot: {title}", body[:400]],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+    def options(self, ok: str, comment: str, silence: str, stop: str = "stop autopilot") -> str:
+        """The choices shown in every question."""
+        return (f"\nWhat you can do (here, or write {rel(self.reply_file())}):\n"
+                f"  ok        → {ok}\n  <comment> → {comment}\n  stop      → {stop}\n"
+                f"  no reply in {ui.clock(GATE_WAIT)} → {silence}\n"
+                f"Enter sends; end a line with \\ for another line. Every key restarts the countdown.")
+
+    def heard(self, ap: dict, project: str, stage: str, about: str, reply: str | None, then: str,
+              fix: bool = False) -> None:
+        """Show and keep the user's comment, word for word, and say what happens because of it."""
+        with self.lock:
+            if reply is None:
+                self.say(stage, f"⌛ no reply to {about} → {then}", "retry")
+                return
+            number = len(ap.setdefault("comments", [])) + 1
+            ap["comments"].append({"n": number, "time": now()[:16], "where": self.where(stage), "about": about,
+                                   "project": rel(project), "text": reply, "then": then})
+            first, *more = reply.splitlines() or [""]
+            self.say(stage, f"💬 comment {number} on {about}: “{first}”", "reply")
+            for line in more:
+                self.say(stage, f"   {line}", "reply")
+            self.say(stage, f"↳ {then}", "reply")
+            if fix:
+                self.applying = ap["applying"] = {"n": number, "stage": stage, "project": project,
+                                                  "text": reply, "since": time.time()}
+                self.say(stage, "implementing it now; every step below is marked with your comment number", "reply")
+        self.save(ap)
+
+    def narrate(self, stage: str, text: str) -> None:
+        """What the run working on your comment says it is doing: already in the stream, so 0 extra tokens.
+        Screen only: log.txt stays short, a repair run reads its tail."""
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        with self.lock:
+            for line in lines[:4]:
+                self.ui.line(f"{hhmm()} │ {self.where(stage):<11} │ 🛠{self.applying['n']} 💭 {one_line(line, 200)}",
+                             "quiet")
+            self.last_print = time.time()
+
+    def comment_report(self, ap: dict, outcome: str) -> None:
+        """Close the comment being worked on: what changed on disk and what the run reported. Kept in comments.md."""
+        note, self.applying = self.applying, None
+        ap.pop("applying", None)
+        if not note:
+            return
+        files = sorted(self.changed_files(note["project"], note["since"]))
+        report = [line.rstrip() for line in self.result.splitlines()
+                  if line.strip() and not STATUS.match(line.replace("`", ""))][:12]
+        shown = files[:15] + ([f"… and {len(files) - 15} more"] if len(files) > 15 else [])
+        body = [f"Your comment: {one_line(note['text'], 300)}", f"Outcome: {outcome}",
+                f"Files changed ({len(files)}):" if files else "Files changed: NONE (nothing in the project moved)",
+                *(f"  {f}" for f in shown),
+                "The run's own report (not checked by the driver):", *(f"  {line}" for line in report or ["none"])]
+        self.say(note["stage"], f"comment {note['n']} · {outcome} · {len(files)} file(s) changed",
+                 "ok" if files else "fail")
+        with self.lock:
+            self.ui.line(f"╭─ 🛠 COMMENT {note['n']} · what was done " + "─" * 40, "reply")
+            for line in body:
+                self.ui.line(f"│ {line}")
+            self.ui.line("╰" + "─" * 75, "reply")
+        os.makedirs(self.dir, exist_ok=True)
+        with open(os.path.join(self.dir, "comments.md"), "a", encoding="utf-8") as f:
+            f.write(f"## Comment {note['n']} · {self.where(note['stage'])} · {now()[:16]}\n\n" + "\n".join(body) + "\n\n")
+        self.save(ap)
 
     def decide(self, ap: dict, text: str) -> None:
         ap["decisions"].append(f"{now()[:16]} {text}")
@@ -464,8 +574,8 @@ class Pilot:
             with open(logf, encoding="utf-8") as f:
                 for line in f:
                     for key in tokens:
-                        m = re.search(rf"\b{key}=(\d+)", line)
-                        tokens[key] += int(m.group(1)) if m else 0
+                        m = re.search(rf"\b{key}=(\d[\d,]*)", line)
+                        tokens[key] += int(m.group(1).replace(",", "")) if m else 0
         if ap.get("waived"):
             ending += " · with waived failures (see the `!` lines)"
         out = [f"# Autopilot summary: {os.path.basename(self.project)}", "", f"**{ending}** ({now()})", ""]
@@ -487,7 +597,14 @@ class Pilot:
             out += [""]
         if top:
             out += ["## Flagged beats (look first)", *top, ""]
-        out += ["## Auto-decisions", *(f"- {d}" for d in ap["decisions"] or ["none"]), ""]
+        if ap.get("comments"):
+            out += ["## Your comments"]
+            for c in ap["comments"]:
+                text = c["text"].replace("\n", " ⏎ ")
+                out += [f"{c['n']}. {c['time']} · {c['where']} · {c['about']}: “{text}” → {c['then']}"]
+            out += [""]
+        numbered = [f"{n}. {d}" for n, d in enumerate(ap["decisions"], 1)] or ["- none"]
+        out += ["## Auto-decisions", *numbered, ""]
         out += ["## Flags from the stages", *(rest or ["- none"]), ""]
         out += [f"Stages done: {', '.join(ap['done']) or 'none'} · tokens in {tokens['in']} / out {tokens['out']}"
                 f" · step log: `{rel(logf)}`"]
@@ -496,7 +613,10 @@ class Pilot:
             os.makedirs(self.dir, exist_ok=True)
             with open(os.path.join(self.dir, "summary.md"), "w", encoding="utf-8") as f:
                 f.write(text)
-        print("\n" + text, flush=True)
+        self.ui.line("")
+        for line in out:
+            style = "stage" if line.startswith("#") else "fail" if line.startswith(("- !", "**Skipped")) else None
+            self.ui.line(line, style)
 
     # ---------- Claude runs ----------
 
@@ -553,7 +673,7 @@ class Pilot:
                 self.log(stage, f"usage limit: waiting {wait // 60} min, resuming at {at}", secs, data.get("usage"))
                 self.notify("autopilot: usage limit", f"{os.path.basename(project)} · {stage}: paused, resumes by itself at {at}")
                 self.set_waiting(f"usage limit, retrying at {at}")
-                time.sleep(wait)
+                ui.sleep(wait, f"usage limit · resumes at {at} · in", self.ui)
                 self.set_waiting(None)
                 prompt = prompt.split("\n\n(Retry", 1)[0] + (
                     "\n\n(Retry after a usage limit: an earlier run of this step may have done part of it; check "
@@ -563,7 +683,7 @@ class Pilot:
             m = self.parse_repair(result) if repair else self.parse_status(result)
             if failed and m is None:
                 crashes += 1
-                self.log(stage, f"claude exited {rc} without a status", secs, data.get("usage"))
+                self.log(stage, f"claude exited {rc} without a status (attempt {crashes}/2)", secs, data.get("usage"))
                 if crashes >= 2:
                     tail = (stderr or result or other)[-300:].strip()
                     if not self.dry:
@@ -572,6 +692,7 @@ class Pilot:
                     return ("GIVE_UP" if repair else "CRASH"), f"claude -p failed twice: {tail}"
                 continue
             self.usage = data.get("usage") or {}
+            self.result = result
             if m:
                 status, arg = m.group(1), m.group(2).strip().rstrip(".")
             else:
@@ -603,11 +724,14 @@ class Pilot:
                 continue
             if ev.get("type") == "assistant":
                 for block in (ev.get("message") or {}).get("content") or []:
+                    if isinstance(block, dict) and block.get("type") == "text" and self.applying \
+                            and self.applying["stage"] == stage:
+                        self.narrate(stage, str(block.get("text", "")))
                     if isinstance(block, dict) and block.get("type") == "tool_use":
                         call = tool_line(str(block.get("name", "?")), block.get("input"))
                         inp = block.get("input") if isinstance(block.get("input"), dict) else {}
                         self.calls.append(f"{call} · {one_line(inp.get('command', ''), 200)}")
-                        self.say(stage, self.tag + call)
+                        self.step(stage, self.tag + call)
             elif ev.get("type") == "result":
                 result = ev
         rc = proc.wait()
@@ -667,12 +791,15 @@ class Pilot:
             sha = hashlib.sha256(f.read()).hexdigest()[:16]
         rec = ap["batches"].get(path, {})
         jobs = os.path.dirname(path)
+        number = rec.get("num") or max((r.get("num", 0) for r in ap["batches"].values()), default=0) + 1
+        self.batch_no[path] = number
+        name = f"batch {number} {rel(path)}"
         if rec.get("sha") == sha and rec.get("rc") == 0:
-            self.log(stage, f"batch {rel(path)} already done")
+            self.log(stage, f"{name} already done")
         else:
             same = rec.get("sha") == sha
             # fails count per batch file, edits included, so "fails twice" always ends a loop
-            rec = {"sha": sha, "fails": rec.get("fails", 0),
+            rec = {"sha": sha, "fails": rec.get("fails", 0), "num": number,
                    "pid": rec.get("pid") if same else None, "rc": rec.get("rc") if same else None}
             proc = self.bg.get(path)
             launched = bool(rec["pid"]) and rec["rc"] is None   # started earlier, result not read yet
@@ -689,7 +816,9 @@ class Pilot:
                 ap["batches"][path] = rec
                 self.save(ap)
                 self.watch_batch(stage, path, time.time(), proc.pid)
-                self.log(stage, f"batch {rel(path)} started" + (" (background)" if background else ""))
+                attempt = f" · attempt {rec['fails'] + 1}/2" if rec["fails"] else ""
+                self.log(stage, f"{name} started · {len(batch_jobs(path))} job(s){attempt}"
+                                + (" (background)" if background else ""))
             elif path not in self.watch and launched and self.alive(rec["pid"]):   # resumed: report its jobs
                 since = datetime.fromisoformat(rec["started"]).timestamp() if rec.get("started") else time.time()
                 self.watch_batch(stage, path, since, rec["pid"])
@@ -708,7 +837,7 @@ class Pilot:
                 rec["fails"] = rec.get("fails", 0) + 1
             ap["batches"][path] = rec
             self.save(ap)
-            self.log(stage, f"batch {rel(path)} exit {rc}")
+            self.log(stage, f"{name} exit {rc}")
         report = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "job_report.py"), jobs],
                                 capture_output=True, text=True).stdout[-4000:]
         rec = ap["batches"][path]
@@ -745,26 +874,19 @@ class Pilot:
 
     def wait_reply(self, timeout: float, other: str = "is a change note") -> str | None:
         """A reply typed in this terminal or written to work/autopilot/reply.txt; None on timeout."""
-        end = time.time() + timeout
-        path = self.reply_file()
-        print(f"Reply here, or write {rel(path)}: 'ok' approves; anything else {other}."
-              f" Auto-OK in {int(timeout // 60)} min.", flush=True)
-        while time.time() < end:
-            if os.path.isfile(path):
-                with open(path, encoding="utf-8") as f:
-                    text = f.read().strip()
-                os.replace(path, path.replace(".txt", f"-{int(time.time())}.done"))
-                if text:
-                    return text
-            if sys.stdin and sys.stdin.isatty():
-                ready, _, _ = select.select([sys.stdin], [], [], 5)
-                if ready:
-                    text = sys.stdin.readline().strip()
-                    if text:
-                        return text
-            else:
-                time.sleep(5)
-        return None
+        def moved(end: float) -> None:
+            self.deadline = end
+            self.write_live()
+
+        os.makedirs(self.dir, exist_ok=True)
+        text, source = ui.ask(timeout, self.reply_file(), self.ui, moved if self.waiting else lambda end: None)
+        if source == "unsent":
+            self.ui.line("   time ran out while you were typing: what you typed counts as your comment", "retry")
+        return text
+
+    @staticmethod
+    def is_stop(reply: str | None) -> bool:
+        return bool(reply) and reply.strip().rstrip(".!").lower() == "stop"
 
     @staticmethod
     def is_ok(reply: str) -> bool:
@@ -810,7 +932,11 @@ class Pilot:
         """A failure that needs the user: wait GATE_WAIT for a comment, so it never stops a run by itself.
         Silence or 'ok' waives it: a failed check (accept) marks the stage done, anything else re-runs the stage,
         WAIVE_MAX times before the stage is skipped. 'stop' returns the exit code; any other reply is a fix run."""
-        self.notify(f"{stage}: {step} failed", f"{reason}\nWaived in {GATE_WAIT // 60} min without a reply.")
+        if self.applying and self.applying["stage"] == stage:
+            self.comment_report(ap, f"NOT finished: {step} failed")
+        self.notify(f"COMMENT NEEDED · {self.where(stage)} · {step} failed",
+                    f"Why: {reason}" + self.options("waive it and go on", "fix run with your comment",
+                                                    "waived, flagged in the summary"))
         self.set_waiting(f"failed {step} (waived at {hhmm(time.time() + GATE_WAIT)}) · {one_line(reason, 200)} · reply "
                          f"in the autopilot terminal or {rel(self.reply_file())}")
         try:
@@ -818,15 +944,19 @@ class Pilot:
         finally:
             self.set_waiting(None)
         ap["gate_errors"] = 0
-        if reply and reply.strip().rstrip(".!").lower() == "stop":
+        about = f"the failed {step}"
+        if self.is_stop(reply):
+            self.heard(ap, project, stage, about, reply, "stopping autopilot")
             return self.fail(ap, stage, reason)
         if reply and not self.is_ok(reply):
+            self.heard(ap, project, stage, about, reply, "starting a fix run with it", fix=True)
             ap["pending"] = {"stage": stage, "kind": "fix",
                              "arg": f"The run failed: {reason}\nThe user's comment:\n{reply}"}
             self.save(ap)
             return None
         if reply is None and NO_REPAIR.search(reason) and stage not in ap.setdefault("voice_retried", []):
             ap["voice_retried"].append(stage)   # the voice gate gets a real retry before it can be waived
+            self.heard(ap, project, stage, about, None, "retry 1/1 of the voice gate before any waiver")
             self.decide(ap, f"{rel(project)} {stage} voice gate: retried once (no reply)")
             ap["pending"] = {"stage": stage, "kind": "continue",
                              "arg": f"The last run failed at {step}: {reason}. {VOICE_RETRY}"}
@@ -837,6 +967,9 @@ class Pilot:
         skip = not accept and n > WAIVE_MAX
         outcome = "deemed passed" if accept else "given up on: stage skipped, NOT completed" if skip else "waived"
         how = "your ok" if reply else "no reply"
+        then = ("check deemed passed" if accept else "stage skipped, NOT completed" if skip
+                else f"waiver {n}/{WAIVE_MAX}: running the stage again")
+        self.heard(ap, project, stage, about, reply, then)
         self.flag(project, f"{SHORT[stage]} · {step} failed and was {outcome} ({how}): {one_line(reason, 300)}")
         self.decide(ap, f"{rel(project)} {stage} {step}: {outcome} ({how})")
         if skip:
@@ -878,15 +1011,23 @@ class Pilot:
                 self.approve(project, "rough_cut", f"auto-approved (match {m.group(1) if m else '?'})")
                 self.decide(ap, f"{rel(project)} rough_cut=auto-approved: {line[0]}")
                 return "done", ""
-            self.notify(f"rough cut needs you ({os.path.basename(project)})",
-                        f"{line[0]}\nRough cut: {rel(media)}\nReport: {rel(out)}\n"
-                        f"Auto-approves in {GATE_WAIT // 60} min without a reply.")
+            self.notify(f"COMMENT NEEDED · {self.where(stage)} · rough cut ({os.path.basename(project)})",
+                        f"Why: {line[0]}\nWatch:  {rel(media)}\nReport: {rel(out)}"
+                        + self.options("approve the rough cut", "fix run with your change note",
+                                       "approved, flagged in the summary"))
             self.set_waiting(f"rough-cut gate (auto-OK at {hhmm(time.time() + GATE_WAIT)}; {line[0]}) · rough cut "
                              f"{rel(media)} · reply in the autopilot terminal or {rel(self.reply_file())}")
             try:
                 reply = self.wait_reply(GATE_WAIT)
             finally:
                 self.set_waiting(None)
+            if self.is_stop(reply):
+                self.heard(ap, project, stage, "the rough cut", reply, "stopping autopilot")
+                return "stop", ""
+            then = ("approved on silence" if reply is None else "rough cut approved" if self.is_ok(reply)
+                    else "re-cutting with your change note")
+            self.heard(ap, project, stage, "the rough cut", reply, then,
+                       fix=reply is not None and not self.is_ok(reply))
             if reply is None:
                 self.approve(project, "rough_cut", f"auto-approved (timeout; {line[0]})")
                 self.decide(ap, f"{rel(project)} rough_cut=auto-approved (timeout): {line[0]}")
@@ -901,13 +1042,22 @@ class Pilot:
                            "Apply it, re-render the rough cut, and yield GATE rough_cut again.")
         if kind == "motion":
             clips = [rel(self.resolve(project, p)) for p in paths]
-            self.notify(f"motion tests ready ({os.path.basename(project)})",
-                        "\n".join(clips) + f"\nAuto-approves in {GATE_WAIT // 60} min without a reply.")
+            self.notify(f"COMMENT NEEDED · {self.where(stage)} · motion tests ({os.path.basename(project)})",
+                        "Watch:\n  " + "\n  ".join(clips)
+                        + self.options("approve, then the final render", "fix run with your change note",
+                                       "approved"))
             self.set_waiting(f"motion gate (auto-OK at {hhmm(time.time() + GATE_WAIT)}) · {' '.join(clips)}")
             try:
                 reply = self.wait_reply(GATE_WAIT)
             finally:
                 self.set_waiting(None)
+            if self.is_stop(reply):
+                self.heard(ap, project, stage, "the motion tests", reply, "stopping autopilot")
+                return "stop", ""
+            self.heard(ap, project, stage, "the motion tests", reply,
+                       "approved on silence" if reply is None else "motion tests approved" if self.is_ok(reply)
+                       else "re-rendering the tests with your change note",
+                       fix=reply is not None and not self.is_ok(reply))
             if reply is None or self.is_ok(reply):
                 how = "auto-approved (timeout)" if reply is None else "user reply ok in autopilot"
                 self.approve(project, "stills", how)
@@ -927,15 +1077,18 @@ class Pilot:
                       if f.endswith("_9x16.mp4") and "-hindi" not in f and "trailer" not in f) \
             if os.path.isdir(os.path.join(self.project, "out")) else []
         video = rel(os.path.join(self.project, "out", main[0])) if main else rel(os.path.join(self.project, "out"))
-        self.notify(f"final approval needed ({os.path.basename(self.project)})",
-                    f"Watch {video}. 'ok' approves it and the Hindi twin's H2 starts; anything else stops autopilot. "
-                    f"Auto-approves in {GATE_WAIT // 60} min without a reply.")
+        self.notify(f"COMMENT NEEDED · {self.where(stage)} · final approval ({os.path.basename(self.project)})",
+                    f"Watch: {video}" + self.options("approve it; the Hindi H2 starts", "stops autopilot (refused)",
+                                                     "approved, flagged in the summary"))
         self.set_waiting(f"final gate (auto-OK at {hhmm(time.time() + GATE_WAIT)}) · watch {video} · reply in the "
                          f"autopilot terminal or {rel(self.reply_file())}")
         try:
             reply = self.wait_reply(GATE_WAIT, "stops autopilot")
         finally:
             self.set_waiting(None)
+        self.heard(ap, self.project, stage, "the English final", reply,
+                   "approved on silence" if reply is None else "final approved" if self.is_ok(reply)
+                   else "stopping autopilot")
         if reply is None:
             self.approve(self.project, "final", "auto-approved (timeout)")
             self.decide(ap, f"{rel(self.project)} final=auto-approved (timeout) before H2")
@@ -978,7 +1131,7 @@ class Pilot:
 
     def protected_snapshot(self) -> dict[str, bytes | None]:
         """Small files a repair may never change, saved so they can be put back."""
-        paths = ["tools/autopilot.py", ".claude/settings.json", ".claude/settings.local.json", "CLAUDE.md", "brand.md"]
+        paths = ["tools/autopilot.py", "tools/autopilot_ui.py", ".claude/settings.json", ".claude/settings.local.json", "CLAUDE.md", "brand.md"]
         paths += [p + "script.md" for p in self.projects()]
         snap = {}
         for p in paths:
@@ -1032,11 +1185,7 @@ class Pilot:
         if n > REPAIR_MAX:
             return False
         self.repairs[key] = n
-        with self.lock:
-            line = f"{hhmm()} · 🔧 repair {n}/{REPAIR_MAX} · {SHORT[stage]} · {step}"
-            print(line, flush=True)
-            self.append_log(line)
-            self.last, self.last_print = f"🔧 repair {n}/{REPAIR_MAX} · {step}", time.time()
+        self.say(stage, f"🔧 repair {n}/{REPAIR_MAX} · {step} · {one_line(reason, 120)}", "retry")
         before, snap, t0 = git_dirty(), self.protected_snapshot(), time.time()
         logs = list(logs) + [os.path.join(self.dir, "claude-stderr.txt")] * ("claude" in step)
         self.tag = "🔧 "
@@ -1062,7 +1211,8 @@ class Pilot:
             "tests": [c.split(" · ", 1)[-1] for c in self.calls if TEST_CMD.search(c)][:8],
             "tokens": {"in": self.usage.get("input_tokens", 0), "out": self.usage.get("output_tokens", 0)}})
         self.save(ap)
-        self.say(stage, f"🔧 {'repaired' if ok else 'gave up'} · {one_line(arg, 140)}")
+        self.say(stage, f"🔧 repair {n}/{REPAIR_MAX} {'worked' if ok else 'gave up'} · {one_line(arg, 140)}",
+                 "ok" if ok else "fail")
         return ok
 
     def autofix(self, ap: dict) -> None:
@@ -1133,6 +1283,14 @@ class Pilot:
         if self.dry:
             return self.dry_run(ap)
         os.makedirs(self.dir, exist_ok=True)
+        self.ui.animate = sys.stdout.isatty()
+        self.batch_no = {p: r["num"] for p, r in ap["batches"].items() if r.get("num")}
+        self.applying = ap.get("applying")
+        order = plan(self.project)
+        self.banner(f"AUTOPILOT · {rel(self.project)} · {datetime.now():%Y-%m-%d %H:%M}")
+        for n, (_, s) in enumerate(order, 1):
+            mark, style = ("✔ done", "ok") if s in ap["done"] else ("· to do", "quiet")
+            self.ui.line(f"   {n}/{len(order)} {NAME[s]:<34} {mark}", style)
         threading.Thread(target=self.ticker, daemon=True).start()
         if "git_start" not in ap:   # for the autofix PR: only when the toolkit was clean when the run began
             ap["git_start"] = {"clean": not git("status", "--porcelain").stdout.strip(),
@@ -1169,6 +1327,9 @@ class Pilot:
             elif pend and pend["kind"] == "gate":
                 gate_pend = dict(pend)
                 result, ctx = self.gate(ap, project, stage, pend["arg"])
+                if result == "stop":   # the gate stays pending, so a re-run asks again
+                    self.summary(ap, f"Stopped by you at {self.where(stage)}")
+                    return 1
                 if result == "fail":   # the gate's tool errored (not a gate waiting for the user)
                     step_name = f"gate {pend['arg'].split()[0] if pend['arg'].split() else '?'}"
                     logs = [os.path.join(project, "work", "autopilot", "script_match.json")]
@@ -1215,8 +1376,16 @@ class Pilot:
                          "from there: keep what it finished (script.md, batch files, cleaned WAVs, reports, transcripts) "
                          "and do only the rest.\n\n" + extra)
             run_start = time.time()
+            ap.setdefault("runs", {})[stage] = run = ap.get("runs", {}).get(stage, 0) + 1
+            why = {None: "first run", "fix": "fix run", "continue": "continuation"}.get((pend or {}).get("kind"),
+                                                                                      "continuation")
+            self.say(stage, f"▶ run {run} · {why if run > 1 or pend else 'first run'} · {model_for(stage)[0]}", "run")
             status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra))
+            ap.setdefault("steps", {})[stage] = self.steps.get(stage, 0)
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
+            if self.applying and self.applying["stage"] == stage and (status in ("GATE", "STAGE_DONE") or then_next):
+                self.comment_report(ap, "fix run finished, asking you to check it" if status == "GATE"
+                                    else "fix run finished")
             if (status == "STAGE_DONE" or then_next) and stage in SYNC_STAGES:
                 if then_next:   # the last stage's renders must exist before they can be measured
                     status, arg = "WAIT_BATCH", arg.split()[0]
@@ -1228,6 +1397,7 @@ class Pilot:
                     qa = self.final_qa_failed(project)
                     if qa and stage not in ap.setdefault("qa_retried", []):   # one retry before asking
                         ap["qa_retried"].append(stage)
+                        self.say(stage, "↻ final QA recorded fail → retry 1/1 before asking you", "retry")
                         ap["pending"] = {"stage": stage, "kind": "continue", "arg":
                                          "Final QA recorded fail. Retry once: fix only what log.md says failed, then "
                                          "re-run only the failed checks, not the whole QA (earlier passes stand). If "
@@ -1288,6 +1458,8 @@ class Pilot:
                     continue
             else:   # CONTINUE (context handoff) or no status line: a stall only if the run changed no work file
                 stalls = 0 if self.changed_since(project, run_start) else stalls + 1
+                if stalls:
+                    self.say(stage, f"↻ no work file changed · stall {stalls}/{MAX_CONTINUES}", "retry")
                 if stalls >= MAX_CONTINUES:
                     why = f"{MAX_CONTINUES} runs in a row ended without progress ({arg})"
                     if not self.repair(ap, project, stage, "CONTINUE loop", why):
@@ -1302,9 +1474,8 @@ class Pilot:
             self.save(ap)
 
     @staticmethod
-    def changed_since(project: str, t0: float) -> bool:
-        """Progress test for a CONTINUE: did the run make or change a work file? log.md, state, prompts, logs and the
-        driver's own files don't count: a run that only rewrites its handoff has not moved."""
+    def changed_files(project: str, t0: float):
+        """Files a run made or changed. log.md, state, prompts, logs and the driver's own files don't count."""
         skip_dirs = {"node_modules", ".git", "raw", "assets", ".cache", "__pycache__"}
         skip_work = {"autopilot", "logs", "prompts", "metrics", "context"}
         skip_files = {"log.md", "log.md.lock", "project-state.json"}
@@ -1316,10 +1487,14 @@ class Pilot:
                     continue
                 try:
                     if os.path.getmtime(os.path.join(root, name)) > t0:
-                        return True
+                        yield rel(os.path.join(root, name))
                 except OSError:
                     continue
-        return False
+
+    @classmethod
+    def changed_since(cls, project: str, t0: float) -> bool:
+        """Progress test for a CONTINUE: a run that only rewrites its handoff has not moved."""
+        return next(cls.changed_files(project, t0), None) is not None
 
     def why(self, stage: str, step: str, reason: str) -> str:
         n = self.repairs.get(f"{stage}:{step}", 0)
@@ -1347,20 +1522,27 @@ def show_status(project: str) -> int:
     except (OSError, ValueError):
         pass
     running = bool(live.get("pid")) and Pilot.alive(int(live["pid"]))
-    print(f"Autopilot · {rel(project)}")
+    print(ui.paint(f"Autopilot · {rel(project)}", "stage"))
     if running and live.get("stage"):
         mins = int((time.time() - live.get("stage_started", time.time())) // 60)
-        print(f"Running (pid {live['pid']}) · Stage {live.get('label') or live['stage']} · {mins} min")
+        print(f"Running (pid {live['pid']}) · Stage {live.get('where') or live['stage']} "
+              f"({live.get('label') or live['stage']}) · {mins} min")
     elif running:
         print(f"Running (pid {live['pid']}) · between stages")
     else:
         print("Not running" + (f" (last driver pid {live['pid']})" if live.get("pid") else ""))
     ap = pst.load_state(project).get("autopilot") or {}
     if running and live.get("waiting"):
-        print(f"Waiting: {live['waiting']}")
+        print(ui.paint(f"Waiting: {live['waiting']}", "ask"))
+        if live.get("deadline"):
+            left = live["deadline"] - time.time()
+            print(f"  {ui.countdown(max(0, left), GATE_WAIT)} left to comment")
     elif ap.get("pending") and ap["pending"].get("kind") in ("gate", "fail"):
         p = ap["pending"]
         print(f"Pending: {p['stage']} · {p['kind']} {one_line(p.get('arg') or '', 200)}")
+    note = ap.get("applying")
+    if note:
+        print(ui.paint(f"Implementing your comment {note['n']}: {one_line(note['text'], 160)}", "reply"))
     print(f"Stages done: {', '.join(ap.get('done') or []) or 'none'}")
     reps = ap.get("repairs") or []
     if reps:
@@ -1394,6 +1576,22 @@ def show_status(project: str) -> int:
     print("\n".join(jobs) or "  none")
     print(gpu_line())
     return 0
+
+
+def watch_status(project: str) -> int:
+    """`--status --watch`: the same page, live, so a detached run's countdown ticks down in another tab."""
+    try:
+        while True:
+            page = io.StringIO()
+            with contextlib.redirect_stdout(page):
+                color = sys.__stdout__.isatty() and not os.environ.get("NO_COLOR")
+                if color:
+                    os.environ["FORCE_COLOR"] = "1"
+                show_status(project)
+            print("\033[H\033[2J" + page.getvalue() + "\n(Ctrl-C to leave; autopilot keeps running)", flush=True)
+            time.sleep(1)
+    except KeyboardInterrupt:
+        return 0
 
 
 PASTE = re.compile(r"^\s*<pasted_content[^>]*>\n?(.*?)\n?</pasted_content>\s*$", re.S)
@@ -1474,6 +1672,7 @@ def main(argv=None) -> int:
     ap.add_argument("--prompt", help="the editing prompt (default: <project>/editing-prompt.md)")
     ap.add_argument("--dry-run", action="store_true", help="print the planned steps; run nothing")
     ap.add_argument("--status", action="store_true", help="show the running autopilot's progress (read-only)")
+    ap.add_argument("--watch", action="store_true", help="with --status: redraw every second until Ctrl-C")
     ap.add_argument("--detach", action="store_true",
                     help="run in its own session (survives closing the terminal or the Claude session); "
                          "output goes to <project>/work/autopilot/driver.out")
@@ -1483,8 +1682,8 @@ def main(argv=None) -> int:
     os.chdir(ROOT)
     if not os.path.isdir(project):
         sys.exit(f"autopilot: {project} not found (create it with /new-video)")
-    if args.status:
-        return show_status(project)
+    if args.status or args.watch:
+        return watch_status(project) if args.watch else show_status(project)
     prompt = args.prompt or os.path.join(project, "editing-prompt.md")
     if not args.detach:   # a detached run does this in the child
         ensure_scaffold(project, args.dry_run)
