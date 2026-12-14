@@ -153,16 +153,29 @@ class Editor:
         return None
 
 
-def status_line(left: float, total: float, typed: str, columns: int) -> str:
-    """Countdown plus the end of the typed comment, never wider than the terminal."""
+def status_line(left: float | None, total: float, typed: str, columns: int) -> str:
+    """Countdown (or, with `left` None, the stopped timer) plus the end of what is typed, within the terminal."""
     bar = 20 if columns >= 70 else 8
     room = max(8, columns - bar - 14)
     if typed:
         shown = typed.replace("\n", "⏎ ").replace("\t", " ")
         shown = shown if len(shown) <= room else "…" + shown[-(room - 1):]
     else:
-        shown = paint("type your comment, then Enter"[:room], "quiet")
-    return f"{countdown(left, total, bar)}  {paint('›', 'ask')} {shown}"
+        hint = "type what to change, then Enter" if left is None else "1 = OK · 2 = comment, then Enter"
+        shown = paint(hint[:room], "quiet")
+    head = paint("⏸ timer stopped", "ask") if left is None else countdown(left, total, bar)
+    return f"{head}  {paint('›', 'ask')} {shown}"
+
+
+def choice(text: str) -> tuple[str | None, bool]:
+    """The two numbered options. Returns (reply, hold): `1` is `ok`; `2` alone stops the timer until the comment
+    comes; `2` with more lines is that comment. Anything else is the reply as it stands."""
+    first, _, rest = text.strip().partition("\n")
+    if first.strip() == "1" and not rest:
+        return "ok", False
+    if first.strip() == "2":
+        return (rest.strip(), False) if rest.strip() else (None, True)
+    return text, False
 
 
 class ReplyFile:
@@ -179,29 +192,52 @@ class ReplyFile:
 
 
 def ask(timeout: float, path: str, console: Console, on_deadline=lambda end: None) -> tuple[str | None, str]:
-    """Wait for a comment typed here or written to `path`. Returns (text, source): source is 'typed', 'file',
+    """Wait for a reply typed here or written to `path`. Returns (text, source): source is 'typed', 'file',
     'unsent' (time ran out on a half-typed comment, which counts) or 'none' (silence; text is None).
-    Every key restarts the countdown, so typing is never cut off."""
+    Every key restarts the countdown, so typing is never cut off. Choosing `2` stops the timer for good: it then
+    waits for the comment however long that takes, and `on_deadline(None)` says so."""
     reply_file = ReplyFile(path)
     tty_in = bool(sys.stdin) and sys.stdin.isatty()
     live = console.animate and tty_in and termios is not None
-    end = time.time() + timeout
+    end: float | None = time.time() + timeout     # None: the timer is stopped
     on_deadline(end)
+
+    def take(text: str) -> str | None:
+        """The reply, or None when it only chose `2` (the timer is now stopped)."""
+        nonlocal end
+        reply, hold = choice(text)
+        if not hold:
+            return reply
+        if end is not None:
+            end = None
+            on_deadline(None)
+            console.line("   ⏸ timer stopped, nothing is approved. Type what to change, then Enter "
+                         f"(or write it to {os.path.basename(path)}).", "ask")
+        return None
+
     if not live:
         ticks = [t for t in TICKS if t < timeout]
         next_minute = timeout - 60
-        while time.time() < end:
+        while end is None or time.time() < end:
             text = reply_file.take()
             if text:
-                return text, "file"
+                reply = take(text)
+                if reply:
+                    return reply, "file"
             if tty_in:
                 ready, _, _ = select.select([sys.stdin], [], [], 1)
                 if ready:
-                    text = sys.stdin.readline().strip()
-                    if text:
-                        return text, "typed"
+                    line = sys.stdin.readline()
+                    if not line:
+                        tty_in = False   # the terminal is gone: only the reply file is left
+                    elif line.strip():
+                        reply = take(line.strip())
+                        if reply:
+                            return reply, "typed"
             else:
                 time.sleep(1)
+            if end is None:
+                continue
             left = end - time.time()
             if (ticks and left <= ticks[0]) or (next_minute > TICKS[0] and left <= next_minute):
                 console.line(f"   ⏳ {clock(left)} left to comment", urgency(left, timeout))
@@ -212,31 +248,51 @@ def ask(timeout: float, path: str, console: Console, on_deadline=lambda end: Non
     fd = sys.stdin.fileno()
     before = termios.tcgetattr(fd)
     editor, decoder = Editor(), codecs.getincrementaldecoder("utf-8")(errors="replace")
+    typing = True
     try:
         termios.tcflush(fd, termios.TCIFLUSH)   # keys pressed before the question must not answer it
         tty.setcbreak(fd)
         print("\033[?2004h", end="", flush=True)
-        while time.time() < end:
-            console.status(status_line(end - time.time(), timeout, editor.text, shutil.get_terminal_size().columns))
-            text = reply_file.take()
-            if text:
-                return text, "file"
-            ready, _, _ = select.select([fd], [], [], 0.25)
-            if not ready:
-                continue
-            data = os.read(fd, 4096)
-            if not data:
-                break
-            sent = editor.feed(decoder.decode(data))
-            if sent:
-                return sent, "typed"
-            if sent == "":
-                editor = Editor()
-                continue
-            end = time.time() + timeout
-            on_deadline(end)
-        text = editor.text.strip()
-        return (text, "unsent") if text else (None, "none")
+        while True:
+            while end is None or time.time() < end:
+                left = None if end is None else end - time.time()
+                console.status(status_line(left, timeout, editor.text, shutil.get_terminal_size().columns))
+                text = reply_file.take()
+                if text:
+                    reply = take(text)
+                    if reply:
+                        return reply, "file"
+                if not typing:
+                    time.sleep(0.25)
+                    continue
+                ready, _, _ = select.select([fd], [], [], 0.25)
+                if not ready:
+                    continue
+                data = os.read(fd, 4096)
+                if not data:
+                    if end is not None:
+                        break
+                    typing = False   # the terminal is gone while held: only the reply file is left
+                    continue
+                sent = editor.feed(decoder.decode(data))
+                if sent is not None:
+                    editor = Editor()
+                    if sent:
+                        reply = take(sent)
+                        if reply:
+                            return reply, "typed"
+                    if not sent or end is None:
+                        continue
+                if end is not None:
+                    end = time.time() + timeout
+                    on_deadline(end)
+            text = editor.text.strip()
+            if not text:
+                return None, "none"
+            reply = take(text)
+            if reply:
+                return reply, "unsent"
+            editor = Editor()   # a `2` typed without Enter: the timer stops all the same
     finally:
         console.clear()
         print("\033[?2004l", end="", flush=True)

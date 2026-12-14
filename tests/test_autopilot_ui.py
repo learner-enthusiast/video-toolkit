@@ -97,6 +97,26 @@ class TerminalTest(unittest.TestCase):
         got = self.ask(0.9, (0.3, "slow "), (0.9, "typist"), (1.5, "\n"))
         self.assertEqual(got, ("slow typist", "typed"))
 
+    def test_option_1_is_ok(self):
+        self.assertEqual(self.ask(3, (0.3, "1\n")), ("ok", "typed"))
+
+    def test_option_2_stops_the_timer_until_the_comment_is_sent(self):
+        got = self.ask(0.6, (0.3, "2\n"), (1.6, "move the logo"), (2.6, "\n"))
+        self.assertEqual(got, ("move the logo", "typed"))
+
+    def test_a_2_without_enter_stops_the_timer_too(self):
+        got = self.ask(0.5, (0.2, "2"), (1.4, "slower\n"))
+        self.assertEqual(got, ("slower", "typed"))
+
+    def test_a_2_in_the_reply_file_holds_until_the_comment_is_written(self):
+        def write(text):
+            with open(self.path, "w") as f:
+                f.write(text)
+        timers = [threading.Timer(at, write, (text,)) for at, text in ((0.2, "2"), (1.6, "bigger title"))]
+        for t in timers:
+            t.start()
+        self.assertEqual(self.ask(0.6), ("bigger title", "file"))
+
     def test_a_half_typed_comment_is_not_silence(self):
         self.assertEqual(self.ask(0.6, (0.2, "wait, the hoo")), ("wait, the hoo", "unsent"))
 

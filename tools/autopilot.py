@@ -496,8 +496,10 @@ class Pilot:
 
     def options(self, ok: str, comment: str, silence: str, stop: str = "stop autopilot") -> str:
         """The choices shown in every question."""
-        return (f"\nWhat you can do (here, or write {rel(self.reply_file())}):\n"
-                f"  ok        → {ok}\n  <comment> → {comment}\n  stop      → {stop}\n"
+        return (f"\nType a number, then Enter (here, or write it to {rel(self.reply_file())}):\n"
+                f"  1    → OK: {ok}\n"
+                f"  2    → comment what to change: the timer stops; type your comment, then Enter → {comment}\n"
+                f"  stop → {stop}\n"
                 f"  no reply in {ui.clock(GATE_WAIT)} → {silence}\n"
                 f"Enter sends; end a line with \\ for another line. Every key restarts the countdown.")
 
@@ -925,8 +927,10 @@ class Pilot:
 
     def wait_reply(self, timeout: float, other: str = "is a change note") -> str | None:
         """A reply typed in this terminal or written to work/autopilot/reply.txt; None on timeout."""
-        def moved(end: float) -> None:
+        def moved(end: float | None) -> None:
             self.deadline = end
+            if end is None and self.waiting:
+                self.waiting = f"timer stopped, waiting for your comment · {self.waiting}"
             self.write_live()
 
         os.makedirs(self.dir, exist_ok=True)
@@ -1121,7 +1125,7 @@ class Pilot:
     def final_gate(self, ap: dict, stage: str) -> str | None:
         """Before H2: the English video needs a final approval (tools/twin/gate.py). H1 runs without it, so I can
         watch the English video while the Hindi cut is made; no reply in GATE_WAIT approves it. Returns None when
-        approved, else why it stopped."""
+        approved, "" when my change note queued a fix run on the English deliver stage, else why it stopped."""
         if pst.authoritative_approvals(self.project)["approvals"]["final"]["approved"]:
             return None
         main = sorted(f for f in os.listdir(os.path.join(self.project, "out"))
@@ -1129,14 +1133,23 @@ class Pilot:
             if os.path.isdir(os.path.join(self.project, "out")) else []
         video = rel(os.path.join(self.project, "out", main[0])) if main else rel(os.path.join(self.project, "out"))
         self.notify(f"COMMENT NEEDED · {self.where(stage)} · final approval ({os.path.basename(self.project)})",
-                    f"Watch: {video}" + self.options("approve it; the Hindi H2 starts", "stops autopilot (refused)",
+                    f"Watch: {video}" + self.options("approve it; the Hindi H2 starts", "fix run on the English video, then asked again",
                                                      "approved, flagged in the summary"))
         self.set_waiting(f"final gate (auto-OK at {hhmm(time.time() + GATE_WAIT)}) · watch {video} · reply in the "
                          f"autopilot terminal or {rel(self.reply_file())}")
         try:
-            reply = self.wait_reply(GATE_WAIT, "stops autopilot")
+            reply = self.wait_reply(GATE_WAIT, "is a change note ('stop' stops autopilot)")
         finally:
             self.set_waiting(None)
+        if reply is not None and not self.is_ok(reply) and not self.is_stop(reply):
+            self.heard(ap, self.project, "deliver", "the English final", reply,
+                       "fix run on the English video with your comment", fix=True)
+            ap["done"] = [s for s in ap.get("done", []) if s != "deliver"]
+            ap["pending"] = {"stage": "deliver", "kind": "fix",
+                             "arg": f"The user's change note on the English final:\n{reply}\nApply it, re-render what it "
+                                    "changes, re-run the checks it touches and record the Final QA result."}
+            self.save(ap)
+            return ""
         self.heard(ap, self.project, stage, "the English final", reply,
                    "approved on silence" if reply is None else "final approved" if self.is_ok(reply)
                    else "stopping autopilot")
@@ -1357,6 +1370,8 @@ class Pilot:
             project, stage = step
             if stage == "hindi-h2":
                 why = self.final_gate(ap, stage)
+                if why == "":
+                    continue
                 if why:
                     return self.fail(ap, stage, why)
             self.enter_stage(ap, stage)

@@ -1,6 +1,6 @@
 # Autopilot
 
-**Goal:** one command runs a whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when a Hindi recording exists) while I'm away. Every gate auto-approves and every failure is waived after 3 minutes without a reply; only I stop it.
+**Goal:** one command runs a whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when a Hindi recording exists) while I'm away. Every gate auto-approves and every failure is waived after 3 minutes without a reply (choosing option `2`, comment, stops that timer); only I stop it.
 
 ## Run it
 `tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run] [--detach]` from the toolkit root. `--detach` runs it in its own session (survives closing the terminal or session; output in `work/autopilot/driver.out`); a second driver for the same project is refused.
@@ -35,10 +35,10 @@ A stage under autopilot ends its last message with exactly one status line:
 - `FAIL` is only for real errors: the GPU check fails, a batch fails twice, the voice-cleaning gate fails on the recording itself (`FAIL voice-gate <reason>`: no repair run, straight to **Failures**), a missing input, a tool refusing (`tools/twin/gate.py`, an unknown romanization).
 
 ## Gates (3 minutes, then auto-OK)
-The driver notifies me with `notify-send` and a terminal bell and prints the file paths. I reply by typing in its terminal or by writing `work/autopilot/reply.txt`: `ok` approves; anything else is a change note for a fresh fix run of that stage, which re-renders and yields the gate again. `stop` stops. No reply in 3 minutes (`GATE_WAIT`) is OK; typing restarts the 3 minutes, and unsent text counts as a reply.
+The driver notifies me with `notify-send` and a terminal bell and prints the file paths. I reply by typing in its terminal or by writing `work/autopilot/reply.txt`: `1` (or `ok`) approves; `2` stops the timer and waits for my comment; a comment is a change note for a fresh fix run of that stage, which re-renders and yields the gate again. `stop` stops. No reply in 3 minutes (`GATE_WAIT`) is OK; typing restarts the 3 minutes, and unsent text counts as a reply.
 - **Rough cut** (end of Cut; twin H1 too): `vt-python tools/qa/script_match.py <script.md> <cut transcript> --media <rough cut>` compares the cut's transcript with the script's spoken lines (normalised, fuzzy). It auto-approves only if the overall match ≥ 0.90, **every** script line ≥ 0.80, the length is under 2:59 and no retake is flagged. Then `rough_cut=approved (auto-approved (match 0.94))` goes into `log.md` through `project_state.py record-approval --note`. A failed check is named in the notification; a timeout records `(auto-approved (timeout; <match line>))` with a `!` flag. Twin: the romanized cut transcript (`hindi_captions.py --romanize-only`); the driver adds `--romanized` (`lokal` = `local`, same thresholds). Hindi numbers count (`gyara` = eleven).
 - **Motion tests** (Compose): the 3 clips, with the `creative-director`'s fixes already applied. A timeout records `stills=approved (auto-approved (timeout))`, then the render.
-- **Final** (before H2, unless `log.md` has `final=approved`): I can watch the English main (H1 runs first); `ok` records it, anything else stops; a timeout records it with a `!` flag.
+- **Final** (before H2, unless `log.md` has `final=approved`): I can watch the English main (H1 runs first); `1` records it, a comment starts a fix run of Deliver and asks again, `stop` stops; a timeout records it with a `!` flag.
 - **Music:** the prompt's track, else the house rotation (`pipeline/music.md`), so there is no music question. An `audition` prompt line: Cut takes the audition's first passing track and flags it.
 
 ## Failures (3 minutes, then waived)
