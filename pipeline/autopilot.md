@@ -31,7 +31,7 @@ A stage under autopilot ends its last message with exactly one status line:
 - Never wait on a batch inside a session (no background launch, no polling): yield `WAIT_BATCH`. A batch that fails twice is a failure.
 - **Never ask.** Decide, log it in `log.md` and add one line to `work/autopilot/flags.md` (`- <stage> · <what> · <why>`); `- ! <beat> · …` puts it at the top of the summary.
 - Writes under `projects/**/raw/` are refused by `tools/hooks/read_guard.py` (a deny rule naming `raw` would also block `ffprobe` on it).
-- `FAIL` is only for real errors: the GPU check fails, a batch fails twice, the voice-cleaning gate fails on the recording itself (`FAIL voice-gate <reason>`: never repaired), a missing input, a tool refusing (`tools/twin/gate.py`, an unknown romanization).
+- `FAIL` is only for real errors: the GPU check fails, a batch fails twice, the voice-cleaning gate fails on the recording itself (`FAIL voice-gate <reason>`: no repair run, straight to **Failures**), a missing input, a tool refusing (`tools/twin/gate.py`, an unknown romanization).
 
 ## Gates (3 minutes, then auto-OK)
 The driver notifies me with `notify-send` and a terminal bell and prints the file paths. I reply by typing in its terminal or by writing `work/autopilot/reply.txt`: `ok` approves; anything else is a change note for a fresh fix run of that stage, which re-renders and yields the gate again. No reply in 3 minutes (`GATE_WAIT`) is OK.
@@ -41,11 +41,7 @@ The driver notifies me with `notify-send` and a terminal bell and prints the fil
 - **Music:** the prompt's track, else the house rotation (`pipeline/music.md`), so there is no music question. An `audition` prompt line: Cut takes the audition's first passing track and flags it.
 
 ## Failures (3 minutes, then waived)
-Whatever would stop the run (voice gate, A/V sync and final QA `fail` included) waits `GATE_WAIT`: `stop` stops, other text is a fix run, silence or `ok` waives it (my standing approval).
-- Final QA `fail` gets one re-run first; a voice-gate fail, one after the first silence.
-- A failed check (gate tool, A/V sync, final QA) counts as passed; a waived final QA is logged `pass (waived …)`, so the twin starts.
-- Anything else re-runs the stage; after 2 waived re-runs, the next failure skips it.
-- `summary.md` has each waiver as a `!` line, skipped stages on top. Never edit reports, thresholds or tests to look passed.
+No reply from me is approval, the voice gate included. Full rules: `pipeline/autopilot-failures.md`.
 
 ## Repair (the smoke alarm: Claude wakes only when something fails)
 - **Triggers:** a stage `FAIL`; a batch that failed twice; a gate tool that errors (`check_cut.py`, a `script_match.py` that can't run), not a gate waiting for me; `claude -p` crashing twice; 3 `CONTINUE`s without progress; the A/V sync check.

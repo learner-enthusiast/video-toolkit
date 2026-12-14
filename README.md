@@ -275,7 +275,7 @@ Reply by typing in the driver's terminal or by writing `projects/<name>/work/aut
 | `script_match.json` | The rough-cut comparison, line by line |
 
 > [!NOTE]
-> It never asks questions mid-stage: decisions are logged in `log.md` and flagged in the summary. Real errors (GPU check, a recording that fails the voice gate, a missing input) still stop it with a notification; fix the cause and run the same command again.
+> It never asks questions mid-stage: decisions are logged in `log.md` and flagged in the summary. A real error (GPU check, a recording that fails the voice gate, a missing input) sends a notification and waits 3 minutes; with no reply it is waived and the run goes on (`pipeline/autopilot-failures.md`). Reply `stop` to stop it.
 
 ---
 
@@ -440,7 +440,7 @@ flowchart LR
 <br>
 
 - Probe every original ([`pipeline/probe-and-trim.md`](pipeline/probe-and-trim.md)).
-- Pass the voice-cleaning gate ([`pipeline/voice-cleaning.md`](pipeline/voice-cleaning.md)). **No transcription of talking-head audio happens before this**, unless you explicitly approve it.
+- Pass the voice-cleaning gate ([`pipeline/voice-cleaning.md`](pipeline/voice-cleaning.md)). **No transcription of talking-head audio happens before this**, unless you approve it (under autopilot, not replying to the failure notice approves it).
 - Transcribe with Whisper ([`pipeline/transcribe.md`](pipeline/transcribe.md)).
 - Capture the pages listed under `## Sources` in your script ([`pipeline/web-capture.md`](pipeline/web-capture.md)).
 

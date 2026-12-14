@@ -8,7 +8,7 @@ argument-hint: <name>
 
 **Length, pace, opener, close and loudness: `CLAUDE.md` → House numbers.** Read only what the current stage needs (`pipeline/stages.md`).
 
-**Stage 1 · Prep:** probe the footage (`pipeline/probe-and-trim.md`), then **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval.** It has the exact `clean_audio.py` command. Then Whisper on the verified WAVs (`pipeline/transcribe.md`) and the per-recording handoff table; `/clipify`, `/cut-video` and `/add-zooms` reuse those WAVs.
+**Stage 1 · Prep:** probe the footage (`pipeline/probe-and-trim.md`), then **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my approval (that file → Approval).** It has the exact `clean_audio.py` command. Then Whisper on the verified WAVs (`pipeline/transcribe.md`) and the per-recording handoff table; `/clipify`, `/cut-video` and `/add-zooms` reuse those WAVs.
 
 ## Brief rules (fixed for every video)
 

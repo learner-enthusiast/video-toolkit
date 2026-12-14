@@ -39,8 +39,6 @@ The only copy of these values; other files point here.
 
 ## Inspecting a video
 - Any request to check, review, QA or "look at" a video, frames, captions or cuts: follow `pipeline/video-inspect.md`. Run video-inspect first, never dump frames as images, and let `vision-qa` judge them.
-- Flags and VLM captions are leads, not verdicts.
-- Images in `work/`, `out/`: only subagents open them (`vision-qa`); a hook blocks the main session.
 
 ## Creative direction
 - My script's visual cues say **what the viewer must understand**. They are the baseline, not a limit: bring your own take where it explains better or holds attention (`pipeline/composition.md`).
@@ -58,7 +56,7 @@ The only copy of these values; other files point here.
 - Load keys from `.env`. Never print, log or copy them.
 
 ## Voice cleanup
-- **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my approval; silence on an autopilot failure is approval.**
+- **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exception without my approval. In autopilot, no reply from me IS approval (that file → Approval).**
 
 ## Installs
 - CLIs and models: global or user-wide (apt, `npm i -g`, pipx, one shared user venv; models in `~/.cache`).
@@ -76,6 +74,7 @@ The only copy of these values; other files point here.
 - Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); gates and failures wait ≤ 3 min, then auto-OK / waived; only I stop it; self-repairs (Sonnet, max 2 per failure).
 - Logs go to `work/logs/`, never into the chat. Report a summary.
 - Every project turn gets a `log.md` entry (`pipeline/project-log.md`): hooks write prompt, header, time, tokens; you write only **Changes / Decisions / Not done / Handoff**. Append only.
+- A rule must read only one way. Out of room: move detail to a new `.md` and point to it; never squeeze the wording.
 - Lessons from a video update the toolkit too: a one-line rule (≤ 200 chars) in the pipeline file's Gotchas, merged with duplicates; the story in `docs/lessons.md`.
 
 ## Quality bar

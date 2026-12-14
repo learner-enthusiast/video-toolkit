@@ -12,7 +12,7 @@ Point it at any video file and it will:
 
 No cloud APIs. Runs entirely on your machine. No OpenCV. ~20s of work for a 20s clip on Apple Silicon.
 
-In this repository: **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my explicit approval.** Candidate scans, caption timestamps and clip audio must derive from the verified cleaned WAV.
+In this repository: **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my approval (that file → Approval).** Candidate scans, caption timestamps and clip audio must derive from the verified cleaned WAV.
 
 ## Why this exists
 
