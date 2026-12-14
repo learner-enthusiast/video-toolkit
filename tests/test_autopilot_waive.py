@@ -61,6 +61,15 @@ class WaiveTest(unittest.TestCase):
         self.assertEqual(self.state["done"], ["deliver"])
         self.assertIn("NOT completed", self.flags())
 
+    def test_a_voice_gate_failure_is_retried_before_it_is_waived(self):
+        fail = lambda: self.pilot.blocked(self.state, self.proj, "prep", "stage run", "voice-gate tone change")
+        self.assertIsNone(fail())
+        self.assertIn(ap.VOICE_RETRY, self.state["pending"]["arg"])
+        self.assertNotIn("waived", self.state)
+        self.assertIsNone(fail())
+        self.assertIn(ap.WAIVED, self.state["pending"]["arg"])
+        self.assertIn("was waived", self.flags())
+
     def test_stop_stops(self):
         self.reply("stop")
         self.assertEqual(self.blocked(), 1)

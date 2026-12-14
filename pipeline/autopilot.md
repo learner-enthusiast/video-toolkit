@@ -3,13 +3,13 @@
 **Goal:** one command runs a whole edit (Prep → Cut → Compose → Deliver, then the Hindi twin's H1 and H2 when a Hindi recording exists) while I'm away. Every gate auto-approves and every failure is waived after 3 minutes without a reply; only I stop it.
 
 ## Run it
-`tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run] [--detach]` from the toolkit root. `--detach` runs it in its own session (survives closing the terminal or the Claude session; output in `work/autopilot/driver.out`); a second driver for the same project is refused.
+`tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run] [--detach]` from the toolkit root. `--detach` runs it in its own session (survives closing the terminal or session; output in `work/autopilot/driver.out`); a second driver for the same project is refused.
 - The driver is plain Python (0 tokens). It wraps itself in `systemd-inhibit --what=sleep:idle`, reads `project-state.json`, and runs each stage as a fresh headless session: `claude -p "<stage prompt>" --model <config/model-routing.json → autopilot.stages> --output-format stream-json --verbose --permission-mode acceptEdits`, with the allow/deny lists in `.claude/settings.json` (never a full permission skip). The first stage's prompt also carries the editing prompt.
-- Before each stage run it sets `project-state.json`'s stage (twin: H1 `cut`, H2 `deliver`) so the log hook books tokens right.
+- Before each stage run it sets `project-state.json`'s stage (twin: H1 `cut`, H2 `deliver`) so tokens book right.
 - **Resume:** run the same command again. State lives under `autopilot` in the English `project-state.json` (stages done, batches with their file hash and exit code, the pending step, auto-decisions); a finished stage or batch never runs twice.
-- **Usage limits:** any limit message ("You've hit your 5-hour limit · resets 1:50am", weekly, usage) on a stage or repair run is never a failure: the driver logs it, sends a notification, sleeps until the printed reset (just passed: 3 min; none printed: 30 min) and resumes the same step, every time.
+- **Usage limits:** any limit message ("You've hit your 5-hour limit · resets 1:50am", weekly, usage) on a stage or repair run is never a failure: the driver logs it, sends a notification, sleeps until the printed reset (just passed: 3 min; none printed: 30 min) and resumes the same step.
 - **Setup:** `raw/` + `log.md` is enough: the driver adds missing `/new-video` pieces (never overwrites) and, with no `editing-prompt.md`, saves the newest `work/prompts/` prompt that names the project (≥ 400 chars, unwrapped) as it.
-- `--dry-run` prints the plan only.
+- `--dry-run`: plan only.
 - **Live progress** (0 tokens, read from the stream): a line per tool call and batch job start/end, a banner around each stage, and `still running` after 60 s of silence.
 - Repair lines are marked `🔧`.
 - `--status` (another tab, read-only): stage, minutes, last 10 actions, running batch jobs, GPU, any waiting gate, repairs so far; reads `work/autopilot/live.json` and `log.txt`.
@@ -42,7 +42,7 @@ The driver notifies me with `notify-send` and a terminal bell and prints the fil
 
 ## Failures (3 minutes, then waived)
 Whatever would stop the run (voice gate, A/V sync and final QA `fail` included) waits `GATE_WAIT`: `stop` stops, other text is a fix run, silence or `ok` waives it (my standing approval).
-- Final QA `fail` gets one re-run first.
+- Final QA `fail` gets one re-run first; a voice-gate fail, one after the first silence.
 - A failed check (gate tool, A/V sync, final QA) counts as passed; a waived final QA is logged `pass (waived …)`, so the twin starts.
 - Anything else re-runs the stage; after 2 waived re-runs, the next failure skips it.
 - `summary.md` has each waiver as a `!` line, skipped stages on top. Never edit reports, thresholds or tests to look passed.
