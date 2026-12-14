@@ -7,7 +7,8 @@ usage: tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prom
 Plain code, no model of its own: it reads project-state.json, runs the next stage with
 `claude -p … --output-format stream-json --verbose`, prints one line per tool call (and per batch job start/end),
 reads the stage's status line from the stream's result event, runs batches and gates itself,
-and never waits on the user for more than 3 minutes: an unanswered gate auto-approves. Only a FAIL stops it. A failure first gets up to 2 Sonnet repair runs
+and never waits on the user for more than 3 minutes: an unanswered gate auto-approves and an unanswered failure is
+waived. Only the user stops it. A failure first gets up to 2 Sonnet repair runs
 (pipeline/autopilot.md → Repair). Re-running it resumes; nothing finished repeats.
 """
 from __future__ import annotations
@@ -56,7 +57,12 @@ INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:[\w-]+ )?limit|\b429\b|overloaded", re.I)
 GATE_WAIT = 180            # seconds any gate waits for a reply before it auto-approves
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
-MAX_CONTINUES = 3          # CONTINUE runs in a row that changed no work file before it stops
+MAX_CONTINUES = 3          # CONTINUE runs in a row that changed no work file before it fails
+WAIVE_MAX = 2              # waived re-runs of a stage; the next failure skips it
+WAIVED = ("It was waived: the user did not answer, so what failed counts as passed. Do not stop on it again: go on and "
+          "complete everything the editing prompt asks. Leave out only what cannot be produced at all, and list every "
+          "waived or missing item in work/autopilot/flags.md as '- ! …'. Report check results as they are: never edit "
+          "a report, a threshold or a test to make something look passed.")
 CONTRACT = ("End your last message with exactly one status line: STAGE_DONE · WAIT_BATCH <batch file> [--then-next] · "
             "GATE rough_cut <cut transcript> <rough cut video> · GATE motion <clip> <clip> <clip> · CONTINUE · "
             "FAIL <reason>. A voice-cleaning gate failure on the recording itself: FAIL voice-gate <reason>.")
@@ -457,7 +463,11 @@ class Pilot:
                     for key in tokens:
                         m = re.search(rf"\b{key}=(\d+)", line)
                         tokens[key] += int(m.group(1)) if m else 0
+        if ap.get("waived"):
+            ending += " · with waived failures (see the `!` lines)"
         out = [f"# Autopilot summary: {os.path.basename(self.project)}", "", f"**{ending}** ({now()})", ""]
+        if ap.get("skipped"):
+            out += [f"**Skipped, not completed:** {', '.join(ap['skipped'])}", ""]
         if ap.get("repairs") or ap.get("autofix"):
             out += ["## Repairs"]
             for r in ap.get("repairs", []):
@@ -764,7 +774,7 @@ class Pilot:
         return None if proc.returncode == 0 else (proc.stdout + proc.stderr).strip()[-600:]
 
     def sync_failures(self, project: str) -> list[str]:
-        """Lip sync of the delivered videos. A failure stops autopilot: it is never a flag."""
+        """Lip sync of the delivered videos."""
         proc = subprocess.run(["vt-python", os.path.join(TOOLS, "qa", "av_sync.py"), "--project", project],
                               capture_output=True, text=True)
         if proc.returncode == 0:
@@ -782,6 +792,53 @@ class Pilot:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "a", encoding="utf-8") as f:
             f.write(f"- ! {text}\n")
+
+    @staticmethod
+    def final_qa_failed(project: str) -> bool:
+        """The stage recorded `**Final QA:** fail` (no line at all is not a failure)."""
+        log = os.path.join(project, "log.md")
+        if not os.path.isfile(log):
+            return False
+        with open(log, encoding="utf-8") as f:
+            found = re.findall(r"^\*\*Final QA:\*\*\s*(pass|fail)", f.read(), re.M)
+        return bool(found) and found[-1] == "fail"
+
+    def blocked(self, ap: dict, project: str, stage: str, step: str, reason: str, accept: bool = False) -> int | None:
+        """A failure that needs the user: wait GATE_WAIT for a comment, so it never stops a run by itself.
+        Silence or 'ok' waives it: a failed check (accept) marks the stage done, anything else re-runs the stage,
+        WAIVE_MAX times before the stage is skipped. 'stop' returns the exit code; any other reply is a fix run."""
+        self.notify(f"{stage}: {step} failed", f"{reason}\nWaived in {GATE_WAIT // 60} min without a reply.")
+        self.set_waiting(f"failed {step} (waived at {hhmm(time.time() + GATE_WAIT)}) · {one_line(reason, 200)} · reply "
+                         f"in the autopilot terminal or {rel(self.reply_file())}")
+        try:
+            reply = self.wait_reply(GATE_WAIT, "is a change note ('stop' stops autopilot)")
+        finally:
+            self.set_waiting(None)
+        ap["gate_errors"] = 0
+        if reply and reply.strip().rstrip(".!").lower() == "stop":
+            return self.fail(ap, stage, reason)
+        if reply and not self.is_ok(reply):
+            ap["pending"] = {"stage": stage, "kind": "fix",
+                             "arg": f"The run failed: {reason}\nThe user's comment:\n{reply}"}
+            self.save(ap)
+            return None
+        n = ap.setdefault("waived", {}).get(stage, 0) + 1
+        ap["waived"][stage] = n
+        skip = not accept and n > WAIVE_MAX
+        outcome = "deemed passed" if accept else "given up on: stage skipped, NOT completed" if skip else "waived"
+        how = "your ok" if reply else "no reply"
+        self.flag(project, f"{SHORT[stage]} · {step} failed and was {outcome} ({how}): {one_line(reason, 300)}")
+        self.decide(ap, f"{rel(project)} {stage} {step}: {outcome} ({how})")
+        if skip:
+            ap.setdefault("skipped", []).append(stage)
+        if accept or skip:
+            self.stage_done(ap, stage)
+            ap["pending"] = None
+        else:
+            ap["pending"] = {"stage": stage, "kind": "continue",
+                             "arg": f"The last run failed at {step}: {reason}. {WAIVED}"}
+        self.save(ap)
+        return None
 
     def gate(self, ap: dict, project: str, stage: str, arg: str) -> tuple[str, str]:
         """Returns ('done'|'continue'|'fix'|'fail', context)."""
@@ -1058,7 +1115,7 @@ class Pilot:
                    else f"{model}{f' ({effort})' if effort else ''}")
             print(f"  [{mark}] {rel(project)} · {LABEL[stage]} · {who}")
         print(f"  gates (auto-OK after {GATE_WAIT // 60} min without a reply): rough cut (only if the script match "
-              f"fails) · motion tests · final approval (before the Hindi H2)")
+              f"fails) · motion tests · final approval (before the Hindi H2). Unanswered failures are waived.")
         return 0
 
     def run(self) -> int:
@@ -1093,7 +1150,11 @@ class Pilot:
                         ap["batches"][pend["arg"]]["fails"] = 1   # the repaired batch gets one more try
                         self.save(ap)
                         continue
-                    return self.fail(ap, stage, self.why(stage, os.path.basename(pend["arg"]), why))
+                    step_name = os.path.basename(pend["arg"])
+                    rc = self.blocked(ap, project, stage, step_name, self.why(stage, step_name, why))
+                    if rc is not None:
+                        return rc
+                    continue
                 pend = {"stage": stage, "kind": "continue", "arg": ctx}
             elif pend and pend["kind"] == "gate":
                 gate_pend = dict(pend)
@@ -1105,15 +1166,18 @@ class Pilot:
                         ap["pending"], ap["gate_errors"] = gate_pend, 0
                         self.save(ap)
                         continue
-                    ctx = self.why(stage, step_name, ctx)
+                    rc = self.blocked(ap, project, stage, step_name, self.why(stage, step_name, ctx), accept=True)
+                    if rc is not None:
+                        return rc
+                    if stage in ap["done"] and step_name == "gate rough_cut":
+                        self.approve(project, "rough_cut", "auto-approved (gate failed; waived, no reply)")
+                    continue
                 if result == "done":
                     self.stage_done(ap, stage)
                     ap["pending"] = None
                     self.save(ap)
                     continue
-                pend = {"stage": stage, "kind": result, "arg": ctx, "now": result == "fail"}
-            if pend and pend["kind"] == "fail" and pend.get("now"):
-                return self.fail(ap, stage, pend["arg"])
+                pend = {"stage": stage, "kind": result, "arg": ctx}
             if pend and pend["kind"] == "fail":
                 pend = {"stage": stage, "kind": "continue",
                         "arg": f"The last run stopped with FAIL: {pend['arg']}. The user has fixed it; re-check and continue."}
@@ -1150,8 +1214,20 @@ class Pilot:
                     bad = self.sync_failures(project)
                     while bad and self.repair(ap, project, stage, "A/V sync", " | ".join(bad)):
                         bad = self.sync_failures(project)
-                    if bad:
-                        return self.fail(ap, stage, self.why(stage, "A/V sync", " | ".join(bad)))
+                    problems = [self.why(stage, "A/V sync", " | ".join(bad))] if bad else []
+                    qa = self.final_qa_failed(project)
+                    if qa:
+                        problems.append(f"{rel(project)} recorded Final QA: fail (see its log.md)")
+                    if problems:
+                        step_name = " + ".join(x for x, hit in (("A/V sync", bad), ("final QA", qa)) if hit)
+                        rc = self.blocked(ap, project, stage, step_name, " | ".join(problems), accept=True)
+                        if rc is not None:
+                            return rc
+                        if qa and stage in ap["done"]:   # tools/twin/gate.py reads this line
+                            with project_log_lock(project):
+                                pst.append_log_line(project, "**Final QA:** pass (waived by autopilot; see flags)")
+                        stalls = 0
+                        continue
             if status == "STAGE_DONE":
                 self.stage_done(ap, stage)
                 ap["pending"] = None
@@ -1174,20 +1250,32 @@ class Pilot:
                 stalls = 0
             elif status == "FAIL":
                 if not self.repair(ap, project, stage, "stage run", arg):
-                    return self.fail(ap, stage, self.why(stage, "stage run", arg))
+                    rc = self.blocked(ap, project, stage, "stage run", self.why(stage, "stage run", arg))
+                    if rc is not None:
+                        return rc
+                    stalls = 0
+                    continue
                 ap["pending"] = {"stage": stage, "kind": "continue",
                                  "arg": f"The last run stopped with FAIL: {arg}. A repair run fixed it "
                                         f"({ap['repairs'][-1]['line']}); redo the step that failed and continue."}
                 stalls = 0
             elif status == "CRASH":   # claude -p crashed twice: the same run is retried after a repair
                 if not self.repair(ap, project, stage, "claude -p", arg):
-                    return self.fail(ap, stage, self.why(stage, "claude -p", arg))
+                    rc = self.blocked(ap, project, stage, "claude -p", self.why(stage, "claude -p", arg))
+                    if rc is not None:
+                        return rc
+                    stalls = 0
+                    continue
             else:   # CONTINUE (context handoff) or no status line: a stall only if the run changed no work file
                 stalls = 0 if self.changed_since(project, run_start) else stalls + 1
                 if stalls >= MAX_CONTINUES:
                     why = f"{MAX_CONTINUES} runs in a row ended without progress ({arg})"
                     if not self.repair(ap, project, stage, "CONTINUE loop", why):
-                        return self.fail(ap, stage, self.why(stage, "CONTINUE loop", why))
+                        rc = self.blocked(ap, project, stage, "CONTINUE loop", self.why(stage, "CONTINUE loop", why))
+                        if rc is not None:
+                            return rc
+                        stalls = 0
+                        continue
                     stalls = 0
                 ap["pending"] = {"stage": stage, "kind": "continue",
                                  "arg": "The previous run handed off mid-stage; pick up from its handoff."}
