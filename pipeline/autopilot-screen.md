@@ -22,3 +22,6 @@ Cyan stages · magenta batches · blue jobs · green done · red failed · yello
 - It is shown back word for word, numbered, with what happens next.
 - If it starts a fix run, every line of that work carries `🛠N`, and the run's own messages show as `💭` (screen only).
 - When the fix run ends: the files changed on disk and the run's report, also kept in `work/autopilot/comments.md`. The driver does not check that the report is true: watch the result.
+
+## --status detail
+`--status` (another tab, read-only): stage, minutes, last 10 actions, running batch jobs, GPU, any waiting gate, repairs so far (`--watch`: live); reads `work/autopilot/live.json` and `log.txt`.
