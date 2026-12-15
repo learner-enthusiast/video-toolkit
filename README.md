@@ -469,7 +469,7 @@ flowchart LR
 <br>
 
 - Select takes ([`pipeline/take-selection.md`](pipeline/take-selection.md), `/cut-video`).
-- Fit the length in order: remove retakes and tighten pauses (every script line stays), then measure with the end card. Still over: speed up with pitch preserved, up to the cap in your prompt (default 1.3x). Still over at the cap: cut whole lines, fewest first (never the hook, series tag, recap or sign-off), until it fits; each cut line is flagged.
+- Fit the length in order: remove retakes and tighten pauses (every script line stays), then set the speed with `tools/cut/pace.py`: every final is at least 160 wpm (pitch preserved, never slowed down), raised further if the end card still leaves it over the length, up to the cap in your prompt (default 1.3x). Still over at the cap: cut whole lines, fewest first (never the hook, series tag, recap or sign-off), until it fits; each cut line is flagged.
 - Pick or audition background music ([`pipeline/music.md`](pipeline/music.md)). You choose the track.
 - **Checkpoint:** auto-approved when the script match passes; otherwise you watch the rough cut and say OK (autopilot: auto-OK after 3 minutes, flagged).
 
@@ -1315,7 +1315,7 @@ English productions, plus a Hindi twin of a delivered English reel.
 
 <br>
 
-Only as a last resort. It removes retakes and dead pauses, measures the length with the end card, then speeds up to your cap (default 1.3x). If that isn't enough, it cuts whole lines, fewest first (never the hook, series tag, recap or sign-off), and flags each one. It never rewords a line.
+Only as a last resort. It removes retakes and dead pauses, then speeds up just enough for 160 wpm and the length limit (end card included), never above your cap (default 1.3x). If that isn't enough, it cuts whole lines, fewest first (never the hook, series tag, recap or sign-off), and flags each one. It never rewords a line.
 
 </details>
 

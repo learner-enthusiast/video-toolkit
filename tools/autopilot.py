@@ -1062,6 +1062,16 @@ class Pilot:
                     return "fail", f"rough-cut gate could not run: {line[0]}"
                 return "fix", f"The rough-cut gate could not run: {line[0]}. Yield GATE rough_cut with existing paths."
             ap["gate_errors"] = 0
+            if res.returncode == 0:   # the pace rule (CLAUDE.md House numbers): >= 160 wpm or held at 1.3x, with the end card <= 2:59
+                words = ["--transcript", tr] if stage in TWIN_STAGES else ["--script", os.path.join(project, "script.md")]
+                holds = os.path.join(project, "work", "holds.json")
+                pace = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "cut", "pace.py"), "--check", media,
+                                       *words, *(["--holds", holds] if os.path.isfile(holds) else [])],
+                                      capture_output=True, text=True)
+                if pace.returncode == 2:   # 1 = pace.py could not run (no ffprobe, no words): not a fail
+                    line = [f"{line[0]} · pace: {pace.stdout.strip()}"]
+                    res.returncode = 1
+                self.log(stage, f"pace {pace.stdout.strip() or pace.stderr.strip()}")
             if res.returncode == 0:
                 m = re.search(r"match (\d\.\d+)", line[0])
                 self.approve(project, "rough_cut", f"auto-approved (match {m.group(1) if m else '?'})")

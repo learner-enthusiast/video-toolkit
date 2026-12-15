@@ -5,11 +5,11 @@ Per-video code lives in `projects/<name>/work/`, never in the toolkit. Every vid
 ## House numbers
 The only copy of these values; other files point here.
 - **Reel length:** a reel is any video with final length ≤ 2:59 (or the prompt's limit). No shorter target, no "cut to one idea".
-- **Length:** final incl. end card under 2:59: cut to the script, then speed-up to 1.3x, then cut lines until it fits (`pipeline/take-selection.md`).
+- **Length:** final incl. end card under 2:59: cut to the script, then speed-up `k` (Pace), then cut lines until it fits (`pipeline/take-selection.md`).
 - **Opener:** hook first: text hook at frame 0 (`pipeline/hook.md`), spoken hook within 3 s. Series: then the spoken **series tag** ("This is AI System Design, number seven.") + a `<Series> · #N` badge. One-offs skip it. **No greeting.** Legacy: a recorded "Namoshkar!" stays after the hook (or tag), never cut.
 - **Pauses:** 0.2–0.3 s; `//` beats 0.4–0.5 s.
 - **Close:** one-line recap, then "Bye bye, sayonara!" with a wave.
-- **Pace:** ~160 wpm. Max spoken words = 160 × minutes, minus room for clips (3 min ≈ 430–450). Over is fine: Length fits it.
+- **Pace:** every final ≥ 160 wpm; `tools/cut/pace.py` sets the speed-up `k`, never above 1.3x (`pipeline/pace.md`).
 - **Loudness:** every deliverable is −16 ± 0.5 LUFS integrated, true peak ≤ −1.5 dBTP.
 - **Music:** instrumental only; 20 dB under my voice (fail < 15 dB), 1.5 s fade-in, ducking holds 0.3 s pauses (`pipeline/music.md`).
 

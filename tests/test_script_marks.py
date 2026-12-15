@@ -301,7 +301,7 @@ class HouseNumbersTest(unittest.TestCase):
     def test_the_tool_constants_agree_with_claude_md(self):
         with open(os.path.join(REPO, "CLAUDE.md"), encoding="utf-8") as f:
             house = f.read()
-        self.assertIn(f"~{sm.WPM} wpm", house)
+        self.assertIn(f"≥ {sm.WPM} wpm", house)
         low, high = (float(v) for v in re.search(r"`//` beats ([\d.]+)–([\d.]+) s", house).groups())
         self.assertTrue(low <= sm.BEAT_PAUSE_S <= high)
 

@@ -13,7 +13,7 @@ import autopilot as ap  # noqa: E402
 
 # A Google-Docs export: escaped brackets, bold headings, the hook block riding on B01's line.
 DOCS = r"""# **Build: How caches work (9:16 reel)**
-**Final video ≤ 2:59. Speed-up cap 1.3x.**
+**Final video ≤ 2:59. Pace ≥ 160 wpm (`tools/cut/pace.py`); speed-up never above 1.3x.**
 **Brand:** 3
 **Hindi brand:** 3
 **Notes:**
