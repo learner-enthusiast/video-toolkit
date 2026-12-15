@@ -71,6 +71,10 @@ class WordsTest(unittest.TestCase):
             with open(txt, "w") as f:
                 f.write("namaste dosto — aaj ka topic\n")
             self.assertEqual(pace.transcript_words(txt), 5)
+            timed = os.path.join(td, "cut_roman.txt")  # `start end word` lines: the times are not words
+            with open(timed, "w") as f:
+                f.write("    0.00     0.26  How\n    0.26     0.56  does\n    8.04     9.00  2.8\n    9.00     9.22  MB\n")
+            self.assertEqual(pace.transcript_words(timed), 4)
 
     def test_script_words_skip_marks_and_other_sections(self):
         with tempfile.TemporaryDirectory() as td:

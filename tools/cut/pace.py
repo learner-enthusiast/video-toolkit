@@ -34,6 +34,14 @@ def ceil2(x: float) -> float:
     return math.ceil(round(x * 100, 6)) / 100
 
 
+TIMED_LINE = re.compile(r"^\s*\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\s+(.*)$")
+
+
+def count_lines(text: str) -> int:
+    """Plain text; a `start end word` line (hindi_captions --romanize-only) counts only its word."""
+    return sum(count_words((TIMED_LINE.match(line) or [None, line])[1]) for line in text.splitlines())
+
+
 def count_words(text: str) -> int:
     return sum(1 for t in text.split() if WORD.search(t))
 
@@ -61,7 +69,7 @@ def transcript_words(path: str) -> int:
     try:
         data = json.loads(raw)
     except json.JSONDecodeError:
-        return count_words(raw)
+        return count_lines(raw)
     items: list = []
     if isinstance(data, dict) and data.get("segments"):
         for seg in data["segments"]:
