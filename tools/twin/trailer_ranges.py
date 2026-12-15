@@ -86,7 +86,7 @@ def main(argv=None) -> int:
             section = SECTION.search(script_marks.clean(f.read()))
         beats, source = (parse_beat_list(section[1]), "the script's 60-second cut") if section else ([], source)
     if not beats:
-        data = args.english_data or os.path.join(common.english_of(".."), "work", "remotion", "public", "data")
+        data = args.english_data or os.path.join(common.english_remotion(common.english_of("..")), "public", "data")
         english = _load(os.path.join(data, "timeline.json"))
         beats = beats_in_ranges(english["words"], _load(os.path.join(data, "trailer_ranges.json"))["ranges"])
         source = "the English trailer's beats"

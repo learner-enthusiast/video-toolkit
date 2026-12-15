@@ -14,9 +14,9 @@
 
 **Length** (House numbers: the final video, end card included, is always under 2:59, or the prompt's limit; never stop for it). Stop at the first step that fits:
 1. Cut to the script: retakes, fillers and dead pauses as above. Every script line stays.
-2. Measure: cut length + the end card (≤ 2 s after the sign-off). Under the limit: done, at 1x.
-3. Over: a pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default **1.3x**), with the sync-safe chain (`setpts=PTS/k,fps=30` + `atempo=k`). Never above the cap.
-4. Still over at the cap: cut whole script lines, fewest first, until it fits. Pick lines whose loss keeps every cue's intent and the facts on screen true; drop their visuals with them. Never cut the hook, series tag, a recorded greeting (legacy), the recap or the sign-off. List each cut line (beat, text, seconds saved) in `work/autopilot/flags.md` and the handoff.
+2. Render the cut at 1x (`render_cut.py 1`, it writes `holds.json`), then run `vt-python tools/cut/pace.py --script ../script.md --edl edl.json` (one JSON line: `wpm_1x`, `k`, `final_seconds`, `action`). Pace floor: every final is ≥ 160 wpm, so `k` ≥ 160 ÷ wpm_1x, rounded up to 0.01, never below 1x. Length: `k` also ≥ cut ÷ (limit − end card). `k` never exceeds the prompt's cap (default **1.3x**); if 160 wpm needs more, stay at the cap and say so in the handoff. Spoken words come from the script's spoken lines; the end card (≤ 2 s) is not in the wpm.
+3. Run `render_cut.py <k>` with that `k` (pitch-preserved, sync-safe chain `setpts=PTS/k,fps=30` + `atempo=k`; the speed is only decided here, Compose and Deliver never change it). `action: ok` means it fits.
+4. `action: cut_lines` (still over at the cap): cut whole script lines, fewest first, until it fits. Pick lines whose loss keeps every cue's intent and the facts on screen true; drop their visuals with them. Never cut the hook, series tag, a recorded greeting (legacy), the recap or the sign-off. List each cut line (beat, text, seconds saved) in `work/autopilot/flags.md` and the handoff.
 
 **Tools** (run from `work/`; paths relative to the toolkit root; settings in `work/config/`, `pipeline/job-results.md`)
 - `vt-python tools/cut/build_cfg.py --config config/build_cfg.json` writes `config/build_edl.json` from the CTC source decode: sentence/beat onsets, pauses, `//` beats from `../script.md` (`mark_gap`; one with under `mark_min` s of silence is listed: top it up with `render_cut.py --topup`), `pins`, `insert_after`, `end`/`last_out` from `bye_end`.
@@ -24,14 +24,14 @@
 - After rendering them, `vt-python tools/cut/check_cut.py`: cut picture, voice and EDL + holds must be the same length, else fix before Compose.
 
 **Report at the rough-cut gate** (in the handoff)
-- Durations before and after.
+- Durations before and after, with `wpm_1x → wpm_final` and `k` from `pace.py` (and "held at 1.3x" if the floor was capped).
 - Missing paragraphs.
 - Lines where my delivery was weak or misspoken (candidates to re-record), and how each was handled if I won't re-record.
 
 **Checks**
 - Render the 720p rough cut (talking head + clean audio) to `out/roughcut_preview.mp4` and listen through it.
 - No clipped word starts or ends.
-- **Rough-cut gate:** `vt-python tools/qa/script_match.py ../script.md <cut-voice transcript> --media ../out/roughcut_preview.mp4` (from `work/`). PASS: record `vt-python tools/project_state.py record-approval projects/<name> rough_cut approved --note "auto-approved (match <x>)"` and go on, no stop. FAIL: wait for my OK. Under autopilot don't run it: yield `GATE rough_cut <transcript> <rough cut>` and the driver does both (a FAIL auto-approves after 3 min) (`pipeline/autopilot.md`).
+- **Rough-cut gate:** `vt-python tools/qa/script_match.py ../script.md <cut-voice transcript> --media ../out/roughcut_preview.mp4` (from `work/`), plus `pace.py --check ../out/roughcut_preview.mp4 …` (`pipeline/pace.md`; exit 2 = FAIL). PASS: record `vt-python tools/project_state.py record-approval projects/<name> rough_cut approved --note "auto-approved (match <x>)"` and go on, no stop. FAIL: wait for my OK. Under autopilot don't run it: yield `GATE rough_cut <transcript> <rough cut>` and the driver does both (a FAIL auto-approves after 3 min) (`pipeline/autopilot.md`).
 
 **Gotchas**
 - A cut starting at Whisper's word end can swallow the next word: diff the cut voice against the script and decode each cut edge (CTC window + 20 ms energy).

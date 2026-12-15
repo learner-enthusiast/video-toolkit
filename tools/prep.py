@@ -202,13 +202,13 @@ def convert(prompt: str) -> tuple[str, list[str], str | None, dict]:
     brand = re.search(r"\*\*Brand:\*\*\s*(\d)", head)
     hindi_brand = re.search(r"\*\*Hindi brand:\*\*\s*(\d)", head)
     limit = re.search(r"≤\s*<?(\d:\d{2})>?", head)
-    cap = re.search(r"[Ss]peed-up cap\s*<?([\d.]+)x", head)
+    cap = re.search(r"(?:[Ss]peed-up cap|speed-up never above)\s*<?([\d.]+)x", head)
     name = re.search(r"^#\s*(?:\*\*)?Build:\s*(.+?)(?:\*\*)?\s*$", unescape(prompt), re.M)
     names, numbers = glossary(spoken)
     out = [f"# {name.group(1).strip() if name else 'Script'}", ""]
     if brand:
         out += [f"**Brand:** {brand.group(1)}" + (f" · **Hindi brand:** {hindi_brand.group(1)}" if hindi_brand else ""), ""]
-    out += [f"**Target:** ≤ {limit.group(1) if limit else '2:59'} (speed-up cap {cap.group(1) if cap else '1.3'}x). "
+    out += [f"**Target:** ≤ {limit.group(1) if limit else '2:59'} (pace ≥ 160 wpm via `tools/cut/pace.py`, speed-up never above {cap.group(1) if cap else '1.3'}x). "
             "Full notes: `editing-prompt.md`. Written by `tools/prep.py`.", "",
             "## Glossary (exact spellings for captions)", f"- {', '.join(names)}" if names else "- (none)",
             f"- Numbers as digits: {', '.join(numbers)}" if numbers else "- Numbers as digits: (none)", "",

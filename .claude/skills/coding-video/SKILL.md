@@ -24,7 +24,7 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 - **HARD RULE: length (final + end card under 2:59, or the prompt's limit).** In this order, stop at the first step that fits:
   1. Cut retakes: keep the last complete, clean take of each paragraph (`/cut-video`, `pipeline/take-selection.md`).
   2. Tighten pauses and hold each `//` beat (House numbers; `build_cfg.py` places them from `script.md`); remove fillers and restarts; keep the deliberate pauses (`//` beats) and the pause before the sign-off.
-  3. Over (measured with the end card): pitch-preserved speed-up from 1.05x in 0.05 steps, up to the prompt's cap (default 1.3x), sync-safe (`pipeline/take-selection.md`, Length).
+  3. Pace speed-up `k` from `tools/cut/pace.py` (floor 160 wpm, then length with the end card, never above the prompt's cap, default 1.3x), sync-safe (`pipeline/take-selection.md`, Length).
   4. Still over at the cap: cut whole lines, fewest first, until it fits, without stopping; flag each (`pipeline/take-selection.md`).
 
 **Stage 1 · Prep** (steps 1–9). Probe every original source (`pipeline/probe-and-trim.md`; never modify `raw/` or `assets/`), then **Before any Whisper/ASR on talking-head audio, pass the gate in `pipeline/voice-cleaning.md`. No exceptions without my approval (that file → Approval).** It defines steps 2–9, through Whisper (`pipeline/transcribe.md`) and the handoff table. No cut selection with an unverified voice recording.

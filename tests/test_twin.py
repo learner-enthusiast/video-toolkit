@@ -1,6 +1,7 @@
 """Hindi twin tools: project setup, gate, cue mapping, trailer ranges, Remotion links, QA and metrics."""
 import json
 import os
+import shutil
 import tempfile
 import unittest
 
@@ -125,6 +126,72 @@ class NewTwinAndScriptTest(unittest.TestCase):
             saved = save_hindi_script.extract(f.read())
         self.assertIn("## 60-second cut", saved)
         self.assertIn('tableScan="poori table"', saved)
+
+
+class CompositionTest(unittest.TestCase):
+    """The twin follows the English composition named in project-state.json (a v2 re-compose), default work/remotion + out/."""
+
+    def v2_world(self, td):
+        w = World(td)
+        v2 = os.path.join(w.english, "work", "v2", "remotion")
+        shutil.copytree(os.path.join(w.english, "work", "remotion"), v2, symlinks=True)
+        with open(os.path.join(v2, "src", "plan.ts")) as f:
+            write(os.path.join(v2, "src", "plan.ts"), f.read() + "// v2\n")
+        write(os.path.join(v2, ".env"), "REMOTION_BRAND=3\n")
+        os.makedirs(os.path.join(w.english, "out", "v2"))
+        write(os.path.join(w.english, "out", "v2", "demo-video_9x16.mp4"), "v2")
+        os.remove(os.path.join(w.english, "out", "demo-video_9x16.mp4"))
+        os.remove(os.path.join(w.english, "out", "demo-video_trailer_9x16.mp4"))
+        return w, v2
+
+    def set(self, w, *args):
+        return py("project_state.py", "set-composition", w.english, *args, check=False)
+
+    def test_defaults_without_a_composition(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = World(td)
+            self.assertEqual(common.english_remotion(w.english), os.path.join(w.english, "work", "remotion"))
+            self.assertEqual(common.english_out(w.english), os.path.join(w.english, "out"))
+
+    def test_set_composition_validates_its_folders(self):
+        with tempfile.TemporaryDirectory() as td:
+            w, _ = self.v2_world(td)
+            self.assertNotEqual(self.set(w, "work/nope", "out/v2").returncode, 0)
+            self.assertNotEqual(self.set(w, "work/v2/remotion", "out/nope").returncode, 0)
+            self.assertNotEqual(self.set(w, "../x", "out/v2").returncode, 0)
+            self.assertFalse(common.composition(w.english))
+
+    def test_every_twin_tool_follows_the_composition(self):
+        with tempfile.TemporaryDirectory() as td:
+            w, v2 = self.v2_world(td)
+            self.assertEqual(self.set(w, "work/v2/remotion", "out/v2").returncode, 0)
+            self.assertEqual(common.english_remotion(w.english), v2)
+            self.assertEqual(common.english_main(w.english), os.path.join(w.english, "out", "v2", "demo-video_9x16.mp4"))
+            self.assertEqual(common.hindi_out(w.english, "main"), os.path.join(w.english, "out", "v2", NAMES[0]))
+            self.assertEqual(common.english_brand(w.english), 3)
+            self.assertEqual(gate.problems(w.twin), [])
+            root = setup_remotion.setup(w.twin)
+            self.assertEqual(os.path.realpath(os.path.join(root, "src")), os.path.realpath(os.path.join(v2, "src")))
+            self.assertEqual(setup_remotion.verify(w.twin), [])
+            write(os.path.join(v2, "src", "plan.ts"), "edited")
+            self.assertEqual(setup_remotion.verify(w.twin), ["English src changed since setup: plan.ts"])
+
+    def test_the_gate_refuses_when_the_composition_has_no_final(self):
+        with tempfile.TemporaryDirectory() as td:
+            w, _ = self.v2_world(td)
+            os.makedirs(os.path.join(w.english, "out", "empty"))
+            self.assertEqual(self.set(w, "work/v2/remotion", "out/empty").returncode, 0)
+            self.assertTrue(any("no single delivered main video" in p for p in gate.problems(w.twin)))
+
+    def test_composition_survives_sync_and_is_restored_from_the_log(self):
+        with tempfile.TemporaryDirectory() as td:
+            w, _ = self.v2_world(td)
+            self.set(w, "work/v2/remotion", "out/v2")
+            pst.sync_handoff(w.english)
+            self.assertEqual(common.composition(w.english), {"remotion": "work/v2/remotion", "out": "out/v2"})
+            os.remove(os.path.join(w.english, "project-state.json"))
+            pst.sync_handoff(w.english)
+            self.assertEqual(common.composition(w.english), {"remotion": "work/v2/remotion", "out": "out/v2"})
 
 
 class GateTest(unittest.TestCase):
