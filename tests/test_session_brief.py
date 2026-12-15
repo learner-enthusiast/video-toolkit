@@ -77,6 +77,13 @@ class SessionBriefTest(unittest.TestCase):
         self.assertNotIn("old issue", out)
         self.assertNotIn("a later entry", out)
 
+    def test_resume_prints_nothing_so_the_brief_is_not_added_twice(self):
+        with tempfile.TemporaryDirectory() as td:
+            make_root(td)
+            self.assertIn("# Session brief", run_hook(td).stdout)   # same root: startup does print it
+            self.check_silent(run_hook(td, stdin='{"source": "resume"}'))
+            self.assertIn("# Session brief", run_hook(td, stdin='{"source": "clear"}').stdout)
+
     def test_project_without_state_file_still_briefs(self):
         with tempfile.TemporaryDirectory() as td:
             make_root(td, current="projects/demo\n")  # old one-line .current-project
