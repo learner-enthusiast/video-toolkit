@@ -579,6 +579,27 @@ class Pilot:
         ap["decisions"].append(f"{now()[:16]} {text}")
         self.save(ap)
 
+    @staticmethod
+    def runs_table(ap: dict) -> list[str]:
+        """## Runs: per stage, the run kinds, first-turn (setup) tokens, total tokens, $ and Read calls on
+        pipeline/autopilot.md by stage runs (0 since stage runs use pipeline/autopilot-stage.md)."""
+        kinds = ("fresh", "resumed", "continue", "repair", "fix", "retry")
+        rows = ap.get("run_stats") or []
+        if not rows:
+            return []
+        out = ["## Runs", "", "| stage | " + " | ".join(kinds) + " | setup tokens | total tokens | $ | reads of autopilot.md |",
+               "|---|" + "---|" * (len(kinds) + 4)]
+        stages = list(dict.fromkeys(r["stage"] for r in rows))
+
+        def line(name, rs):
+            n = [sum(1 for r in rs if r["kind"] == k) for k in kinds]
+            reads = sum(r.get("reads", 0) for r in rs if r["kind"] != "repair")   # stage runs only
+            return (f"| {name} | " + " | ".join(map(str, n)) + f" | {sum(r['first'] for r in rs):,} | "
+                    f"{sum(r['tokens'] for r in rs):,} | ${sum(r['cost'] for r in rs):.2f} | {reads} |")
+        out += [line(NAME.get(st, st), [r for r in rows if r["stage"] == st]) for st in stages]
+        out += [line("**all**", rows), ""]
+        return out
+
     def summary(self, ap: dict, ending: str) -> None:
         top, rest = [], []
         for proj in (self.project, twin_of(self.project)):
@@ -599,6 +620,7 @@ class Pilot:
         if ap.get("waived"):
             ending += " · with waived failures (see the `!` lines)"
         out = [f"# Autopilot summary: {os.path.basename(self.project)}", "", f"**{ending}** ({now()})", ""]
+        out += self.runs_table(ap)
         if ap.get("skipped"):
             out += [f"**Skipped, not completed:** {', '.join(ap['skipped'])}", ""]
         if ap.get("repairs") or ap.get("autofix"):
@@ -657,6 +679,16 @@ class Pilot:
         if extra:
             text += f"\n\n{extra}"
         return text
+
+    def record_run(self, ap: dict, stage: str, kind: str) -> None:
+        """One row for the Runs table (summary.md): kind, first-turn (setup) tokens, total tokens, $, driver-doc reads."""
+        u = self.run_info.get("usage") or {}
+        total = sum(int(u.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens",
+                                                  "cache_read_input_tokens"))
+        cost = self.run_info.get("cost")
+        ap.setdefault("run_stats", []).append({
+            "stage": stage, "kind": kind, "first": self.run_info.get("first_turn") or 0, "tokens": total,
+            "cost": cost if isinstance(cost, (int, float)) else 0, "reads": self.run_info.get("reads", 0)})
 
     def resume_id(self, ap: dict, stage: str, pend: dict | None, at: float | None = None) -> str | None:
         """The session to resume for a batch continuation, else None (a fresh run).
@@ -799,6 +831,7 @@ class Pilot:
                     return ("GIVE_UP" if repair else "CRASH"), f"claude -p failed twice: {tail}"
                 continue
             self.usage = data.get("usage") or {}
+            self.run_info.update({"usage": self.usage, "cost": data.get("total_cost_usd")})
             self.result = result
             if m:
                 status, arg = m.group(1), m.group(2).strip().rstrip(".")
@@ -846,6 +879,9 @@ class Pilot:
                             and self.applying["stage"] == stage:
                         self.narrate(stage, str(block.get("text", "")))
                     if isinstance(block, dict) and block.get("type") == "tool_use":
+                        binp = block.get("input") if isinstance(block.get("input"), dict) else {}
+                        if block.get("name") == "Read" and str(binp.get("file_path", "")).endswith("pipeline/autopilot.md"):
+                            info["reads"] = info.get("reads", 0) + 1   # the driver doc: a stage run should never read it
                         call = tool_line(str(block.get("name", "?")), block.get("input"))
                         inp = block.get("input") if isinstance(block.get("input"), dict) else {}
                         self.calls.append(f"{call} · {one_line(inp.get('command', ''), 200)}")
@@ -1371,6 +1407,7 @@ class Pilot:
         self.tag = "🔧 "
         try:
             status, arg = self.run_claude(project, stage, self.repair_prompt(project, stage, step, reason, logs), True)
+            self.record_run(ap, stage, "repair")
         finally:
             self.tag = ""
         after = git_dirty()
@@ -1565,9 +1602,14 @@ class Pilot:
             sid = self.resume_id(ap, stage, pend)
             full = self.stage_prompt(project, stage, ap, extra)
             ap["session"] = None   # a session is kept only by a run that yields WAIT_BATCH (below)
-            status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra, True) if sid
-                                          else full, resume=sid, fresh_prompt=full if sid else None)
+            if sid:
+                status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra, True),
+                                              resume=sid, fresh_prompt=full)
+            else:
+                status, arg = self.run_claude(project, stage, full)
             mode = self.run_info.get("mode", "fresh")
+            self.record_run(ap, stage, "fix" if (pend or {}).get("kind") == "fix"
+                            else "resumed" if mode == "resumed" else "continue" if pend else "fresh")
             self.say(stage, f"  ↳ {mode}" + (f" session {sid[:8]}" if mode == "resumed" else ""), "quiet")
             ap.setdefault("steps", {})[stage] = self.steps.get(stage, 0)
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
