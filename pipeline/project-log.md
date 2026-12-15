@@ -50,7 +50,10 @@ Allowed keys: `script`, `rough_cut`, `storyboard`, `stills` (the 3 motion tests:
 **Open issues:** ¶7 "B-tree" slightly clipped at 03:40; consider re-recording
 **Files:** `work/cutlist.md`, `work/edl.json`, `out/roughcut_preview.mp4` (4:12, -16.1 LUFS)
 **Next:** waiting for OK on the rough cut; then `pipeline/composition.md`, framing = crop (source 3840 px)
+**Next step reads:** `pipeline/composition.md`, `pipeline/hook.md`
 ```
+
+- **`Next step reads:`** ends every handoff: only the `pipeline/` files the next step needs (project files are in **Files**). A minimum: the next run reads these first, others only if a step needs them.
 
 - The next stage reads this first, so it must stand alone: exact files, timestamps and values, no "as discussed".
 

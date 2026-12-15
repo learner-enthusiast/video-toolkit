@@ -566,7 +566,8 @@ class Prep:
             f"**For Cut (EN):** speech runs {self.speech_span()} in the source. {match}. Beats under 0.8 in the raw take "
             f"(check these by ear or decode; retakes and slips also lower it): {weak_txt}.",
             f"**For Compose:** {captures}",
-            "**Next:** Stage 2 · Cut, in a new session.", ""]
+            "**Next:** Stage 2 · Cut, in a new session.",
+            "**Next step reads:** `pipeline/take-selection.md`, `pipeline/pace.md`, `pipeline/music.md`", ""]
         from tools.project_log_lock import project_log_lock
         with project_log_lock(self.project):
             with open(os.path.join(self.project, "log.md"), "a", encoding="utf-8") as f:
