@@ -71,7 +71,7 @@ The only copy of these values; other files point here.
 - Series episodes live in `projects/<playlist>/<NN>-<topic>/` and also obey `series/<playlist>.md`.
 - One session per stage: Prep, Cut, Compose, Deliver (`pipeline/stages.md`). Start from the session brief, never the whole log (`log.md` wins on conflict); end with a handoff in it. `/compact` only as a fallback.
 - Rough cut: script match passes → go on, else wait for my OK (autopilot: 3 min, then auto-OK) (`pipeline/take-selection.md`).
-- Autopilot: `tools/autopilot.py` (`pipeline/autopilot.md`); gates and failures wait ≤ 3 min, then auto-OK / waived (`2` stops the timer); only I stop it; self-repairs (Sonnet, max 2 per failure).
+- Autopilot: `tools/autopilot.py`; stage runs use `pipeline/autopilot-stage.md` (driver: `autopilot.md`); gates and failures wait ≤ 3 min, then auto-OK / waived; only I stop it; self-repairs (Sonnet, max 2).
 - Logs go to `work/logs/`, never into the chat. Report a summary.
 - Every project turn gets a `log.md` entry (`pipeline/project-log.md`): hooks write prompt, header, time, tokens; you write only **Changes / Decisions / Not done / Handoff**. Append only.
 - A rule must read only one way. Out of room: move detail to a new `.md` and point to it; never squeeze the wording.

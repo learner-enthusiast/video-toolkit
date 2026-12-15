@@ -1,6 +1,6 @@
 # Stages
 
-**Goal:** one Claude session per stage, not one per video. `tools/autopilot.py` can run every stage unattended (`pipeline/autopilot.md`): under it, each stage ends with the status line named in its row. Context (and images) piles up over a whole video, and a 400K-token session re-reads all of it on every turn. Each stage starts clean and picks up from `log.md`. `context_guard.py` warns at 200k context and calls the handoff at 300k (autopilot runs: 160k and 200k, then `CONTINUE`; `config/context.json`): do as it says.
+**Goal:** one Claude session per stage, not one per video. `tools/autopilot.py` can run every stage unattended (a stage run follows `pipeline/autopilot-stage.md`; driver: `pipeline/autopilot.md`): under it, each stage ends with the status line named in its row. Context (and images) piles up over a whole video, and a 400K-token session re-reads all of it on every turn. Each stage starts clean and picks up from `log.md`. `context_guard.py` warns at 200k context and calls the handoff at 300k (autopilot runs: 160k and 200k, then `CONTINUE`; `config/context.json`): do as it says.
 
 | Stage | Steps (`/coding-video` numbering) | Ends with (autopilot status) |
 |---|---|---|

@@ -168,6 +168,7 @@ BUDGETS = {
     ".claude/skills/coding-video/SKILL.md": 7 * KB,
     "components/index.md": 7 * KB,
     ".claude/skills/hindi-twin/SKILL.md": 5 * KB,
+    "pipeline/autopilot-stage.md": int(2.5 * KB),
 }
 PIPELINE_BUDGET = 10 * KB
 OVER_BUDGET_REASONS = {

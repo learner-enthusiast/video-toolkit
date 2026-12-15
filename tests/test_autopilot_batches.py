@@ -148,3 +148,15 @@ class ResumeTest(unittest.TestCase):
         self.assertIn("--resume", first)
         self.assertNotIn("--resume", second)
         self.assertEqual(second[2], "FULL")
+
+
+class StagePromptTest(unittest.TestCase):
+    def test_stage_prompt_points_to_the_slim_contract_not_the_driver_doc(self):
+        with tempfile.TemporaryDirectory() as td:
+            pilot = ap.Pilot(td, None, dry=True)
+            text = pilot.stage_prompt(td, "compose", {"done": []})
+            short = pilot.stage_prompt(td, "compose", {"done": []}, "report", resumed=True)
+        self.assertIn("pipeline/autopilot-stage.md", text)
+        self.assertNotIn("pipeline/autopilot.md", text)
+        self.assertIn("STAGE_DONE", short)          # a resumed run is reminded of the status line
+        self.assertNotIn("pipeline/stages.md", short)

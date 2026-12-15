@@ -646,7 +646,7 @@ class Pilot:
                     f"{LABEL[stage]}.")
         else:
             head = f"Autopilot run of Stage {LABEL[stage]} for {rel(project)}."
-        text = (f"{head} Follow `pipeline/stages.md` and `pipeline/autopilot.md`; start from the latest "
+        text = (f"{head} Follow `pipeline/stages.md` and `pipeline/autopilot-stage.md`; start from the latest "
                 f"`### Handoff` in its log.md. Nobody is watching: never ask; decide, log and flag. {CONTRACT}")
         first = plan(self.project)[0][1]
         if stage == first and not ap["done"] and self.prompt_file and os.path.isfile(self.prompt_file):
