@@ -60,6 +60,8 @@ STATUS = re.compile(r"^\W*(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*
 INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$")
 # "You've hit your 5-hour limit · resets 1:50am", "hit your weekly limit", "hit your usage limit", …
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:[\w-]+ )?limit|\b429\b|overloaded", re.I)
+GPU_ERROR = re.compile(r"out of memory|OutOfMemory|CUDA (?:error|driver)|no CUDA|CUBLAS_STATUS|cudnn|GPU busy", re.I)
+GPU_RETRY_WAIT = 60        # seconds a GPU-failed batch waits for free VRAM before the driver's one re-run
 GATE_WAIT = 180            # seconds any gate waits for a reply before it auto-approves
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
 MAX_CONTINUES = 3          # CONTINUE runs in a row that changed no work file before it fails
@@ -958,6 +960,14 @@ class Pilot:
             ap["batches"][path] = rec
             self.save(ap)
             self.log(stage, f"{name} exit {rc}")
+            if rc != 0 and rec["fails"] == 1 and self.gpu_failure(path):
+                # GPU busy / OOM / CUDA error: re-run once before any Claude session (it counts as failure 1 of 2)
+                self.log(stage, f"↻ retry: {name} failed on the GPU; waiting up to {GPU_RETRY_WAIT}s for VRAM, "
+                                "then re-running once (no Claude)")
+                ap.setdefault("run_stats", []).append({"stage": stage, "kind": "retry", "first": 0, "tokens": 0,
+                                                       "cost": 0, "reads": 0})
+                self.wait_for_vram(stage)
+                return self.batch(ap, project, stage, path, background)
         report = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "job_report.py"), jobs],
                                 capture_output=True, text=True).stdout[-4000:]
         rec = ap["batches"][path]
@@ -1242,6 +1252,34 @@ class Pilot:
         return f"final approval refused before H2: {one_line(reply, 300)}"
 
     # ---------- self-repair (pipeline/autopilot.md → Repair) ----------
+
+    def gpu_failure(self, batch_path: str) -> bool:
+        """A failed job's .log tail shows GPU busy / OOM / a CUDA error: worth one driver re-run, no Claude."""
+        for path in self.failed_logs(batch_path):
+            try:
+                with open(path, "rb") as f:
+                    f.seek(0, os.SEEK_END)
+                    f.seek(max(0, f.tell() - 20000))
+                    if GPU_ERROR.search(f.read().decode("utf-8", "replace")):
+                        return True
+            except OSError:
+                continue
+        return False
+
+    @staticmethod
+    def gpu_free_mb() -> int:
+        try:
+            out = subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                                 capture_output=True, text=True, timeout=20).stdout
+            return int(re.sub(r"\D", "", out.splitlines()[0]))
+        except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+            return 0
+
+    def wait_for_vram(self, stage: str) -> None:
+        need = int(os.environ.get("VT_GPU_NEED_MB", "2000"))   # same meaning as tools/jobs/gpu_or_cpu.sh
+        end = time.time() + GPU_RETRY_WAIT
+        while self.gpu_free_mb() < need and time.time() < end:
+            time.sleep(5)
 
     def failed_logs(self, batch_path: str) -> list[str]:
         jobs_dir = os.path.dirname(batch_path)

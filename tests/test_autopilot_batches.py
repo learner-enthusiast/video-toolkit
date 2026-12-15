@@ -63,9 +63,46 @@ class RequeueTest(unittest.TestCase):
         self.assertIn("finished", self.run_batch(0))
         self.assertEqual(self.launched, [0])
 
+    def run_seq(self, rcs, gpu):
+        seq = list(rcs)
 
-if __name__ == "__main__":
-    unittest.main()
+        def popen(*a, **k):
+            rc = seq.pop(0)
+            self.launched.append(rc)
+            return _Proc(rc)
+        report = mock.Mock(stdout="| job | state |", returncode=0)
+        with mock.patch.object(ap.subprocess, "Popen", popen), mock.patch.object(ap.subprocess, "run", return_value=report), \
+                mock.patch.object(self.pilot, "gpu_failure", return_value=gpu), \
+                mock.patch.object(self.pilot, "wait_for_vram") as wait:
+            ctx = self.pilot.batch(self.state, self.td.name, "compose", self.path, False)
+        return ctx, wait
+
+    def test_a_gpu_failure_is_re_run_once_before_any_claude_session(self):
+        ctx, wait = self.run_seq([1, 0], gpu=True)
+        self.assertEqual(self.launched, [1, 0])
+        wait.assert_called_once()
+        self.assertIn("finished", ctx)
+        self.assertEqual([r["kind"] for r in self.state["run_stats"]], ["retry"])
+
+    def test_the_gpu_retry_counts_toward_fails_twice(self):
+        ctx, _ = self.run_seq([1, 1], gpu=True)
+        self.assertEqual(self.launched, [1, 1])
+        self.assertTrue(ctx.startswith("FAILED_TWICE"))
+
+    def test_other_failures_go_to_claude_at_once(self):
+        ctx, wait = self.run_seq([1], gpu=False)
+        self.assertEqual(self.launched, [1])
+        wait.assert_not_called()
+        self.assertIn("FAILED (first failure", ctx)
+
+    def test_gpu_failure_reads_the_failed_job_log_tail(self):
+        log = os.path.join(self.td.name, "a.log")
+        for text, want in (("x\ntorch.cuda.OutOfMemoryError: CUDA out of memory", True),
+                           ("RuntimeError: CUDA error: device busy", True), ("KeyError: 'words'", False)):
+            with open(log, "w") as f:
+                f.write(text)
+            with mock.patch.object(self.pilot, "failed_logs", return_value=[log]):
+                self.assertEqual(self.pilot.gpu_failure(self.path), want, text)
 
 
 class ResumeTest(unittest.TestCase):
@@ -160,3 +197,7 @@ class StagePromptTest(unittest.TestCase):
         self.assertNotIn("pipeline/autopilot.md", text)
         self.assertIn("STAGE_DONE", short)          # a resumed run is reminded of the status line
         self.assertNotIn("pipeline/stages.md", short)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -37,6 +37,7 @@
 
 **When it runs and what a flag does** (no new stops)
 - Compose: after the beat stills (`pipeline/qa.md`) and on the motion-test clips, **before** `vision-qa`. Deliver: on the final render's stills. Hindi twin: this scripted pass only; `vision-qa` only for beats whose layout changed.
+- **After a fix, re-check with the scripted layout QA only** (fill, boxes, geometry); `vision-qa` sees only beats changed since its last pass. No check or gate is dropped: an unchanged beat keeps its earlier pass.
 - On a flag: fix that beat only, re-render its segment (`tools/jobs/render_chain.sh --segments --dirty <beat>`) and re-check that beat. At most 2 automatic attempts per beat; then the safe fallback (remove an extra with no `src`, or scale the element into the safe area); still failing → flag the beat at the top of the summary (`- ! <beat> · …` in `work/autopilot/flags.md`) and go on. Only clipped text or capture content (a `CLIP` flag) is a `FAIL`. Log every flag and fix in `log.md`, one line each.
 - **Evidence goes on the evidence:** a fact inside a capture is cropped to its paragraph and marked with the evidence underline on the sentence itself (`components/specs/EvidenceCard.md`, `underline`; SDAI #15), never a separate badge floated over the page.
 
