@@ -38,9 +38,30 @@ def english_of(twin: str) -> str:
     return os.path.join(parent, name)
 
 
+def composition(english: str) -> dict:
+    """The English composition the twin follows: project-state.json `composition` {remotion, out}, relative to
+    the English project (`project_state.py set-composition`). Empty = the defaults, work/remotion and out/."""
+    return read_state(english).get("composition") or {}
+
+
+def english_remotion(english: str) -> str:
+    return os.path.join(english, composition(english).get("remotion") or os.path.join("work", "remotion"))
+
+
+def english_out(english: str) -> str:
+    """Where the approved English final lives, and where the twin's files go next to it."""
+    return os.path.join(english, composition(english).get("out") or "out")
+
+
+def english_thumb(english: str) -> str:
+    """The composition's thumb/ (next to its remotion/ folder), else work/thumb."""
+    own = os.path.join(os.path.dirname(os.path.normpath(english_remotion(english))), "thumb")
+    return own if os.path.isdir(own) else os.path.join(english, "work", "thumb")
+
+
 def english_main(english: str) -> str | None:
     """The delivered English main video: out/<stem>_9x16.mp4 (not the trailer, never a Hindi file)."""
-    found = sorted(p for p in glob.glob(os.path.join(glob.escape(english), "out", "*_9x16.mp4"))
+    found = sorted(p for p in glob.glob(os.path.join(glob.escape(english_out(english)), "*_9x16.mp4"))
                    if not p.endswith("_trailer_9x16.mp4") and not HINDI_FILE.search(p))
     return found[0] if len(found) == 1 else None
 
@@ -56,14 +77,14 @@ def hindi_out(english_project: str, kind: str) -> str:
         raise ValueError(f"unknown deliverable {kind!r}: use one of {', '.join(KINDS)}")
     stem = english_stem(english_project)
     if not stem:
-        raise SystemExit(f"no single delivered main video in {english_project}/out")
-    return os.path.join(english_project, "out", stem + TAG + KINDS[kind])
+        raise SystemExit(f"no single delivered main video in {english_out(english_project)}")
+    return os.path.join(english_out(english_project), stem + TAG + KINDS[kind])
 
 
 def has_trailer(english: str) -> bool:
     """The trailer is opt-in: a twin makes one only when the English video delivered one."""
     stem = english_stem(english)
-    return bool(stem) and os.path.isfile(os.path.join(english, "out", stem + KINDS["trailer"]))
+    return bool(stem) and os.path.isfile(os.path.join(english_out(english), stem + KINDS["trailer"]))
 
 
 def twin_kinds(english: str) -> list[str]:
@@ -242,7 +263,7 @@ def hindi_brand_in(text: str) -> int | None:
 
 def english_brand(english: str) -> int:
     """REMOTION_BRAND of the English video; 1, the default, when it sets none."""
-    path = os.path.join(english, "work", "remotion", ".env")
+    path = os.path.join(english_remotion(english), ".env")
     return env_brand(path) or 1
 
 

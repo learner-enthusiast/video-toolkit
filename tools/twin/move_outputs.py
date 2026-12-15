@@ -25,7 +25,7 @@ def plan(twin: str) -> dict:
     english = common.english_of(twin)
     stem = common.english_stem(english)
     if not stem:
-        raise SystemExit(f"no single delivered main video in {english}/out")
+        raise SystemExit(f"no single delivered main video in {common.english_out(english)}")
     out = os.path.join(twin, "out")
     deliverables, missing = [], []
     for kind, ending in common.KINDS.items():

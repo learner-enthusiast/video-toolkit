@@ -261,11 +261,13 @@ def _rebuild_state_from_log(project: str, *, base: dict | None = None) -> dict:
         if handoff.get("next"):
             state["next_actions"] = [handoff["next"]]
         state["status"] = "in_progress"
-    if not state.get("music") and os.path.isfile(log_path(project)):
+    if os.path.isfile(log_path(project)) and not (state.get("music") and state.get("composition")):
         with open(log_path(project)) as f:
-            restored = music_from_log(f.read())
-        if restored:
-            state["music"] = restored
+            text = f.read()
+        if not state.get("music") and music_from_log(text):
+            state["music"] = music_from_log(text)
+        if not state.get("composition") and composition_from_log(text):
+            state["composition"] = composition_from_log(text)
     return state
 
 
@@ -276,7 +278,7 @@ def _sync_handoff_body(project: str) -> dict:
             quarantine_state_file(project)
         state = _rebuild_state_from_log(project)
     elif state.get("schema_version") != SCHEMA_VERSION:
-        preserved = {k: state[k] for k in ("project", "project_path", "master_language", "language", "twin_of", "music")
+        preserved = {k: state[k] for k in ("project", "project_path", "master_language", "language", "twin_of", "music", "composition")
                      if k in state}
         state = _rebuild_state_from_log(project, base=default_state(project))
         state.update(preserved)
@@ -293,6 +295,12 @@ def music_from_log(text: str) -> dict | None:
         return None
     track, mode = found[-1]
     return {"id": None if track == "none" else track, "mode": mode}
+
+
+def composition_from_log(text: str) -> dict | None:
+    """The latest `**Composition:** <remotion> · <out>` line (folders relative to the project)."""
+    found = re.findall(r"^\*\*Composition:\*\* (\S+) · (\S+)\s*$", text, re.M)
+    return {"remotion": found[-1][0], "out": found[-1][1]} if found else None
 
 
 def sync_handoff(project: str) -> dict:
@@ -412,6 +420,28 @@ def cmd_set_music(args):
     print(f"music: {track or 'no bed'}")
 
 
+def cmd_set_composition(args):
+    """Which English composition a Hindi twin follows (e.g. a v2 re-compose): its Remotion folder and out folder."""
+    remotion, out = (os.path.normpath(p) for p in (args.remotion, args.out))
+    for label, rel in (("remotion", remotion), ("out", out)):
+        if os.path.isabs(rel) or rel.startswith(".."):
+            sys.exit(f"set-composition: {label} must be a folder inside the project, got {rel}")
+    if not os.path.isdir(os.path.join(args.project, remotion, "src")):
+        sys.exit(f"set-composition: no {os.path.join(args.project, remotion, 'src')}")
+    if not os.path.isdir(os.path.join(args.project, out)):
+        sys.exit(f"set-composition: no folder {os.path.join(args.project, out)}")
+    with project_log_lock(args.project):
+        state, err = try_load_state(args.project)
+        if err == "NO_STATE":
+            state = default_state(args.project)
+        elif err:
+            sys.exit(f"{args.project}: project-state.json unreadable ({err}); run sync-handoff")
+        state["composition"] = {"remotion": remotion, "out": out}
+        save_state(args.project, state)
+        append_log_line(args.project, f"**Composition:** {remotion} · {out}")
+    print(f"composition: {remotion} · {out}")
+
+
 def cmd_record_approval(args):
     status = args.status.lower()
     if status not in APPROVAL_STATUSES:
@@ -485,6 +515,12 @@ def main():
     s.add_argument("project")
     s.add_argument("choice")
     s.set_defaults(func=cmd_set_music)
+
+    s = sub.add_parser("set-composition", help="the folders a Hindi twin follows: Remotion code and out/ (default work/remotion, out)")
+    s.add_argument("project")
+    s.add_argument("remotion")
+    s.add_argument("out")
+    s.set_defaults(func=cmd_set_composition)
 
     s = sub.add_parser("record-approval")
     s.add_argument("project")

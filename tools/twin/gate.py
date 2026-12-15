@@ -61,8 +61,8 @@ def problems(twin: str, h1: bool = False) -> list[str]:
     if not final_qa_passed(english):
         out.append("English has no passed final QA (**Final QA:** pass in log.md, or a Deliver record with fresh_final_qa_passed)")
     if not common.english_main(english):
-        out.append(f"no single delivered main video in {english}/out/*_9x16.mp4")
-    remotion = os.path.join(english, "work", "remotion")
+        out.append(f"no single delivered main video in {common.english_out(english)}/*_9x16.mp4")
+    remotion = common.english_remotion(english)
     cues_path = os.path.join(remotion, "public", "data", "cues.json")
     cues = {}
     if os.path.isfile(cues_path):

@@ -83,7 +83,7 @@ def copy_public(src: str, dst: str, skip: set) -> None:
 
 
 def setup(twin: str) -> str:
-    english = os.path.join(common.english_of(twin), "work", "remotion")
+    english = common.english_remotion(common.english_of(twin))
     if not os.path.isdir(os.path.join(english, "src")):
         raise SystemExit(f"no English Remotion source in {english}")
     root = os.path.join(twin, "work", "remotion")
@@ -103,7 +103,7 @@ def setup(twin: str) -> str:
     if not common.has_trailer(common.english_of(twin)):
         with open(os.path.join(data_out, "trailer_ranges.json"), "w") as f:
             json.dump({"ranges": []}, f)
-    cut_in = os.path.join(common.english_of(twin), "work", "thumb", "cut.json")
+    cut_in = os.path.join(common.english_thumb(common.english_of(twin)), "cut.json")
     cut_out = os.path.join(twin, "work", "thumb", "cut.json")
     if os.path.isfile(cut_in) and not os.path.exists(cut_out):
         os.makedirs(os.path.dirname(cut_out), exist_ok=True)
@@ -124,7 +124,7 @@ def verify(twin: str) -> list[str]:
         problems.append(f".env has brand {got}, the Hindi brand is {wanted}: run setup_remotion.py again")
     with open(os.path.join(twin, "work", "twin", "english-src.json")) as f:
         before = json.load(f)
-    now = source_hashes(os.path.join(common.english_of(twin), "work", "remotion", "src"))
+    now = source_hashes(os.path.join(common.english_remotion(common.english_of(twin)), "src"))
     problems += [f"English src changed since setup: {name}"
                  for name in sorted(set(before) | set(now)) if before.get(name) != now.get(name)]
     return problems

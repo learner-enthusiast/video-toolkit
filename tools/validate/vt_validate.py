@@ -116,12 +116,12 @@ def check_twin(project: str) -> list:
     english = common.english_of(project)
     wanted = common.twin_deliverables(english)
     if not wanted:
-        return [_err("NO_ENGLISH_MAIN", f"no single delivered main video in {english}/out", file=english)]
+        return [_err("NO_ENGLISH_MAIN", f"no single delivered main video in {common.english_out(english)}", file=english)]
     own = os.path.join(project, "out")
     errs = [_err("UNEXPECTED_DELIVERABLE", "the twin's own out/ holds only the rough cut", file=os.path.relpath(os.path.join(folder, name), project))
             for folder, _, files in os.walk(own) for name in sorted(files)
             if os.path.relpath(os.path.join(folder, name), own) != "roughcut_preview.mp4"]
-    out = os.path.join(english, "out")
+    out = common.english_out(english)
     mine = common.owned(project)
     for name in wanted:
         path = os.path.join(out, name)
