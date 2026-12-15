@@ -1,6 +1,6 @@
 # Stages
 
-**Goal:** one Claude session per stage, not one per video. `tools/autopilot.py` can run every stage unattended (`pipeline/autopilot.md`): under it, each stage ends with the status line named in its row. Context (and images) piles up over a whole video, and a 400K-token session re-reads all of it on every turn. Each stage starts clean and picks up from `log.md`. `context_guard.py` warns at 200k context and calls the handoff at 300k (autopilot runs: 160k and 200k, then `CONTINUE`; `config/context.json`): do as it says.
+**Goal:** one Claude session per stage, not one per video. `tools/autopilot.py` can run every stage unattended (a stage run follows `pipeline/autopilot-stage.md`; driver: `pipeline/autopilot.md`): under it, each stage ends with the status line named in its row. Context (and images) piles up over a whole video, and a 400K-token session re-reads all of it on every turn. Each stage starts clean and picks up from `log.md`. `context_guard.py` warns at 200k context and calls the handoff at 300k (autopilot runs: 160k and 200k, then `CONTINUE`; `config/context.json`): do as it says.
 
 | Stage | Steps (`/coding-video` numbering) | Ends with (autopilot status) |
 |---|---|---|
@@ -28,6 +28,7 @@ In Compose, be a creative co-director: script cues are the baseline, not a limit
 - **Use the session brief.** The `SessionStart` hook (`tools/hooks/session_brief.py`) prints the current project's state, approvals, open issues and latest `### Handoff`. If it names this stage's project, don't re-run `project_state.py show` or re-read the handoff; read more of `log.md` only where the brief says it was truncated.
 - **No brief, or it names another project:** run `vt-python tools/project_state.py show projects/<name>`, then read only the latest `### Handoff` block and open issues in `log.md` (`grep -n '### Handoff' log.md`, read from the last match), never the whole file.
 - Set the stage, so this stage's turns are counted under it: `vt-python tools/project_state.py set-stage projects/<name> <prep|cut|compose|deliver>`.
+- **A continuation** (after a batch, a gate or a context handoff) reads the handoff's `Next step reads:` files plus `brand.md`, not all of the stage's docs; others only if a step needs them. A first run of a stage reads all of its docs.
 - Then read the project files the stage depends on (`script.md`, `work/cutlist.md`, the EDL, `timeline.json`… as relevant), `brand.md` and this stage's `pipeline/` files. `CLAUDE.md` is already loaded; never Read it again.
 - If the previous handoff has an unresolved open issue that blocks this stage, fix it if you can; otherwise it is a `FAIL` (autopilot) or a question for me.
 - Stage 3 never starts without the rough-cut approval in `log.md` as `**Approval:** rough_cut=approved` (auto-approved by the script match, or my OK; mirrored in `project-state.json` after `vt-python tools/project_state.py sync-handoff projects/<name>`).

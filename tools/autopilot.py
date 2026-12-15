@@ -60,6 +60,8 @@ STATUS = re.compile(r"^\W*(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*
 INLINE = re.compile(r"\b(STAGE_DONE|WAIT_BATCH|GATE|CONTINUE|FAIL)\b[ \t:]*(.*)$")
 # "You've hit your 5-hour limit · resets 1:50am", "hit your weekly limit", "hit your usage limit", …
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|hit your (?:[\w-]+ )?limit|\b429\b|overloaded", re.I)
+GPU_ERROR = re.compile(r"out of memory|OutOfMemory|CUDA (?:error|driver)|no CUDA|CUBLAS_STATUS|cudnn|GPU busy", re.I)
+GPU_RETRY_WAIT = 60        # seconds a GPU-failed batch waits for free VRAM before the driver's one re-run
 GATE_WAIT = 180            # seconds any gate waits for a reply before it auto-approves
 LIMIT_RETRY = 1800         # usage limit with no reset time: retry every 30 min
 MAX_CONTINUES = 3          # CONTINUE runs in a row that changed no work file before it fails
@@ -235,6 +237,16 @@ def model_for(stage: str) -> tuple[str, str | None]:
     return model["id"], model.get("default_effort")
 
 
+def resume_config() -> dict:
+    """config/context.json -> autopilot: the resume thresholds (no defaults in code beyond 'never resume')."""
+    try:
+        with open(os.path.join(ROOT, "config", "context.json"), encoding="utf-8") as f:
+            cfg = json.load(f).get("autopilot") or {}
+    except (OSError, ValueError):
+        cfg = {}
+    return {k: cfg.get(k, 0) for k in ("resume_max_gap_s", "resume_max_ctx_tokens", "resume_cold_ctx_tokens")}
+
+
 class Pilot:
     def __init__(self, project: str, prompt: str | None, dry: bool):
         self.project = os.path.normpath(project)
@@ -262,6 +274,8 @@ class Pilot:
         self.result = ""                     # last message of the last claude run
         self.windows: dict = {}              # 5-hour / weekly utilization from the stream's rate_limit_event
         self.ulcfg = ul.config(ROOT)
+        self.rcfg = resume_config()
+        self.run_info: dict = {}             # last claude run: session_id, ctx (last turn's context), first_turn tokens
 
     # ---------- state (in the English project's project-state.json) ----------
 
@@ -565,6 +579,27 @@ class Pilot:
         ap["decisions"].append(f"{now()[:16]} {text}")
         self.save(ap)
 
+    @staticmethod
+    def runs_table(ap: dict) -> list[str]:
+        """## Runs: per stage, the run kinds, first-turn (setup) tokens, total tokens, $ and Read calls on
+        pipeline/autopilot.md by stage runs (0 since stage runs use pipeline/autopilot-stage.md)."""
+        kinds = ("fresh", "resumed", "continue", "repair", "fix", "retry")
+        rows = ap.get("run_stats") or []
+        if not rows:
+            return []
+        out = ["## Runs", "", "| stage | " + " | ".join(kinds) + " | setup tokens | total tokens | $ | reads of autopilot.md |",
+               "|---|" + "---|" * (len(kinds) + 4)]
+        stages = list(dict.fromkeys(r["stage"] for r in rows))
+
+        def line(name, rs):
+            n = [sum(1 for r in rs if r["kind"] == k) for k in kinds]
+            reads = sum(r.get("reads", 0) for r in rs if r["kind"] != "repair")   # stage runs only
+            return (f"| {name} | " + " | ".join(map(str, n)) + f" | {sum(r['first'] for r in rs):,} | "
+                    f"{sum(r['tokens'] for r in rs):,} | ${sum(r['cost'] for r in rs):.2f} | {reads} |")
+        out += [line(NAME.get(st, st), [r for r in rows if r["stage"] == st]) for st in stages]
+        out += [line("**all**", rows), ""]
+        return out
+
     def summary(self, ap: dict, ending: str) -> None:
         top, rest = [], []
         for proj in (self.project, twin_of(self.project)):
@@ -585,6 +620,7 @@ class Pilot:
         if ap.get("waived"):
             ending += " · with waived failures (see the `!` lines)"
         out = [f"# Autopilot summary: {os.path.basename(self.project)}", "", f"**{ending}** ({now()})", ""]
+        out += self.runs_table(ap)
         if ap.get("skipped"):
             out += [f"**Skipped, not completed:** {', '.join(ap['skipped'])}", ""]
         if ap.get("repairs") or ap.get("autofix"):
@@ -626,13 +662,15 @@ class Pilot:
 
     # ---------- Claude runs ----------
 
-    def stage_prompt(self, project: str, stage: str, ap: dict, extra: str = "") -> str:
+    def stage_prompt(self, project: str, stage: str, ap: dict, extra: str = "", resumed: bool = False) -> str:
+        if resumed:   # the session already holds the stage contract and the handoff: only the news and the status line
+            return f"{extra}\n\nContinue this stage from where you yielded. {CONTRACT}"
         if stage in TWIN_STAGES:
             head = (f"Autopilot run of the Hindi twin {rel(project)} (English: {rel(self.project)}), session "
                     f"{LABEL[stage]}.")
         else:
             head = f"Autopilot run of Stage {LABEL[stage]} for {rel(project)}."
-        text = (f"{head} Follow `pipeline/stages.md` and `pipeline/autopilot.md`; start from the latest "
+        text = (f"{head} Follow `pipeline/stages.md` and `pipeline/autopilot-stage.md`; start from the latest "
                 f"`### Handoff` in its log.md. Nobody is watching: never ask; decide, log and flag. {CONTRACT}")
         first = plan(self.project)[0][1]
         if stage == first and not ap["done"] and self.prompt_file and os.path.isfile(self.prompt_file):
@@ -641,6 +679,34 @@ class Pilot:
         if extra:
             text += f"\n\n{extra}"
         return text
+
+    def record_run(self, ap: dict, stage: str, kind: str) -> None:
+        """One row for the Runs table (summary.md): kind, first-turn (setup) tokens, total tokens, $, driver-doc reads."""
+        u = self.run_info.get("usage") or {}
+        total = sum(int(u.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens",
+                                                  "cache_read_input_tokens"))
+        cost = self.run_info.get("cost")
+        ap.setdefault("run_stats", []).append({
+            "stage": stage, "kind": kind, "first": self.run_info.get("first_turn") or 0, "tokens": total,
+            "cost": cost if isinstance(cost, (int, float)) else 0, "reads": self.run_info.get("reads", 0)})
+
+    def resume_id(self, ap: dict, stage: str, pend: dict | None, at: float | None = None) -> str | None:
+        """The session to resume for a batch continuation, else None (a fresh run).
+        Resume if (gap since the yield <= resume_max_gap_s AND context < resume_max_ctx_tokens) OR
+        context < resume_cold_ctx_tokens at any gap. Only for a continuation after a WAIT_BATCH of this stage;
+        a repair run, a stage change, a CONTINUE or a fix run clears or skips it (see run loop, repair())."""
+        sess = ap.get("session")
+        if not sess or not pend or pend.get("kind") != "continue" or not pend.get("resume_ok"):
+            return None
+        if sess.get("stage") != stage or not sess.get("id"):
+            return None
+        gap = (at if at is not None else time.time()) - sess.get("ended_at", 0)
+        ctx, c = sess.get("ctx", 1 << 60), self.rcfg
+        if ctx < c["resume_cold_ctx_tokens"]:
+            return sess["id"]
+        if gap <= c["resume_max_gap_s"] and ctx < c["resume_max_ctx_tokens"]:
+            return sess["id"]
+        return None
 
     def prep_py(self, project: str) -> tuple[int, str]:
         """tools/prep.py: Prep without Claude on a normal run. Exit 0 = Prep done; else Claude continues."""
@@ -677,12 +743,12 @@ class Pilot:
             ul.write_note(self.note_file(), note)
         return note
 
-    def hold_for_reset(self, stage: str) -> None:
+    def hold_for_reset(self, stage: str) -> bool:
         """The 5-hour window is at 98 % (weekly 99 %): write the note now, and wait for the reset before the next run
         instead of starting one that would be cut off."""
         hit = ul.over(self.windows, self.ulcfg)
         if not hit:
-            return
+            return False
         self.write_resume_note(stage, hit)
         wait = ul.wait_seconds(hit["resets"], self.ulcfg["resume_grace_s"])
         at = hhmm(time.time() + wait)
@@ -693,17 +759,28 @@ class Pilot:
         ui.sleep(wait, f"usage limit · resumes at {at} · in", self.ui)
         self.set_waiting(None)
         self.windows = {}
+        return True
 
-    def run_claude(self, project: str, stage: str, prompt: str, repair: bool = False) -> tuple[str, str]:
+    def run_claude(self, project: str, stage: str, prompt: str, repair: bool = False,
+                   resume: str | None = None, fresh_prompt: str | None = None) -> tuple[str, str]:
         """Run one headless session; wait out usage limits. Returns (status, argument).
-        A stage run crashing twice is ('CRASH', why); a repair run ends REPAIRED or GIVE_UP."""
+        A stage run crashing twice is ('CRASH', why); a repair run ends REPAIRED or GIVE_UP.
+        resume = a session id to continue (`--resume`); fresh_prompt = the full prompt for the fallback fresh run.
+        A usage-limit wait (before or during the run), a leftover resume note or a failed resume makes it fresh."""
         model, effort = (sonnet(), None) if repair else model_for(stage)
-        self.hold_for_reset(stage)
+        waited = self.hold_for_reset(stage)
         note = ul.take_note(self.note_file(), self.ulcfg)   # also one left by a driver that was stopped at a limit
+        if resume and (waited or note):
+            resume = None
+        if resume is None and fresh_prompt:
+            prompt = fresh_prompt
         if note:
             prompt += "\n\n" + note
+        self.run_info = {"mode": "resumed" if resume else "fresh"}
         cmd = ["claude", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
                "--permission-mode", "acceptEdits"]
+        if resume:
+            cmd += ["--resume", resume]
         if effort:
             cmd += ["--effort", effort]
         crashes = 0
@@ -727,10 +804,22 @@ class Pilot:
                 self.set_waiting(None)
                 self.windows = {}
                 ul.take_note(self.note_file(), self.ulcfg)   # used below; a leftover file must not repeat it
-                prompt = prompt.split("\n\n(Retry", 1)[0].split("\n\n# Resume note", 1)[0] + "\n\n(Retry after a usage limit.)\n\n" + note
+                prompt = (fresh_prompt or prompt).split("\n\n(Retry", 1)[0].split("\n\n# Resume note", 1)[0] \
+                    + "\n\n(Retry after a usage limit.)\n\n" + note
                 cmd[2] = prompt
+                if "--resume" in cmd:   # never resume across a usage-limit wait
+                    i = cmd.index("--resume")
+                    del cmd[i:i + 2]
+                    self.run_info = {"mode": "fresh"}
                 continue
             m = self.parse_repair(result) if repair else self.parse_status(result)
+            if failed and m is None and "--resume" in cmd:   # the session could not be resumed: start fresh
+                i = cmd.index("--resume")
+                del cmd[i:i + 2]
+                cmd[2] = fresh_prompt or prompt
+                self.run_info = {"mode": "fresh"}
+                self.log(stage, f"resume failed (claude exited {rc}); starting a fresh run", secs, data.get("usage"))
+                continue
             if failed and m is None:
                 crashes += 1
                 self.log(stage, f"claude exited {rc} without a status (attempt {crashes}/2)", secs, data.get("usage"))
@@ -742,6 +831,7 @@ class Pilot:
                     return ("GIVE_UP" if repair else "CRASH"), f"claude -p failed twice: {tail}"
                 continue
             self.usage = data.get("usage") or {}
+            self.run_info.update({"usage": self.usage, "cost": data.get("total_cost_usd")})
             self.result = result
             if m:
                 status, arg = m.group(1), m.group(2).strip().rstrip(".")
@@ -761,6 +851,8 @@ class Pilot:
         reader.start()
         result: dict = {}
         other: list[str] = []
+        info = {**self.run_info, "session_id": None, "ctx": 0, "first_turn": None}
+        self.run_info = info
         for raw in proc.stdout:
             line = raw.strip()
             if not line:
@@ -772,12 +864,24 @@ class Pilot:
                 continue
             if not isinstance(ev, dict):
                 continue
+            if ev.get("session_id"):
+                info["session_id"] = ev["session_id"]
             if ev.get("type") == "assistant":
+                u = (ev.get("message") or {}).get("usage") or {}
+                turn = sum(int(u.get(k) or 0) for k in
+                           ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+                if turn:   # the context this turn re-read: the last one is the session's size now
+                    info["ctx"] = turn
+                    if info["first_turn"] is None:
+                        info["first_turn"] = turn
                 for block in (ev.get("message") or {}).get("content") or []:
                     if isinstance(block, dict) and block.get("type") == "text" and self.applying \
                             and self.applying["stage"] == stage:
                         self.narrate(stage, str(block.get("text", "")))
                     if isinstance(block, dict) and block.get("type") == "tool_use":
+                        binp = block.get("input") if isinstance(block.get("input"), dict) else {}
+                        if block.get("name") == "Read" and str(binp.get("file_path", "")).endswith("pipeline/autopilot.md"):
+                            info["reads"] = info.get("reads", 0) + 1   # the driver doc: a stage run should never read it
                         call = tool_line(str(block.get("name", "?")), block.get("input"))
                         inp = block.get("input") if isinstance(block.get("input"), dict) else {}
                         self.calls.append(f"{call} · {one_line(inp.get('command', ''), 200)}")
@@ -892,6 +996,14 @@ class Pilot:
             ap["batches"][path] = rec
             self.save(ap)
             self.log(stage, f"{name} exit {rc}")
+            if rc != 0 and rec["fails"] == 1 and self.gpu_failure(path):
+                # GPU busy / OOM / CUDA error: re-run once before any Claude session (it counts as failure 1 of 2)
+                self.log(stage, f"↻ retry: {name} failed on the GPU; waiting up to {GPU_RETRY_WAIT}s for VRAM, "
+                                "then re-running once (no Claude)")
+                ap.setdefault("run_stats", []).append({"stage": stage, "kind": "retry", "first": 0, "tokens": 0,
+                                                       "cost": 0, "reads": 0})
+                self.wait_for_vram(stage)
+                return self.batch(ap, project, stage, path, background)
         report = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "job_report.py"), jobs],
                                 capture_output=True, text=True).stdout[-4000:]
         rec = ap["batches"][path]
@@ -1177,6 +1289,34 @@ class Pilot:
 
     # ---------- self-repair (pipeline/autopilot.md → Repair) ----------
 
+    def gpu_failure(self, batch_path: str) -> bool:
+        """A failed job's .log tail shows GPU busy / OOM / a CUDA error: worth one driver re-run, no Claude."""
+        for path in self.failed_logs(batch_path):
+            try:
+                with open(path, "rb") as f:
+                    f.seek(0, os.SEEK_END)
+                    f.seek(max(0, f.tell() - 20000))
+                    if GPU_ERROR.search(f.read().decode("utf-8", "replace")):
+                        return True
+            except OSError:
+                continue
+        return False
+
+    @staticmethod
+    def gpu_free_mb() -> int:
+        try:
+            out = subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                                 capture_output=True, text=True, timeout=20).stdout
+            return int(re.sub(r"\D", "", out.splitlines()[0]))
+        except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+            return 0
+
+    def wait_for_vram(self, stage: str) -> None:
+        need = int(os.environ.get("VT_GPU_NEED_MB", "2000"))   # same meaning as tools/jobs/gpu_or_cpu.sh
+        end = time.time() + GPU_RETRY_WAIT
+        while self.gpu_free_mb() < need and time.time() < end:
+            time.sleep(5)
+
     def failed_logs(self, batch_path: str) -> list[str]:
         jobs_dir = os.path.dirname(batch_path)
         return [os.path.join(jobs_dir, f"{jid}.log") for jid, _ in batch_jobs(batch_path)
@@ -1255,6 +1395,7 @@ class Pilot:
         """The smoke alarm: one Sonnet run to fix a failure. True when the failed step should be re-run."""
         if self.dry or NO_REPAIR.search(reason):
             return False
+        ap["session"] = None   # never resume across a repair run
         key = f"{stage}:{step}"
         n = self.repairs.get(key, 0) + 1
         if n > REPAIR_MAX:
@@ -1266,6 +1407,7 @@ class Pilot:
         self.tag = "🔧 "
         try:
             status, arg = self.run_claude(project, stage, self.repair_prompt(project, stage, step, reason, logs), True)
+            self.record_run(ap, stage, "repair")
         finally:
             self.tag = ""
         after = git_dirty()
@@ -1400,7 +1542,7 @@ class Pilot:
                     if rc is not None:
                         return rc
                     continue
-                pend = {"stage": stage, "kind": "continue", "arg": ctx}
+                pend = {"stage": stage, "kind": "continue", "arg": ctx, "resume_ok": True}
             elif pend and pend["kind"] == "gate":
                 gate_pend = dict(pend)
                 result, ctx = self.gate(ap, project, stage, pend["arg"])
@@ -1457,7 +1599,18 @@ class Pilot:
             why = {None: "first run", "fix": "fix run", "continue": "continuation"}.get((pend or {}).get("kind"),
                                                                                       "continuation")
             self.say(stage, f"▶ run {run} · {why if run > 1 or pend else 'first run'} · {model_for(stage)[0]}", "run")
-            status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra))
+            sid = self.resume_id(ap, stage, pend)
+            full = self.stage_prompt(project, stage, ap, extra)
+            ap["session"] = None   # a session is kept only by a run that yields WAIT_BATCH (below)
+            if sid:
+                status, arg = self.run_claude(project, stage, self.stage_prompt(project, stage, ap, extra, True),
+                                              resume=sid, fresh_prompt=full)
+            else:
+                status, arg = self.run_claude(project, stage, full)
+            mode = self.run_info.get("mode", "fresh")
+            self.record_run(ap, stage, "fix" if (pend or {}).get("kind") == "fix"
+                            else "resumed" if mode == "resumed" else "continue" if pend else "fresh")
+            self.say(stage, f"  ↳ {mode}" + (f" session {sid[:8]}" if mode == "resumed" else ""), "quiet")
             ap.setdefault("steps", {})[stage] = self.steps.get(stage, 0)
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
             if self.applying and self.applying["stage"] == stage and (status in ("GATE", "STAGE_DONE") or then_next):
@@ -1511,6 +1664,9 @@ class Pilot:
                     ap["pending"] = None
                 else:
                     ap["pending"] = {"stage": stage, "kind": "batch", "arg": self.resolve(project, parts[0])}
+                    if self.run_info.get("session_id"):
+                        ap["session"] = {"id": self.run_info["session_id"], "stage": stage, "ended_at": time.time(),
+                                         "ctx": self.run_info.get("ctx") or 1 << 60}
                 stalls = 0
             elif status == "GATE":
                 ap["pending"] = {"stage": stage, "kind": "gate", "arg": arg}

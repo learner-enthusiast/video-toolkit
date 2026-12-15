@@ -6,6 +6,10 @@
   "autopilot": {
     "note": "tools/autopilot.py stage runs (VT_AUTOPILOT=1): each turn re-reads the context, a fresh run re-reads ~50-80k of setup; ~160k is the cheaper turning point (uber-surge-pricing Compose handed off at 200-215k).",
     "warn_tokens": 160000,
-    "handoff_tokens": 200000
+    "handoff_tokens": 200000,
+    "resume_max_gap_s": 240,
+    "resume_max_ctx_tokens": 120000,
+    "resume_cold_ctx_tokens": 90000,
+    "resume_note": "tools/autopilot.py: a batch continuation resumes the yielding session (claude -p --resume) if (gap since the yield <= resume_max_gap_s AND context < resume_max_ctx_tokens) OR context < resume_cold_ctx_tokens at any gap. Never across a usage-limit wait, a repair run or a stage change."
   }
 }

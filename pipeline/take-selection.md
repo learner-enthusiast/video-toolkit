@@ -31,7 +31,7 @@
 **Checks**
 - Render the 720p rough cut (talking head + clean audio) to `out/roughcut_preview.mp4` and listen through it.
 - No clipped word starts or ends.
-- **Rough-cut gate:** `vt-python tools/qa/script_match.py ../script.md <cut-voice transcript> --media ../out/roughcut_preview.mp4` (from `work/`), plus `pace.py --check ../out/roughcut_preview.mp4 …` (`pipeline/pace.md`; exit 2 = FAIL). PASS: record `vt-python tools/project_state.py record-approval projects/<name> rough_cut approved --note "auto-approved (match <x>)"` and go on, no stop. FAIL: wait for my OK. Under autopilot don't run it: yield `GATE rough_cut <transcript> <rough cut>` and the driver does both (a FAIL auto-approves after 3 min) (`pipeline/autopilot.md`).
+- **Rough-cut gate:** `vt-python tools/qa/script_match.py ../script.md <cut-voice transcript> --media ../out/roughcut_preview.mp4` (from `work/`), plus `pace.py --check ../out/roughcut_preview.mp4 …` (`pipeline/pace.md`; exit 2 = FAIL). PASS: record `vt-python tools/project_state.py record-approval projects/<name> rough_cut approved --note "auto-approved (match <x>)"` and go on, no stop. FAIL: wait for my OK. Under autopilot don't run it: yield `GATE rough_cut <transcript> <rough cut>` and the driver does both (a FAIL auto-approves after 3 min) (`pipeline/autopilot-stage.md`).
 
 **Gotchas**
 - A cut starting at Whisper's word end can swallow the next word: diff the cut voice against the script and decode each cut edge (CTC window + 20 ms energy).

@@ -103,6 +103,8 @@ def main() -> int:
     try:
         raw = sys.stdin.read()
         data = json.loads(raw) if raw.strip() else {}
+        if isinstance(data, dict) and data.get("source") == "resume":
+            return 0   # --resume: the session already holds the brief (autopilot resumes a stage run)
         root = projlog.repo_root(data)
         rel, _ = projlog.read_current_project(root)
         if rel and projlog.is_project(root, rel):
