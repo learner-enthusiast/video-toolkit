@@ -63,3 +63,4 @@ ffmpeg -nostdin -v error -y -sseof -1 -i remotion/public/main.mp4 -update 1 remo
 - No Hindi cut at a trailer range's `cutBefore` sentence: add a segment edge (`picture_segments.py`).
 - Re-transcribe Whisper segments > 14 s alone, merge before `hindi_captions.py` (VAD too swallows 20+ s).
 - Symlink twin `work/captures` to English's (`src` imports its `*.boxes.json`).
+- Paired spoken numbers ("pandrah chhattees") show split ("15 36"): before rendering, merge them in `captions/hi-display.json`.
