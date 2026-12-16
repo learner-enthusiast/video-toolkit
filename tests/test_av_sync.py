@@ -30,6 +30,24 @@ class VerdictTest(unittest.TestCase):
         self.assertTrue(av_sync.verdict([], 8, clip=True)[0])
 
 
+class ConfirmedLagTest(unittest.TestCase):
+    class Pic:
+        def __init__(self, lags):
+            self.lags = lags
+
+        def lag(self, out, expect):
+            return (self.lags[expect], 1.5) if expect in self.lags else None
+
+    def test_a_lone_outlier_is_dropped_and_a_real_shift_stays(self):
+        out = list(range(40))
+        lone = self.Pic({11: 0, 14: 0, 20: -1, 23: 0})
+        self.assertEqual(av_sync.confirmed_lag(lone, out, 17, -2, 40, 1.06), 0)
+        real = self.Pic({11: -2, 14: -2, 20: -3, 23: -2})
+        self.assertEqual(av_sync.confirmed_lag(real, out, 17, -2, 40, 1.06), -2)
+        unread = self.Pic({11: 0, 14: 0})
+        self.assertEqual(av_sync.confirmed_lag(unread, out, 17, -2, 40, 1.06), -2)
+
+
 class DimmedHeadTest(unittest.TestCase):
     def test_a_dimmed_head_matches_its_own_frame_not_a_flat_one(self):
         import numpy as np
