@@ -8,7 +8,7 @@ Plain code, no model of its own: it reads project-state.json, runs the next stag
 `claude -p … --output-format stream-json --verbose`, prints one line per tool call (and per batch job start/end),
 reads the stage's status line from the stream's result event, runs batches and gates itself,
 and never waits on the user for more than 3 minutes: an unanswered gate auto-approves and an unanswered failure is
-waived. Only the user stops it. A failure first gets up to 2 Sonnet repair runs
+waived. The one exception is the storyboard gate, which waits for the reply. Only the user stops it. A failure first gets up to 2 Sonnet repair runs
 (pipeline/autopilot.md → Repair). Re-running it resumes; nothing finished repeats.
 """
 from __future__ import annotations
@@ -74,8 +74,14 @@ WAIVED = ("It was waived: the user did not answer, so what failed counts as pass
           "waived or missing item in work/autopilot/flags.md as '- ! …'. Report check results as they are: never edit "
           "a report, a threshold or a test to make something look passed.")
 CONTRACT = ("End your last message with exactly one status line: STAGE_DONE · WAIT_BATCH <batch file> [--then-next] · "
-            "GATE rough_cut <cut transcript> <rough cut video> · GATE motion <clip> <clip> <clip> · CONTINUE · "
+            "GATE rough_cut <cut transcript> <rough cut video> · GATE storyboard <work/storyboard.md> · "
+            "GATE motion <clip> <clip> <clip> · CONTINUE · "
             "FAIL <reason>. A voice-cleaning gate failure on the recording itself: FAIL voice-gate <reason>.")
+
+
+# a batch file that renders pictures of the composition: not allowed before the storyboard approval
+RENDERS = re.compile(r"render_chain|renderStill|renderMedia|remotion\b[^\n]*\b(?:render|still)\b|motion_(?:test|strip)")
+EARLY_MAX = 2              # early Compose yields turned into a fix run before autopilot stops
 
 
 # ---------- small helpers ----------
@@ -235,6 +241,23 @@ def model_for(stage: str) -> tuple[str, str | None]:
     tier = cfg.get("autopilot", {}).get("stages", {}).get(stage, "production")
     model = cfg["models"][tier]
     return model["id"], model.get("default_effort")
+
+
+def storyboard_config() -> dict:
+    """config/autopilot.json -> storyboard_gate. timeout_s None: wait for the reply forever."""
+    try:
+        with open(os.path.join(ROOT, "config", "autopilot.json"), encoding="utf-8") as f:
+            cfg = json.load(f).get("storyboard_gate") or {}
+    except (OSError, ValueError):
+        cfg = {}
+    return {"timeout_s": cfg.get("timeout_s"), "renotify_s": cfg.get("renotify_s") or 1800}
+
+
+def review_section(path: str) -> str:
+    """The `## Review` section of a storyboard, '' when it has none."""
+    with open(path, encoding="utf-8") as f:
+        m = re.search(r"^## Review\b.*?(?=^## |\Z)", f.read(), re.M | re.S)
+    return m.group(0).strip() if m else ""
 
 
 def resume_config() -> dict:
@@ -508,15 +531,18 @@ class Pilot:
             subprocess.run(["notify-send", "-u", "critical", f"Autopilot: {title}", body[:400]],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
-    def options(self, ok: str, comment: str, silence: str, stop: str = "stop autopilot") -> str:
-        """The choices shown in every question."""
+    def options(self, ok: str, comment: str, silence: str, stop: str = "stop autopilot",
+                wait: float | None = GATE_WAIT) -> str:
+        """The choices shown in every question. `wait` None: no timer, nothing happens on silence."""
+        limit = f"no reply in {ui.clock(wait)}" if wait is not None else "no reply"
+        tail = " Every key restarts the countdown." if wait is not None else ""
         return (f"\nType a number, then Enter (here, or write it to {rel(self.reply_file())}):\n"
                 f"  1    → OK: {ok}\n"
                 f"  2    → comment what to change: press 2, Enter (the timer stops), then type or paste your comment, "
                 f"then Enter → {comment}\n"
                 f"  stop → {stop}\n"
-                f"  no reply in {ui.clock(GATE_WAIT)} → {silence}\n"
-                f"Enter sends; end a line with \\ for another line. Every key restarts the countdown.")
+                f"  {limit} → {silence}\n"
+                f"Enter sends; end a line with \\ for another line.{tail}")
 
     def heard(self, ap: dict, project: str, stage: str, about: str, reply: str | None, then: str,
               fix: bool = False) -> None:
@@ -1038,16 +1064,16 @@ class Pilot:
     def reply_file(self) -> str:
         return os.path.join(self.dir, "reply.txt")
 
-    def wait_reply(self, timeout: float, other: str = "is a change note") -> str | None:
+    def wait_reply(self, timeout: float | None, other: str = "is a change note", remind=None) -> str | None:
         """A reply typed in this terminal or written to work/autopilot/reply.txt; None on timeout."""
         def moved(end: float | None) -> None:
             self.deadline = end
-            if end is None and self.waiting:
+            if end is None and timeout is not None and self.waiting:
                 self.waiting = f"timer stopped, waiting for your comment · {self.waiting}"
             self.write_live()
 
         os.makedirs(self.dir, exist_ok=True)
-        text, source = ui.ask(timeout, self.reply_file(), self.ui, moved if self.waiting else lambda end: None)
+        text, source = ui.ask(timeout, self.reply_file(), self.ui, moved if self.waiting else lambda end: None, remind)
         if source == "unsent":
             self.ui.line("   time ran out while you were typing: what you typed counts as your comment", "retry")
         return text
@@ -1075,9 +1101,84 @@ class Pilot:
         lines = [x for x in proc.stdout.splitlines() if x.startswith("A/V sync FAIL")]
         return lines or [f"A/V sync FAIL: the check could not run: {proc.stderr.strip()[-400:]}"]
 
-    def approve(self, project: str, key: str, note: str) -> None:
+    def approve(self, project: str, key: str, note: str, value: str = "approved") -> None:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "project_state.py"), "record-approval",
-                        project, key, "approved", "--note", note], check=False, capture_output=True)
+                        project, key, value, "--note", note], check=False, capture_output=True)
+
+    @staticmethod
+    def storyboard_approved(project: str) -> bool:
+        return pst.authoritative_approvals(project)["approvals"]["storyboard"]["approved"]
+
+    def renders(self, project: str, arg: str) -> bool:
+        """A WAIT_BATCH that renders the composition (the final render, stills or motion tests)."""
+        path, *flags = arg.split() or [""]
+        if "--then-next" in flags:
+            return True
+        try:
+            with open(self.resolve(project, path), encoding="utf-8") as f:
+                lines = [x for x in f.read().splitlines() if not x.lstrip().startswith("#")]
+        except OSError:
+            return False
+        return bool(RENDERS.search("\n".join(lines)))
+
+    def builds_too_early(self, project: str, stage: str, status: str, arg: str) -> bool:
+        """Compose yielded something that comes after the build, with no storyboard approval in log.md."""
+        if stage != "compose" or self.storyboard_approved(project):
+            return False
+        return (status == "STAGE_DONE" or (status == "GATE" and arg.split()[:1] == ["motion"])
+                or (status == "WAIT_BATCH" and self.renders(project, arg)))
+
+    def storyboard_gate(self, ap: dict, project: str, stage: str, paths: list[str]) -> tuple[str, str]:
+        """No auto-OK: only my reply approves. Returns like gate(); a comment is a revision run, then asked again."""
+        if stage in TWIN_STAGES:
+            return "continue", "The Hindi twin has no storyboard gate (it reuses the English storyboard). Continue."
+        path = self.resolve(project, paths[0] if paths else "storyboard.md")
+        if not os.path.isfile(path):
+            return "fix", "GATE storyboard needs work/storyboard.md; have creative-director write it, then yield again."
+        if self.storyboard_approved(project):
+            return "continue", "The storyboard is approved (log.md). Continue the stage: build from it."
+        review = review_section(path)
+        if not review and not ap.get("review_asked"):
+            ap["review_asked"] = True
+            return "fix", ("work/storyboard.md has no '## Review' section: have creative-director add it at the top "
+                           "(its Job 1), build nothing, and yield GATE storyboard work/storyboard.md again.")
+        cfg = storyboard_config()
+        wait = cfg["timeout_s"]
+        title = f"COMMENT NEEDED · {self.where(stage)} · storyboard ({os.path.basename(project)})"
+        self.notify(title, f"Read: {rel(path)}\n\n{review or '(no Review section: read the whole file)'}"
+                    + self.options("approve it; Compose builds", "the named beats are revised, then asked again",
+                                   "nothing is approved; autopilot stops" if wait is not None else
+                                   f"nothing is approved: it waits (reminder every {ui.clock(cfg['renotify_s'])})",
+                                   wait=wait))
+        self.set_waiting(f"storyboard approval · {rel(path)} · reply in the autopilot terminal or "
+                         f"{rel(self.reply_file())}")
+        try:
+            reply = self.wait_reply(wait, "is a change note ('stop' stops autopilot)",
+                                    (cfg["renotify_s"], lambda: self.notify(
+                                        title, f"Still waiting. Read: {rel(path)} · reply in {rel(self.reply_file())}")))
+        finally:
+            self.set_waiting(None)
+        if reply is None:
+            self.say(stage, "⌛ no reply to the storyboard → not approved, stopping", "retry")
+            return "stop", "Stopped: the storyboard was not approved in time"
+        if self.is_stop(reply):
+            self.heard(ap, project, stage, "the storyboard", reply, "stopping autopilot")
+            return "stop", ""
+        ok = self.is_ok(reply)
+        self.heard(ap, project, stage, "the storyboard", reply,
+                   "storyboard approved" if ok else "revising the beats you named", fix=not ok)
+        if ok:
+            self.approve(project, "storyboard", "user reply ok in autopilot")
+            self.decide(ap, f"{rel(project)} storyboard approved by you")
+            return "continue", "The storyboard is approved (log.md). Continue the stage: build from it."
+        n = ap["storyboard_rounds"] = ap.get("storyboard_rounds", 0) + 1
+        self.approve(project, "storyboard", f"comment round {n}", "pending")
+        with project_log_lock(project):
+            pst.append_log_line(project, f"**Storyboard round {n}:** {' / '.join(reply.split(chr(10)))}")
+        return "fix", (f"The user's comment on the storyboard (round {n}):\n{reply}\n"
+                       "Spawn creative-director in Revision mode (not Job 1) with the storyboard path and this comment: "
+                       "it revises only the named beats and their Review lines. Build nothing. Then yield "
+                       "GATE storyboard work/storyboard.md again.")
 
     def flag(self, project: str, text: str) -> None:
         """A `!` line for the top of summary.md: something was approved without the user looking at it."""
@@ -1154,6 +1255,8 @@ class Pilot:
     def gate(self, ap: dict, project: str, stage: str, arg: str) -> tuple[str, str]:
         """Returns ('done'|'continue'|'fix'|'fail', context)."""
         kind, *paths = arg.split()
+        if kind == "storyboard":
+            return self.storyboard_gate(ap, project, stage, paths)
         if kind == "rough_cut":
             cut = self.cut_failure(project)
             if cut:
@@ -1243,7 +1346,7 @@ class Pilot:
                 return "continue", "The motion tests are approved. Continue the stage: the full render."
             return "fix", (f"The user's change note on the motion tests:\n{reply}\n"
                            "Apply it, re-render the tests, and yield GATE motion again.")
-        return "fix", f"Unknown gate '{kind}'. Use GATE rough_cut … or GATE motion …"
+        return "fix", f"Unknown gate '{kind}'. Use GATE rough_cut …, GATE storyboard … or GATE motion …"
 
     def final_gate(self, ap: dict, stage: str) -> str | None:
         """Before H2: the English video needs a final approval (tools/twin/gate.py). H1 runs without it, so I can
@@ -1491,6 +1594,7 @@ class Pilot:
             who = (f"tools/prep.py (then {model} only if it stops)" if stage == "prep" and "prep_py" not in ap
                    else f"{model}{f' ({effort})' if effort else ''}")
             print(f"  [{mark}] {rel(project)} · {LABEL[stage]} · {who}")
+        print("  gate with no auto-OK: storyboard approval (Compose; it waits for your reply)")
         print(f"  gates (auto-OK after {GATE_WAIT // 60} min without a reply): rough cut (only if the script match "
               f"fails) · motion tests · final approval (before the Hindi H2). Unanswered failures are waived.")
         return 0
@@ -1547,7 +1651,7 @@ class Pilot:
                 gate_pend = dict(pend)
                 result, ctx = self.gate(ap, project, stage, pend["arg"])
                 if result == "stop":   # the gate stays pending, so a re-run asks again
-                    self.summary(ap, f"Stopped by you at {self.where(stage)}")
+                    self.summary(ap, ctx or f"Stopped by you at {self.where(stage)}")
                     return 1
                 if result == "fail":   # the gate's tool errored (not a gate waiting for the user)
                     step_name = f"gate {pend['arg'].split()[0] if pend['arg'].split() else '?'}"
@@ -1612,6 +1716,18 @@ class Pilot:
                             else "resumed" if mode == "resumed" else "continue" if pend else "fresh")
             self.say(stage, f"  ↳ {mode}" + (f" session {sid[:8]}" if mode == "resumed" else ""), "quiet")
             ap.setdefault("steps", {})[stage] = self.steps.get(stage, 0)
+            if self.builds_too_early(project, stage, status, arg):
+                n = ap["early_yields"] = ap.get("early_yields", 0) + 1
+                yielded = f"{status} {arg}".strip()
+                self.say(stage, f"✖ {yielded} refused: the storyboard is not approved", "retry")
+                if n > EARLY_MAX:
+                    return self.fail(ap, stage, f"Compose keeps yielding '{yielded}' without storyboard=approved")
+                ap["pending"] = {"stage": stage, "kind": "fix", "arg":
+                                 f"'{yielded}' was refused: storyboard not approved. Build and render nothing. Have "
+                                 "work/storyboard.md written (with its ## Review section), then yield "
+                                 "GATE storyboard work/storyboard.md."}
+                self.save(ap)
+                continue
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
             if self.applying and self.applying["stage"] == stage and (status in ("GATE", "STAGE_DONE") or then_next):
                 self.comment_report(ap, "fix run finished, asking you to check it" if status == "GATE"
@@ -1769,7 +1885,7 @@ def show_status(project: str) -> int:
         print(ui.paint(f"Waiting: {live['waiting']}", "ask"))
         if live.get("deadline"):
             left = live["deadline"] - time.time()
-            print(f"  {ui.countdown(max(0, left), GATE_WAIT)} left to comment")
+            print(f"  {ui.countdown(max(0, left), max(GATE_WAIT, left))} left to comment")
     elif ap.get("pending") and ap["pending"].get("kind") in ("gate", "fail"):
         p = ap["pending"]
         print(f"Pending: {p['stage']} · {p['kind']} {one_line(p.get('arg') or '', 200)}")

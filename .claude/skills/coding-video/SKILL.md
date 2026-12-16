@@ -36,7 +36,7 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
 
 **Stage 3 · Compose** (only after `rough_cut=approved` is in `log.md`)
 
-12. **Composition:** `pipeline/composition.md`. Storyboard by the `creative-director` subagent: spine world and acts, 2–3 options per key beat, a table (`beat · length · state · layers · world · camera / primary motion · transition in · components inside the world · evidence · ref card`), plus the "Creative take" list. Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats): the director reviews their motion strips, then I watch the clips (**motion gate**: autopilot auto-OKs after 3 min, `pipeline/motion.md`); bigger changes go in the summary.
+12. **Composition:** `pipeline/composition.md`. Storyboard by the `creative-director` subagent: spine world and acts, 2–3 options per key beat, a beat table and the "Creative take" list. **I approve its Review section before anything is built** (`pipeline/composition.md`; no auto-OK). Then **3 motion tests** (the prompt's beats, else the hook and the two strongest world/camera beats): the director reviews their motion strips, then I watch the clips (**motion gate**: autopilot auto-OKs after 3 min, `pipeline/motion.md`); bigger changes go in the summary.
 13. **Render:** `pipeline/render.md`. Launch the batch, then write the handoff and end the stage.
 
 **Stage 4 · Deliver** (render-independent work first, while the render runs: SRTs, thumbnail plan and covers on `--gl=swangle`, social copy, carousel plan if asked; then QA and everything on the final file, `pipeline/stages.md`)

@@ -110,6 +110,7 @@ class WaiveTest(unittest.TestCase):
             if stage == "deliver":
                 pst.append_log_line(self.proj, "**Final QA:** fail")
             return "STAGE_DONE", ""
+        pst.append_log_line(self.proj, "**Approval:** storyboard=approved")
         self.pilot.run_claude = run
         self.pilot.prep_py = lambda project: (0, "")
         self.pilot.sync_failures = lambda project: []

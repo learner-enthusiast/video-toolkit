@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse hook for the Read tool: refuse files that must never be loaded whole.
-Also, for Edit/Write/NotebookEdit: refuse writes under projects/**/raw/ (originals are read-only).
+Also, for Edit/Write/NotebookEdit: refuse writes under projects/**/raw/ (originals are read-only), and under a
+project's work/remotion/src/ while its storyboard awaits approval (pipeline/autopilot.md → Gates).
 
 A permissions `deny` Read rule can't do this: Claude Code also applies it to Bash
 commands that name the file (tested on 2.1.332: it blocked the prescribed
@@ -10,6 +11,7 @@ Read tool, so shell lookups and media tools keep working. Fails open.
 import fnmatch
 import json
 import os
+import re
 import sys
 
 # A ranged Read this small is allowed on the lookup tables (Edit needs a prior Read).
@@ -87,6 +89,37 @@ def raw_write(file_path: str, root: str) -> bool:
     return False
 
 
+SCENES = re.compile(r"^(projects/.+?)/work/remotion/src/(.*)$")
+STORYBOARD_WHY = "storyboard not approved: yield GATE storyboard work/storyboard.md"
+
+
+def storyboard_pending(file_path: str, root: str) -> bool:
+    """A scene write before the approval. Only a storyboard with a `## Review` section asks for one, so older
+    projects and re-edits are never locked out; a Hindi twin has no gate."""
+    root = os.path.realpath(root)
+    # The path as given comes first: a twin's src/ is a symlink into the English project.
+    for path in (os.path.abspath(os.path.join(root, file_path)),
+                 os.path.realpath(os.path.join(root, file_path))):
+        m = SCENES.match(os.path.relpath(path, root).replace(os.sep, "/"))
+        if not m:
+            continue
+        project = os.path.join(root, m.group(1))
+        if project.endswith("-hi") or m.group(2).startswith("shared/"):
+            return False
+        board = os.path.join(project, "work", "storyboard.md")
+        if not os.path.isfile(board):
+            return False
+        with open(board, encoding="utf-8") as f:
+            if not re.search(r"^## Review\b", f.read(), re.M):
+                return False
+        toolkit = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        if toolkit not in sys.path:
+            sys.path.insert(0, toolkit)
+        from tools.project_state import authoritative_approvals
+        return not authoritative_approvals(project)["approvals"]["storyboard"]["approved"]
+    return False
+
+
 def main() -> int:
     try:
         data = json.load(sys.stdin)
@@ -96,6 +129,9 @@ def main() -> int:
             path = args.get("file_path") or args.get("notebook_path") or ""
             if path and raw_write(path, root):
                 sys.stderr.write("Blocked by tools/hooks/read_guard.py: raw/ is read-only; work on copies in work/\n")
+                return 2
+            if path and storyboard_pending(path, root):
+                sys.stderr.write(f"Blocked by tools/hooks/read_guard.py: {STORYBOARD_WHY}\n")
                 return 2
             return 0
         if data.get("tool_name") != "Read":

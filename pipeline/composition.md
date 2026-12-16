@@ -21,7 +21,7 @@
 - Colors, fonts, shape and FPS come from `components/code/theme.ts` (project scenes import it). The brand is `REMOTION_BRAND=<n>` in `work/remotion/.env`: change it only there, never in `theme.ts`. The Remotion CLI and Studio read that file; `renderStill`/`renderMedia` scripts must pass `envVariables: {REMOTION_BRAND}`. Check one still against `brands/brand-<n>.md`.
 - Read the `script.md` cues. Choose components from `components/index.md` first (single rows: `grep -i '^| \[<Name>\]' components/index-full.md`; never read `index-full.md` whole), never bulk-read `components/`. For each component the cues need: if `index.md` marks it ✓, import `shared/<Name>/<Name>` (`src/shared` → `components/code/`) and set props, extending the library component with a new prop (old props keep working) when a variation fits; otherwise write its spec (`components/specs/<Name>.md`) first, then the code in the project. The library is the default, not a limit (`CLAUDE.md`, Creative direction).
 - Wire the shared libraries when creating the Remotion project: symlink `public/icons` → `icons/` and `src/shared` → `components/code/` (relative links), add `Config.overrideWebpackConfig((c) => ({...c, resolve: {...c.resolve, symlinks: false}}))` to `remotion.config.ts` and `"preserveSymlinks": true` to `tsconfig.json`, so shared code resolves `remotion` from the project's `node_modules`. Use the Remotion version in `components/code/REMOTION_VERSION`.
-- **Storyboard first.** At Compose start, spawn `creative-director` with the project; keep producing. It writes `work/storyboard.md`: the spine world and acts, 2–3 options per key beat with its pick, the **Creative take** list, the 3 motion-test beats, and one row per beat: `beat · length · state · world · camera / primary motion · transition in · components inside the world · evidence · ref card` (`pipeline/visual-grammar.md`, `components/worlds.md`). Build from it; don't re-decide visuals. A row a world can't do: tell me. It reviews motion-test strips first.
+- **Storyboard first, then my OK.** At Compose start, spawn `creative-director` with the project. It writes `work/storyboard.md`: a `## Review` section, the spine world and acts, 2–3 options per key beat with its pick, the **Creative take** list, the 3 motion-test beats, and one row per beat: `beat · length · state · world · camera / primary motion · transition in · components inside the world · evidence · ref card` (`pipeline/visual-grammar.md`, `components/worlds.md`). Until `log.md` has `storyboard=approved`, do only scaffold, timeline and caption data: no scenes, stills, sound map or motion tests. Autopilot: yield `GATE storyboard work/storyboard.md`. Chat: print the Review section and wait; my OK → `project_state.py record-approval <project> storyboard approved`; a comment → `creative-director` Revision mode, then ask again. A Hindi twin has no storyboard gate. Build from it; don't re-decide visuals. A row a world can't do: tell me. It reviews motion-test strips first.
 - Write the punch/ratchet map with `/add-zooms` from the word timestamps: ~108% framing hiding each jump cut, applied in the composition. No add-zooms Ken Burns; slow pushes: Remotion ease-in-out. Long-form HEAD: say crop or `PresenterSplit` (`components/specs/layout-states.md`) and why.
 - Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel is 9:16 only: no 16:9, dual-aspect or landscape layout. Long-form (> 3:00): 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states. Components get rects, never invent positions.
 - One composition per deliverable (trailer only if asked), sharing the beats.
@@ -33,7 +33,7 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - **Process:**
   1. In the storyboard step, add a **"Creative take"** list: each idea, the beat it touches, and one line on why it helps the explanation or retention.
   2. Small improvements (polish, timing, SFX, transitions): just do them and list them in the project log.
-  3. Bigger changes (a different visual concept for a whole beat, reordering beats, a new recurring motif): flag each (`work/autopilot/flags.md`) and go on.
+  3. Bigger changes (a different visual concept for a whole beat, reordering beats, a new recurring motif): they go under the storyboard Review for my OK; one found after the approval: flag it (`work/autopilot/flags.md`) and go on.
   4. If my cue and your idea are close, use yours and mention mine as the fallback.
 - Don't ask about every small choice. Be opinionated, then show me.
 
@@ -42,15 +42,14 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - `npx tsc --noEmit` passes. Motion tests (`pipeline/motion.md`) pass before any full render.
 
 **Gotchas**
+- Before rendering any still, read `pipeline/composition-stills.md`; new ones go there.
 - Code in a 972 px card is ≥ 28 px JetBrains Mono: wrap lines and drop trailing comments, don't shrink.
 - Lay out for the box, never scale a square into FULL; first FULL use adds a `⇕` tall layout (`components/README.md`).
 - A typing question card starts after the kicker's words, and the kicker lands on the first spoken word (`kickerAt`).
-- `tsc` skips cue phrases: run `resolve_cues.py --src src`, then one half-scale still per scene from one bundle, inside its window, not N frames after a trigger.
 - Dark HEAD punch: me full frame, dimmed (`brightness(0.38) saturate(0.6)`), graphic above my head (y ≈ 96–500).
 - Whisper can put short words up to 1 s early in a pause: pin from the envelope (`pins`) and recheck trailer segments starting there.
 - Small UI slots take the official mark, not the wordmark; wide wordmarks get a wide box (`logoW`), never a square.
 - SVG `width`/`height` that don't match its `viewBox` aspect: size the tile to the declared aspect; don't edit the attributes.
-- A block that flies outside its card (a rejected request) must still land inside the camera shot; still it at rest.
 - SVG logo with no `viewBox` crops when resized: render it to PNG and use that.
 - Three oversized intro lane headers overlap in one card: move them, keep size.
 - Hyphenated and possessive words are one token: write cue phrases as spoken.
@@ -62,7 +61,6 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - `PipelineCanvas` stations are transparent: draw connectors edge-to-edge in the gaps.
 - Positioning `transform` on an outer div, `enter()`/`popIn()` on an inner one, or it's overwritten.
 - Bring each scene's base layout in on its first word, details later; overlap card scenes 2 frames, not 10.
-- End-card links panel: top ≥ face centre y + 0.75 × face width (face track); check the last frame.
 - Verify against CTC the first word of any sentence that triggers a dark punch or state switch.
 - Stamps are opaque: ≤ 60% of the object's width, lower half.
 - Anchor step badges on a short code line and highlight the long one.
@@ -72,9 +70,7 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - A dark FULL scene waiting on a late number: show the counter at zero from its first frame.
 - Under the end card, `<Freeze>` the frame at `srcOut − 1` and dim it; never play past it.
 - Set `fontVariantLigatures: 'none'` on every code and terminal span (done in `CodeCard`).
-- `renderStill` ignores `remotion.config.ts`: give `bundle()` a `webpackOverride` (`resolve.symlinks: false`).
 - Key a dark punch that starts on a cut to the segment boundary (`TL.segments[i].from`).
-- `FootCap` is one line: ≤ 40 chars at 34 px (≤ 30 at 44 px); check a still after each footer's trigger.
 - Rewinds clip drawn content, not labels; world pieces slide out, never fade.
 - A card scene replacing a SPLIT world stays transparent below the card (also `Transit`'s `background`), or it hides my face.
 - Brand-specific pieces branch on theme `BRAND` (the twin shares the code).
