@@ -122,7 +122,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | oci-horizontal | `logos/oci-horizontal.svg` | SVG | https://raw.githubusercontent.com/opencontainers/artwork/HEAD/oci/icon/color/oci-icon-color.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | okta | `logos/okta.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/8/83/Okta_logo_ | Trademark of owner (license not recorded) | 2026-11-04 (est.) | — |
 | okta-alt | `logos/okta-alt.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/5/5c/Okta_logo.svg | Official press kit | 2026-11-06 (est.) | — |
-| openai | `logos/openai.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/openai.svg | mit | 2026-11-14 | system-design-of-ai/06-cancellation, system-design-of-ai/07-provider-failover, system-design-of-ai/08-long-running-requests, system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/09-prompt-caching, jensen-returns, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math, system-design-of-ai/16-loop-engineering, loop-engineering-is-dead, system-design-of-ai/17-self-hosting-llms |
+| openai | `logos/openai.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/openai.svg | mit | 2026-11-14 | system-design-of-ai/06-cancellation, system-design-of-ai/07-provider-failover, system-design-of-ai/08-long-running-requests, system-design-of-ai/10-batch-inference, system-design-of-ai/11-max-tokens-and-truncation, system-design-of-ai/09-prompt-caching, jensen-returns, system-design-of-ai/12-Tokenizer-V2, system-design-of-ai/15-ai-math, system-design-of-ai/16-loop-engineering, loop-engineering-is-dead, system-design-of-ai/17-self-hosting-llms, system-design-of-ai/data-01-vector-database-18 |
 | openid | `logos/openid.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/c/c8/OpenID_logo.svg | Wikimedia Commons copy of official mark; trademark of owner | 2026-11-04 (est.) | — |
 | pageindex-icon | `logos/pageindex-icon.svg` | SVG | https://pageindex.ai/static/brand/pageindex-favicon.svg | Site favicon, owner trademark | 2026-11-13 | — |
 | pageindex-wordmark | `logos/pageindex-wordmark.svg` | SVG | https://pageindex.ai/static/brand/pageindex-wordmark.svg | Trademark of owner (license not recorded) | 2026-11-13 | — |
@@ -226,3 +226,24 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | lucide-lock | `ui/lock.svg` | SVG | https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/lock.svg | ISC | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
 | lucide-cloud | `ui/cloud.svg` | SVG | https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cloud.svg | ISC | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
 | lucide-cpu | `ui/cpu.svg` | SVG | https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cpu.svg | ISC | 2026-12-08 | system-design-of-ai/17-self-hosting-llms |
+| database (generic UI) | `ui/database.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/database.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| search (generic UI) | `ui/search.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/search.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| file-text (generic UI) | `ui/file-text.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/file-text.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| message-square (generic UI) | `ui/message-square.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/message-square.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| files (generic UI) | `ui/files.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/files.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| square-pen (generic UI) | `ui/square-pen.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/square-pen.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| snowflake (generic UI) | `ui/snowflake.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/snowflake.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| scissors (generic UI) | `ui/scissors.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/scissors.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| merge (generic UI) | `ui/merge.svg` | SVG | https://unpkg.com/lucide-static@1.91.0/icons/merge.svg | ISC (Lucide 1.91.0) | 2026-12-14 | system-design-of-ai/data-01-vector-database-18 |
+| nextjs | `logos/nextjs.svg` | SVG | https://cdn.simpleicons.org/nextdotjs/000000 | CC0 (Simple Icons) | 2026-12-15 | chef-pixel-intro |
+| django | `logos/django.svg` | SVG | https://cdn.simpleicons.org/django/092E20 | CC0 (Simple Icons) | 2026-12-15 | chef-pixel-intro |
+| sentry | `logos/sentry.svg` | SVG | https://cdn.simpleicons.org/sentry/362D59 | CC0 (Simple Icons) | 2026-12-15 | chef-pixel-intro |
+| figma | `logos/figma.svg` | SVG | https://cdn.simpleicons.org/figma/F24E1E | CC0 (Simple Icons) | 2026-12-15 | chef-pixel-intro |
+| google-calendar | `logos/google-calendar.svg` | SVG | https://cdn.simpleicons.org/googlecalendar/4285F4 | CC0 (Simple Icons) | 2026-12-15 | chef-pixel-intro |
+| github-actions | `logos/github-actions.svg` | SVG | https://cdn.simpleicons.org/githubactions/2088FF | CC0 (Simple Icons) | 2026-12-15 | chef-pixel-intro |
+| cloudinary | `logos/cloudinary.svg` | SVG | https://cdn.simpleicons.org/cloudinary/3448C5 | CC0 (Simple Icons) | 2026-12-15 | chef-pixel-intro |
+| techdome | `logos/techdome.png` | PNG | https://techdome.io/techdome-logo-big.png | Trademark of owner (own website) | 2026-12-15 | chef-pixel-intro |
+| neatlogs | `logos/neatlogs.png` | PNG | https://neatlogs.com/icon.png | Trademark of owner (own website) | 2026-12-15 | chef-pixel-intro |
+| inngest | `logos/inngest.svg` | SVG | https://www.inngest.com/favicon-june-2025-light.svg | Trademark of owner (own website) | 2026-12-15 | chef-pixel-intro |
+| firecrawl | `logos/firecrawl.png` | PNG | https://www.firecrawl.dev/favicon.png | Trademark of owner (own website) | 2026-12-15 | chef-pixel-intro |
+| amazon-s3 | `logos/amazon-s3.svg` | SVG | https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/amazons3.svg | CC0 (Simple Icons) | 2026-12-15 | chef-pixel-intro |
