@@ -1,0 +1,4 @@
+{
+  "note": "tools/autopilot.py, the storyboard gate (pipeline/autopilot.md → Gates). timeout_s null = wait for the reply forever; a number stops autopilot after that long, approving nothing.",
+  "storyboard_gate": { "timeout_s": null, "renotify_s": 1800 }
+}

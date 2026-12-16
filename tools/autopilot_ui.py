@@ -153,8 +153,8 @@ class Editor:
         return None
 
 
-def status_line(left: float | None, total: float, typed: str, columns: int) -> str:
-    """Countdown (or, with `left` None, the stopped timer) plus the end of what is typed, within the terminal."""
+def status_line(left: float | None, total: float, typed: str, columns: int, held: str = "⏸ timer stopped") -> str:
+    """Countdown (or, with `left` None, `held`) plus the end of what is typed, within the terminal."""
     bar = 20 if columns >= 70 else 8
     room = max(8, columns - bar - 14)
     if typed:
@@ -163,7 +163,7 @@ def status_line(left: float | None, total: float, typed: str, columns: int) -> s
     else:
         hint = "type or paste your comment, then Enter" if left is None else "1 = OK · 2 = comment, then Enter"
         shown = paint(hint[:room], "quiet")
-    head = paint("⏸ timer stopped", "ask") if left is None else countdown(left, total, bar)
+    head = paint(held, "ask") if left is None else countdown(left, total, bar)
     return f"{head}  {paint('›', 'ask')} {shown}"
 
 
@@ -200,16 +200,27 @@ def read_pasted(fd: int) -> str:
     return data.decode("utf-8", errors="replace")
 
 
-def ask(timeout: float, path: str, console: Console, on_deadline=lambda end: None) -> tuple[str | None, str]:
+def ask(timeout: float | None, path: str, console: Console, on_deadline=lambda end: None,
+        remind: tuple[float, object] | None = None) -> tuple[str | None, str]:
     """Wait for a reply typed here or written to `path`. Returns (text, source): source is 'typed', 'file',
     'unsent' (time ran out on a half-typed comment, which counts) or 'none' (silence; text is None).
     Every key restarts the countdown, so typing is never cut off. Choosing `2` stops the timer for good: it then
-    waits for the comment however long that takes, and `on_deadline(None)` says so."""
+    waits for the comment however long that takes, and `on_deadline(None)` says so.
+    `timeout` None: there is no timer at all. `remind` (seconds, fn) calls fn every so often while waiting; it never
+    ends the wait or sends what is half typed."""
     reply_file = ReplyFile(path)
     tty_in = bool(sys.stdin) and sys.stdin.isatty()
     live = console.animate and tty_in and termios is not None
-    end: float | None = time.time() + timeout     # None: the timer is stopped
+    end: float | None = None if timeout is None else time.time() + timeout     # None: the timer is stopped
+    held = "⏸ timer stopped" if timeout is not None else "⏸ waiting for you"
     on_deadline(end)
+    due = time.time() + remind[0] if remind else None
+
+    def nudge() -> None:
+        nonlocal due
+        if due is not None and time.time() >= due:
+            due = time.time() + remind[0]
+            remind[1]()
 
     def take(text: str) -> str | None:
         """The reply, or None when it only chose `2` (the timer is now stopped)."""
@@ -225,9 +236,10 @@ def ask(timeout: float, path: str, console: Console, on_deadline=lambda end: Non
         return None
 
     if not live:
-        ticks = [t for t in TICKS if t < timeout]
-        next_minute = timeout - 60
+        ticks = [t for t in TICKS if timeout is not None and t < timeout]
+        next_minute = (timeout or 0) - 60
         while end is None or time.time() < end:
+            nudge()
             text = reply_file.take()
             if text:
                 reply = take(text)
@@ -264,8 +276,9 @@ def ask(timeout: float, path: str, console: Console, on_deadline=lambda end: Non
         print("\033[?2004h", end="", flush=True)
         while True:
             while end is None or time.time() < end:
+                nudge()
                 left = None if end is None else end - time.time()
-                console.status(status_line(left, timeout, editor.text, shutil.get_terminal_size().columns))
+                console.status(status_line(left, timeout, editor.text, shutil.get_terminal_size().columns, held))
                 text = reply_file.take()
                 if text:
                     reply = take(text)
