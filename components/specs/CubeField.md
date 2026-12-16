@@ -2,8 +2,7 @@
 code: components/code/CubeField/CubeField.tsx
 props: "count, seed, at, riseDur, commits [{at, x, label, highlightIndex}], fanDur, markIndex, markAt, markLabel, newBlobAt, newBlobLabel, out, w, h (override the box)"
 variants: "rise only (no commits) · one commit fan · several commits fanning to the same field · marked cube + 'new blob' chip · highlighted line from a later commit to the marked cube"
-last_used: —
-status: draft
+last_used: git-storage
 ---
 # CubeField
 
@@ -20,3 +19,5 @@ status: draft
 
 ## Gotchas
 - In FULL the whole field stays above the caption band (captions win over a low field), so it is a little narrower than the box and the strip under the band is empty.
+
+- `path {at, to, nodes?, label?, stagger?, pulseAt?}`: accent nodes ("new tree") climb from the marked cube to commit `to`, one every `stagger` frames, then the line pulses. Put the commit's `at` after the last node, so it pops at the top of the path.

@@ -4,6 +4,11 @@
   "count": 19,
   "last_project": "git-storage-hi"
  },
+ "अकिरेसी": {
+  "roman": "accuracy",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "अकेले": {
   "roman": "akele",
   "count": 1,
@@ -81,8 +86,8 @@
  },
  "अपने": {
   "roman": "apne",
-  "count": 19,
-  "last_project": "git-storage-hi"
+  "count": 24,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "अपलोड": {
   "roman": "upload",
@@ -91,8 +96,13 @@
  },
  "अब": {
   "roman": "ab",
-  "count": 43,
-  "last_project": "git-storage-hi"
+  "count": 62,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "अबने": {
+  "roman": "apne",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "अभी": {
   "roman": "abhi",
@@ -151,18 +161,18 @@
  },
  "असली": {
   "roman": "asli",
-  "count": 14,
-  "last_project": "git-storage-hi"
+  "count": 21,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "आ": {
   "roman": "aa",
-  "count": 2,
-  "last_project": "tinder-geosharding-hi"
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "आंसर": {
   "roman": "answer",
-  "count": 2,
-  "last_project": "15-ai-math-hi"
+  "count": 8,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "आइडिया": {
   "roman": "idea",
@@ -191,8 +201,8 @@
  },
  "आगे": {
   "roman": "aage",
-  "count": 15,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 22,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "आज": {
   "roman": "aaj",
@@ -241,13 +251,13 @@
  },
  "आपकी": {
   "roman": "aapki",
-  "count": 8,
-  "last_project": "git-storage-hi"
+  "count": 15,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "आपके": {
   "roman": "aapke",
-  "count": 38,
-  "last_project": "git-storage-hi"
+  "count": 45,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "आपको": {
   "roman": "aapko",
@@ -354,6 +364,11 @@
   "count": 1,
   "last_project": "loop-engineering-is-dead-hi"
  },
+ "इंडेक्सिंग": {
+  "roman": "indexing",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "इंपॉसिबल": {
   "roman": "impossible",
   "count": 1,
@@ -396,8 +411,8 @@
  },
  "इट": {
   "roman": "it",
-  "count": 1,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "इतना": {
   "roman": "itna",
@@ -441,8 +456,8 @@
  },
  "इस": {
   "roman": "is",
-  "count": 24,
-  "last_project": "git-storage-hi"
+  "count": 31,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "इसका": {
   "roman": "iska",
@@ -461,28 +476,43 @@
  },
  "इसलिए": {
   "roman": "isliye",
-  "count": 61,
-  "last_project": "git-storage-hi"
+  "count": 89,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "इससे": {
   "roman": "isse",
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "इसा": {
+  "roman": "hissa",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "इसी": {
   "roman": "isi",
-  "count": 2,
-  "last_project": "01-connect-100-people-hi"
+  "count": 9,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "इसे": {
   "roman": "ise",
   "count": 7,
   "last_project": "amazon-ergo-hi"
  },
+ "इस्सा": {
+  "roman": "hissa",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "उचलता": {
   "roman": "uchhalta",
   "count": 5,
   "last_project": "uber-surge-pricing-hi"
+ },
+ "उठाओ": {
+  "roman": "uthao",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "उठाता": {
   "roman": "uthata",
@@ -556,8 +586,8 @@
  },
  "उस": {
   "roman": "us",
-  "count": 27,
-  "last_project": "git-storage-hi"
+  "count": 34,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "उसका": {
   "roman": "uska",
@@ -571,8 +601,8 @@
  },
  "उसके": {
   "roman": "uske",
-  "count": 3,
-  "last_project": "14-agent-memory-hi"
+  "count": 10,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "उसको": {
   "roman": "usko",
@@ -581,8 +611,8 @@
  },
  "उसने": {
   "roman": "usne",
-  "count": 3,
-  "last_project": "15-ai-math-hi"
+  "count": 10,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "उसमें": {
   "roman": "usme",
@@ -614,6 +644,11 @@
   "count": 11,
   "last_project": "whatsapp-e2ee-hi"
  },
+ "एंगेल": {
+  "roman": "angle",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "एंडी": {
   "roman": "andy",
   "count": 2,
@@ -641,8 +676,8 @@
  },
  "एक": {
   "roman": "ek",
-  "count": 313,
-  "last_project": "git-storage-hi"
+  "count": 358,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "एकदम": {
   "roman": "ekdum",
@@ -699,6 +734,11 @@
   "count": 2,
   "last_project": "15-ai-math-hi"
  },
+ "एपिसोड": {
+  "roman": "episode",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "एप्रिल": {
   "roman": "april",
   "count": 11,
@@ -729,6 +769,11 @@
   "count": 1,
   "last_project": "amazon-ergo-hi"
  },
+ "एमबेडिंग": {
+  "roman": "embedding",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "एमरजेंसिस": {
   "roman": "emergencies",
   "count": 5,
@@ -754,10 +799,25 @@
   "count": 1,
   "last_project": "tinder-geosharding-hi"
  },
+ "एलएलम": {
+  "roman": "llm",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "एवरेज": {
   "roman": "average",
   "count": 5,
   "last_project": "uber-surge-pricing-hi"
+ },
+ "एसक्युएल": {
+  "roman": "sql",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "एसिस्टम": {
+  "roman": "system",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "एस्ट्रा": {
   "roman": "astra",
@@ -771,8 +831,8 @@
  },
  "ऐसे": {
   "roman": "aise",
-  "count": 5,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 10,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "ऑथर": {
   "roman": "author",
@@ -826,8 +886,8 @@
  },
  "और": {
   "roman": "aur",
-  "count": 364,
-  "last_project": "git-storage-hi"
+  "count": 394,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "कंटेंट": {
   "roman": "content",
@@ -853,6 +913,11 @@
   "roman": "compare",
   "count": 2,
   "last_project": "git-storage-hi"
+ },
+ "कंपेर": {
+  "roman": "compare",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "कंप्रेस": {
   "roman": "compress",
@@ -901,8 +966,8 @@
  },
  "कभी": {
   "roman": "kabhi",
-  "count": 51,
-  "last_project": "tinder-geosharding-hi"
+  "count": 57,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "कम": {
   "roman": "kam",
@@ -951,18 +1016,18 @@
  },
  "कर": {
   "roman": "kar",
-  "count": 58,
-  "last_project": "git-storage-hi"
+  "count": 63,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "करके": {
   "roman": "karke",
-  "count": 14,
-  "last_project": "git-storage-hi"
+  "count": 21,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "करता": {
   "roman": "karta",
-  "count": 136,
-  "last_project": "git-storage-hi"
+  "count": 157,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "करती": {
   "roman": "karti",
@@ -971,13 +1036,13 @@
  },
  "करते": {
   "roman": "karte",
-  "count": 62,
-  "last_project": "git-storage-hi"
+  "count": 76,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "करना": {
   "roman": "karna",
-  "count": 10,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 31,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "करनी": {
   "roman": "karni",
@@ -986,8 +1051,8 @@
  },
  "करने": {
   "roman": "karne",
-  "count": 7,
-  "last_project": "git-storage-hi"
+  "count": 28,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "करसर": {
   "roman": "cursor",
@@ -1016,8 +1081,8 @@
  },
  "करो": {
   "roman": "karo",
-  "count": 68,
-  "last_project": "git-storage-hi"
+  "count": 89,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "करोड": {
   "roman": "crore",
@@ -1061,8 +1126,8 @@
  },
  "कहते": {
   "roman": "kehte",
-  "count": 52,
-  "last_project": "git-storage-hi"
+  "count": 66,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "कहा": {
   "roman": "kahan",
@@ -1076,8 +1141,13 @@
  },
  "का": {
   "roman": "ka",
-  "count": 212,
-  "last_project": "git-storage-hi"
+  "count": 247,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "कांट": {
+  "roman": "can't",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "काउंट": {
   "roman": "count",
@@ -1106,13 +1176,13 @@
  },
  "काफी": {
   "roman": "kaafi",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 9,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "काम": {
   "roman": "kaam",
-  "count": 60,
-  "last_project": "uber-surge-pricing-hi"
+  "count": 67,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "कार": {
   "roman": "car",
@@ -1136,8 +1206,8 @@
  },
  "कि": {
   "roman": "ki",
-  "count": 11,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 16,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "किए": {
   "roman": "kiye",
@@ -1151,8 +1221,8 @@
  },
  "किया": {
   "roman": "kiya",
-  "count": 46,
-  "last_project": "git-storage-hi"
+  "count": 53,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "किये": {
   "roman": "kiye",
@@ -1181,13 +1251,13 @@
  },
  "कुछ": {
   "roman": "kuch",
-  "count": 34,
-  "last_project": "git-storage-hi"
+  "count": 46,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "के": {
   "roman": "ke",
-  "count": 273,
-  "last_project": "git-storage-hi"
+  "count": 353,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "केवी": {
   "roman": "kv",
@@ -1206,13 +1276,18 @@
  },
  "कैसे": {
   "roman": "kaise",
-  "count": 25,
-  "last_project": "tinder-geosharding-hi"
+  "count": 32,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "कॉंटेक्स": {
   "roman": "context",
   "count": 5,
   "last_project": "16-loop-engineering-hi"
+ },
+ "कॉंटेक्स्ट": {
+  "roman": "context",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "कॉंसर्ट": {
   "roman": "concert",
@@ -1256,13 +1331,13 @@
  },
  "कॉस्ट": {
   "roman": "cost",
-  "count": 1,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "को": {
   "roman": "ko",
-  "count": 186,
-  "last_project": "tinder-geosharding-hi"
+  "count": 235,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "कोई": {
   "roman": "koi",
@@ -1326,8 +1401,8 @@
  },
  "क्यों": {
   "roman": "kyun",
-  "count": 11,
-  "last_project": "uber-surge-pricing-hi"
+  "count": 16,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "क्योंकि": {
   "roman": "kyunki",
@@ -1368,6 +1443,16 @@
   "roman": "quality",
   "count": 1,
   "last_project": "01-connect-100-people-hi"
+ },
+ "क्वीन": {
+  "roman": "queen",
+  "count": 3,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "क्वेश्चन": {
+  "roman": "question",
+  "count": 4,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "खटा": {
   "roman": "ghata",
@@ -1496,8 +1581,8 @@
  },
  "गलत": {
   "roman": "galat",
-  "count": 8,
-  "last_project": "15-ai-math-hi"
+  "count": 22,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "गलती": {
   "roman": "galti",
@@ -1576,13 +1661,18 @@
  },
  "गिव": {
   "roman": "give",
-  "count": 3,
-  "last_project": "amazon-ergo-hi"
+  "count": 4,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "गिवावे": {
   "roman": "give",
   "count": 1,
   "last_project": "amazon-ergo-hi"
+ },
+ "गुगल": {
+  "roman": "google",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "गुजरता": {
   "roman": "guzarta",
@@ -1593,6 +1683,11 @@
   "roman": "google",
   "count": 2,
   "last_project": "tinder-geosharding-hi"
+ },
+ "गेट": {
+  "roman": "get",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "गेमिंग": {
   "roman": "gaming",
@@ -1623,6 +1718,11 @@
   "roman": "goals",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "ग्राफ": {
+  "roman": "graph",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "ग्रिड": {
   "roman": "grid",
@@ -1668,6 +1768,11 @@
   "roman": "ghoomte",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "चंकिंग": {
+  "roman": "chunking",
+  "count": 3,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "चल": {
   "roman": "chal",
@@ -1741,8 +1846,8 @@
  },
  "चलेगा": {
   "roman": "chalega",
-  "count": 5,
-  "last_project": "16-loop-engineering-hi"
+  "count": 12,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "चलो": {
   "roman": "chalo",
@@ -1776,8 +1881,8 @@
  },
  "चाहिए": {
   "roman": "chahiye",
-  "count": 32,
-  "last_project": "tinder-geosharding-hi"
+  "count": 46,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "चिकर": {
   "roman": "checker",
@@ -1796,8 +1901,18 @@
  },
  "चीज़े": {
   "roman": "cheezein",
-  "count": 2,
-  "last_project": "git-storage-hi"
+  "count": 4,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "चीजे": {
+  "roman": "cheezein",
+  "count": 4,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "चीजें": {
+  "roman": "cheezein",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "चीप": {
   "roman": "chip",
@@ -1841,8 +1956,8 @@
  },
  "चेक": {
   "roman": "check",
-  "count": 28,
-  "last_project": "16-loop-engineering-hi"
+  "count": 35,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "चेकर": {
   "roman": "checker",
@@ -1884,6 +1999,11 @@
   "count": 1,
   "last_project": "01-connect-100-people-hi"
  },
+ "छुपी": {
+  "roman": "chhupi",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "छूटे": {
   "roman": "chhoote",
   "count": 3,
@@ -1901,8 +2021,8 @@
  },
  "छोटा": {
   "roman": "chhota",
-  "count": 7,
-  "last_project": "tinder-geosharding-hi"
+  "count": 14,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "छोटी": {
   "roman": "chhoti",
@@ -1913,6 +2033,11 @@
   "roman": "chhote",
   "count": 19,
   "last_project": "tinder-geosharding-hi"
+ },
+ "छोड़ा": {
+  "roman": "chhoda",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "जगा": {
   "roman": "jagah",
@@ -1933,6 +2058,11 @@
   "roman": "jabki",
   "count": 2,
   "last_project": "14-agent-memory-hi"
+ },
+ "जम": {
+  "roman": "jump",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "जमा": {
   "roman": "jama",
@@ -1974,6 +2104,11 @@
   "count": 7,
   "last_project": "tinder-geosharding-hi"
  },
+ "जस्ट": {
+  "roman": "just",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "जहाँ": {
   "roman": "jahan",
   "count": 1,
@@ -2001,8 +2136,8 @@
  },
  "ज़्यादा": {
   "roman": "zyada",
-  "count": 6,
-  "last_project": "tinder-geosharding-hi"
+  "count": 12,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "जा": {
   "roman": "ja",
@@ -2013,6 +2148,11 @@
   "roman": "jaaye",
   "count": 11,
   "last_project": "whatsapp-e2ee-hi"
+ },
+ "जाएं": {
+  "roman": "jaayein",
+  "count": 5,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "जाएंगे": {
   "roman": "jaayenge",
@@ -2031,13 +2171,13 @@
  },
  "जाता": {
   "roman": "jaata",
-  "count": 67,
-  "last_project": "tinder-geosharding-hi"
+  "count": 81,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "जाती": {
   "roman": "jaati",
-  "count": 16,
-  "last_project": "tinder-geosharding-hi"
+  "count": 23,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "जाते": {
   "roman": "jaate",
@@ -2169,6 +2309,11 @@
   "count": 4,
   "last_project": "01-connect-100-people-hi"
  },
+ "जेनेरेशन": {
+  "roman": "generation",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "जेल": {
   "roman": "jhel",
   "count": 1,
@@ -2186,8 +2331,8 @@
  },
  "जैसे": {
   "roman": "jaise",
-  "count": 18,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 37,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "जॉफरी": {
   "roman": "geoffrey",
@@ -2216,8 +2361,8 @@
  },
  "ज्यादा": {
   "roman": "zyada",
-  "count": 6,
-  "last_project": "uber-surge-pricing-hi"
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "ज्यादातार": {
   "roman": "zyaadatar",
@@ -2274,6 +2419,11 @@
   "count": 1,
   "last_project": "tinder-geosharding-hi"
  },
+ "टिकी": {
+  "roman": "tiki",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "टीम": {
   "roman": "team",
   "count": 5,
@@ -2291,8 +2441,8 @@
  },
  "टू": {
   "roman": "to",
-  "count": 1,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "टूल्स": {
   "roman": "tools",
@@ -2311,8 +2461,8 @@
  },
  "टेक्स्ट": {
   "roman": "text",
-  "count": 2,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "टेल": {
   "roman": "tail",
@@ -2341,8 +2491,8 @@
  },
  "टॉप": {
   "roman": "top",
-  "count": 5,
-  "last_project": "amazon-ergo-hi"
+  "count": 11,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "टोकेंज": {
   "roman": "tokens",
@@ -2351,8 +2501,8 @@
  },
  "टोकेंस": {
   "roman": "tokens",
-  "count": 13,
-  "last_project": "16-loop-engineering-hi"
+  "count": 14,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "टोकेन": {
   "roman": "tokens",
@@ -2403,6 +2553,11 @@
   "roman": "trillion",
   "count": 4,
   "last_project": "amazon-ergo-hi"
+ },
+ "ट्रेनिंग": {
+  "roman": "training",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "ट्रेनियम": {
   "roman": "trainium",
@@ -2461,13 +2616,18 @@
  },
  "डाल": {
   "roman": "daal",
-  "count": 5,
-  "last_project": "git-storage-hi"
+  "count": 12,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "डालते": {
   "roman": "daalte",
   "count": 1,
   "last_project": "01-connect-100-people-hi"
+ },
+ "डालो": {
+  "roman": "daalo",
+  "count": 14,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "डिकोड": {
   "roman": "decode",
@@ -2481,8 +2641,8 @@
  },
  "डिजाइन": {
   "roman": "design",
-  "count": 17,
-  "last_project": "git-storage-hi"
+  "count": 18,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "डिजाइन्स": {
   "roman": "designs",
@@ -2566,13 +2726,48 @@
  },
  "डेटा": {
   "roman": "data",
-  "count": 3,
-  "last_project": "amazon-ergo-hi"
+  "count": 9,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "डेटाइबेस": {
+  "roman": "database",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "डेटाबेज": {
   "roman": "database",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "डेटाबेस": {
+  "roman": "database",
+  "count": 13,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "डेडबेस": {
+  "roman": "database",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "डॉक": {
+  "roman": "doc",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "डॉकुमेंट्स": {
+  "roman": "documents",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "डॉक्": {
+  "roman": "docs",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "डॉक्स": {
+  "roman": "docs",
+  "count": 12,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "डॉलर्स": {
   "roman": "dollars",
@@ -2598,6 +2793,11 @@
   "roman": "dhoondho",
   "count": 3,
   "last_project": "nearest-drivers-hi"
+ },
+ "ढूंढ": {
+  "roman": "dhoondh",
+  "count": 5,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "ढूंढता": {
   "roman": "dhoondhta",
@@ -2686,13 +2886,13 @@
  },
  "तुरंत": {
   "roman": "turant",
-  "count": 12,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 13,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "तुरंद": {
   "roman": "turant",
-  "count": 1,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 5,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "तूट": {
   "roman": "toot",
@@ -2718,6 +2918,16 @@
   "roman": "toda",
   "count": 1,
   "last_project": "15-ai-math-hi"
+ },
+ "तोड़े": {
+  "roman": "todein",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "तोड़ो": {
+  "roman": "todo",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "तोर": {
   "roman": "taur",
@@ -2761,8 +2971,8 @@
  },
  "थोड़ी": {
   "roman": "thodi",
-  "count": 5,
-  "last_project": "uber-surge-pricing-hi"
+  "count": 12,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "थ्री": {
   "roman": "three",
@@ -2831,8 +3041,8 @@
  },
  "दिया": {
   "roman": "diya",
-  "count": 12,
-  "last_project": "uber-surge-pricing-hi"
+  "count": 17,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "दिये": {
   "roman": "diye",
@@ -2851,8 +3061,8 @@
  },
  "दूर": {
   "roman": "door",
-  "count": 9,
-  "last_project": "nearest-drivers-hi"
+  "count": 14,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "दूसरा": {
   "roman": "doosra",
@@ -2906,8 +3116,8 @@
  },
  "देखे": {
   "roman": "dekhe",
-  "count": 12,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 18,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "देखें": {
   "roman": "dekhein",
@@ -2926,8 +3136,8 @@
  },
  "देता": {
   "roman": "deta",
-  "count": 61,
-  "last_project": "git-storage-hi"
+  "count": 82,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "देती": {
   "roman": "deti",
@@ -2961,13 +3171,13 @@
  },
  "दो": {
   "roman": "do",
-  "count": 50,
-  "last_project": "git-storage-hi"
+  "count": 64,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "दोनों": {
   "roman": "dono",
-  "count": 26,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 40,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "दोबारा": {
   "roman": "dobara",
@@ -3051,13 +3261,13 @@
  },
  "नहीं": {
   "roman": "nahi",
-  "count": 173,
-  "last_project": "git-storage-hi"
+  "count": 206,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "ना": {
   "roman": "na",
-  "count": 15,
-  "last_project": "git-storage-hi"
+  "count": 22,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "नाइन": {
   "roman": "nine",
@@ -3104,10 +3314,20 @@
   "count": 7,
   "last_project": "uber-surge-pricing-hi"
  },
+ "नीड्स": {
+  "roman": "need",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "ने": {
   "roman": "ne",
-  "count": 107,
-  "last_project": "tinder-geosharding-hi"
+  "count": 112,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "नेक्स्ट": {
+  "roman": "next",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "नेटवर्क": {
   "roman": "network",
@@ -3276,8 +3496,8 @@
  },
  "पार्ट": {
   "roman": "part",
-  "count": 1,
-  "last_project": "16-loop-engineering-hi"
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "पावर": {
   "roman": "power",
@@ -3286,8 +3506,8 @@
  },
  "पास": {
   "roman": "paas",
-  "count": 41,
-  "last_project": "tinder-geosharding-hi"
+  "count": 54,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "पिंग": {
   "roman": "ping",
@@ -3339,6 +3559,26 @@
   "count": 11,
   "last_project": "whatsapp-e2ee-hi"
  },
+ "पीड़ीएफ": {
+  "roman": "pdf",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "पीडियेफ": {
+  "roman": "pdf",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "पीस": {
+  "roman": "piece",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "पीसेस": {
+  "roman": "pieces",
+  "count": 16,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "पुराना": {
   "roman": "purana",
   "count": 24,
@@ -3366,8 +3606,8 @@
  },
  "पूछता": {
   "roman": "poochta",
-  "count": 1,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "पूछो": {
   "roman": "poocho",
@@ -3381,8 +3621,8 @@
  },
  "पूरी": {
   "roman": "poori",
-  "count": 42,
-  "last_project": "git-storage-hi"
+  "count": 55,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "पूरे": {
   "roman": "poore",
@@ -3396,8 +3636,13 @@
  },
  "पे": {
   "roman": "pe",
-  "count": 197,
-  "last_project": "git-storage-hi"
+  "count": 211,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "पेजेस": {
+  "roman": "pages",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "पेरामिटर": {
   "roman": "parameters",
@@ -3444,6 +3689,11 @@
   "count": 4,
   "last_project": "16-loop-engineering-hi"
  },
+ "पॉलिसी": {
+  "roman": "policy",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "पोकेमोन": {
   "roman": "Pokémon",
   "count": 1,
@@ -3479,6 +3729,16 @@
   "count": 45,
   "last_project": "uber-surge-pricing-hi"
  },
+ "प्राम्ट": {
+  "roman": "prompt",
+  "count": 4,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "प्रूफ": {
+  "roman": "proof",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "प्रैक्टिकली": {
   "roman": "practically",
   "count": 1,
@@ -3506,8 +3766,8 @@
  },
  "प्रॉम्ट": {
   "roman": "prompt",
-  "count": 7,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 10,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "प्रो": {
   "roman": "pro",
@@ -3611,8 +3871,8 @@
  },
  "फास्ट": {
   "roman": "fast",
-  "count": 4,
-  "last_project": "amazon-ergo-hi"
+  "count": 8,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "फास्टर": {
   "roman": "faster",
@@ -3636,8 +3896,8 @@
  },
  "फिर": {
   "roman": "phir",
-  "count": 67,
-  "last_project": "git-storage-hi"
+  "count": 81,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "फीडबैक": {
   "roman": "feedback",
@@ -3658,6 +3918,11 @@
   "roman": "face",
   "count": 1,
   "last_project": "tinder-geosharding-hi"
+ },
+ "फेज़": {
+  "roman": "phase",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "फेमस": {
   "roman": "famous",
@@ -3733,6 +3998,11 @@
   "roman": "free",
   "count": 20,
   "last_project": "amazon-ergo-hi"
+ },
+ "फ्रीज": {
+  "roman": "freeze",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "फ्रेश": {
   "roman": "fresh",
@@ -3824,6 +4094,11 @@
   "count": 5,
   "last_project": "uber-surge-pricing-hi"
  },
+ "बढ़िया": {
+  "roman": "badhiya",
+  "count": 5,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "बतलब": {
   "roman": "matlab",
   "count": 1,
@@ -3886,8 +4161,8 @@
  },
  "बन": {
   "roman": "ban",
-  "count": 2,
-  "last_project": "tinder-geosharding-hi"
+  "count": 9,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बनता": {
   "roman": "banta",
@@ -3906,13 +4181,13 @@
  },
  "बनाओ": {
   "roman": "banao",
-  "count": 11,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 13,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बनाता": {
   "roman": "banata",
-  "count": 7,
-  "last_project": "git-storage-hi"
+  "count": 21,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बनाने": {
   "roman": "banani",
@@ -3946,8 +4221,8 @@
  },
  "बस": {
   "roman": "bas",
-  "count": 39,
-  "last_project": "git-storage-hi"
+  "count": 46,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बहतर": {
   "roman": "behtar",
@@ -3956,13 +4231,13 @@
  },
  "बहुत": {
   "roman": "bahut",
-  "count": 18,
-  "last_project": "tinder-geosharding-hi"
+  "count": 32,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बाइ": {
   "roman": "bye",
-  "count": 68,
-  "last_project": "git-storage-hi"
+  "count": 74,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बाइट्स": {
   "roman": "bytes",
@@ -4051,8 +4326,8 @@
  },
  "बिना": {
   "roman": "bina",
-  "count": 15,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 22,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बिल": {
   "roman": "bill",
@@ -4061,8 +4336,8 @@
  },
  "बिलकुल": {
   "roman": "bilkul",
-  "count": 3,
-  "last_project": "nearest-drivers-hi"
+  "count": 8,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बिलियन": {
   "roman": "billion",
@@ -4081,8 +4356,8 @@
  },
  "बीच": {
   "roman": "beech",
-  "count": 18,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 32,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बुक": {
   "roman": "book",
@@ -4109,6 +4384,11 @@
   "count": 4,
   "last_project": "amazon-ergo-hi"
  },
+ "बेजेस": {
+  "roman": "pages",
+  "count": 4,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "बेस": {
   "roman": "base",
   "count": 5,
@@ -4116,8 +4396,8 @@
  },
  "बेस्ट": {
   "roman": "best",
-  "count": 1,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 3,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बेहतर": {
   "roman": "behtar",
@@ -4128,6 +4408,11 @@
   "roman": "bank",
   "count": 1,
   "last_project": "uber-live-location-hi"
+ },
+ "बैक": {
+  "roman": "back",
+  "count": 4,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "बैठी": {
   "roman": "bati",
@@ -4236,8 +4521,8 @@
  },
  "भी": {
   "roman": "bhi",
-  "count": 118,
-  "last_project": "git-storage-hi"
+  "count": 135,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "भीड़": {
   "roman": "bheed",
@@ -4286,8 +4571,8 @@
  },
  "भेजो": {
   "roman": "bhejo",
-  "count": 2,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 9,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मंगाता": {
   "roman": "maangta",
@@ -4306,13 +4591,18 @@
  },
  "मतलब": {
   "roman": "matlab",
-  "count": 41,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 48,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मदद": {
   "roman": "madad",
   "count": 1,
   "last_project": "15-ai-math-hi"
+ },
+ "मनाओ": {
+  "roman": "banao",
+  "count": 12,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मर": {
   "roman": "mar",
@@ -4356,8 +4646,8 @@
  },
  "माई": {
   "roman": "my",
-  "count": 4,
-  "last_project": "16-loop-engineering-hi"
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मान": {
   "roman": "maan",
@@ -4401,8 +4691,8 @@
  },
  "मिलती": {
   "roman": "milti",
-  "count": 25,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 32,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मिलते": {
   "roman": "milte",
@@ -4436,8 +4726,8 @@
  },
  "मिस": {
   "roman": "miss",
-  "count": 2,
-  "last_project": "git-storage-hi"
+  "count": 8,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मीटर": {
   "roman": "metre",
@@ -4446,8 +4736,8 @@
  },
  "मीनिंग": {
   "roman": "meaning",
-  "count": 2,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 9,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मुंबाई": {
   "roman": "mumbai",
@@ -4476,8 +4766,8 @@
  },
  "में": {
   "roman": "mein",
-  "count": 317,
-  "last_project": "git-storage-hi"
+  "count": 399,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मेमोरी": {
   "roman": "memory",
@@ -4511,13 +4801,18 @@
  },
  "मैच": {
   "roman": "match",
-  "count": 4,
-  "last_project": "uber-surge-pricing-hi"
+  "count": 12,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मैप": {
   "roman": "map",
   "count": 6,
   "last_project": "tinder-geosharding-hi"
+ },
+ "मैसिव": {
+  "roman": "massive",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मैसेज": {
   "roman": "message",
@@ -4531,8 +4826,8 @@
  },
  "मॉडल": {
   "roman": "model",
-  "count": 28,
-  "last_project": "16-loop-engineering-hi"
+  "count": 29,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "मोड": {
   "roman": "mode",
@@ -4556,8 +4851,8 @@
  },
  "यही": {
   "roman": "yahi",
-  "count": 27,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 34,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "यहे": {
   "roman": "yahi",
@@ -4576,18 +4871,23 @@
  },
  "यानि": {
   "roman": "yaani",
-  "count": 24,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 31,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "यानी": {
   "roman": "yaani",
   "count": 1,
   "last_project": "whatsapp-e2ee-hi"
  },
+ "यू": {
+  "roman": "you",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "यूजर": {
   "roman": "user",
-  "count": 3,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 9,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "यूजर्स": {
   "roman": "users",
@@ -4596,13 +4896,18 @@
  },
  "यूज़": {
   "roman": "use",
-  "count": 22,
-  "last_project": "tinder-geosharding-hi"
+  "count": 24,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "यूटिल": {
   "roman": "util.js",
   "count": 1,
   "last_project": "loop-engineering-is-dead-hi"
+ },
+ "यूर": {
+  "roman": "your",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "यूरोप": {
   "roman": "europe",
@@ -4611,8 +4916,8 @@
  },
  "ये": {
   "roman": "ye",
-  "count": 16,
-  "last_project": "amazon-ergo-hi"
+  "count": 27,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "येर्स": {
   "roman": "year's",
@@ -4744,6 +5049,11 @@
   "count": 1,
   "last_project": "15-ai-math-hi"
  },
+ "रिकैप": {
+  "roman": "recap",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "रिकॉर्ट": {
   "roman": "record",
   "count": 1,
@@ -4764,6 +5074,16 @@
   "count": 1,
   "last_project": "16-loop-engineering-hi"
  },
+ "रिट्रीफ": {
+  "roman": "retrieve",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "रिट्रीवल": {
+  "roman": "retrieval",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "रिपीट": {
   "roman": "repeat",
   "count": 5,
@@ -4778,6 +5098,11 @@
   "roman": "reply",
   "count": 3,
   "last_project": "13-voice-ai-latency-hi"
+ },
+ "रिफ़ंड": {
+  "roman": "refund",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "रिफिल": {
   "roman": "refill",
@@ -4808,6 +5133,11 @@
   "roman": "recent",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "रीकैप": {
+  "roman": "recap",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "रीडिंग": {
   "roman": "reading",
@@ -4909,6 +5239,11 @@
   "count": 3,
   "last_project": "nearest-drivers-hi"
  },
+ "रैग": {
+  "roman": "rag",
+  "count": 10,
+  "last_project": "data-01-vector-database-18-hi"
+ },
  "रैचेट": {
   "roman": "ratchet",
   "count": 7,
@@ -4946,8 +5281,8 @@
  },
  "लगता": {
   "roman": "lagta",
-  "count": 4,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 11,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "लगते": {
   "roman": "lagte",
@@ -4996,8 +5331,8 @@
  },
  "लाइक": {
   "roman": "like",
-  "count": 4,
-  "last_project": "16-loop-engineering-hi"
+  "count": 5,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "लाइन": {
   "roman": "line",
@@ -5041,8 +5376,8 @@
  },
  "लिए": {
   "roman": "liye",
-  "count": 60,
-  "last_project": "git-storage-hi"
+  "count": 79,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "लिख": {
   "roman": "likh",
@@ -5066,8 +5401,8 @@
  },
  "लिखा": {
   "roman": "likha",
-  "count": 2,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "लिखी": {
   "roman": "likhi",
@@ -5161,8 +5496,8 @@
  },
  "लेता": {
   "roman": "leta",
-  "count": 9,
-  "last_project": "git-storage-hi"
+  "count": 14,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "लेते": {
   "roman": "lete",
@@ -5316,8 +5651,8 @@
  },
  "वापस": {
   "roman": "wapas",
-  "count": 9,
-  "last_project": "tinder-geosharding-hi"
+  "count": 16,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "वार्ड": {
   "roman": "word",
@@ -5336,8 +5671,8 @@
  },
  "वाले": {
   "roman": "wale",
-  "count": 13,
-  "last_project": "tinder-geosharding-hi"
+  "count": 18,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "विंडो": {
   "roman": "WINDOW",
@@ -5348,6 +5683,16 @@
   "roman": "WIKIS",
   "count": 1,
   "last_project": "14-agent-memory-hi"
+ },
+ "विक्टर": {
+  "roman": "vector",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "विथ": {
+  "roman": "with",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "विदाउट": {
   "roman": "without",
@@ -5368,6 +5713,16 @@
   "roman": "video",
   "count": 5,
   "last_project": "loop-engineering-is-dead-hi"
+ },
+ "वेक्टर": {
+  "roman": "vector",
+  "count": 20,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "वेक्टर्स": {
+  "roman": "vectors",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "वेट": {
   "roman": "wait",
@@ -5476,8 +5831,8 @@
  },
  "शुरू": {
   "roman": "shuru",
-  "count": 14,
-  "last_project": "uber-surge-pricing-hi"
+  "count": 21,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "शेयर": {
   "roman": "share",
@@ -5496,8 +5851,8 @@
  },
  "सकते": {
   "roman": "sakte",
-  "count": 11,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 16,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सके": {
   "roman": "sake",
@@ -5551,8 +5906,8 @@
  },
  "सबसे": {
   "roman": "sabse",
-  "count": 19,
-  "last_project": "git-storage-hi"
+  "count": 33,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "समझते": {
   "roman": "samajhte",
@@ -5606,8 +5961,8 @@
  },
  "सर्च": {
   "roman": "search",
-  "count": 1,
-  "last_project": "tinder-geosharding-hi"
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सर्ज": {
   "roman": "surge",
@@ -5616,8 +5971,8 @@
  },
  "सर्वर": {
   "roman": "server",
-  "count": 86,
-  "last_project": "whatsapp-e2ee-hi"
+  "count": 88,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सवाल": {
   "roman": "sawaal",
@@ -5631,8 +5986,8 @@
  },
  "सस्ता": {
   "roman": "sasta",
-  "count": 1,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सस्ते": {
   "roman": "saste",
@@ -5676,8 +6031,8 @@
  },
  "साथ": {
   "roman": "saath",
-  "count": 33,
-  "last_project": "tinder-geosharding-hi"
+  "count": 40,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "साफ": {
   "roman": "saaf",
@@ -5691,8 +6046,8 @@
  },
  "सायनाडा": {
   "roman": "sayonara",
-  "count": 8,
-  "last_project": "loop-engineering-is-dead-hi"
+  "count": 9,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सायनारा": {
   "roman": "sayonara",
@@ -5711,8 +6066,8 @@
  },
  "सारे": {
   "roman": "saare",
-  "count": 16,
-  "last_project": "tinder-geosharding-hi"
+  "count": 23,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "साल": {
   "roman": "saal",
@@ -5786,8 +6141,8 @@
  },
  "सिर्फ": {
   "roman": "sirf",
-  "count": 114,
-  "last_project": "git-storage-hi"
+  "count": 121,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सिस्टम": {
   "roman": "system",
@@ -5806,8 +6161,8 @@
  },
  "सिस्टेम्स": {
   "roman": "systems",
-  "count": 3,
-  "last_project": "17-self-hosting-llms-hi"
+  "count": 5,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सी": {
   "roman": "si",
@@ -5828,6 +6183,11 @@
   "roman": "seekha",
   "count": 1,
   "last_project": "15-ai-math-hi"
+ },
+ "सीजन": {
+  "roman": "season",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सीधा": {
   "roman": "seedha",
@@ -5851,8 +6211,8 @@
  },
  "से": {
   "roman": "se",
-  "count": 235,
-  "last_project": "git-storage-hi"
+  "count": 275,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "सेंटर": {
   "roman": "centre",
@@ -6006,8 +6366,8 @@
  },
  "स्टेप": {
   "roman": "step",
-  "count": 1,
-  "last_project": "16-loop-engineering-hi"
+  "count": 3,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "स्टेशन": {
   "roman": "station",
@@ -6026,8 +6386,8 @@
  },
  "स्टोर": {
   "roman": "store",
-  "count": 9,
-  "last_project": "git-storage-hi"
+  "count": 15,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "स्टोरेज": {
   "roman": "storage",
@@ -6048,6 +6408,11 @@
   "roman": "speaker",
   "count": 1,
   "last_project": "01-connect-100-people-hi"
+ },
+ "स्पीड": {
+  "roman": "speed",
+  "count": 6,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "स्पीनर": {
   "roman": "spinner",
@@ -6071,8 +6436,8 @@
  },
  "स्लो": {
   "roman": "slow",
-  "count": 1,
-  "last_project": "13-voice-ai-latency-hi"
+  "count": 4,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "हंटले": {
   "roman": "huntley",
@@ -6106,8 +6471,13 @@
  },
  "हम": {
   "roman": "hum",
-  "count": 5,
-  "last_project": "14-agent-memory-hi"
+  "count": 12,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "हमने": {
+  "roman": "humne",
+  "count": 7,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "हमें": {
   "roman": "humein",
@@ -6121,8 +6491,8 @@
  },
  "हर": {
   "roman": "har",
-  "count": 172,
-  "last_project": "git-storage-hi"
+  "count": 193,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "हराता": {
   "roman": "harata",
@@ -6171,8 +6541,8 @@
  },
  "ही": {
   "roman": "hi",
-  "count": 118,
-  "last_project": "git-storage-hi"
+  "count": 131,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "हुआ": {
   "roman": "hua",
@@ -6216,8 +6586,13 @@
  },
  "हैं": {
   "roman": "hain",
-  "count": 108,
-  "last_project": "git-storage-hi"
+  "count": 111,
+  "last_project": "data-01-vector-database-18-hi"
+ },
+ "हैलुसिनेशन": {
+  "roman": "hallucination",
+  "count": 2,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "हैस": {
   "roman": "hash",
@@ -6226,8 +6601,8 @@
  },
  "हो": {
   "roman": "ho",
-  "count": 163,
-  "last_project": "git-storage-hi"
+  "count": 170,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "होकर": {
   "roman": "hokar",
@@ -6241,8 +6616,8 @@
  },
  "होता": {
   "roman": "hota",
-  "count": 53,
-  "last_project": "git-storage-hi"
+  "count": 58,
+  "last_project": "data-01-vector-database-18-hi"
  },
  "होती": {
   "roman": "hoti",
@@ -6263,5 +6638,10 @@
   "roman": "hone",
   "count": 3,
   "last_project": "12-Tokenizer-V2-hi"
+ },
+ "होल": {
+  "roman": "whole",
+  "count": 1,
+  "last_project": "data-01-vector-database-18-hi"
  }
 }

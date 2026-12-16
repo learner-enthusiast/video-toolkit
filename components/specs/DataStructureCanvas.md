@@ -3,8 +3,8 @@ code: components/code/worlds/DataStructureCanvas/DataStructureCanvas.tsx
 props: "data (DsData), code, stepLabel, shots, layout, frames, overview, hud"
 preview: components/code/worlds/DataStructureCanvas/preview.png
 preview_hnsw: components/code/worlds/DataStructureCanvas/preview-hnsw.png
-variants: "array, linked list, tree, graph, hash map, stack, queue (array in motion; the rest on a still), layers (HNSW planes, draft: motion checked on stills), structure move (carry-over), graph node shapes + morph (git graph, draft)"
-last_used: world-kits-demo
+variants: "array, linked list, tree, graph, hash map, stack, queue (array in motion; the rest on a still), layers (HNSW planes, draft: motion checked on stills), structure move (carry-over), graph node shapes + morph (git graph)"
+last_used: git-storage
 ---
 # DataStructureCanvas
 
@@ -23,9 +23,11 @@ From motion-refs 90471d7e. `{kind: 'layers', layerLabels: ['Layer 2', 'Layer 1',
 - `pointer`, `mark` and `compare` work on layer nodes as on a graph. Node labels are 32 px: keep values to 1–2 characters.
 - Preview: `Preview-DataStructureCanvasHnsw` (frame 150 = `preview-hnsw.png`).
 
-## Shaped nodes and morph (git graph, draft)
+## Shaped nodes and morph (git graph)
 From motion-refs 84ae0847. In a **`graph`** structure an item may set `shape`: `circle` (a commit), `box` (a file card, its name label or a tree) or `cube` (a blob, with its name under it), plus `w`, `h` (box) and `rows` (box lines under the value; a row with `at` types in). A graph with no `shape`, `w` or `morph` draws as before. `tree` stays binary: it can't share a child or chain commits, so git objects use `graph`.
 - Op `{type: 'morph', id, x?, y?, w?, h?, shape?, value?, rows?, dur?: 20}`: one node glides and changes (card → name label → tree box); its wires follow. Old words leave in the first 40%, new ones arrive in the last 40%.
+- A graph edge may take `{off: [[from, to], …]}` as a third entry: the wire is hidden in those frames and draws again after (a name that leaves its blob, a tree framed without its children).
+- Marks `warn` (alert ring) and `fail` (alert fill). A box row takes `hl: [{at, out?, from?, to?}]` (those characters turn accent; underlined on a filled box). A box item takes `icon` (a logo under `public/`, on a light tile).
 - Two files with the same content: two edges to **one** blob item, then `mark` it `active`.
 - **Wires pick the facing sides**, so keep a parent above its child through every morph, or the wire jumps to another side.
 - A box row wider than its box throws: widen the box or shorten the row (30 px mono, 18 px a character). Never shrink the text: shorten hashes to 7 characters and trim rows.

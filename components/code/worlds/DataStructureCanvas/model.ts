@@ -3,7 +3,7 @@
 import type {Box} from '../_base/framing';
 
 export type DsKind = 'array' | 'linkedlist' | 'tree' | 'graph' | 'hashmap' | 'stack' | 'queue' | 'layers';
-export type Mark = 'none' | 'active' | 'visited' | 'found' | 'dim';
+export type Mark = 'none' | 'active' | 'visited' | 'found' | 'dim' | 'warn' | 'fail';
 
 export type DsItem = {
   id: string;
@@ -21,6 +21,8 @@ export type DsItem = {
   h?: number;
   /** graph box: lines under the value; a row with `at` types in from that frame */
   rows?: DsRow[];
+  /** graph box: a logo above the value (path under public/) */
+  icon?: string;
   /** hashmap: the bucket this entry hangs from */
   bucket?: number;
   key?: string;
@@ -32,7 +34,8 @@ export type DsItem = {
 };
 
 export type DsShape = 'circle' | 'box' | 'cube';
-export type DsRow = {text: string; at?: number};
+/** `hl`: characters `from`..`to` (default the whole row) turn accent from frame `at` until `out` */
+export type DsRow = {text: string; at?: number; hl?: {at: number; out?: number; from?: number; to?: number}[]};
 
 export type DsStructure = {
   id: string;
@@ -42,8 +45,8 @@ export type DsStructure = {
   y: number;
   title?: string;
   items: DsItem[];
-  /** graph edges between item ids */
-  edges?: [string, string][];
+  /** graph edges between item ids. `off`: frame windows [from, to) in which the wire is hidden; it draws again after */
+  edges?: [string, string, {off: [number, number][]}?][];
   /** hashmap: number of buckets */
   buckets?: number;
   /** array: index numbers under the cells (default true) */
@@ -287,7 +290,7 @@ export const placePointer = (s: DsStructure, slot: number, w: number, h: number)
   const at = s.items.map((it, i) => ({...slotPos(s, it, i), ...size, id: it.id}));
   const me = at[slot];
   const centreOf = (b: Box) => ({x: b.x + b.w / 2, y: b.y + b.h / 2});
-  const links: [string, string][] = s.kind === 'tree' ? s.items.filter((i) => i.parent).map((i) => [i.parent!, i.id]) : s.edges ?? [];
+  const links: [string, string, unknown?][] = s.kind === 'tree' ? s.items.filter((i) => i.parent).map((i) => [i.parent!, i.id]) : s.edges ?? [];
   const wires: Pt[] = [];
   for (const [p, q] of links) {
     const a = at.find((n) => n.id === p)!;

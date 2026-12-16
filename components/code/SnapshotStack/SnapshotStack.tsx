@@ -20,7 +20,8 @@ export type SnapshotStackProps = {
   copies?: number;
   /** the counter's words, before the number */
   label?: string;
-  sizeChip?: {label?: string; from: string; to: string; at: number; dim?: boolean};
+  /** `countAt`: the frame the number starts to count (default `at`, when the chip pops). `beside`: on the counter's row, not under it */
+  sizeChip?: {label?: string; from: string; to: string; at: number; countAt?: number; beside?: boolean; dim?: boolean; pulseAt?: number};
   panel?: {rows: {label: string; value: string; accent?: boolean}[]; at: number};
   out?: number;
 };
@@ -29,7 +30,7 @@ const TILT = 26;
 const FAR = 0.55; // screen scale of the last copy
 const GLYPH = 0.6; // mono advance / font size
 const LIP = 16; // the tray's front edge
-const MIN_TEXT = 31; // the tip shrinks card text by about 10%: 31 reads as 28 on screen
+const MIN_TEXT = 33; // the tip shrinks card text by about 13%: 33 reads as 28 or more on screen
 
 /** "1.3 MB" -> [1.3, 1 decimal, " MB"] */
 const parseSize = (s: string): [number, number, string] => {
@@ -46,7 +47,7 @@ const countSize = (from: string, to: string, p: number) => {
 
 /** the largest type (up to `want`) at which `chars` fit in `width` */
 const fitText = (text: string, width: number, want: number) => {
-  const size = Math.min(want, Math.floor(width / (Math.max(1, text.length) * GLYPH)));
+  const size = Math.min(Math.max(want, MIN_TEXT), Math.floor(width / (Math.max(1, text.length) * GLYPH)));
   if (size < MIN_TEXT) throw new Error(`SnapshotStack: "${text}" does not fit its card at ${MIN_TEXT}px; shorten it`);
   return size;
 };
@@ -65,10 +66,11 @@ export const SnapshotStack: React.FC<SnapshotStackProps> = ({
   const tall = box.aspect === 'tall';
   // the counter block: under the caption band in FULL, along the bottom of the card otherwise
   const countFs = Math.round(box.fs(tall ? 52 : 48));
-  const chipFs = Math.round(box.fs(32));
+  const chipFs = Math.max(28, Math.round(box.fs(32)));
   const countH = countFs + 40;
   const chipH = sizeChip ? chipFs + 26 : 0;
-  const blockH = countH + (sizeChip ? 16 + chipH : 0);
+  const beside = Boolean(sizeChip?.beside);
+  const blockH = countH + (sizeChip && !beside ? 16 + chipH : 0);
   const blockTop = foot ? foot.y + Math.max(0, (foot.h - blockH) / 2) : box.h - blockH - 12;
   const top = box.aspect === 'tall' ? 16 : 30;
   const bottom = foot ? main.h - 20 : blockTop - 28;
@@ -149,6 +151,16 @@ export const SnapshotStack: React.FC<SnapshotStackProps> = ({
   const panelW = W * 0.68;
   const rowFs = Math.round(box.fs(34));
   const dim = sizeChip?.dim;
+  const chip = sizeChip && (
+          <div style={popIn(f, sizeChip.at)}>
+          <div style={{transform: `scale(${1 + 0.3 * (sizeChip.pulseAt === undefined ? 0 : ease(f, sizeChip.pulseAt, sizeChip.pulseAt + 8) * ease(f, sizeChip.pulseAt + 8, sizeChip.pulseAt + 20, 1, 0.35))})`}}>
+            <div {...fillBox('key', 'snap-size')} style={{display: 'flex', alignItems: 'center', gap: 16, height: chipH, boxSizing: 'border-box', padding: '0 22px', border: `2px solid ${dim ? C.border : C.accent2}`, borderRadius: R, background: C.surface, boxShadow: dim ? 'none' : `0 0 0 6px ${accent2A(0.18)}`, fontFamily: mono, fontWeight: 700, fontSize: chipFs, color: dim ? C.textDim : C.text, whiteSpace: 'nowrap'}}>
+              {sizeChip.label && <span style={{color: C.textDim, fontWeight: 500}}>{sizeChip.label}</span>}
+              <span>{countSize(sizeChip.from, sizeChip.to, ease(f, sizeChip.countAt ?? sizeChip.at, (sizeChip.countAt ?? sizeChip.at) + 24))}</span>
+            </div>
+          </div>
+          </div>
+  );
 
   return (
     <div style={{position: 'relative', width: W, height: box.h, opacity: o, pointerEvents: 'none'}}>
@@ -172,7 +184,7 @@ export const SnapshotStack: React.FC<SnapshotStackProps> = ({
           </div>
         ))}
       </div>
-      <div style={{position: 'absolute', left: 0, width: W, top: blockTop, display: 'flex', justifyContent: 'center'}}>
+      <div style={{position: 'absolute', left: 0, width: W, top: blockTop, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20}}>
         <div style={popIn(f, at + 10)}>
           <div {...fillBox('payoff', 'snap-count')} style={{display: 'flex', alignItems: 'center', height: countH, boxSizing: 'border-box', padding: '0 30px', border: BORDER, borderRadius: R, background: C.surface, boxShadow: SHADOW, fontFamily: mono, fontWeight: 700, fontSize: countFs, color: C.text, whiteSpace: 'pre', fontVariantLigatures: 'none'}}>
             {label}
@@ -180,19 +192,15 @@ export const SnapshotStack: React.FC<SnapshotStackProps> = ({
             <span style={{display: 'inline-block', width: `${String(count).length}ch`, color: C.accent}}>{number}</span>
           </div>
         </div>
+        {beside && chip}
       </div>
-      {sizeChip && (
+      {sizeChip && !beside && (
         <div style={{position: 'absolute', left: 0, width: W, top: blockTop + countH + 16, display: 'flex', justifyContent: 'center'}}>
-          <div style={popIn(f, sizeChip.at)}>
-            <div {...fillBox('key', 'snap-size')} style={{display: 'flex', alignItems: 'center', gap: 16, height: chipH, boxSizing: 'border-box', padding: '0 22px', border: `2px solid ${dim ? C.border : C.accent2}`, borderRadius: R, background: C.surface, boxShadow: dim ? 'none' : `0 0 0 6px ${accent2A(0.18)}`, fontFamily: mono, fontWeight: 700, fontSize: chipFs, color: dim ? C.textDim : C.text, whiteSpace: 'nowrap'}}>
-              {sizeChip.label && <span style={{color: C.textDim, fontWeight: 500}}>{sizeChip.label}</span>}
-              <span>{countSize(sizeChip.from, sizeChip.to, ease(f, sizeChip.at, sizeChip.at + 24))}</span>
-            </div>
-          </div>
+          {chip}
         </div>
       )}
       {panel && panelP > 0 && (
-        <div style={{position: 'absolute', left: (W - panelW) / 2, top: top - 6, width: panelW, opacity: Math.min(1, panelP * 1.6), transform: `translateX(${(1 - panelP) * W * 0.12}px)`}}>
+        <div style={{position: 'absolute', left: (W - panelW) / 2, top: tall ? top - 6 : Math.max(top, (bottom - top) * 0.3), width: panelW, opacity: Math.min(1, panelP * 1.6), transform: `translateX(${(1 - panelP) * W * 0.12}px)`}}>
           <div {...fillBox('key', 'snap-panel')} style={{boxSizing: 'border-box', padding: 14, border: BORDER, borderRadius: R, background: C.surface, boxShadow: SHADOW}}>
             {panel.rows.map((row, i) => {
               // the wipe starts once the row has settled, and runs under the words

@@ -23,7 +23,7 @@ Tool paths are root-relative; run from the twin's `work/` unless shown.
 6. Rough cut at the twin's own pace `k` (`pipeline/pace.md`, on `cut_roman.txt`) to the twin's `out/roughcut_preview.mp4`; `check_cut.py` must pass. The handoff lists each flagged word of `captions/hi-report.json`. Then the rough-cut gate.
 
 ## H2 · Map, render, deliver (`set-stage <twin> deliver`)
-1. `tools/twin/setup_remotion.py projects/<name>-hi` (v2: `pipeline/twin-composition.md`; links the English `src/`, `scripts/`, config and `node_modules`; own `public/`; `.env` is linked when the brands match, else the twin's own with `REMOTION_BRAND=<Hindi brand>`). Put the Hindi `main.mp4`, `main_last.png`, `voice.wav` and `backdrop.jpg` in `work/remotion/public/` (**The plate**, below).
+1. `tools/twin/setup_remotion.py projects/<name>-hi` (v2: `pipeline/twin-composition.md`; links the English `src/`, `scripts/`, config and `node_modules`; own `public/`; `.env` is linked when the brands match, else the twin's own with `REMOTION_BRAND=<Hindi brand>`). Put the Hindi `main.mp4`, `main_last.png`, `voice.wav` and `backdrop.jpg` in `work/remotion/public/` (`pipeline/hindi-twin-plate.md`: how to make it).
 2. `tools/twin/map_cues.py` (cue times; read the report; a beat Hindi drops needs a `**Skipped beats:** B08` script line), then, with an English trailer, `tools/twin/trailer_ranges.py` (the Hindi 60-second cut, else the English trailer's beats).
 3. Recomputed for the new footage: face track on the plate (`tools/compose/face_track.py remotion/public/main.mp4 remotion/public/data/face.json`); jump-cut framing follows the Hindi segments; punch-ins follow the mapped cues (a composition that reads a punch map from `public/data/` gets a new one with `/add-zooms` on the Hindi emphasis words, else its audio-energy picks); SFX and mix with `tools/compose/export_sfx.sh`. Music: run `tools/music/pick.py <twin>` first; the twin inherits the English track and mix values (`pipeline/music.md`).
    The hook keeps its English graphic; only its cue frames move (`pipeline/hook.md`).
@@ -32,15 +32,6 @@ Tool paths are root-relative; run from the twin's `work/` unless shown.
 6. Render with `tools/jobs/render_chain.sh` in a batch; SRTs with `tools/captions/make_srt.py` (with a trailer: `--trailer-ranges audio/trailer_ranges.json`). Both write to the English `out/`: pass no `--out`, set no `out_dir`.
 7. QA, same bar as English (`pipeline/qa.md`; "both videos" = those that exist): `vt-python tools/validate/vt_validate.py projects/<name>-hi --check twin --check stage` (toolkit root), loudness, **sync** (`vt-python tools/qa/av_sync.py --project <twin>`: both videos against the twin's `out/roughcut_preview.mp4`; a FAIL blocks delivery), caption checks, `tools/qa/voice_over_music.py <twin> <video>` on both videos when there is music, then the **fresh** `--thorough` inspect of both videos: `gpu-run vt-python tools/video_inspect/video_inspect.py <english>/out/<stem>-hindi_9x16.mp4 --thorough --language hi --captions remotion/public/data/timeline.json` (trailer: add `--caption-ranges audio/trailer_ranges.json`), judged by `vision-qa`. `tools/twin/setup_remotion.py <twin> --verify` must pass.
 8. `project_state.py record-final-qa <twin> pass|fail`, then `vt_log.py record <twin> --stage deliver`. Costs: `vt_log.py compare <english> <twin> --side-by-side`.
-
-## The plate
-`public/main.mp4` is the Hindi cut, **already cut, held and sped**: `Head` plays it from frame 0 at rate 1, never sought by `srcIn`. From the twin's `work/`, on the graded 30 fps copy (redo after any re-cut):
-```
-sed 's/scale=720:1280/scale=1080:1920/' scripts/preview.fg > scripts/picture.fg
-gpu-run ffmpeg -nostdin -v error -y -i <graded.mp4> -filter_complex_script scripts/picture.fg -map '[vout]' -c:v h264_nvenc -cq 17 -b:v 0 -g 15 -pix_fmt yuv420p -an remotion/public/main.mp4
-ffmpeg -nostdin -v error -y -sseof -1 -i remotion/public/main.mp4 -update 1 remotion/public/main_last.png
-```
-`main_last.png` is the end hold. `HeadVideo` seeks by `srcIn` at rate `k`: before any still or render, and after each `build_timeline.py`, run `vt-python tools/twin/plate_timeline.py <twin>` (toolkit root), then `map_cues.py`.
 
 **Gotchas**
 - Never resolve twin links (webpack `symlinks: false`, `--preserve-symlinks`), or it reads English timings.
@@ -63,3 +54,4 @@ ffmpeg -nostdin -v error -y -sseof -1 -i remotion/public/main.mp4 -update 1 remo
 - No Hindi cut at a trailer range's `cutBefore` sentence: add a segment edge (`picture_segments.py`).
 - Re-transcribe Whisper segments > 14 s alone, merge before `hindi_captions.py` (VAD too swallows 20+ s).
 - Symlink twin `work/captures` to English's (`src` imports its `*.boxes.json`).
+- Paired spoken numbers ("pandrah chhattees") show split ("15 36"): before rendering, merge them in `captions/hi-display.json`.

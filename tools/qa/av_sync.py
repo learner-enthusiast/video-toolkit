@@ -156,7 +156,18 @@ class Picture:
         return best - expect, contrast
 
 
-def measure(video, ref_path, ranges=None, speed=1.0, step=2.0, min_contrast=1.06):
+def confirmed_lag(pic, out, f, lag, end, min_contrast):
+    """An off point, read again on the frames around it: a real shift persists there, a false match on a
+    nearly still head does not. The median of all readings; the first one stands when under 3 neighbours read."""
+    near = []
+    for g in (f - 6, f - 3, f + 3, f + 6):
+        p = pic.lag(out[g], g) if 0 <= g < end else None
+        if p is not None and p[1] >= min_contrast:
+            near.append(p[0])
+    return int(round(float(np.median(near + [lag])))) if len(near) >= 3 else lag
+
+
+def measure(video,ref_path, ranges=None, speed=1.0, step=2.0, min_contrast=1.06):
     out, out_env = frames(video), audio(video)
     ref, ref_env = as_delivered(frames(ref_path), audio(ref_path), ranges, speed)
     pic, points = Picture(ref), []
@@ -168,6 +179,8 @@ def measure(video, ref_path, ranges=None, speed=1.0, step=2.0, min_contrast=1.06
             continue
         v = voice_lag(out_env, ref_env, f)
         lag, voice = p[0], v[0] if v else 0.0
+        if abs(lag - voice) > 1:
+            lag = confirmed_lag(pic, out, f, lag, end, min_contrast)
         points.append({"t": round(f / FPS, 2), "picture": lag, "voice": voice,
                        "voice_corr": v[1] if v else None, "offset": round(lag - voice, 1)})
     return points, len(out) / FPS
