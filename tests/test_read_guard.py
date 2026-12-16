@@ -80,6 +80,68 @@ class ReadGuardTest(unittest.TestCase):
             self.assertEqual(read(path).returncode, 0, path)
 
 
+class StoryboardScenesTest(unittest.TestCase):
+    REVIEW = "# Storyboard\n\n## Review\nB01 · FULL\n"
+
+    def setUp(self):
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        self.root = td.name
+
+    def put(self, name, text=""):
+        path = os.path.join(self.root, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def project(self, name, board=REVIEW, log="# log\n"):
+        self.put(f"{name}/work/storyboard.md", board)
+        self.put(f"{name}/log.md", log)
+        return name
+
+    def write(self, path, tool="Write"):
+        payload = {"tool_name": tool, "tool_input": {"file_path": path}}
+        return subprocess.run([sys.executable, HOOK], input=json.dumps(payload), capture_output=True, text=True,
+                              env={**os.environ, "CLAUDE_PROJECT_DIR": self.root})
+
+    def test_scenes_are_blocked_until_the_approval(self):
+        for name in ("projects/demo", "projects/series/02-ep"):
+            self.project(name)
+            for tool in ("Write", "Edit"):
+                r = self.write(f"{name}/work/remotion/src/scenes/B01.tsx", tool)
+                self.assertEqual(r.returncode, 2, name)
+                self.assertIn("storyboard not approved: yield GATE storyboard work/storyboard.md", r.stderr)
+
+    def test_timeline_captions_library_and_storyboard_stay_writable(self):
+        self.project("projects/demo")
+        for path in ("work/remotion/public/data/timeline.json", "work/transcript/caption_text.md",
+                     "work/storyboard.md", "work/remotion/src/shared/Stamp/Stamp.tsx"):
+            self.assertEqual(self.write(f"projects/demo/{path}").returncode, 0, path)
+
+    def test_approved(self):
+        self.project("projects/demo", log="**Approval:** storyboard=approved\n")
+        self.assertEqual(self.write("projects/demo/work/remotion/src/Main.tsx").returncode, 0)
+
+    def test_a_later_pending_line_blocks_again(self):
+        self.project("projects/demo", log="**Approval:** storyboard=approved\n**Approval:** storyboard=pending\n")
+        self.assertEqual(self.write("projects/demo/work/remotion/src/Main.tsx").returncode, 2)
+
+    def test_old_format_or_no_storyboard(self):
+        self.project("projects/old", board="# Storyboard\n| B01 |\n")
+        self.put("projects/none/log.md", "# log\n")
+        for name in ("projects/old", "projects/none"):
+            self.assertEqual(self.write(f"{name}/work/remotion/src/Main.tsx").returncode, 0, name)
+
+    def test_a_hindi_twin_is_never_blocked(self):
+        self.project("projects/demo")
+        self.project("projects/demo-hi")
+        os.makedirs(os.path.join(self.root, "projects/demo/work/remotion/src"))
+        os.makedirs(os.path.join(self.root, "projects/demo-hi/work/remotion"))
+        os.symlink(os.path.join(self.root, "projects/demo/work/remotion/src"),
+                   os.path.join(self.root, "projects/demo-hi/work/remotion/src"))
+        self.assertEqual(self.write("projects/demo-hi/work/remotion/src/Main.tsx").returncode, 0)
+
+
 class SettingsTest(unittest.TestCase):
     def test_shell_lookups_are_not_denied(self):
         """A Read deny rule also blocks Bash commands naming the file, so only the
