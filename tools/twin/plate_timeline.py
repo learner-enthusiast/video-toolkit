@@ -1,4 +1,4 @@
-"""Point a twin's timeline at its plate (pipeline/hindi-twin.md, The plate).
+"""Point a twin's timeline at its plate (pipeline/hindi-twin-plate.md).
 
 The plate main.mp4 is already cut, held and sped, but the linked English code seeks it by srcIn at rate k.
 So each segment's source range becomes its output range, less the code's picture lead, and k becomes 1.
