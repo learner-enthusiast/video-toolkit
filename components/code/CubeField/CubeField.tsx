@@ -30,6 +30,8 @@ export type CubeFieldProps = {
   markLabel?: string;
   newBlobAt?: number;
   newBlobLabel?: string;
+  /** new nodes climbing from the marked cube to commit `to` (its index): one every `stagger` frames from `at`; the line pulses at `pulseAt` */
+  path?: {at: number; to: number; nodes?: number; label?: string; stagger?: number; pulseAt?: number};
   out?: number;
 };
 
@@ -68,7 +70,7 @@ const fieldShape = (w: number, h: number, tall: boolean, keepOut?: {y: number} |
 
 export const CubeField: React.FC<CubeFieldProps> = ({
   w: wProp, h: hProp, count = 1000, seed = 7, at, riseDur = 30, commits = [], fanDur = 24,
-  markIndex, markAt, markLabel = '', newBlobAt, newBlobLabel = 'new blob', out = 1e9,
+  markIndex, markAt, markLabel = '', newBlobAt, newBlobLabel = 'new blob', path, out = 1e9,
 }) => {
   const f = useCurrentFrame();
   const box = useBox();
@@ -126,7 +128,7 @@ export const CubeField: React.FC<CubeFieldProps> = ({
   });
 
   // commit fans: nearest cube first. The order is taken on the resting grid, so it never changes mid-draw.
-  const srcY = Math.max(box.fs(28) * 1.5 + 44, h * 0.13);
+  const srcY = Math.max(box.fs(28) * 1.5 + 44, h * 0.145);
   const fans = commits.map((cm, k) => {
     const sx = cx + (cm.x - 0.5) * w * 0.8;
     const next = commits[k + 1];
@@ -149,6 +151,19 @@ export const CubeField: React.FC<CubeFieldProps> = ({
     const hEnd = hl !== undefined ? centers[hl] : [0, 0];
     return {cm, sx, d: ds, dim, hp, hEnd, hl};
   });
+
+  // the path's nodes sit evenly between the marked cube and its commit; the line grows from node to node, bottom up
+  const climb = (() => {
+    if (!path || f < path.at || !commits[path.to]) return null;
+    const n = path.nodes ?? 2, gap = path.stagger ?? 20;
+    const end = [cx + (commits[path.to].x - 0.5) * w * 0.8, srcY];
+    const start = centers[mark];
+    const at = (t: number) => [start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t];
+    let reach = 0;
+    for (let k = 0; k <= n; k++) reach += ease(f, path.at + k * gap, path.at + k * gap + 12) / (n + 1);
+    const pulse = path.pulseAt === undefined ? 0 : ease(f, path.pulseAt, path.pulseAt + 8) * ease(f, path.pulseAt + 8, path.pulseAt + 22, 1, 0);
+    return {end, ghost: f < commits[path.to].at ? ease(f, path.at, path.at + 12) : 0, tip: at(reach), start, pulse, nodes: Array.from({length: n}, (_, k) => ({p: at((k + 1) / (n + 1)), at: path.at + k * gap + 8}))};
+  })();
 
   const nodeLabel = (k: number) => commits[k].label ?? `commit #${k + 1}`;
   const markOn = markAt !== undefined && f >= markAt;
@@ -177,6 +192,8 @@ export const CubeField: React.FC<CubeFieldProps> = ({
         </defs>
         {fans.map(({d, dim, hl}, k) => d.map((dd, b) => <path key={`f${k}_${b}`} d={dd} stroke="url(#cf-fan)" strokeWidth={1} opacity={(hl !== undefined ? 0.8 : 1) * dim * [0.7, 1, 1.3][b]} />))}
         {edgeB.map((dd, b) => <path key={`e${b}`} d={dd} stroke={C.textDim} strokeWidth={[1.4, 1.15, 0.9][b]} opacity={[0.9, 0.7, 0.5][b]} />)}
+        {climb && climb.ghost > 0 && <circle cx={climb.end[0]} cy={climb.end[1]} r={22} fill="none" stroke={C.textDim} strokeWidth={3} strokeDasharray="8 8" opacity={climb.ghost} />}
+        {climb && <line x1={climb.start[0]} y1={climb.start[1]} x2={climb.tip[0]} y2={climb.tip[1]} stroke={C.accent} strokeWidth={4 + climb.pulse * 8} />}
         {callout && <line x1={calloutX} y1={calloutY} x2={calloutX + (rb.x + rb.w / 2 - calloutX) * leader} y2={calloutY + (rb.y - calloutY) * leader} stroke={C.text} strokeWidth={2.5} />}
         {markD && <path d={markD} stroke={C.accent} strokeWidth={2.4} />}
         {markOn && <rect x={rb.x} y={rb.y} width={rb.w} height={rb.h} rx={R / 3} stroke={C.accent} strokeWidth={3} />}
@@ -191,6 +208,11 @@ export const CubeField: React.FC<CubeFieldProps> = ({
       {fans.map(({cm, sx}, k) => (
         <div key={`l${k}`} style={{position: 'absolute', left: sx, top: srcY - 32, transform: 'translate(-50%, -100%)'}}>
           <div style={popIn(f, cm.at)}><div {...fillBox('key', `cube-commit-${k}`)} style={{fontFamily: mono, fontWeight: 700, fontSize: labelFs, color: C.text, background: C.surface, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: '4px 14px', whiteSpace: 'nowrap'}}>{nodeLabel(k)}</div></div>
+        </div>
+      ))}
+      {climb?.nodes.map((node, k) => f >= node.at - 1 && (
+        <div key={`p${k}`} style={{position: 'absolute', left: node.p[0], top: node.p[1], transform: 'translate(-50%, -50%)'}}>
+          <div style={popIn(f, node.at)}><div {...fillBox('key', `cube-path-${k}`)} style={{fontFamily: mono, fontWeight: 700, fontSize: labelFs, color: C.onAccent, background: C.accentFill, border: BORDER, borderRadius: R, boxShadow: SHADOW, padding: '6px 16px', whiteSpace: 'nowrap', transform: `scale(${1 + climb.pulse * 0.12})`}}>{path!.label ?? 'new tree'}</div></div>
         </div>
       ))}
       {callout && (

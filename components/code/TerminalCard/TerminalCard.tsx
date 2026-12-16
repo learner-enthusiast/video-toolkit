@@ -2,17 +2,17 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {C, R, inter, mono, whiteA} from '../theme';
-import {popIn, enter} from '../anim';
+import {popIn, enter, typed} from '../anim';
 import {WarnMark} from '../glyphs';
 
-export type TermLine = {text: string; at: number; tone: 'dim' | 'orange'; mark?: 'warn'; label?: string};
-export const TerminalCard: React.FC<{w?: number; cmd: {text: string; at: number; cps?: number}; keys?: {text: string; at: number; note?: string}; log: TermLine[]; labels?: [string, string]; at: number; out?: number; pulse?: {line: number; at: number}; note?: {line: number; at: number; text: string}}> = ({w = 892, cmd, keys, log, labels = ['client', 'server log'], at, out = 1e9, pulse, note}) => {
+export type TermLine = {text: string; at: number; tone: 'dim' | 'orange'; mark?: 'warn'; label?: string; /** the line types in from `at` */ type?: boolean};
+export const TerminalCard: React.FC<{w?: number; cmd: {text: string; at: number; cps?: number}; keys?: {text: string; at: number; note?: string}; log: TermLine[]; labels?: [string, string]; at: number; out?: number; pulse?: {line: number; at: number}; note?: {line: number; at: number; text: string}; /** no pane titles, no minimum log height, and no log pane without lines: for a card that shares its space */ compact?: boolean}> = ({w = 892, cmd, keys, log, labels = ['client', 'server log'], at, out = 1e9, pulse, note, compact}) => {
   const f = useCurrentFrame();
   if (f < at - 1) return null;
   const n = Math.max(0, Math.floor((f - cmd.at) * (cmd.cps ?? 1.6)));
   const typing = n < cmd.text.length;
   const caret = Math.floor(f / 8) % 2 === 0;
-  const pane = (title: string) => <div style={{fontFamily: inter, fontWeight: 800, fontSize: 20, letterSpacing: '0.14em', textTransform: 'uppercase', color: whiteA(0.5), marginBottom: 12}}>{title}</div>;
+  const pane = (title: string) => !compact && <div style={{fontFamily: inter, fontWeight: 800, fontSize: 20, letterSpacing: '0.14em', textTransform: 'uppercase', color: whiteA(0.5), marginBottom: 12}}>{title}</div>;
   return (
     <div style={{width: w, boxSizing: 'border-box', background: C.termBg, border: `2px solid ${whiteA(0.3)}`, borderRadius: R, overflow: 'hidden', ...enter(f, at, out)}}>
       <div style={{display: 'flex', gap: 10, padding: '12px 18px', borderBottom: `2px solid ${whiteA(0.12)}`}}>
@@ -31,9 +31,9 @@ export const TerminalCard: React.FC<{w?: number; cmd: {text: string; at: number;
           </div>
         )}
       </div>
-      <div style={{padding: '20px 26px 26px', minHeight: 230}}>
+      {!(compact && !log.length) && <div style={{padding: compact ? '16px 26px 20px' : '20px 26px 26px', minHeight: compact ? undefined : 230}}>
         {pane(labels[1])}
-        <div style={{display: 'flex', flexDirection: 'column', gap: 18}}>
+        <div style={{display: 'flex', flexDirection: 'column', gap: compact ? 8 : 18}}>
           {log.map((l, i) => {
             if (f < l.at - 1) return null;
             const pv = pulse && pulse.line === i && f >= pulse.at ? Math.sin(Math.min(1, (f - pulse.at) / 16) * Math.PI) : 0;
@@ -42,14 +42,14 @@ export const TerminalCard: React.FC<{w?: number; cmd: {text: string; at: number;
                 {l.label && <span style={{fontFamily: inter, fontWeight: 800, fontSize: 20, color: l.tone === 'dim' ? whiteA(0.45) : C.good, letterSpacing: '0.1em', textTransform: 'uppercase'}}>{l.label}</span>}
                 <div style={{display: 'flex', alignItems: 'center', gap: 14, transform: `scale(${1 + 0.04 * pv})`, transformOrigin: 'left center'}}>
                   {l.mark === 'warn' && <WarnMark size={40} />}
-                  <span style={{fontFamily: mono, fontWeight: 700, fontSize: 30, color: l.tone === 'dim' ? C.dimOnPunch : C.good, whiteSpace: 'pre', fontVariantLigatures: 'none'}}>{l.text}</span>
+                  <span style={{fontFamily: mono, fontWeight: 700, fontSize: 30, color: l.tone === 'dim' ? C.dimOnPunch : C.good, whiteSpace: 'pre', fontVariantLigatures: 'none'}}>{l.type ? typed(f, l.at, l.text) : l.text}</span>
                   {note && note.line === i && f >= note.at - 1 && <span style={{fontFamily: inter, fontWeight: 900, fontSize: 28, color: C.accent, whiteSpace: 'nowrap', ...popIn(f, note.at)}}>{note.text}</span>}
                 </div>
               </div>
             );
           })}
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

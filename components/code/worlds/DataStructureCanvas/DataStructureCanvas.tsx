@@ -2,7 +2,7 @@
 // stacks and queues; pointers that slide, compare/swap arcs, visited/active states, a step counter, and the current
 // code line in a mini CodeMorph so code and structure move together. Needs scaffold --code.
 import React from 'react';
-import {useCurrentFrame} from 'remotion';
+import {Img, staticFile, useCurrentFrame} from 'remotion';
 import {C, R, BORDER, SHADOW, headline, inter, mono, accentA, accent2A, surfaceA} from '../../theme';
 import {draw, ease, popIn, enter, sp, bump, typed} from '../../anim';
 import {WorldStage, type WorldProps} from '../_base/WorldStage';
@@ -10,7 +10,7 @@ import {FRAMES_9x16_TEXT, type Box} from '../_base/framing';
 import {edgePath, pathLength} from '../_base/paths';
 import {Badge} from '../_base/bits';
 import {CodePane, codeHeight, type CodePaneProps} from '../CodeMorph/CodePane';
-import {CELL, cellSize, hopStart, layerCorners, layerCount, layerDrawAt, placePointer, shiftAt, slotPos, stateAtFrame, structureBox, swapPos, swapReach, titleRise, withPathMarks, isShaped, nodeAt, type DsData, type DsItem, type DsState, type DsStructure, type Mark} from './model';
+import {CELL, cellSize, hopStart, layerCorners, layerCount, layerDrawAt, placePointer, shiftAt, slotPos, stateAtFrame, structureBox, swapPos, swapReach, titleRise, withPathMarks, isShaped, nodeAt, type DsData, type DsItem, type DsRow, type DsState, type DsStructure, type Mark} from './model';
 
 export type {DsData, DsStructure, DsItem, DsStep, DsOp, Mark, DsKind, DsShape, DsRow} from './model';
 export {LAYER_W, LAYER_H} from './model';
@@ -54,6 +54,8 @@ const markLook = (mark: Mark, comparing: boolean, layers = false) => {
   if (mark === 'visited') return {border: C.accent, fill: C.tint, text: C.text, shadow: SHADOW, opacity: 1};
   if (mark === 'found' && layers) return {border: C.accent2, fill: C.accent2, text: C.onAccent, shadow: `0 0 0 10px ${accentA(0.3)}`, opacity: 1};
   if (mark === 'found') return {border: C.accent, fill: C.accent, text: C.onAccent, shadow: `0 0 0 10px ${accentA(0.3)}`, opacity: 1};
+  if (mark === 'warn') return {border: C.alert, fill: C.surface, text: C.text, shadow: `0 0 0 8px ${C.alert}55`, opacity: 1};
+  if (mark === 'fail') return {border: C.alert, fill: C.alert, text: C.onAccent, shadow: `0 0 0 8px ${C.alert}55`, opacity: 1};
   if (mark === 'dim') return {border: C.textDim, fill: C.mute, text: C.textDim, shadow: 'none', opacity: 0.55};
   return {border: C.line, fill: C.surface, text: C.text, shadow: SHADOW, opacity: 1};
 };
@@ -77,6 +79,17 @@ const Cell: React.FC<{s: DsStructure; item: DsItem; st: DsState; f: number}> = (
       </div>
     </div>
   );
+};
+
+/** a row's typed text, with the ranges that are accent at this frame (on a filled box they are underlined instead) */
+const rowText = (r: DsRow, f: number, filled: boolean) => {
+  const text = r.at === undefined ? r.text : typed(f, r.at, r.text);
+  const on = r.hl?.find((h) => f >= h.at && f < (h.out ?? 1e9));
+  if (!on) return text;
+  const a = on.from ?? 0;
+  const b = on.to ?? r.text.length;
+  const look: React.CSSProperties = filled ? {textDecoration: 'underline', textDecorationThickness: 4} : {color: C.accent, fontWeight: 700};
+  return <>{text.slice(0, a)}<span style={look}>{text.slice(a, b)}</span>{text.slice(b)}</>;
 };
 
 const ROW = 30; // box rows, px: stays over 28 on screen at any shot zoom of 0.94 or more
@@ -117,7 +130,7 @@ const ShapeNode: React.FC<{s: DsStructure; item: DsItem; st: DsState; f: number}
     const F = front.s;
     return (
       <div style={{position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, opacity: look.opacity, transform: `scale(${m ? bump(f, m.at) : 1})`}}>
-        <svg width={box.w} height={box.h} style={{overflow: 'visible', filter: m?.mark === 'active' ? `drop-shadow(0 0 10px ${accent2A(0.7)})` : undefined}}>
+        <svg width={box.w} height={box.h} style={{overflow: 'visible', filter: m?.mark === 'active' ? `drop-shadow(0 0 10px ${accent2A(0.7)})` : m?.mark === 'warn' || m?.mark === 'fail' ? `drop-shadow(0 0 12px ${C.alert})` : undefined}}>
           <path d={`M0 ${d}L${d} 0H${box.w}V${F}L${F} ${box.h}H0Z`} fill={look.fill} opacity={ease(f, (item.at ?? -100) + 8, (item.at ?? -100) + 18)} />
           {line(`M0 ${d}H${F}V${box.h}H0Z`, F * 4)}
           {line(`M0 ${d}L${d} 0H${box.w}L${F} ${d}`, F * 2 + d * 3)}
@@ -132,10 +145,11 @@ const ShapeNode: React.FC<{s: DsStructure; item: DsItem; st: DsState; f: number}
       <div style={{width: '100%', height: '100%', ...popIn(f, item.at ?? -100, item.out ?? 1e9)}}>
         <div style={{width: '100%', height: '100%', boxSizing: 'border-box', overflow: 'hidden', borderRadius: isBox ? R : 999, border: `4px solid ${look.border}`, background: look.fill, boxShadow: look.shadow, opacity: look.opacity, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: rows.length ? 'stretch' : 'center', transform: `scale(${m ? bump(f, m.at) : 1})`}}>
           <div style={{opacity: fade, display: 'flex', flexDirection: 'column', alignItems: rows.length ? 'stretch' : 'center', padding: rows.length ? '0 16px' : 0}}>
-            <span style={{fontFamily: mono, fontWeight: 700, fontSize: 34, color: look.text, whiteSpace: 'nowrap', fontVariantLigatures: 'none'}}>{words.value}</span>
+            {item.icon && <Img src={staticFile(item.icon)} style={{width: 88, height: 88, objectFit: 'contain', marginBottom: 8, padding: 10, boxSizing: 'border-box', background: C.logoTile, borderRadius: R}} />}
+            {words.value !== '' && <span style={{fontFamily: mono, fontWeight: 700, fontSize: 34, color: look.text, whiteSpace: 'nowrap', fontVariantLigatures: 'none'}}>{words.value}</span>}
             {rows.length > 0 && <div style={{height: 2, background: C.border, margin: '10px 0 8px'}} />}
             {rows.map((r, i) => (
-              <div key={i} style={{height: ROW * 1.45, fontFamily: mono, fontWeight: 500, fontSize: ROW, lineHeight: 1.45, color: look.text, whiteSpace: 'pre', fontVariantLigatures: 'none'}}>{r.at === undefined ? r.text : typed(f, r.at, r.text)}</div>
+              <div key={i} style={{height: ROW * 1.45, fontFamily: mono, fontWeight: 500, fontSize: ROW, lineHeight: 1.45, color: look.text, whiteSpace: 'pre', fontVariantLigatures: 'none'}}>{rowText(r, f, m?.mark === 'found' || m?.mark === 'fail')}</div>
             ))}
           </div>
         </div>
@@ -150,19 +164,21 @@ const Links: React.FC<{s: DsStructure; st: DsState; f: number; data: DsData}> = 
   const box = (it: DsItem): Box => (shaped ? shapeBox(s, it, st, f) : {...itemPos(s, it, st, f), ...size});
   const live = (it?: DsItem) => Boolean(it) && !(it!.at !== undefined && f < it!.at) && !(it!.out !== undefined && f >= it!.out);
   const byId = (id: string) => s.items.find((i) => i.id === id);
-  let pairs: [DsItem, DsItem, boolean][] = [];
+  let pairs: [DsItem, DsItem, boolean, [number, number][]?][] = [];
   if (s.kind === 'linkedlist') pairs = s.items.slice(1).map((b, i) => [s.items[i], b, true]);
   if (s.kind === 'tree') pairs = s.items.filter((i) => i.parent).map((i) => [byId(i.parent!)!, i, false]);
-  if (s.kind === 'graph' || s.kind === 'layers') pairs = (s.edges ?? []).map(([a, b]) => [byId(a)!, byId(b)!, false]);
+  if (s.kind === 'graph' || s.kind === 'layers') pairs = (s.edges ?? []).map(([a, b, o]) => [byId(a)!, byId(b)!, false, o?.off]);
   return (
     <svg style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}} width={1} height={1}>
-      {pairs.map(([a, b, arrow], i) => {
-        if (!live(a) || !live(b)) return null;
+      {pairs.map(([a, b, arrow, off], i) => {
+        if (!live(a) || !live(b) || off?.some(([from, to]) => f >= from && f < to)) return null;
         // tree edges run bottom to top, which leaves a node's sides clear for a pointer
         const ca = box(a);
         const cb = box(b);
         const d = s.kind === 'layers' ? `M ${ca.x + ca.w / 2} ${ca.y + ca.h / 2} L ${cb.x + cb.w / 2} ${cb.y + cb.h / 2}` : edgePath(ca, cb, s.kind === 'tree' ? ['bottom', 'top'] : undefined);
-        const line = draw(f, Math.max(a.at ?? -100, b.at ?? -100) + 4, Math.max(a.at ?? -100, b.at ?? -100) + 18, pathLength(d));
+        // a wire draws once both ends exist, and again after an `off` window
+        const born = Math.max(a.at ?? -100, b.at ?? -100, ...(off ?? []).map(([, to]) => to).filter((to) => to <= f));
+        const line = draw(f, born + 4, born + 18, pathLength(d));
         const both = [a, b].every((n) => ['visited', 'found', 'active'].includes(st.marks[n.id]?.mark ?? ''));
         const end = box(b);
         return (

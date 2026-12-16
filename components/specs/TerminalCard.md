@@ -26,6 +26,8 @@ last_used: git-storage
 - Brand: no red/green; bad = dim grey #8A857C + orange warning mark, good = orange #E4572E (`brand.md`). No emojis.
 - All timings trigger on spoken-word frames (`at(phrase)`), never fixed times; every element has an exit (`out`). Motion is spring or ease-in-out only.
 
+- `compact`: no pane titles, no minimum log height, no log pane without lines (a card that shares its space). A log line with `type: true` types in from its `at`.
+
 ## Code
 
 Saved: `components/code/TerminalCard/TerminalCard.tsx` (preview: `preview.png`). Import it, set props; extend with a new prop rather than copying. Brand values come from `components/code/theme.ts`; glyphs (server, user, handset, chip, warning) from `glyphs.tsx`.
