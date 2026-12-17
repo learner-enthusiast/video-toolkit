@@ -51,6 +51,19 @@
       ]
     }
   },
+  "codex": {
+    "note": "Codex side of the Claude → Codex failover (pipeline/provider-failover.md): the same tiers, mapped to Codex models. Verify: vt-python tools/model_verify.py --codex (0 tokens, reads `codex debug models`).",
+    "verified_at": "2026-12-17",
+    "codex_cli_version": "0.178.0",
+    "profile": "autopilot",
+    "models": {
+      "production": { "id": "gpt-6.2-sol", "default_effort": "medium", "claude_tier_id": "claude-sonnet-5-5" },
+      "creative":   { "id": "gpt-6.3-astra", "default_effort": "medium", "claude_tier_id": "claude-opus-5-5" },
+      "worker":     { "id": "gpt-6-luna", "default_effort": "low", "claude_tier_id": "claude-haiku-5-5" }
+    },
+    "escalation_tier": "creative",
+    "safety_stop_fallback": "production"
+  },
   "session_default": { "model": "production", "settings_file": ".claude/settings.json" },
   "cost": {
     "note": "Comparison weights, as multiples of each model's input price; not a bill. Input prices: platform.claude.com pricing, read 2026-11-26. List cache-read rates differ by model (0.05x Sonnet/Opus 5.5, 0.025x Fable 5.2) and Haiku 5.5 costs more above 100k-token prompts.",

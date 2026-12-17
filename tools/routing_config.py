@@ -122,6 +122,15 @@ def validate_config(config: dict) -> list[dict]:
         price = block.get("input_price_usd_per_mtok") if isinstance(block, dict) else None
         if not isinstance(price, (int, float)) or price <= 0:
             errs.append({"code": "MISSING_PRICE", "message": f"{tier} needs input_price_usd_per_mtok", "field": tier})
+    codex = config.get("codex")
+    if codex is not None:
+        cm = codex.get("models") if isinstance(codex, dict) else None
+        for tier in ("production", "creative", "worker"):
+            block = (cm or {}).get(tier)
+            if not isinstance(block, dict) or not isinstance(block.get("id"), str) or not block["id"]:
+                errs.append({"code": "CODEX_MISSING_TIER", "message": f"codex.models.{tier} needs an id", "field": tier})
+            elif block.get("default_effort") not in (None, *VALID_EFFORT):
+                errs.append({"code": "CODEX_BAD_EFFORT", "message": f"codex {tier} effort {block['default_effort']!r}"})
     subs = config.get("subagents") or {}
     vqa = subs.get("vision_qa") or {}
     if vqa.get("same_as_main") is True:
