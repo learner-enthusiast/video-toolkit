@@ -323,10 +323,14 @@ def ask(timeout: float | None, path: str, console: Console, on_deadline=lambda e
 
 def sleep(seconds: float, label: str, console: Console) -> None:
     """A long pause with its own countdown on a terminal."""
+    end = time.time() + seconds   # wall clock in short steps: a laptop that sleeps through the wait wakes on time
     if not console.animate:
-        time.sleep(seconds)
+        while (left := end - time.time()) > 0:
+            before = time.time()
+            time.sleep(min(30, left))
+            if time.time() - before < 0.001:   # a stubbed sleep (tests): the clock did not move
+                return
         return
-    end = time.time() + seconds
     while (left := end - time.time()) > 0:
         console.status(f"{paint('⏸ ' + label, 'retry')} {paint(clock(left), 'retry')}")
         time.sleep(min(1, left))
