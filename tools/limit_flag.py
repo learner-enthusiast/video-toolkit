@@ -23,7 +23,7 @@ def raise_flag(path: str, provider: str, window: str, util: float, log_path: str
 
 
 def clear_flag(path: str) -> None:
-    for p in (path, path + ".stopped"):
+    for p in (path, path + ".stopped", path + ".stopfailure"):
         try:
             os.remove(p)
         except OSError:

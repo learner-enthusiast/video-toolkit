@@ -893,9 +893,12 @@ class Pilot:
             result = str(data.get("result") or "")
             failed = rc != 0 or data.get("is_error") or not data
             flagged, self.flagged = self.flagged, None
+            stop_failure = ""   # Claude's StopFailure hook (usage_checkpoint.py): a backstop for a missed limit text
+            with contextlib.suppress(OSError), open(self.flag_file() + ".stopfailure", encoding="utf-8") as f:
+                stop_failure = f.read()
             lf.clear_flag(self.flag_file())
             pv.save_state(self.pstate, ROOT) if not self.dry else None
-            if failed and LIMIT.search(result + stderr + other[-2000:]):
+            if failed and (LIMIT.search(result + stderr + other[-2000:]) or "rate_limit" in stop_failure):
                 text = result + " " + stderr + " " + other[-2000:]
                 hit = pv.over(self.windows, pv.thresholds(self.ulcfg)) or {
                     "name": "five_hour", "util": 1.0, "resets": int(time.time()) + self.reset_wait(text)}

@@ -61,9 +61,35 @@ def run(data: dict, root: str, spawn=subprocess.Popen) -> str | None:
     return arm(root, data, hit, cfg, spawn) if hit else None
 
 
+def autopilot(data: dict, env=os.environ) -> dict | None:
+    """Under tools/autopilot.py (pipeline/provider-failover.md): the driver's usage flag → stop and write the limit
+    log (PostToolUse: extra context; Stop: one more turn, once). StopFailure (rate limit): record it for the driver."""
+    from tools import limit_flag as lf
+    event = data.get("hook_event_name")
+    if event == "StopFailure":
+        path = env.get("VT_LIMIT_FLAG")
+        if env.get("VT_AUTOPILOT") and path:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path + ".stopfailure", "w", encoding="utf-8") as f:
+                json.dump(data, f)
+        return None
+    if event == "PostToolUse":
+        text = lf.post_tool_text(env)
+        return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}} if text else None
+    if event == "Stop":
+        reason = lf.stop_reason(env, bool(data.get("stop_hook_active")))
+        return {"decision": "block", "reason": reason} if reason else None
+    return None
+
+
 def main() -> int:
     try:
         data = json.loads(sys.stdin.read() or "{}")
+        if os.environ.get("VT_AUTOPILOT"):
+            out = autopilot(data)
+            if out:
+                sys.stdout.write(json.dumps(out))
+            return 0
         run(data, os.environ.get("CLAUDE_PROJECT_DIR") or _REPO)
     except Exception:
         pass

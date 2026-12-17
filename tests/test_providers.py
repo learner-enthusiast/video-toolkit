@@ -154,5 +154,24 @@ class CodexHook(unittest.TestCase):
         self.assertIn("deny", out)
 
 
+class ClaudeHook(unittest.TestCase):
+    def test_flag_reaches_claude_post_tool_use_and_stop_failure_is_recorded(self):
+        from tools.hooks import usage_checkpoint as uc
+        with tempfile.TemporaryDirectory() as td:
+            log, flag = os.path.join(td, "limit-log.md"), os.path.join(td, "limit.flag")
+            llog.write(log, llog.build(project="p", stage="Cut", provider="claude", model="m", why="w", done=[],
+                                       runs="r", batches=[], running=[], files=[], recent=[]))
+            env = {"VT_AUTOPILOT": "1", "VT_LIMIT_FLAG": flag}
+            self.assertIsNone(uc.autopilot({"hook_event_name": "PostToolUse"}, env))
+            lf.raise_flag(flag, "claude", "five_hour", 0.99, log)
+            out = uc.autopilot({"hook_event_name": "PostToolUse"}, env)
+            self.assertIn("USAGE LIMIT", out["hookSpecificOutput"]["additionalContext"])
+            self.assertEqual(uc.autopilot({"hook_event_name": "Stop"}, env)["decision"], "block")
+            uc.autopilot({"hook_event_name": "StopFailure", "error": "rate_limit"}, env)
+            self.assertTrue(os.path.exists(flag + ".stopfailure"))
+            lf.clear_flag(flag)
+            self.assertFalse(os.path.exists(flag + ".stopfailure"))
+
+
 if __name__ == "__main__":
     unittest.main()
