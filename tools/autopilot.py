@@ -725,6 +725,16 @@ class Pilot:
         total = sum(int(u.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens",
                                                   "cache_read_input_tokens"))
         cost = self.run_info.get("cost")
+        reruns = os.path.join(self.dir, "safety-reruns.jsonl")   # tools/codex_subagent.py's fallbacks
+        with contextlib.suppress(OSError, ValueError):
+            with open(reruns, encoding="utf-8") as f:
+                for line in f:
+                    r = json.loads(line)
+                    self.extra_repairs.append({"time": r["time"], "stage": stage, "step": f"{r['agent']} safety stop?",
+                                               "n": 1, "ok": True, "failed": r.get("why", ""), "scope": "video",
+                                               "line": f"{r['model']} ended without a report; re-ran once on {r['fallback']}",
+                                               "files": [], "tests": [], "tokens": {}})
+            os.remove(reruns)
         if self.extra_repairs:   # safety-stop re-runs (run_claude) are listed under Repairs
             ap.setdefault("repairs", []).extend(self.extra_repairs)
             self.extra_repairs = []

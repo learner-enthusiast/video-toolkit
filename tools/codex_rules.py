@@ -24,6 +24,9 @@ OUTSIDE = {
     "gpu-run": "GPU: the sandbox hides /dev/nvidia* and the PRIME offload libraries",
     "npx remotion": "Remotion renders and stills start headless Chrome, which may not start inside the sandbox",
 }
+# Codex-only helpers that start their own codex session (network, ~/.codex): outside the sandbox
+CODEX_ONLY_ALLOW = [(["vt-python", "tools/codex_subagent.py"],
+                     "runs vision-qa / creative-director on Codex (pipeline/provider-notes-codex.md)")]
 # always forbidden, whatever the Claude list says (destructive or outward-facing)
 ALWAYS_FORBIDDEN = [(["sudo"], "never sudo"), (["git", "push"], "the user pushes"),
                     (["git", "reset", "--hard"], "never discard work"), (["rm", "-rf"], "no recursive deletes "
@@ -77,6 +80,8 @@ def build(settings: dict) -> tuple[str, list[str]]:
         why = next((w for k, w in OUTSIDE.items() if key == k or key.startswith(k + " ")), None)
         if why:
             lines.append(f"prefix_rule(pattern={json.dumps(words)}, decision=\"allow\", justification={json.dumps(why)})")
+    for words, why in CODEX_ONLY_ALLOW:
+        lines.append(f"prefix_rule(pattern={json.dumps(words)}, decision=\"allow\", justification={json.dumps(why)})")
     for e in (perms.get("deny") or []) + (perms.get("allow") or []):
         if not e.startswith("Bash("):
             gaps.append(f"{e}: no Codex equivalent (rules cover shell commands only)")

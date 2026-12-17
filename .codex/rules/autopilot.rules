@@ -12,3 +12,4 @@ prefix_rule(pattern=["gpu-run", "vt-python", "-m", "pip"], decision="forbidden",
 
 prefix_rule(pattern=["gpu-run"], decision="allow", justification="GPU: the sandbox hides /dev/nvidia* and the PRIME offload libraries")
 prefix_rule(pattern=["npx", "remotion"], decision="allow", justification="Remotion renders and stills start headless Chrome, which may not start inside the sandbox")
+prefix_rule(pattern=["vt-python", "tools/codex_subagent.py"], decision="allow", justification="runs vision-qa / creative-director on Codex (pipeline/provider-notes-codex.md)")
