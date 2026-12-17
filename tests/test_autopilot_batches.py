@@ -164,7 +164,7 @@ class ResumeTest(unittest.TestCase):
                 return 1, {}, "no such session", ""
             return 0, {"result": "ok\nSTAGE_DONE", "usage": {}}, "", ""
         with mock.patch.object(self.pilot, "stream_claude", stream), \
-                mock.patch.object(self.pilot, "hold_for_reset", return_value=waited), \
+                mock.patch.object(self.pilot, "pick_provider", return_value=waited), \
                 mock.patch.object(ap.ul, "take_note", return_value=None):
             self.pilot.run_claude(self.td.name, "compose", "short", resume=resume, fresh_prompt="FULL")
         return cmds

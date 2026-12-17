@@ -160,40 +160,48 @@ class Driver(unittest.TestCase):
         p.notify = lambda *a: None
         return p
 
-    def test_stream_event_feeds_the_driver_and_a_hit_pauses_before_the_next_run(self):
+    LOW = {"five_hour": {"util": 0.1, "resets": None}, "seven_day": {"util": 0.1, "resets": None}}
+
+    def test_stream_event_feeds_the_driver_and_a_hit_switches_to_a_free_codex(self):
         with tempfile.TemporaryDirectory() as td:
             p = self.pilot(td)
             p.windows = ul.windows_from_event(event(0.99))
             p.windows["five_hour"]["resets"] = int(time.time()) + 600
-            with mock.patch.object(ap.ui, "sleep") as sleep:
-                p.hold_for_reset("cut")
-            self.assertEqual(sleep.call_count, 1)
-            self.assertGreaterEqual(sleep.call_args[0][0], 600)
-            self.assertEqual(p.windows, {})
+            with mock.patch.object(ap.ui, "sleep") as sleep, \
+                    mock.patch.dict(ap.pv.LIVE, {"codex": lambda r: self.LOW}):
+                self.assertTrue(p.pick_provider("cut"))
+            sleep.assert_not_called()
+            self.assertEqual(p.provider, "codex")
+            self.assertGreaterEqual(p.pstate["blocked_until"]["claude"], int(time.time()) + 590)
 
-    def test_below_threshold_no_pause(self):
+    def test_below_threshold_no_pause_no_live_check(self):
         with tempfile.TemporaryDirectory() as td:
             p = self.pilot(td)
             p.windows = ul.windows_from_event(event(0.5))
-            with mock.patch.object(ap.ui, "sleep") as sleep:
-                p.hold_for_reset("cut")
+            boom = mock.Mock(side_effect=AssertionError("no live check while the provider is fine"))
+            with mock.patch.object(ap.ui, "sleep") as sleep, mock.patch.dict(ap.pv.LIVE, {"claude": boom, "codex": boom}):
+                self.assertFalse(p.pick_provider("cut"))
             sleep.assert_not_called()
+            self.assertEqual(p.provider, "claude")
 
-    def test_retry_after_a_limit_carries_the_note_not_the_old_story(self):
+    def test_retry_after_a_limit_carries_the_limit_log_not_the_old_story(self):
         with tempfile.TemporaryDirectory() as td:
             p = self.pilot(td)
             p.calls = [f"Bash: step {i} · x" for i in range(12)]
             seen = []
 
-            def fake(cmd, stage):
+            def fake_claude(cmd, stage):
                 seen.append(cmd[2])
-                if len(seen) == 1:
-                    return 1, {}, "", "You've hit your 5-hour limit · resets 1:50am"
+                return 1, {}, "", "You've hit your 5-hour limit · resets 1:50am"
+
+            def fake_codex(prompt, model, effort, stage):
+                seen.append(prompt)
                 return 0, {"result": "x\nSTAGE_DONE", "usage": {}}, "", ""
-            p.stream_claude = fake
-            with mock.patch.object(ap.ui, "sleep"):
+            p.stream_claude, p.stream_codex = fake_claude, fake_codex
+            with mock.patch.object(ap.ui, "sleep"), mock.patch.dict(ap.pv.LIVE, {"codex": lambda r: self.LOW}):
                 self.assertEqual(p.run_claude(td, "cut", "do it"), ("STAGE_DONE", ""))
-            self.assertIn("Resume note", seen[1])
+            self.assertEqual(p.provider, "codex")
+            self.assertIn("# Limit log", seen[1])
             self.assertIn("step 11", seen[1])
             self.assertNotIn("step 3 ", seen[1])
 

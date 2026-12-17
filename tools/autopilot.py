@@ -34,6 +34,10 @@ if ROOT not in sys.path:
 from tools import autopilot_ui as ui  # noqa: E402
 from tools import project_state as pst  # noqa: E402
 from tools import usage_limit as ul  # noqa: E402
+from tools import codex_runner as cr  # noqa: E402
+from tools import limit_flag as lf  # noqa: E402
+from tools import limit_log as llog  # noqa: E402
+from tools import providers as pv  # noqa: E402
 from tools.project_log_lock import project_log_lock  # noqa: E402
 
 EN_STAGES = ("prep", "cut", "compose", "deliver")
@@ -229,16 +233,20 @@ def routing() -> dict:
         return json.load(f)
 
 
-def sonnet() -> str:
-    """The repair model: Sonnet only, never Opus."""
+def sonnet(provider: str = "claude") -> str:
+    """The repair model: Sonnet only, never Opus (on Codex: its production tier, never the creative one)."""
+    if provider == "codex":
+        return pv.model("codex", "production", ROOT)[0]
     models = routing().get("models", {})
     ids = [m.get("id", "") for tier, m in sorted(models.items(), key=lambda kv: kv[0] != "production")]
     return next((i for i in ids if "sonnet" in i), "sonnet")
 
 
-def model_for(stage: str) -> tuple[str, str | None]:
+def model_for(stage: str, provider: str = "claude") -> tuple[str, str | None]:
     cfg = routing()
     tier = cfg.get("autopilot", {}).get("stages", {}).get(stage, "production")
+    if provider == "codex":
+        return pv.model("codex", tier, ROOT)
     model = cfg["models"][tier]
     return model["id"], model.get("default_effort")
 
@@ -299,6 +307,11 @@ class Pilot:
         self.ulcfg = ul.config(ROOT)
         self.rcfg = resume_config()
         self.run_info: dict = {}             # last claude run: session_id, ctx (last turn's context), first_turn tokens
+        # account-wide: current provider, blocked-until per provider (a dry run never touches the real one)
+        self.pstate = pv.load_state(ROOT) if not dry else pv.load_state(os.path.join(ROOT, "nonexistent"))
+        self.provider = self.pstate["current"]
+        self.flagged: dict | None = None     # the threshold crossed during the current run (limit flag raised)
+        self.extra_repairs: list[dict] = []  # safety-stop re-runs, moved into ap["repairs"] by record_run
 
     # ---------- state (in the English project's project-state.json) ----------
 
@@ -712,6 +725,9 @@ class Pilot:
         total = sum(int(u.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens",
                                                   "cache_read_input_tokens"))
         cost = self.run_info.get("cost")
+        if self.extra_repairs:   # safety-stop re-runs (run_claude) are listed under Repairs
+            ap.setdefault("repairs", []).extend(self.extra_repairs)
+            self.extra_repairs = []
         ap.setdefault("run_stats", []).append({
             "stage": stage, "kind": kind, "first": self.run_info.get("first_turn") or 0, "tokens": total,
             "cost": cost if isinstance(cost, (int, float)) else 0, "reads": self.run_info.get("reads", 0)})
@@ -751,110 +767,172 @@ class Pilot:
         return rc, "\n".join(tail)
 
     def note_file(self) -> str:
+        """The one-shot copy a fresh run after a limit or switch gets (pipeline/usage-resume.md)."""
         return os.path.join(self.dir, "resume.md")
 
-    def write_resume_note(self, stage: str, hit: dict | None) -> str:
-        """The checkpoint (pipeline/usage-resume.md): what the run was doing, from data the driver already holds.
-        0 tokens; the fresh run reads this instead of the old conversation."""
-        pend = self.load().get("pending") if not self.dry else None
-        task = f"Autopilot stage {LABEL.get(stage, stage)} of {rel(self.project)}, tool call #{self.steps.get(stage, 0)}."
+    def limit_log_file(self) -> str:
+        return os.path.join(self.dir, "limit-log.md")
+
+    def flag_file(self) -> str:
+        return os.path.join(self.dir, "limit.flag")
+
+    def write_limit_log(self, stage: str, why: str, keep_agent: bool = False) -> str:
+        """The driver's part of the limit log (pipeline/provider-failover.md), from data it already holds. 0 tokens.
+        keep_agent: keep what the agent wrote between the markers (only right after a flagged run)."""
+        ap = self.load() if not self.dry else {"done": [], "batches": {}}
+        pend = ap.get("pending")
+        runs = f"Run {ap.get('runs', {}).get(stage, 0)} of this stage, tool call #{self.steps.get(stage, 0)}."
         if pend:
-            task += f" Pending step: {pend.get('kind')} {one_line(pend.get('arg') or '', 200)}"
+            runs += f" Pending: {pend.get('kind')} {one_line(pend.get('arg') or '', 200)}."
         if self.applying:
-            task += f" Your comment #{self.applying['n']} was being worked on: {one_line(self.applying['text'], 300)}"
-        running = [rel(p) for p, w in self.watch.items()]
-        extra = [f"## Running batches\n" + "\n".join(f"- {r}" for r in running)] if running else []
-        note = ul.build_note(f"autopilot {SHORT.get(stage, stage)}", hit, task, [c.split(" · ")[0] for c in self.calls[-8:]], extra)
+            runs += f" Your comment #{self.applying['n']} was being worked on: {one_line(self.applying['text'], 300)}."
+        batches = [f"{rel(p)} · {'done' if r.get('rc') == 0 else 'failed rc=' + str(r['rc']) if r.get('rc') is not None else 'started'}"
+                   for p, r in ap.get("batches", {}).items()]
+        running = [f"{rel(p)} (pid {r.get('pid')}): check with `vt-python tools/job_report.py {rel(os.path.dirname(p))}`"
+                   for p, r in ap.get("batches", {}).items() if r.get("pid") and r.get("rc") is None and self.alive(r["pid"])]
+        files = sorted(self.project_changes(self.stage_t0)) if not self.dry else []
+        old = llog.read(self.limit_log_file())
+        model = self.run_info.get("model") or model_for(stage, self.provider)[0]
+        text = llog.build(project=rel(self.project), stage=LABEL.get(stage, stage), provider=self.provider,
+                          model=model, why=why, done=[LABEL.get(s, s) for s in ap.get("done", [])], runs=runs,
+                          batches=batches, running=running, files=files,
+                          recent=[c.split(" · ")[0] for c in self.calls[-8:]],
+                          keep_agent=llog.agent_part(old) if keep_agent else "")
+        if not self.dry:
+            llog.write(self.limit_log_file(), text)
+        return text
+
+    def write_resume_note(self, stage: str, hit: dict | None) -> str:
+        """At a limit: the limit log (driver part refreshed, agent part kept) also becomes the one-shot note."""
+        why = (f"{self.provider} {hit['name'].replace('_', '-')} at {hit['util']:.0%}, resets {ul.clock(hit['resets'])}"
+               if hit and hit.get("util") is not None else f"{self.provider} usage limit hit")
+        note = self.write_limit_log(stage, why, keep_agent=True)
         if not self.dry:
             ul.write_note(self.note_file(), note)
         return note
 
-    def hold_for_reset(self, stage: str) -> bool:
-        """The 5-hour window is at 98 % (weekly 99 %): write the note now, and wait for the reset before the next run
-        instead of starting one that would be cut off."""
-        hit = ul.over(self.windows, self.ulcfg)
-        if not hit:
-            return False
-        self.write_resume_note(stage, hit)
-        wait = ul.wait_seconds(hit["resets"], self.ulcfg["resume_grace_s"])
-        at = hhmm(time.time() + wait)
-        self.log(stage, f"usage limit: {hit['name']} at {hit['util']:.0%}, waiting {wait // 60} min, resuming at {at}")
-        self.notify("autopilot: usage limit", f"{os.path.basename(self.project)} · {stage}: {hit['util']:.0%} used, "
-                                              f"next run starts at {at}")
-        self.set_waiting(f"usage limit, resuming at {at}")
-        ui.sleep(wait, f"usage limit · resumes at {at} · in", self.ui)
+    def on_windows(self, stage: str, windows: dict) -> None:
+        """A usage reading from the running session's stream. At the threshold: raise the flag once, so the agent's
+        PostToolUse hook tells it to fill in the limit log and stop (tools/limit_flag.py)."""
+        if not windows:
+            return
+        self.windows = {**self.windows, **windows}
+        self.pstate["windows"][self.provider] = self.windows
+        hit = pv.over(self.windows, pv.thresholds(self.ulcfg))
+        if hit and not self.flagged and not self.dry:
+            self.flagged = hit
+            self.write_resume_note(stage, hit)
+            lf.raise_flag(self.flag_file(), self.provider, hit["name"], hit["util"], rel(self.limit_log_file()))
+            self.say(stage, f"⚠ {self.provider} {hit['name'].replace('_', '-')} at {hit['util']:.0%}: "
+                            f"asking the agent to write the limit log and stop", "retry")
+
+    def limit_sleep(self, seconds: float, provider: str) -> None:
+        at = hhmm(time.time() + seconds)
+        self.notify("autopilot: both providers at their limit",
+                    f"{os.path.basename(self.project)}: waiting for {provider}, resumes by itself at {at}")
+        self.set_waiting(f"both providers at their limit, {provider} resumes at {at}")
+        ui.sleep(seconds, f"usage limit · {provider} at {at} · in", self.ui)
         self.set_waiting(None)
-        self.windows = {}
-        return True
+
+    def pick_provider(self, stage: str) -> bool:
+        """Before a run: block the current provider if it is at its threshold, then choose (stay · switch after a
+        live check · wait for the earliest reset). True when the provider changed or a wait happened."""
+        now_t = time.time()
+        hit = pv.over(self.windows, pv.thresholds(self.ulcfg), now_t)
+        if hit:
+            if not self.flagged:
+                self.write_resume_note(stage, hit)
+            pv.block(self.pstate, self.provider, hit, now_t, f"{hit['name']} at {hit['util']:.0%}")
+        if not self.pstate["blocked_until"].get(self.provider):
+            return False
+        before, t0 = self.provider, time.time()
+        self.provider = pv.choose(self.pstate, pv.thresholds(self.ulcfg), live=lambda p: pv.LIVE[p](ROOT),
+                                  sleep=self.limit_sleep, say=lambda s: self.log(stage, s), root=ROOT)
+        if not self.dry:
+            pv.save_state(self.pstate, ROOT)
+        self.windows = dict(self.pstate["windows"].get(self.provider) or {})
+        changed = self.provider != before or time.time() - t0 > 120
+        if self.provider != before:
+            self.notify("autopilot: provider switch", f"{os.path.basename(self.project)} · {stage}: now on {self.provider}")
+        return changed
 
     def run_claude(self, project: str, stage: str, prompt: str, repair: bool = False,
                    resume: str | None = None, fresh_prompt: str | None = None) -> tuple[str, str]:
-        """Run one headless session; wait out usage limits. Returns (status, argument).
-        A stage run crashing twice is ('CRASH', why); a repair run ends REPAIRED or GIVE_UP.
-        resume = a session id to continue (`--resume`); fresh_prompt = the full prompt for the fallback fresh run.
-        A usage-limit wait (before or during the run), a leftover resume note or a failed resume makes it fresh."""
-        model, effort = (sonnet(), None) if repair else model_for(stage)
-        waited = self.hold_for_reset(stage)
+        """Run one headless session on the current provider (Claude or Codex); switch or wait at limits.
+        Returns (status, argument). A stage run crashing twice is ('CRASH', why); a repair run ends REPAIRED or
+        GIVE_UP. resume = a Claude session id to continue (`--resume`); fresh_prompt = the full prompt for the
+        fallback fresh run. A limit, a switch, a leftover limit note or a failed resume makes it fresh."""
+        changed = self.pick_provider(stage)
         note = ul.take_note(self.note_file(), self.ulcfg)   # also one left by a driver that was stopped at a limit
-        if resume and (waited or note):
+        if resume and (changed or note or self.provider != "claude"):
             resume = None
         if resume is None and fresh_prompt:
             prompt = fresh_prompt
+        base = prompt
         if note:
             prompt += "\n\n" + note
-        self.run_info = {"mode": "resumed" if resume else "fresh"}
-        cmd = ["claude", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
-               "--permission-mode", "acceptEdits"]
-        if resume:
-            cmd += ["--resume", resume]
-        if effort:
-            cmd += ["--effort", effort]
-        crashes = 0
+        crashes, safety_retried, model_override = 0, False, None
         while True:
+            model, effort = (sonnet(self.provider), None) if repair else model_for(stage, self.provider)
+            model = model_override or model
+            self.run_info = {"mode": "resumed" if resume else "fresh", "model": model, "provider": self.provider}
+            self.flagged = None
+            lf.clear_flag(self.flag_file())
             t0 = time.time()
-            rc, data, stderr, other = self.stream_claude(cmd, stage)
+            if self.provider == "codex":
+                rc, data, stderr, other = self.stream_codex(prompt, model, effort, stage)
+            else:
+                cmd = ["claude", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
+                       "--permission-mode", "acceptEdits"]
+                if resume:
+                    cmd += ["--resume", resume]
+                if effort:
+                    cmd += ["--effort", effort]
+                rc, data, stderr, other = self.stream_claude(cmd, stage)
             secs = time.time() - t0
             result = str(data.get("result") or "")
             failed = rc != 0 or data.get("is_error") or not data
+            flagged, self.flagged = self.flagged, None
+            lf.clear_flag(self.flag_file())
+            pv.save_state(self.pstate, ROOT) if not self.dry else None
             if failed and LIMIT.search(result + stderr + other[-2000:]):
                 text = result + " " + stderr + " " + other[-2000:]
-                hit = ul.over(self.windows, self.ulcfg)
-                wait = ul.wait_seconds(hit["resets"], self.ulcfg["resume_grace_s"]) if hit and hit["resets"] \
-                    else self.reset_wait(text)
+                hit = pv.over(self.windows, pv.thresholds(self.ulcfg)) or {
+                    "name": "five_hour", "util": 1.0, "resets": int(time.time()) + self.reset_wait(text)}
+                self.windows = {**self.windows, hit["name"]: {"util": 1.0, "resets": hit["resets"]}}
+                self.log(stage, f"usage limit on {self.provider} ({hit['name']}, resets {ul.clock(hit['resets'])})",
+                         secs, data.get("usage"))
                 note = self.write_resume_note(stage, hit)
-                at = hhmm(time.time() + wait)
-                self.log(stage, f"usage limit: waiting {wait // 60} min, resuming at {at}", secs, data.get("usage"))
-                self.notify("autopilot: usage limit", f"{os.path.basename(project)} · {stage}: paused, resumes by itself at {at}")
-                self.set_waiting(f"usage limit, retrying at {at}")
-                ui.sleep(wait, f"usage limit · resumes at {at} · in", self.ui)
-                self.set_waiting(None)
-                self.windows = {}
+                self.pick_provider(stage)
                 ul.take_note(self.note_file(), self.ulcfg)   # used below; a leftover file must not repeat it
-                prompt = (fresh_prompt or prompt).split("\n\n(Retry", 1)[0].split("\n\n# Resume note", 1)[0] \
-                    + "\n\n(Retry after a usage limit.)\n\n" + note
-                cmd[2] = prompt
-                if "--resume" in cmd:   # never resume across a usage-limit wait
-                    i = cmd.index("--resume")
-                    del cmd[i:i + 2]
-                    self.run_info = {"mode": "fresh"}
+                prompt = base + "\n\n(Retry after a usage limit.)\n\n" + note
+                resume, model_override = None, None
                 continue
             m = self.parse_repair(result) if repair else self.parse_status(result)
-            if failed and m is None and "--resume" in cmd:   # the session could not be resumed: start fresh
-                i = cmd.index("--resume")
-                del cmd[i:i + 2]
-                cmd[2] = fresh_prompt or prompt
-                self.run_info = {"mode": "fresh"}
+            if failed and m is None and resume:   # the session could not be resumed: start fresh
+                resume, prompt = None, fresh_prompt or prompt
                 self.log(stage, f"resume failed (claude exited {rc}); starting a fresh run", secs, data.get("usage"))
+                continue
+            creative = pv.model("codex", "creative", ROOT)[0]
+            if failed and m is None and self.provider == "codex" and model == creative and not safety_retried:
+                # an Astra task ended by safety monitoring can't be resumed: one re-run on the production model
+                safety_retried, model_override = True, pv.model("codex", "production", ROOT)[0]
+                self.extra_repairs.append({"time": now()[:16], "stage": stage, "step": "codex safety stop?", "n": 1,
+                                           "ok": True, "failed": one_line(other or stderr, 300),
+                                           "line": f"re-ran once on {model_override}", "scope": "video", "files": [],
+                                           "tests": [], "tokens": {}})
+                self.log(stage, f"{model} run failed (exit {rc}); re-running once on {model_override}", secs)
                 continue
             if failed and m is None:
                 crashes += 1
-                self.log(stage, f"claude exited {rc} without a status (attempt {crashes}/2)", secs, data.get("usage"))
+                self.log(stage, f"{self.provider} exited {rc} without a status (attempt {crashes}/2)", secs,
+                         data.get("usage"))
                 if crashes >= 2:
                     tail = (stderr or result or other)[-300:].strip()
                     if not self.dry:
                         with open(os.path.join(self.dir, "claude-stderr.txt"), "w", encoding="utf-8") as f:
                             f.write(f"{stderr}\n--- result ---\n{result}\n--- other stdout ---\n{other}\n")
-                    return ("GIVE_UP" if repair else "CRASH"), f"claude -p failed twice: {tail}"
+                    return ("GIVE_UP" if repair else "CRASH"), f"{self.provider} run failed twice: {tail}"
                 continue
             self.usage = data.get("usage") or {}
             self.run_info.update({"usage": self.usage, "cost": data.get("total_cost_usd")})
@@ -863,15 +941,50 @@ class Pilot:
                 status, arg = m.group(1), m.group(2).strip().rstrip(".")
             else:
                 status, arg = ("GIVE_UP", "no REPAIRED/GIVE_UP line") if repair else ("CONTINUE", "no status line")
+            if flagged:   # it stopped at the threshold: keep its limit log, block the provider before the next run
+                self.write_resume_note(stage, flagged)
+                pv.block(self.pstate, self.provider, flagged, time.time(), f"{flagged['name']} at {flagged['util']:.0%}")
+                if not self.dry:
+                    pv.save_state(self.pstate, ROOT)
+                if status not in ("STAGE_DONE", "WAIT_BATCH", "GATE"):
+                    status, arg = "CONTINUE", f"usage threshold on {self.provider}; continuing from the limit log"
             self.log(stage, f"{status} {arg}".strip(), secs, data.get("usage"), data.get("total_cost_usd"))
             return status, arg
+
+    def stream_codex(self, prompt: str, model: str, effort: str | None, stage: str) -> tuple[int, dict, str, str]:
+        """codex exec --json, one line per tool call from its session log (tools/codex_runner.py)."""
+        self.calls = []
+        notes = self.codex_notes()
+        env = dict(os.environ, VT_AUTOPILOT="1", VT_PROVIDER="codex", VT_LIMIT_FLAG=os.path.abspath(self.flag_file()))
+
+        def on_tool(name: str, detail: str) -> None:
+            call = f"{name}: {one_line(detail, 80)}"
+            self.calls.append(f"{call} · {one_line(detail, 200)}")
+            self.step(stage, self.tag + call)
+
+        rc, data, stderr, other = cr.stream(cr.command(notes + prompt, model, effort, ROOT), ROOT, env, on_tool,
+                                            lambda w: self.on_windows(stage, w),
+                                            on_text=lambda t: self.narrate(stage, t) if self.applying
+                                            and self.applying["stage"] == stage else None)
+        self.run_info.update({"session_id": data.get("session_id"), "ctx": 0, "first_turn": None})
+        return rc, data, stderr, other
+
+    @staticmethod
+    def codex_notes() -> str:
+        """pipeline/provider-notes-codex.md, prepended to every Codex prompt (CLAUDE.md names Claude-only tools)."""
+        try:
+            with open(os.path.join(ROOT, "pipeline", "provider-notes-codex.md"), encoding="utf-8") as f:
+                return f.read().strip() + "\n\n---\n\n"
+        except OSError:
+            return ""
 
     def stream_claude(self, cmd: list[str], stage: str) -> tuple[int, dict, str, str]:
         """Run claude -p with stream-json: one line per tool call as it happens.
         Returns (exit code, the result event, stderr, non-JSON stdout lines)."""
         self.calls = []
         proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1,
-                                env=dict(os.environ, VT_AUTOPILOT="1"))   # context_guard.py: autopilot levels
+                                env=dict(os.environ, VT_AUTOPILOT="1", VT_PROVIDER="claude",   # context_guard.py
+                                         VT_LIMIT_FLAG=os.path.abspath(self.flag_file())))       # usage_checkpoint.py
         err: list[str] = []
         reader = threading.Thread(target=lambda: err.extend(proc.stderr), daemon=True)
         reader.start()
@@ -915,7 +1028,8 @@ class Pilot:
             elif ev.get("type") == "result":
                 result = ev
             elif ev.get("type") == "rate_limit_event":
-                self.windows = {**self.windows, **ul.windows_from_event(ev)}
+                w = ul.windows_from_event(ev)
+                self.on_windows(stage, w)
                 if not self.dry:
                     ul.save_snapshot(self.windows, "stream", ROOT)
         rc = proc.wait()
@@ -1702,7 +1816,8 @@ class Pilot:
             ap.setdefault("runs", {})[stage] = run = ap.get("runs", {}).get(stage, 0) + 1
             why = {None: "first run", "fix": "fix run", "continue": "continuation"}.get((pend or {}).get("kind"),
                                                                                       "continuation")
-            self.say(stage, f"▶ run {run} · {why if run > 1 or pend else 'first run'} · {model_for(stage)[0]}", "run")
+            self.say(stage, f"▶ run {run} · {why if run > 1 or pend else 'first run'} · {self.provider} "
+                            f"{model_for(stage, self.provider)[0]}", "run")
             sid = self.resume_id(ap, stage, pend)
             full = self.stage_prompt(project, stage, ap, extra)
             ap["session"] = None   # a session is kept only by a run that yields WAIT_BATCH (below)
@@ -1716,6 +1831,8 @@ class Pilot:
                             else "resumed" if mode == "resumed" else "continue" if pend else "fresh")
             self.say(stage, f"  ↳ {mode}" + (f" session {sid[:8]}" if mode == "resumed" else ""), "quiet")
             ap.setdefault("steps", {})[stage] = self.steps.get(stage, 0)
+            self.save(ap)
+            self.write_limit_log(stage, f"refreshed after run {run} ({status} {one_line(arg, 80)})".strip())
             if self.builds_too_early(project, stage, status, arg):
                 n = ap["early_yields"] = ap.get("early_yields", 0) + 1
                 yielded = f"{status} {arg}".strip()
