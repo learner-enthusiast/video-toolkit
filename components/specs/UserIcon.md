@@ -2,7 +2,7 @@
 code: components/code/UserIcon/UserIcon.tsx
 props: "User: size, state idle|talking|waiting, at, phase, color, bubble, ink · Users: n, size, at, step, color, state, gap"
 variants: "idle · talking (typing dots) · waiting (dim, looking around)"
-last_used: uber-surge-pricing
+last_used: system-design-of-ai/data-03-ingestion-20
 ---
 # UserIcon
 
