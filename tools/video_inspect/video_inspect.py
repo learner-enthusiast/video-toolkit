@@ -42,6 +42,7 @@ samples = []
 for i, (t0, t1) in enumerate(scenes):
     ts = [(t0 + t1) / 2] + ([t0 + 2 / 30, max(t0, t1 - 2 / 30)] if a.thorough else [])
     for k, t in enumerate(ts):
+        t = min(t, max(t0, t1 - 2 / 30))  # a 2-frame last scene: t0 + 2/30 is past the end and no frame is written
         p = f'{OUT}/keyframes/s{i:03d}_{k}.jpg'; grab(t, p); samples.append((i, k, t, p))
 if a.thorough:
     t = S

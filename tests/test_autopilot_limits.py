@@ -50,9 +50,18 @@ class LimitTest(unittest.TestCase):
             p = ap.Pilot(td, None, dry=True)
             p.stream_claude = _FakeClaude(final)
             p.notify = lambda *a: None
-            with mock.patch.object(ap.time, "sleep") as sleep:
+            sleeps = []
+
+            def sleep(seconds, provider):   # the reset passes
+                sleeps.append(provider)
+                p.pstate["blocked_until"][provider] = ap.time.time() - 1
+
+            p.limit_sleep = sleep
+            codex_full = {"five_hour": {"util": 1.0, "resets": ap.time.time() + 10 * 86400}}
+            with mock.patch.dict(ap.pv.LIVE, {"claude": lambda r: {"five_hour": {"util": 0.1, "resets": None}}, "codex": lambda r: codex_full}):
                 out = p.run_claude(td, kw.pop("stage", "cut"), "do it", **kw)
-            self.assertEqual(sleep.call_count, 1)
+            self.assertEqual(sleeps, ["claude"])   # Codex full too: waits for Claude's reset, then runs on Claude
+            self.assertEqual(p.provider, "claude")
             return out
 
     def test_a_stage_run_waits_out_the_limit_and_never_counts_it_as_a_crash(self):

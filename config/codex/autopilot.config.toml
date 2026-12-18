@@ -1,0 +1,15 @@
+# Codex profile used only by tools/autopilot.py (`codex exec --profile autopilot`), layered on ~/.codex/config.toml.
+# Source of truth: this file; tools/codex_setup.py copies it to ~/.codex/autopilot.config.toml.
+# pipeline/provider-failover.md → Permissions.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+approval_policy = "never"                      # anything not allowed fails instead of waiting for a prompt
+project_doc_fallback_filenames = ["CLAUDE.md"] # no AGENTS.md in the repo, or this stops working
+project_doc_max_bytes = 65536
+
+[sandbox_workspace_write]
+network_access = true
+
+[plugins."warp@codex-warp"]
+enabled = false                                # the user's Warp hooks stay out of autopilot runs

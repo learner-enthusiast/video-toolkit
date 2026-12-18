@@ -17,6 +17,8 @@
 
 Copilot → Codex → cursor-agent (canary) → Haiku subagent (only when all three are unavailable or failing). If the permission classifier refuses a tool, try the next, else write it yourself and say so. Never work around a refusal.
 
+A stage running on Codex skips Codex in this chain and ends it with its own worker (`pipeline/provider-notes-codex.md`). A Claude-only autopilot run skips Codex too (`VT_PROVIDERS=claude`).
+
 ## 3. Per-tool commands (verified on this machine, Nov 2026)
 
 | | Copilot CLI | Codex CLI | cursor-agent |

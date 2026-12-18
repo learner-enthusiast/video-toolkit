@@ -95,6 +95,31 @@ def probe_model(model_id: str, timeout: int) -> dict:
         return {"model": model_id, "error": str(e)}
 
 
+def verify_codex(config: dict) -> dict:
+    """Every Codex model in config is in this account's catalog (`codex debug models`, 0 tokens), with its effort."""
+    out = {"ok": False, "cli": None, "models": [], "missing": []}
+    try:
+        ver = subprocess.run(["codex", "--version"], capture_output=True, text=True, timeout=15)
+        out["cli"] = (ver.stdout or ver.stderr).strip()
+        r = subprocess.run(["codex", "debug", "models"], capture_output=True, text=True, timeout=60,
+                           stdin=subprocess.DEVNULL)
+        data = json.loads(r.stdout)
+    except (OSError, subprocess.TimeoutExpired, ValueError) as e:
+        out["error"] = f"codex catalog unreadable: {e}"
+        return out
+    catalog = {m.get("slug"): m for m in (data.get("models", data) if isinstance(data, dict) else data)}
+    for tier, block in ((config.get("codex") or {}).get("models") or {}).items():
+        m = catalog.get(block.get("id"))
+        efforts = [e.get("effort") for e in (m or {}).get("supported_reasoning_levels") or []]
+        row = {"tier": tier, "id": block.get("id"), "listed": bool(m) and m.get("visibility") == "list",
+               "effort": block.get("default_effort"), "effort_ok": block.get("default_effort") in efforts}
+        out["models"].append(row)
+        if not (row["listed"] and row["effort_ok"]):
+            out["missing"].append(f"{tier}: {block.get('id')} ({block.get('default_effort')})")
+    out["ok"] = bool(out["models"]) and not out["missing"]
+    return out
+
+
 def build_report(config_path: str | None, probe: str | None, probe_timeout: int) -> dict:
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -124,7 +149,13 @@ def main():
     ap.add_argument("--probe", metavar="MODEL_ID", help="Opt-in live model probe (uses quota)")
     ap.add_argument("--probe-timeout", type=int, default=90)
     ap.add_argument("--validate-only", action="store_true")
+    ap.add_argument("--codex", action="store_true", help="check only the Codex models (0 tokens); exit 1 if one is missing")
     args = ap.parse_args()
+    if args.codex:
+        rep = verify_codex(load_config(args.config))
+        json.dump(rep, sys.stdout, indent=2)
+        sys.stdout.write("\n")
+        sys.exit(0 if rep["ok"] else 1)
     report = build_report(args.config, args.probe if not args.validate_only else None, args.probe_timeout)
     json.dump(report, sys.stdout, indent=2)
     sys.stdout.write("\n")

@@ -22,6 +22,7 @@ FLAGS = ["--compute_type", "int8", "--vad_filter", "True", "--best_of", "1",
 NEAR = 0.85       # spelling variants ("colour"/"color") are the same heard word
 SLACK_S = 1.0
 LATER_S = 0.05
+SAID_S = 0.25
 CONTROLS = ("quieter", "later")      # inaudible changes: -0.5 dB; 50 ms of leading silence
 
 
@@ -67,8 +68,8 @@ def heard_in(project: str, wav: str, out_dir: str, language: str, change: str | 
 
 
 def check(project: str, voice_wav: str, mix_wav: str, out_dir: str, language: str,
-          mix_words: list | None = None) -> dict:
-    """`mix_words`: an existing transcript of the mix, used for its first pass."""
+          mix_words: list | None = None, said: list | None = None) -> dict:
+    """`mix_words`: an existing transcript of the mix, used for its first pass. `said`: the caption words."""
     key = lambda w: (w["at_s"], w["word"])
     base = heard_in(project, voice_wav, os.path.join(out_dir, "voice"), language)
     unstable = set()
@@ -77,12 +78,23 @@ def check(project: str, voice_wav: str, mix_wav: str, out_dir: str, language: st
         unstable.update(key(w) for w in missing_words(base, again))
     first = mix_words or heard_in(project, mix_wav, os.path.join(out_dir, "mix"), language)
     lost = [w for w in missing_words(base, first) if key(w) not in unstable]
+    as_said = []
     if lost:
-        second = {key(w) for w in missing_words(base, heard_in(project, mix_wav, os.path.join(out_dir, "mix"),
-                                                                language, "later"))}
+        again = heard_in(project, mix_wav, os.path.join(out_dir, "mix"), language, "later")
+        second = {key(w) for w in missing_words(base, again)}
         lost = [w for w in lost if key(w) in second]
+        as_said = [w for w in lost if heard_as_said(w, said or [], first + again)]
+        lost = [w for w in lost if w not in as_said]
     total = sum(1 for w in base if token(w[2]))
-    return {"passed": not lost, "voice_words": total, "testable_words": total - len(unstable), "missing": lost}
+    return {"passed": not lost, "voice_words": total, "testable_words": total - len(unstable), "missing": lost,
+            "heard_as_said": as_said}
+
+
+def heard_as_said(lost: dict, said: list, mix: list) -> bool:
+    """The mix has the caption word spoken where the voice-only pass wrote something else."""
+    return any(abs(start - lost["at_s"]) <= SAID_S and token(word) and token(word) != token(lost["word"])
+               and any(abs(s - start) <= SAID_S and token(w) == token(word) for s, _, w in mix)
+               for start, _, word in said)
 
 
 def words(path: str) -> list[list]:

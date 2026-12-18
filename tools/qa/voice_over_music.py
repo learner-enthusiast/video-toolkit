@@ -25,6 +25,7 @@ from tools.music import analyze, house, library  # noqa: E402
 from tools.project_log_lock import project_log_lock  # noqa: E402
 from tools.qa import clarity, loudness_windows as lw  # noqa: E402
 from tools.sound import music_bed  # noqa: E402
+from tools.video_inspect import caption_reference  # noqa: E402
 
 
 def beat_label(timeline_path: str, at_s: float, ranges_path: str | None) -> str:
@@ -94,7 +95,10 @@ def check_clarity(project: str, work: str, which: str, deliverable: str, languag
     os.makedirs(out, exist_ok=True)
     wav = os.path.join(out, f"final_{which}.wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", deliverable, "-vn", "-ac", "1", "-ar", "48000", wav], check=True)
-    return clarity.check(project, os.path.join(work, "audio", f"voice_{which}.wav"), wav, out, language, heard)
+    timeline = os.path.join(work, "remotion", "public", "data", "timeline.json")
+    said = caption_reference.load(timeline, os.path.join(work, "audio", "trailer_ranges.json")
+                                  if which == "trailer" else None) if os.path.isfile(timeline) else None
+    return clarity.check(project, os.path.join(work, "audio", f"voice_{which}.wav"), wav, out, language, heard, said)
 
 
 def summary_line(which: str, report: dict) -> str:

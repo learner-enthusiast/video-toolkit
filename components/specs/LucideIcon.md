@@ -3,7 +3,7 @@ code: components/code/LucideIcon/LucideIcon.tsx
 preview: components/code/LucideIcon/preview.png
 props: "name, size, color, stroke, style; WifiBars: bars (0-3, fractions), size, color"
 variants: "brand 1 tested"
-last_used: system-design-of-ai/data-01-vector-database-18
+last_used: system-design-of-ai/data-03-ingestion-20
 ---
 # LucideIcon
 
