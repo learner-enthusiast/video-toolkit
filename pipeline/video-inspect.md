@@ -72,6 +72,7 @@ Every look at images runs in a subagent; the main session reads its text report,
 - Reels also run the Mute test (`pipeline/hook.md`).
 - Shake: zero jitter within 0.4 s of scene cuts.
 - `freezedetect` omits `freeze_end` at end of file: close it at the duration (the tool does).
+- A 2-frame last scene put a keyframe grab past the end and killed the run: grab times are clamped inside the scene (the tool does).
 - Desk footage can show private screens: check monitors on the sheet before any punch-in, and blur when unsure.
 - No flag catches an unbuilt scene: match every storyboard row to a component and look for blank SPLIT cards.
 - `text_over_face` on tiny strings like `ATX3` is the wall sticker: false positive.

@@ -167,11 +167,19 @@ def confirmed_lag(pic, out, f, lag, end, min_contrast):
     return int(round(float(np.median(near + [lag])))) if len(near) >= 3 else lag
 
 
-def measure(video,ref_path, ranges=None, speed=1.0, step=2.0, min_contrast=1.06):
+def measured_end(out_len, ref_len, hold_from=None):
+    """Output frames readable for lip sync: none from a declared end hold on (10 s of it at most).
+    The hold is a still under the end card: "hold_from" (output frame) on that output in
+    work/config/render_chain.json."""
+    end = min(out_len, ref_len)
+    return end if hold_from is None else min(end, max(int(hold_from), out_len - 10 * FPS))
+
+
+def measure(video, ref_path, ranges=None, speed=1.0, step=2.0, min_contrast=1.06, hold_from=None):
     out, out_env = frames(video), audio(video)
     ref, ref_env = as_delivered(frames(ref_path), audio(ref_path), ranges, speed)
     pic, points = Picture(ref), []
-    end = min(len(out), len(ref))
+    end = measured_end(len(out), len(ref), hold_from)
     every = max(1, min(int(step * FPS), end // 6 or 1))
     for f in range(every // 2, end, every):
         p = pic.lag(out[f], f)
@@ -204,14 +212,14 @@ def verdict(points, duration, min_points=8, tolerance=1.0, clip=False):
     return not why, why
 
 
-def check(video, ref, ranges=None, speed=1.0, report=None, clip=False, quiet=False):
+def check(video, ref, ranges=None, speed=1.0, report=None, clip=False, quiet=False, hold_from=None):
     """Measure, write the JSON report, print the table. Returns (passed, one summary line)."""
     for path in (video, ref):
         if not os.path.isfile(path):
             line = f"A/V sync FAIL: missing {path}"
             print(line)
             return False, line
-    points, duration = measure(video, ref, ranges, speed)
+    points, duration = measure(video, ref, ranges, speed, hold_from=hold_from)
     passed, why = verdict(points, duration, clip=clip)
     report = report or os.path.join("qa", f"av_sync_{os.path.splitext(os.path.basename(video))[0]}.json")
     os.makedirs(os.path.dirname(report) or ".", exist_ok=True)
@@ -228,7 +236,7 @@ def check(video, ref, ranges=None, speed=1.0, report=None, clip=False, quiet=Fal
 
 
 def deliverables(project):
-    """[(video, ranges or None, speed)] for every composition in work/config/render_chain.json."""
+    """[(video, ranges or None, speed, hold_from or None)] for every composition in work/config/render_chain.json."""
     work = os.path.join(project, "work")
     with open(os.path.join(work, "config", "render_chain.json"), encoding="utf-8") as f:
         cfg = json.load(f)
@@ -243,7 +251,7 @@ def deliverables(project):
         ranges = None
         if "trailer" in comp.lower():
             ranges = load_ranges(os.path.join(work, "remotion", "public", "data", "trailer_ranges.json"))
-        out.append((path, ranges, float(o.get("speed", 1))))
+        out.append((path, ranges, float(o.get("speed", 1)), o.get("hold_from")))
     return out
 
 
@@ -255,9 +263,9 @@ def check_project(project):
     except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as e:
         return [f"A/V sync FAIL: cannot list the deliverables ({e})"]
     bad = []
-    for video, ranges, speed in todo:
+    for video, ranges, speed, hold_from in todo:
         report = os.path.join(project, "work", "qa", f"av_sync_{os.path.splitext(os.path.basename(video))[0]}.json")
-        passed, line = check(video, ref, ranges, speed, report, quiet=True)
+        passed, line = check(video, ref, ranges, speed, report, quiet=True, hold_from=hold_from)
         if not passed:
             bad.append(line)
     return bad

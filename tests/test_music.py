@@ -293,13 +293,22 @@ def fake_whisper(voice, mix=None, controls=None, mix_again=None):
 
 
 class ClarityTest(unittest.TestCase):
-    def run_check(self, **heard):
+    def run_check(self, said=None, **heard):
         voice = [[0.0, 0.4, "alpha"], [1.0, 1.4, "bravo"], [2.0, 2.4, "charlie"]]
         with tempfile.TemporaryDirectory() as td:
             for name in ("voice.wav", "mix_a.wav"):
                 sf.write(os.path.join(td, name), np.zeros(SR), SR)
             with mock.patch.object(clarity, "transcribe", fake_whisper(voice, **heard)) :
-                return clarity.check(td, os.path.join(td, "voice.wav"), os.path.join(td, "mix_a.wav"), td, "en")
+                return clarity.check(td, os.path.join(td, "voice.wav"), os.path.join(td, "mix_a.wav"), td, "en", said=said)
+
+    def test_a_mix_that_hears_the_spoken_word_has_not_lost_it(self):
+        voice = [[0.0, 0.4, "alpha"], [1.0, 1.4, "bravo"], [2.0, 2.4, "charlie"]]
+        mix = [voice[0], [1.0, 1.4, "bravissimo"], voice[2]]
+        cleared = self.run_check(mix=mix, said=[[1.1, 1.4, "Bravissimo"]])
+        self.assertEqual((cleared["passed"], [w["word"] for w in cleared["heard_as_said"]]), (True, ["bravo"]))
+        for said in (None, [[1.1, 1.4, "bravo"]], [[1.1, 1.4, "delta"]], [[1.8, 2.0, "bravissimo"]]):
+            self.assertFalse(self.run_check(mix=mix, said=said)["passed"], said)
+        self.assertFalse(self.run_check(mix=[voice[0], voice[2]], said=[[1.1, 1.4, "bravissimo"]])["passed"])
 
     def test_only_words_whisper_hears_reliably_can_block(self):
         voice = [[0.0, 0.4, "alpha"], [1.0, 1.4, "bravo"], [2.0, 2.4, "charlie"]]

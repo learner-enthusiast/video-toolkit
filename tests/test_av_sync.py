@@ -48,6 +48,13 @@ class ConfirmedLagTest(unittest.TestCase):
         self.assertEqual(av_sync.confirmed_lag(unread, out, 17, -2, 40, 1.06), -2)
 
 
+class EndHoldTest(unittest.TestCase):
+    def test_a_declared_end_hold_is_not_measured_but_cannot_swallow_the_video(self):
+        self.assertEqual(av_sync.measured_end(5130, 5076), 5076)
+        self.assertEqual(av_sync.measured_end(5130, 5076, 5029), 5029)
+        self.assertEqual(av_sync.measured_end(5130, 5076, 0), 4830)
+
+
 class DimmedHeadTest(unittest.TestCase):
     def test_a_dimmed_head_matches_its_own_frame_not_a_flat_one(self):
         import numpy as np
