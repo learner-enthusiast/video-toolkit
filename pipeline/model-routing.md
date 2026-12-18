@@ -2,7 +2,7 @@
 
 **Goal:** use the right model for each decision. Sonnet runs most production work; Opus owns creative direction, hard problems, and final visual QA; Haiku is the last resort for bounded, verifiable boilerplate. Deterministic scripts beat any LLM when the answer is checkable.
 
-**Authority:** `config/model-routing.json` is the only place **model IDs** and CLI selectors are defined. This file uses **tiers** only. Verify locally: `vt-python tools/model_verify.py`.
+**Authority:** `config/model-routing.json` is the only place **model IDs** and CLI selectors are defined. This file uses **tiers** only. Verify locally: `vt-python tools/model_verify.py`. Autopilot can also run a stage on Codex: the same tiers, mapped in `codex.models` (`pipeline/provider-failover.md`).
 
 ## Tiers
 

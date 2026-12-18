@@ -70,6 +70,8 @@ def main(argv=None) -> int:
     ap.add_argument("--task-file")
     ap.add_argument("--image", action="append", default=[])
     a = ap.parse_args(argv)
+    if os.environ.get("VT_PROVIDERS") == "claude":
+        sys.exit("codex_subagent: this is a Claude-only run; use the Agent tool instead")
     task = a.task or ""
     if a.task_file:
         with open(a.task_file, encoding="utf-8") as f:

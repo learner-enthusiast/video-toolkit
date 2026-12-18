@@ -2,6 +2,7 @@
 """Autopilot: run a whole edit, stage by stage, with fresh headless Claude sessions (pipeline/autopilot.md).
 
 usage: tools/autopilot.py projects/<name> [--prompt projects/<name>/editing-prompt.md] [--dry-run]
+       tools/autopilot.py projects/<name> --providers claude|codex|both [--start claude|codex]
        tools/autopilot.py projects/<name> --status [--watch]   (from another tab while it runs)
 
 Plain code, no model of its own: it reads project-state.json, runs the next stage with
@@ -278,8 +279,42 @@ def resume_config() -> dict:
     return {k: cfg.get(k, 0) for k in ("resume_max_gap_s", "resume_max_ctx_tokens", "resume_cold_ctx_tokens")}
 
 
+MODES = ("claude", "codex", "both")
+CHOICES = {"": ("both", "claude"), "1": ("both", "claude"), "2": ("both", "codex"), "3": ("claude", None),
+           "4": ("codex", None)}
+SINGLE_NOTE = {
+    "claude": ("Claude-only run: never call Codex (no `codex` command, no `tools/codex_subagent.py`, no usage check "
+               "of it). The boilerplate chain is Copilot → cursor-agent → Haiku subagent."),
+    "codex": ("Codex-only run: never call Claude (no `claude` command). The boilerplate chain is Copilot → "
+              "cursor-agent → `tools/codex_subagent.py worker`.")}
+
+
+def saved_run(project: str) -> dict:
+    return pst.load_state(project).get("autopilot") or {}
+
+
+def mode_line(mode: str | None, provider: str | None) -> str:
+    if not mode:
+        return "Providers: not chosen yet (default: both, starting on claude)"
+    return f"Providers: {'both (failover)' if mode == 'both' else mode + ' only'} · current: {provider}"
+
+
+def ask_providers(read=input) -> tuple[str, str | None]:
+    """Asked once, at launch, when no flag was given and the run has no saved mode."""
+    print("Providers for this run?\n  1) both, starting on Claude (default)\n  2) both, starting on Codex\n"
+          "  3) Claude only\n  4) Codex only")
+    while True:
+        try:
+            reply = read("Choose 1-4 [1]: ").strip()
+        except EOFError:
+            reply = ""
+        if reply in CHOICES:
+            return CHOICES[reply]
+
+
 class Pilot:
-    def __init__(self, project: str, prompt: str | None, dry: bool):
+    def __init__(self, project: str, prompt: str | None, dry: bool, providers: str | None = None,
+                 start: str | None = None):
         self.project = os.path.normpath(project)
         self.prompt_file = prompt
         self.dry = dry
@@ -309,7 +344,16 @@ class Pilot:
         self.run_info: dict = {}             # last claude run: session_id, ctx (last turn's context), first_turn tokens
         # account-wide: current provider, blocked-until per provider (a dry run never touches the real one)
         self.pstate = pv.load_state(ROOT) if not dry else pv.load_state(os.path.join(ROOT, "nonexistent"))
-        self.provider = self.pstate["current"]
+        saved = saved_run(self.project)
+        self.mode = providers or saved.get("providers") or "both"
+        self.chosen = bool(providers or saved.get("providers"))
+        if self.mode != "both":
+            self.provider = self.mode
+        elif start or providers:   # a new flag: claude unless --start says otherwise
+            self.provider = start or "claude"
+        else:
+            self.provider = saved.get("provider") or self.pstate["current"]
+        self.pstate["current"] = self.provider
         self.flagged: dict | None = None     # the threshold crossed during the current run (limit flag raised)
         self.extra_repairs: list[dict] = []  # safety-stop re-runs, moved into ap["repairs"] by record_run
 
@@ -328,6 +372,7 @@ class Pilot:
     def save(self, ap: dict) -> None:
         if self.dry:
             return
+        ap["providers"], ap["provider"] = self.mode, self.provider   # a restart without a flag keeps them
         with project_log_lock(self.project):
             st = pst.load_state(self.project)
             st["autopilot"] = ap
@@ -397,6 +442,7 @@ class Pilot:
             data = {"pid": os.getpid(), "stage": self.stage, "label": LABEL.get(self.stage or "", ""),
                     "stage_started": self.stage_t0, "waiting": self.waiting, "updated": time.time(),
                     "where": self.where(self.stage) if self.stage else "", "deadline": self.deadline,
+                    "provider": self.provider,
                     "batches": {p: {"since": w["since"], "stage": w["stage"], "started": w["t_start"]}
                                 for p, w in self.watch.items()}}
             os.makedirs(self.dir, exist_ok=True)
@@ -658,7 +704,8 @@ class Pilot:
                         tokens[key] += int(m.group(1).replace(",", "")) if m else 0
         if ap.get("waived"):
             ending += " · with waived failures (see the `!` lines)"
-        out = [f"# Autopilot summary: {os.path.basename(self.project)}", "", f"**{ending}** ({now()})", ""]
+        out = [f"# Autopilot summary: {os.path.basename(self.project)}", "", f"**{ending}** ({now()})", "",
+               mode_line(self.mode, self.provider), ""]
         out += self.runs_table(ap)
         if ap.get("skipped"):
             out += [f"**Skipped, not completed:** {', '.join(ap['skipped'])}", ""]
@@ -836,17 +883,31 @@ class Pilot:
             self.say(stage, f"⚠ {self.provider} {hit['name'].replace('_', '-')} at {hit['util']:.0%}: "
                             f"asking the agent to write the limit log and stop", "retry")
 
+    def save_pstate(self) -> None:
+        """The account-wide provider state. A single-provider run writes only its own provider's entries."""
+        if self.dry:
+            return
+        if self.mode == "both":
+            pv.save_state(self.pstate, ROOT)
+            return
+        disk = pv.load_state(ROOT)
+        for key in ("blocked_until", "windows", "why"):
+            if self.provider in self.pstate[key]:
+                disk[key][self.provider] = self.pstate[key][self.provider]
+        pv.save_state(disk, ROOT)
+
     def limit_sleep(self, seconds: float, provider: str) -> None:
         at = hhmm(time.time() + seconds)
-        self.notify("autopilot: both providers at their limit",
+        what = "both providers at their limit" if self.mode == "both" else f"{provider} at its limit"
+        self.notify(f"autopilot: {what}",
                     f"{os.path.basename(self.project)}: waiting for {provider}, resumes by itself at {at}")
-        self.set_waiting(f"both providers at their limit, {provider} resumes at {at}")
+        self.set_waiting(f"{what}, {provider} resumes at {at}")
         ui.sleep(seconds, f"usage limit · {provider} at {at} · in", self.ui)
         self.set_waiting(None)
 
     def pick_provider(self, stage: str) -> bool:
         """Before a run: block the current provider if it is at its threshold, then choose (stay · switch after a
-        live check · wait for the earliest reset). True when the provider changed or a wait happened."""
+        live check · wait for the earliest reset; single-provider mode only ever waits). True when the provider changed or a wait happened."""
         now_t = time.time()
         hit = pv.over(self.windows, pv.thresholds(self.ulcfg), now_t)
         if hit:
@@ -857,9 +918,11 @@ class Pilot:
             return False
         before, t0 = self.provider, time.time()
         self.provider = pv.choose(self.pstate, pv.thresholds(self.ulcfg), live=lambda p: pv.LIVE[p](ROOT),
-                                  sleep=self.limit_sleep, say=lambda s: self.log(stage, s), root=ROOT)
-        if not self.dry:
-            pv.save_state(self.pstate, ROOT)
+                                  sleep=self.limit_sleep, say=lambda s: self.log(stage, s), root=ROOT,
+                                  allowed=pv.PROVIDERS if self.mode == "both" else (self.mode,))
+        self.save_pstate()
+        with contextlib.suppress(OSError):   # a weekly wait outlives note_max_age_s: the note is still the next run's
+            os.utime(self.note_file())
         self.windows = dict(self.pstate["windows"].get(self.provider) or {})
         changed = self.provider != before or time.time() - t0 > 120
         if self.provider != before:
@@ -881,6 +944,10 @@ class Pilot:
         base = prompt
         if note:
             prompt += "\n\n" + note
+        only = SINGLE_NOTE.get(self.mode)
+        if only:
+            prompt, base = f"{prompt}\n\n{only}", f"{base}\n\n{only}"
+            fresh_prompt = f"{fresh_prompt}\n\n{only}" if fresh_prompt else None
         crashes, safety_retried, model_override = 0, False, None
         while True:
             model, effort = (sonnet(self.provider), None) if repair else model_for(stage, self.provider)
@@ -898,6 +965,8 @@ class Pilot:
                     cmd += ["--resume", resume]
                 if effort:
                     cmd += ["--effort", effort]
+                if self.mode == "claude":
+                    cmd += ["--disallowedTools", "Bash(codex:*),Bash(vt-python tools/codex_subagent.py:*)"]
                 rc, data, stderr, other = self.stream_claude(cmd, stage)
             secs = time.time() - t0
             result = str(data.get("result") or "")
@@ -907,7 +976,7 @@ class Pilot:
             with contextlib.suppress(OSError), open(self.flag_file() + ".stopfailure", encoding="utf-8") as f:
                 stop_failure = f.read()
             lf.clear_flag(self.flag_file())
-            pv.save_state(self.pstate, ROOT) if not self.dry else None
+            self.save_pstate()
             if failed and (LIMIT.search(result + stderr + other[-2000:]) or "rate_limit" in stop_failure):
                 text = result + " " + stderr + " " + other[-2000:]
                 hit = pv.over(self.windows, pv.thresholds(self.ulcfg)) or {
@@ -957,8 +1026,7 @@ class Pilot:
             if flagged:   # it stopped at the threshold: keep its limit log, block the provider before the next run
                 self.write_resume_note(stage, flagged)
                 pv.block(self.pstate, self.provider, flagged, time.time(), f"{flagged['name']} at {flagged['util']:.0%}")
-                if not self.dry:
-                    pv.save_state(self.pstate, ROOT)
+                self.save_pstate()
                 if status not in ("STAGE_DONE", "WAIT_BATCH", "GATE"):
                     status, arg = "CONTINUE", f"usage threshold on {self.provider}; continuing from the limit log"
             self.log(stage, f"{status} {arg}".strip(), secs, data.get("usage"), data.get("total_cost_usd"))
@@ -968,7 +1036,8 @@ class Pilot:
         """codex exec --json, one line per tool call from its session log (tools/codex_runner.py)."""
         self.calls = []
         notes = self.codex_notes()
-        env = dict(os.environ, VT_AUTOPILOT="1", VT_PROVIDER="codex", VT_LIMIT_FLAG=os.path.abspath(self.flag_file()))
+        env = dict(os.environ, VT_AUTOPILOT="1", VT_PROVIDER="codex", VT_PROVIDERS=self.mode,
+                   VT_LIMIT_FLAG=os.path.abspath(self.flag_file()))
 
         def on_tool(name: str, detail: str) -> None:
             call = f"{name}: {one_line(detail, 80)}"
@@ -997,6 +1066,7 @@ class Pilot:
         self.calls = []
         proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1,
                                 env=dict(os.environ, VT_AUTOPILOT="1", VT_PROVIDER="claude",   # context_guard.py
+                                         VT_PROVIDERS=self.mode,
                                          VT_LIMIT_FLAG=os.path.abspath(self.flag_file())))       # usage_checkpoint.py
         err: list[str] = []
         reader = threading.Thread(target=lambda: err.extend(proc.stderr), daemon=True)
@@ -1712,11 +1782,12 @@ class Pilot:
 
     def dry_run(self, ap: dict) -> int:
         print(f"Autopilot plan for {rel(self.project)} (dry run, nothing runs):")
+        print(f"  {mode_line(self.mode, self.provider)}" + ("" if self.chosen else " (default; asked at launch)"))
         if ap.get("pending"):
             p = ap["pending"]
             print(f"  resume: {p['stage']} · {p['kind']} {p.get('arg', '')}".rstrip())
         for project, stage in plan(self.project):
-            model, effort = model_for(stage)
+            model, effort = model_for(stage, self.provider)
             mark = "done" if stage in ap["done"] else "todo"
             who = (f"tools/prep.py (then {model} only if it stops)" if stage == "prep" and "prep_py" not in ap
                    else f"{model}{f' ({effort})' if effort else ''}")
@@ -1736,6 +1807,8 @@ class Pilot:
         self.applying = ap.get("applying")
         order = plan(self.project)
         self.banner(f"AUTOPILOT · {rel(self.project)} · {datetime.now():%Y-%m-%d %H:%M}")
+        self.ui.line(f"   {mode_line(self.mode, self.provider)}")
+        self.save(ap)
         for n, (_, s) in enumerate(order, 1):
             mark, style = ("✔ done", "ok") if s in ap["done"] else ("· to do", "quiet")
             self.ui.line(f"   {n}/{len(order)} {NAME[s]:<34} {mark}", style)
@@ -2022,6 +2095,7 @@ def show_status(project: str) -> int:
     note = ap.get("applying")
     if note:
         print(ui.paint(f"Implementing your comment {note['n']}: {one_line(note['text'], 160)}", "reply"))
+    print(mode_line(ap.get("providers"), (running and live.get("provider")) or ap.get("provider")))
     print(f"Stages done: {', '.join(ap.get('done') or []) or 'none'}")
     reps = ap.get("repairs") or []
     if reps:
@@ -2155,6 +2229,9 @@ def main(argv=None) -> int:
     ap.add_argument("--detach", action="store_true",
                     help="run in its own session (survives closing the terminal or the Claude session); "
                          "output goes to <project>/work/autopilot/driver.out")
+    ap.add_argument("--providers", choices=MODES, help="claude or codex only (never touches the other), or both "
+                                                        "(failover); saved with the run")
+    ap.add_argument("--start", choices=pv.PROVIDERS, help="with both: the provider that starts (default claude)")
     args = ap.parse_args(argv)
     project = os.path.normpath(args.project if os.path.isabs(args.project) else os.path.join(os.getcwd(), args.project))
     project = os.path.relpath(project, ROOT) if project.startswith(ROOT + os.sep) else project
@@ -2173,6 +2250,15 @@ def main(argv=None) -> int:
         if running:
             sys.exit(f"autopilot: already running for {project} (pid {', '.join(map(str, running))}); "
                      f"follow it with --status")
+    saved = saved_run(project).get("providers")
+    mode = args.providers or saved
+    if args.start and mode in pv.PROVIDERS and args.start != mode:
+        sys.exit(f"autopilot: --start {args.start} does not fit a {mode}-only run (pass --providers both)")
+    if args.start and not mode:
+        args.providers = "both"
+    elif not mode and not args.dry_run and sys.stdin.isatty():
+        args.providers, args.start = ask_providers()
+        argv = [*argv, "--providers", args.providers, *(["--start", args.start] if args.start else [])]
     if args.detach and not args.dry_run:
         out = os.path.join(project, "work", "autopilot", "driver.out")
         os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -2192,7 +2278,7 @@ def main(argv=None) -> int:
                                            *argv], env)
         if not os.environ.get("TMUX") and os.isatty(1):
             print("Tip: add --detach (or run inside tmux), so closing the terminal doesn't stop it.")
-    return Pilot(project, prompt if os.path.isfile(prompt) else None, args.dry_run).run()
+    return Pilot(project, prompt if os.path.isfile(prompt) else None, args.dry_run, args.providers, args.start).run()
 
 
 if __name__ == "__main__":

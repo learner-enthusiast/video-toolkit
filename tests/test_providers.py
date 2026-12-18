@@ -6,9 +6,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
+from tools import autopilot as ap  # noqa: E402
 from tools import limit_flag as lf  # noqa: E402
 from tools import limit_log as llog  # noqa: E402
 from tools import providers as pv  # noqa: E402
@@ -171,6 +173,117 @@ class ClaudeHook(unittest.TestCase):
             self.assertTrue(os.path.exists(flag + ".stopfailure"))
             lf.clear_flag(flag)
             self.assertFalse(os.path.exists(flag + ".stopfailure"))
+
+
+class Modes(unittest.TestCase):
+    """--providers claude|codex|both."""
+
+    LIMIT_HIT = (1, {}, "", "You've hit your usage limit")
+    OK = (0, {"result": "STAGE_DONE", "usage": {}}, "", "")
+
+    def pilot(self, td, *args, dry=True):
+        p = ap.Pilot(td, None, dry, *args)
+        p.notify = lambda *a: None
+        p.used, p.cmds, p.waited, p.runs = [], [], [], [self.OK]
+
+        def claude(cmd, stage):
+            p.used.append("claude")
+            p.cmds.append(cmd)
+            return p.runs.pop(0)
+
+        def codex(prompt, model, effort, stage):
+            p.used.append("codex")
+            p.cmds.append(prompt)
+            return p.runs.pop(0)
+
+        def sleep(seconds, provider):   # the reset passes
+            p.waited.append(provider)
+            p.pstate["blocked_until"][provider] = ap.time.time() - 1
+
+        p.stream_claude, p.stream_codex, p.limit_sleep = claude, codex, sleep
+        return p
+
+    def live(self, seen):
+        def check(name):
+            return lambda root: seen.append(name) or FREE
+        return mock.patch.dict(ap.pv.LIVE, {n: check(n) for n in ("claude", "codex")})
+
+    def test_single_mode_waits_for_its_own_reset_and_leaves_the_other_alone(self):
+        for mode in ("claude", "codex"):
+            with tempfile.TemporaryDirectory() as td:
+                p, seen = self.pilot(td, mode), []
+                p.runs = [self.LIMIT_HIT, self.OK]
+                with self.live(seen):
+                    self.assertEqual(p.run_claude(td, "cut", "do it"), ("STAGE_DONE", ""))
+                self.assertEqual((p.used, p.waited, seen), ([mode] * 2, [mode], [mode]), mode)
+                self.assertIsNone(p.pstate["blocked_until"][pv.other(mode)])
+
+    def test_both_switches_at_a_limit_and_start_picks_who_begins(self):
+        for first in ("claude", "codex"):
+            with tempfile.TemporaryDirectory() as td:
+                p, seen = self.pilot(td, "both", first), []
+                p.runs = [self.LIMIT_HIT, self.OK]
+                with self.live(seen):
+                    p.run_claude(td, "cut", "do it")
+                self.assertEqual((p.used, p.waited), ([first, pv.other(first)], []))
+
+    def test_single_mode_tells_the_session_and_blocks_the_other_cli(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = self.pilot(td, "claude")
+            p.run_claude(td, "cut", "do it")
+            self.assertIn("Claude-only run", p.cmds[0][2])
+            self.assertIn("Bash(codex:*)", p.cmds[0][p.cmds[0].index("--disallowedTools") + 1])
+            p = self.pilot(td, "both")
+            p.run_claude(td, "cut", "do it")
+            self.assertNotIn("--disallowedTools", p.cmds[0])
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "codex_subagent.py"), "worker", "--task", "x"],
+                           capture_output=True, text=True, env=dict(os.environ, VT_PROVIDERS="claude"), timeout=30)
+        self.assertIn("Claude-only", r.stderr)
+
+        def hook(cmd, mode):
+            return subprocess.run(
+                [sys.executable, os.path.join(ROOT, "tools", "hooks", "codex_hook.py")],
+                input=json.dumps({"cwd": ROOT, "hook_event_name": "PreToolUse", "tool_input": {"command": cmd}}),
+                capture_output=True, text=True, env=dict(os.environ, VT_PROVIDERS=mode), timeout=30).stdout
+        for cmd in ("claude -p hi", "cd work && timeout 60 claude -p hi"):
+            self.assertIn("deny", hook(cmd, "codex"), cmd)
+            self.assertNotIn("deny", hook(cmd, "both"), cmd)
+        self.assertNotIn("deny", hook("ls .claude/skills; grep claude CLAUDE.md", "codex"))
+
+    def test_limit_log_is_written_at_the_threshold_in_single_mode(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = self.pilot(td, "codex", dry=False)
+            p.run_info = {"model": "m"}
+            p.on_windows("cut", {"five_hour": {"util": 0.99, "resets": ap.time.time() + 60}})
+            self.assertIn("Written by autopilot for codex", llog.read(p.limit_log_file()))
+            self.assertTrue(os.path.isfile(p.flag_file()))
+
+    def test_single_mode_saves_only_its_own_provider(self):
+        with tempfile.TemporaryDirectory() as project, tempfile.TemporaryDirectory() as root:
+            p = self.pilot(project, "claude", dry=False)
+            other = pv.load_state(root)
+            other["current"], other["blocked_until"]["codex"] = "codex", 123
+            pv.save_state(other, root)
+            p.pstate["blocked_until"].update(claude=456, codex=None)
+            with mock.patch.object(ap, "ROOT", root):
+                p.save_pstate()
+            saved = pv.load_state(root)
+            self.assertEqual((saved["current"], saved["blocked_until"]), ("codex", {"claude": 456, "codex": 123}))
+
+    def test_a_restart_keeps_the_mode_until_a_new_flag(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = self.pilot(td, "codex", dry=False)
+            p.save(p.load())
+            p = self.pilot(td)
+            self.assertEqual((p.mode, p.provider), ("codex", "codex"))
+            p = self.pilot(td, "both")
+            self.assertEqual((p.mode, p.provider), ("both", "claude"))
+
+    def test_launch_question(self):
+        for reply, want in (("", ("both", "claude")), ("2", ("both", "codex")), ("3", ("claude", None)),
+                            ("4", ("codex", None))):
+            with mock.patch("builtins.print"):
+                self.assertEqual(ap.ask_providers(lambda _: reply), want)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ if _REPO not in sys.path:
 
 PROBE = os.path.join(_REPO, ".hook-state", "codex-hook-probe")
 PROBE_WORD = "HOOKPROBE-OK"
+CLAUDE_CMD = re.compile(r"(?:^|[;&|(\n])\s*(?:(?:env|nohup|timeout\s+\S+|\w+=\S*)\s+)*(?:\S*/)?claude(?=$|[\s;&|)])")
 PATCH_PATH = re.compile(r"^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+?)\s*$", re.M)
 # a shell command that writes, with a raw/ path in it
 SHELL_WRITE = re.compile(r"(>|\btee\b|\brm\b|\bmv\b|\bcp\b|\bsed\s+-i|\btruncate\b|\btouch\b|\bln\b|\bchmod\b|\bffmpeg\b.*-y)")
@@ -72,6 +73,8 @@ def pre_tool(data: dict, root: str) -> str | None:
         if rg.storyboard_pending(path, root):
             return rg.STORYBOARD_WHY
     cmd = shell_command(data)
+    if os.environ.get("VT_PROVIDERS") == "codex" and CLAUDE_CMD.search(cmd):
+        return "this is a Codex-only run: never call Claude"
     if cmd and SHELL_WRITE.search(cmd) and RAW_PATH.search(cmd):
         # reading from raw/ (cp raw/x work/, ffmpeg -i raw/x) is fine: deny only when raw/ is the target
         if raw_target(cmd):

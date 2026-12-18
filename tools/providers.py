@@ -246,8 +246,8 @@ def is_blocked(st: dict, provider: str, now: float) -> bool:
 # ---------- the decision ----------
 
 def choose(st: dict, th: dict, now_fn=time.time, live=None, sleep=None, say=lambda s: None,
-           root: str = ROOT) -> str:
-    """The provider for the next step. May sleep until a reset. Updates st (the caller saves it).
+           root: str = ROOT, allowed: tuple = PROVIDERS) -> str:
+    """The provider for the next step, only ever one of `allowed` (single-provider mode: nothing else is checked). May sleep until a reset. Updates st (the caller saves it).
     live(provider) -> windows | None (None = unreadable: counts as not free); sleep(seconds, provider)."""
     live = live or (lambda p: LIVE[p](root))
     sleep = sleep or (lambda s, p: time.sleep(s))
@@ -256,7 +256,8 @@ def choose(st: dict, th: dict, now_fn=time.time, live=None, sleep=None, say=lamb
         return cur   # not blocked since the last check: stay, no live check needed
     while True:
         now = now_fn()
-        for p in (cur, other(cur)):   # the current one first: after its reset it stays if free
+        # the current one first: after its reset it stays if free
+        for p in [p for p in (cur, other(cur)) if p in allowed]:
             if is_blocked(st, p, now):
                 continue
             w = live(p)
@@ -270,7 +271,8 @@ def choose(st: dict, th: dict, now_fn=time.time, live=None, sleep=None, say=lamb
                 return p
             block(st, p, hit if hit["name"] != "unreadable" else None, now,
                   f"{hit['name']} at {hit['util']:.0%}" if hit.get("util") is not None else "usage unreadable")
-        first = min(PROVIDERS, key=lambda p: st["blocked_until"].get(p) or 0)
+        first = min(allowed, key=lambda p: st["blocked_until"].get(p) or 0)
         until = st["blocked_until"][first] or now
-        say(f"both providers blocked: waiting for {first} (resets {time.strftime('%a %H:%M', time.localtime(until))})")
+        head = "both providers blocked: waiting for" if len(allowed) > 1 else "limit: waiting for"
+        say(f"{head} {first} (resets {time.strftime('%a %H:%M', time.localtime(until))})")
         sleep(max(60, int(until - now) + 90), first)   # wall-clock reset times: a sleeping laptop is fine

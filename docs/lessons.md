@@ -355,3 +355,15 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 - Estimated from uber-surge-pricing `log.txt`: a fresh run's setup is ~50–90k tokens (the shortest runs cost $0.32–0.52, nearly all setup). Resume skips it only for a `WAIT_BATCH` continuation with context < 120k and gap ≤ 240 s (or context < 90k).
 - Compose's $6.3 of ~$8.4 is three `CONTINUE` runs at 160–200k context: resume cannot help them (context above the cap); only a smaller context or a lower handoff point would. Not changed here.
 - Stage runs now read `pipeline/autopilot-stage.md` (1.6 KB) instead of the 10 KB driver doc; the Runs table counts Reads of the driver doc (expected 0).
+
+## video-inspect crashed on a 2-frame last scene (2026-12-16)
+- Deliver QA of Chunking ep 19 exited 1: `t0 + 2/30` of a ~2-frame last scene was past the end, ffmpeg wrote no keyframe, then OCR and face failed on the missing file. Grab times are now clamped inside the scene.
+
+## Hindi twin edited the English hook (2026-12-17)
+- Chunking ep 19 twin: the Hindi headline said "CUT", the linked `hook.tsx` had `accent="CUTS"`, and the fix in `work/remotion/src` changed the English file. `setup_remotion.py --verify` caught it at QA; reverted by hand. Open: let the hook accent come from `config/hook.json`.
+
+- 2026-12-18 data-03-ingestion-20-hi: B04, B06 and B14 had inner quotes, so `script_beats` kept only the quoted words and the rest of each beat was captioned as ad-lib (raw Whisper spellings). Captions ran on a quote-free copy of the script.
+- Same twin: chunk edges doubled words ("kuch KUCH"), and spoken English lines were missing from the captions until re-probed per clip. "Page twelve of fifty" came back as "1250" until a number-words prompt; a lone "LLM" would not re-transcribe.
+
+## Codex sandbox could not start (2026-12-18)
+- First live probe of the failover: hooks fired and the run exited 0, but `ls` failed with `bwrap: setting up uid map: Permission denied` (Ubuntu 24.04 restricts user namespaces). Fixed with the `bwrap-userns-restrict` AppArmor profile; setup step in `pipeline/provider-failover.md`.
