@@ -19,6 +19,8 @@ Any Whisper pass here is post-production verification only and must consume a de
 
 **Mute test (9:16 reels):** `pipeline/hook.md`, before the final render and again on it.
 
+**Caption emphasis** (English and Hindi separately). From `work/`, run `vt-python tools/qa/caption_emphasis.py` per `pipeline/subtitles.md`. Include skips and errors in the QA report.
+
 **A/V sync**
 - Compare against the source at the start, middle and end: correlate picture motion and the audio envelope of the output vs. the source segment it came from. The offset must be 0 ±1 frame.
 - Push-ins on the face defeat motion correlation. Note those beats instead of forcing a number.

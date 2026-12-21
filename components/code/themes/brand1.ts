@@ -42,6 +42,7 @@ export const brand1: Theme = {
   gridStyle: 'lines',
   headlineFont: 'serif',
   captionHl: 'block',
+  captionPop: {scale: 1.2, style: 'spring'},
   // good marks, small-text chips, accent on punch, terminal body: the accent and punchBg here
   good: '#E4572E',
   onGood: '#FFFFFF',

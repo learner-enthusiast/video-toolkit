@@ -21,7 +21,8 @@ Theme: `components/code/themes/brand2.ts`. Shared rules: `brand.md`. Reference (
 - 14 px radius, 1–2 px borders, one soft shadow `0 10px 28px rgba(0,0,0,.5)`. The focused card gets a 2 px amber border + a soft amber glow.
 
 **Captions**
-- Inter Black caps, white; the current emphasis word on an amber block with dark text. One or two words at a time.
+- Use the default 1.2× spring in `pipeline/subtitles.md`. Set brand overrides in `captionPop`.
+- White Inter Black caps. CAPS emphasis uses the amber block with dark text. One or two words at a time.
 - Burned in, in every state. 9:16 HEAD: lower third on a block of the page colour, never over the face. 9:16 SPLIT: on the strip between the grid card and the docked talking head. 9:16 FULL: a band low on the graphic, never over its key element. All 9:16 captions: inside the safe zone, hidden during the hook (`pipeline/hook.md`).
 - 16:9: bottom center inside the safe margin, at most 2 lines.
 

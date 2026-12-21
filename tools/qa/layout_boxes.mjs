@@ -19,7 +19,10 @@ const {openBrowser, selectComposition, renderStill} = need('@remotion/renderer')
 
 const envFile = path.join(root, '.env');
 const envText = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8') : '';
-const envVariables = {REMOTION_BRAND: /^REMOTION_BRAND=["']?([1234])/m.exec(envText)?.[1] ?? '1', REMOTION_FILL_PROBE: '1'};
+const captions = process.argv.includes('--captions');
+const prefix = captions ? 'CAPTIONBOX ' : 'FILLBOX ';
+const envVariables = {REMOTION_BRAND: /^REMOTION_BRAND=["']?([1234])/m.exec(envText)?.[1] ?? '1',
+  [captions ? 'REMOTION_CAPTION_PROBE' : 'REMOTION_FILL_PROBE']: '1'};
 const chromiumOptions = {gl: process.env.REMOTION_GL || null};
 
 const jobs = JSON.parse(fs.readFileSync(jobsFile, 'utf8'));
@@ -34,12 +37,15 @@ try {
     await renderStill({
       serveUrl, composition: compositions[comp], frame, scale: 0.25, output: null, envVariables, chromiumOptions, puppeteerInstance: browser,
       onBrowserLog: (log) => {
-        const at = log.text.indexOf('FILLBOX ');
-        if (at >= 0) last = JSON.parse(log.text.slice(at + 8));
+        const at = log.text.indexOf(prefix);
+        if (at >= 0) {
+          const sample = JSON.parse(log.text.slice(at + prefix.length));
+          if (!captions || sample.frame === frame) last = sample;
+        }
       },
     });
     // null = no probe ran in this composition (no BoxProvider, world or <FillProbe/>)
-    out[`${comp}:${frame}`] = last ? last.boxes : null;
+    out[`${comp}:${frame}`] = captions ? last : last?.boxes ?? null;
   }
 } finally {
   await browser.close({silent: true});

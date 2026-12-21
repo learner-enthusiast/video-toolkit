@@ -25,7 +25,8 @@ Theme: `components/code/themes/brand4.ts`. Shared rules: `brand.md`. One brand, 
 - Headline: cream box, no border or shadow, wine `#2A0A10` Inter 900; the accent phrase on a `#C8102E` block (6 px pad, radius 5), never split. The hook visual uses `darkPanel` panels with cream text.
 
 **Captions**
-- White Inter Black in a dark translucent pill; the current word on an `accent2` block with cream text. The pill stays dark in red-room punches. One or two words at a time.
+- Use the default 1.2× spring in `pipeline/subtitles.md`. Set brand overrides in `captionPop`.
+- White Inter Black in a dark translucent pill. CAPS emphasis uses cream on an `accent2` block. Red signals attention, never success. The pill stays dark in red-room punches. One or two words at a time.
 - Placement, safe zone and hook hiding as in `brand-3.md`.
 
 **Logos:** always on the white `logoTile`, in both moods.

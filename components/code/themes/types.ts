@@ -80,6 +80,8 @@ export type Theme = {
   headlineFont: 'serif' | 'inter';
   /** how an accent-highlight word is drawn (brands/, Captions): an accent2 block, or accent-coloured text */
   captionHl: 'block' | 'text';
+  /** Caption overrides. Colour applies to the block or glyphs according to captionHl. */
+  captionPop?: {scale?: number; color?: string; style?: 'spring' | 'ease'};
   /** the hook frame (pipeline/hook.md): a theme card on the page, or the red room (punchBg page, hookSurface box) */
   hookStyle: 'card' | 'redroom';
   /** "good" marks (ticks, success text): never the accent where the accent is red */

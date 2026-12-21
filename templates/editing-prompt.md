@@ -9,8 +9,10 @@
 **Raw:** <where the talking head is; never modify `raw/`>.
 **Carousel:** yes (optional; delete the line for no carousel)
 **Music:** <id | music/tracks/<file> | none | audition [id1,id2,id3]> (delete the line for ★house rotation)
-**Notes:** <series + episode, exceptions for this video, special assets/logos to reuse or download, caption spellings, number formatting, accent-highlight words, the 3 motion-test beats, components to build or extend, series-file updates>.
+**Notes:** <series + episode, exceptions for this video, special assets/logos to reuse or download, caption spellings, number formatting, the 3 motion-test beats, components to build or extend, series-file updates>.
 **GPU:** `gpu-run` (PRIME offload) for Whisper, renders and encodes; see `CLAUDE.md` → GPU.
+
+Script CAPS = caption emphasis in both languages. Strip delivery marks `/` and `//` from captions.
 
 Keep this layout (beat lines, the `S2  https://…` Sources block): then `tools/prep.py` runs Prep with no Claude session.
 
@@ -20,7 +22,7 @@ Everything else (quality bar, layout states, length rule and its step order, che
 
 # Script
 
-<paste the script: hook, business case / motifs, beats tagged `[B07 | mm:ss–mm:ss | HEAD|FULL|SPLIT]` (IDs `B01…`, unique, in order) with cues; a cue may cite a source as `[S2]`. Opener per `CLAUDE.md` → House numbers; delivery marks `**power word**`, `/`, `//` (`templates/script-reel.md`)>
+<paste the script: hook, business case / motifs, beats tagged `[B07 | mm:ss–mm:ss | HEAD|FULL|SPLIT]` (IDs `B01…`, unique, in order) with cues; a cue may cite a source as `[S2]`. Opener per `CLAUDE.md` → House numbers; delivery marks `POWER WORD`, `/`, `//` (`templates/script-reel.md`)>
 
 `[00:00–00:04 | SPLIT | HOOK]`
 HOOK TEXT: <the question or stakes: clear at one muted glance, fewest complete words> / <second line, with one **accent phrase**>

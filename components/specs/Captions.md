@@ -1,17 +1,19 @@
 # Captions
 
-**Purpose:** burned-in captions with word-by-word highlight, from the final timeline's words.
+**Purpose:** burned-in captions from the final timeline. Follow the single emphasis rule in `pipeline/subtitles.md`.
+
+**Code:** `shared/Captions/Captions`. Pass the timeline words unchanged. Use `keys` for layout switches, `y` or `moved` for position and `hideRanges` (alias `hide`) for hidden frame intervals.
 
 **Props:** `words` (text, start/end output frames), `mode` (16:9 | reel; reels always use `reel`, `16:9` is long-form only), `avoid` rects (bubble, lower third, bottom overlays).
 
 **16:9 look** (long-form only)
 - At most 2 lines, bottom center inside the safe margin, Inter 600 at about 44 px in white, with a soft dark text shadow or a translucent backing.
-- The current word is in the accent color; spoken words stay white, upcoming ones about 70% white.
+- Only the active marked word takes the accent.
 - Split into pages by phrase: about 42 characters per line, breaking at punctuation and pauses.
 
 **Reel look**
-- 1–3 words at a time, Inter 800 at about 80 px, centered at mid-frame between face and screen.
-- Each page pops with a quick spring.
+- 1–3 words at a time, Inter 900 at about 80 px, centered at mid-frame between face and screen.
+- Keep each line fixed while individual marked words pop.
 
 **Behaviour**
 - 9:16: positions, width and the safe zone, and hiding during the hook (`hideRanges`): `pipeline/hook.md`; the box is `components/code/safeZone.ts`.

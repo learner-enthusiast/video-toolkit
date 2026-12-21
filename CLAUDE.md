@@ -3,7 +3,7 @@
 Per-video code lives in `projects/<name>/work/`, never in the toolkit. Every video first checks the git-tracked `icons/` and `components/` (specs, approved Remotion code).
 
 ## House numbers
-The only copy of these values; other files point here.
+- Script CAPS drive caption emphasis. See `pipeline/subtitles.md`.
 - **Reel length:** a reel is any video with final length ≤ 2:59 (or the prompt's limit). No shorter target, no "cut to one idea".
 - **Length:** final incl. end card under 2:59: cut to the script, then speed-up `k` (Pace), then cut lines until it fits (`pipeline/take-selection.md`).
 - **Opener:** hook first: text hook at frame 0 (`pipeline/hook.md`), spoken hook within 3 s. Series: then the spoken **series tag** ("This is AI System Design, number seven.") + a `<Series> · #N` badge. One-offs skip it. **No greeting.** Legacy: a recorded "Namoshkar!" stays after the hook (or tag), never cut.
@@ -42,7 +42,7 @@ The only copy of these values; other files point here.
 
 ## Creative direction
 - My script's visual cues say **what the viewer must understand**. They are the baseline, not a limit: bring your own take where it explains better or holds attention (`pipeline/composition.md`).
-- **You may change:** how a cue is visualised, animation style, reveal order within a beat, the layout state of a beat (HEAD / FULL / SPLIT, `brand.md`) and its switch points (within a beat or two), extra graphics, emphasis, SFX, zooms.
+- **You may change:** visuals, animation, reveal order, extra graphics, SFX, zooms and layout (HEAD / FULL / SPLIT per `brand.md`, switches within a beat or two).
 - **You may NOT change:** spoken lines (never reword; cut only at Length's last step), the facts or code shown, `brand.md`, the length limit, or the intent of a cue (what the viewer must understand).
 - **Priority order:** `brand.md` → hard rules (length step order, never modify raw footage) → intent of my script cues → your creative take → skill defaults.
 

@@ -1,6 +1,6 @@
 # Component index
 
-One-page lookup for every component spec in `components/specs/` and its saved code in `components/code/` (tokens in `code/theme.ts`, Remotion version in `code/REMOTION_VERSION`). **Read this file first; open a spec only when you will use it.** Never bulk-read `components/`. Pick from your scene table, open just those specs. `layout-states.md` is the HEAD / FULL / SPLIT system, not a component.
+Read this first. Open only the specs in your scene table, never bulk-read `components/`. See `code/theme.ts` for tokens and `code/REMOTION_VERSION` for Remotion. `layout-states.md` defines HEAD / FULL / SPLIT.
 
 **Worlds first:** a stage a whole act lives in is in `components/worlds.md`; read it before this list.
 
@@ -25,7 +25,7 @@ Names below are plain: each spec is `components/specs/<Name>.md`.
 - **Rate limits, caching & races:** TokenBucket · LeakyBucket · WindowTimeline · SlidingLog · TwinPhones · TwoServerRace · UpdateRace · RaceTimeline · LeaseToken · RequestFlood · CommandPipe · OtpSpam ✓ ⇕ · CacheTiers · CountdownKey · TaskBudget · QuotaTank ✓ · QueueShield ✓
 - **Data & storage:** MemoryLayers ✓ · VramBar ✓ · Hatch ◇ · TableBuild · TableJoin · TableScan · TransactionBox · KafkaLog · SessionMapScale · Server3D · BitRow · DualIndex · ImageManifest · InvertedIndexBuild · RowSplit · VectorSpaceMiss · ContextOverflow · EmbeddingMap · ThresholdRing ✓ · KeyLocker
 - **Metaphors & analogies:** RoughPaper ✓ · LockKeys ✓ · StickFigure ✓ · HandDrawn · Buildings · DataPlanPhone · DeliveryTracker · DeskCabinet · FridgeMilk · KitchenChefs · LibraryAnalogy · ShippingContainer · SedanProp · IconMorph · HiddenThinking · PrepaidMeter · PhoneStrip ✓ · CircuitBreakerMCB ✓ · PhoneLine ✓ · TicketSlip ✓ · LaundryToGpu ✓ · TokenDictionary ✓ · KycCounter ✓
-- **Text & emphasis:** LottieClip · EvidenceCard ✓ · Headline ✓ · Highlight · Stamp ✓ · Badge · Tag ✓ · TagDrop · StickyNote · SourceChip ✓ · ZoomCard · Checklist ✓ · AnswerGrid · UrlAnatomy · PinnedQuestion · Captions · QuoteCard · CheckCard · TextMorph ◇ · DefinitionChip ✓ · HighlighterText ✓ · MaskRevealUp · LucideIcon ✓ · HazardTape ◇ · HandMark ◇
+- **Text & emphasis:** LottieClip · EvidenceCard ✓ · Headline ✓ · Highlight · Stamp ✓ · Badge · Tag ✓ · TagDrop · StickyNote · SourceChip ✓ · ZoomCard · Checklist ✓ · AnswerGrid · UrlAnatomy · PinnedQuestion · Captions ✓ · QuoteCard · CheckCard · TextMorph ◇ · DefinitionChip ✓ · HighlighterText ✓ · MaskRevealUp · LucideIcon ✓ · HazardTape ◇ · HandMark ◇
 - **People, avatars & chat:** UserIcon ✓ · TurnLanes ✓ · FaceAvatar · Avatar · ChatBubble ✓ · InterviewBubble · Bubble · LowerThird · PresenterSplit · ReelSplit · FaceTrackedCrop · AvatarRow
 - **Timing & progress:** Timeline · Timer · WindowTimeline · RaceTimeline · TableScan · DeliveryTracker · CountdownKey · CallTimeline ✓ · CalendarFlip ✓ · DeadlineLane ✓ · ExamSheet ✓ · TimerRing ✓
 - **Branding, logos & credits:** SeriesTag ✓ · IconRail · IconMorph · Thumbnail · PartBadge · UrlPill ✓ · CreditCTA

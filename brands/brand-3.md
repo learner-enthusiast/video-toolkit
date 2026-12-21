@@ -21,7 +21,8 @@ Theme: `components/code/themes/brand3.ts`. Shared rules: `brand.md`. Reference (
 - Code and labels: JetBrains Mono.
 
 **Captions**
-- White Inter Black in a dark translucent pill; the current word in cyan. One or two words at a time.
+- Use the default 1.2× spring in `pipeline/subtitles.md`. Set brand overrides in `captionPop`.
+- White Inter Black in a dark translucent pill. CAPS emphasis uses cyan text. One or two words at a time.
 - Burned in, in every state. 9:16 HEAD: lower third, never over the face. 9:16 SPLIT: on the strip between the grid card and the docked talking head. 9:16 FULL: a band low on the graphic, never over its key element. All 9:16 captions: inside the safe zone, hidden during the hook (`pipeline/hook.md`).
 - 16:9: bottom center inside the safe margin, at most 2 lines.
 

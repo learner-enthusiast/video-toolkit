@@ -29,7 +29,7 @@ Row lookup only: `grep -i '^| \[<Name>\]' components/index-full.md`. Never read 
 | [CallTimeline](specs/CallTimeline.md) | A request's life on one time axis: read vs paid, with a token and ₹ counter; replays with a different outcome | w, seconds, leaveAt, run {start,leave,end}, stopAt, tokRate, money {perTok,prefix}, tag, foot, verdict {at,text,tone}, rewindFrom, labels, at, out | ✓ | before (stopAt = seconds) / after fix (stopAt ≈ leaveAt, rewindFrom), with/without money · brands: 1, 2, 3, 4 | system-design-of-ai/06-cancellation |
 | [CamFrame](specs/CamFrame.md) | CCTV viewfinder overlay: REC, camera number, live timestamp | cam, startTime, kicker, at, out | ✓ | with/without kicker · brands: 2, 4 | — |
 | [CanvasZoomOut](specs/CanvasZoomOut.md) | Closing pull-back showing every pipeline station lighting as named | `zoomAt`, `pulses`, `card`, `out`. | spec-only | — | — |
-| [Captions](specs/Captions.md) | Word-by-word captions following the spoken words | `words`, `mode`, `avoid` rects . | needs-cleanup | — | — |
+| [Captions](specs/Captions.md) | Timed captions with script CAPS emphasis | `words`, `mode`, `avoid`, `hideRanges`, `keys`, `moved` | ✓ | — | — |
 | [Card](specs/Card.md) | Base panel container other graphics sit in | `rect` or `x/y/w`, `at`, `out`, `accent`, `children`. | needs-cleanup | — | — |
 | [Carousel](specs/Carousel.md) | One still per slide for the reel's Instagram carousel twin | `slides`, `index`, `total`, `series`, `handle` . | spec-only | — | — |
 | [ChatBubble](specs/ChatBubble.md) | Typed customer question, then the assistant's answer | role, text, at, typeTo, out, w, size, dark, dim, children, style | ✓ | user · assistant, typed or static, trailing mark slot · brands: 1, 2, 3, 4 | system-design-of-ai/12-Tokenizer-V2 |

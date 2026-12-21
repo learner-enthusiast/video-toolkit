@@ -9,7 +9,7 @@
 - Copy media into `public/` (clips, screenshots, voice WAV); never point at `raw/` or `assets/`.
 
 **Data in, not hard-coded**
-- A build script turns the EDL into `public/data/timeline.json`: segments (source in/out → output frames), beats (by script beat ID: `### B07` headings in `caption_text.md`, in output order), and every kept word with its output time. Add `face.json` from `components/specs/FaceTrackedCrop.md`.
+- Build `public/data/timeline.json` (EDL segments, ordered beat IDs, output word times). Use `shared/Captions/Captions` with the timeline words and hook hide range per `pipeline/subtitles.md`. Add `face.json` from `components/specs/FaceTrackedCrop.md`.
 - Every visual triggers on a word's output frame, never on a typed number. Scenes call `cue('B07.tableScan')` (`src/lib/cues.ts`); `beatAt('B07', 0.4)` covers a moment no word marks. No spoken words in TSX, and saved components take frames as props.
 - Cue phrases live in `public/data/cues.json`: `{"B07.tableScan": {"beat": "B07", "phrase": "full table"}}`, with optional `from` (a frame or `"B07.other+5"`) and `"edge": "end"`.
 - The trailer composition reads its ranges from `trailerRanges` (`public/data/trailer_ranges.json`, written by `tools/twin/trailer_ranges.py --beats "B01, B02, B05–B07"` or from the cue frames), and `export_cues.ts` uses the same ones.
@@ -57,7 +57,7 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - Never spread `opacity: undefined` into a sprung component: wrap extra opacity or filter in a div.
 - A cue is scoped to its beat; a phrase repeated inside the beat needs a longer phrase or `from`.
 - Composition ids: a-z, A-Z, 0-9, `-` only; an underscore fails the whole batch.
-- Word data holds digits for number words (`resolve_cues.py` maps them, so must highlights); anchor list numbers with the next word.
+- Word data holds digits for number words (`resolve_cues.py` maps them); anchor list numbers with the next word.
 - `PipelineCanvas` stations are transparent: draw connectors edge-to-edge in the gaps.
 - Positioning `transform` on an outer div, `enter()`/`popIn()` on an inner one, or it's overwritten.
 - Bring each scene's base layout in on its first word, details later; overlap card scenes 2 frames, not 10.

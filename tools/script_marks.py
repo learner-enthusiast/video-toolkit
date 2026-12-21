@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Teleprompter marks in spoken lines (templates/script-reel.md): the one parser.
 
-  **word**  power word (CAPS in teleprompter text) -> a caption accent-highlight word
+  WORD      caption emphasis (ordinary acronyms keep their spelling)
+  **word**  legacy teleprompter formatting
   /         short breath
   //        beat before a reveal or punchline -> that pause is held (CLAUDE.md, House numbers)
 
@@ -210,9 +211,9 @@ def _tokens(text: str) -> list[str]:
     return [t for t in text.replace("...", " ").replace("…", " ").split() if re.search(r"[^\W_]", t)]
 
 
-def parse(text: str, glossary: Iterable[str] = ()) -> Parsed:
+def parse(text: str, glossary: Iterable[str] = (), *, caps_only: bool = False) -> Parsed:
     spans = spoken_spans(text)
-    marked = has_marks(text, spans)
+    marked = caps_only or has_marks(text, spans)
     casing = Casing(text, glossary) if marked else None
     pieces: list[tuple[int, int, str]] = []
     beats: list[dict] = []
@@ -244,7 +245,7 @@ def parse(text: str, glossary: Iterable[str] = ()) -> Parsed:
                     out.append(m[0])  # taken out below, with the spaces around it
                 else:
                     word, shouted = m["word"], _is_caps(m["word"])
-                    emphasised = bold
+                    emphasised = bold and not caps_only
                     if shouted:
                         restored, sure = casing.restore(word, sentence_start)
                         if restored != word:
@@ -327,7 +328,8 @@ def spoken_beats(text: str) -> list[tuple[str | None, str]]:
 
 def caption_text(text: str) -> str:
     """transcript/caption_text.md from a script: one `### B07` section per beat (then edit for slips and order)."""
-    sections = [(beat, said) for beat, said in spoken_beats(text) if beat and said]
+    sections = [(b["beat"], " ".join(b["words"])) for b in parse(text, caps_only=True).beats
+                if b["beat"] and b["words"]]
     return "".join(f"### {beat}\n{said}\n\n" for beat, said in sections)
 
 
