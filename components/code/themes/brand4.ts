@@ -45,6 +45,7 @@ export const brand4: Theme = {
   gridStyle: 'dots',
   headlineFont: 'inter',
   captionHl: 'block',
+  captionPop: {scale: 1.2, style: 'spring'},
   // red never means good; small text sits on accent2; on the red room accents turn cream
   good: '#FFF6F0',
   onGood: '#2A0A10',
