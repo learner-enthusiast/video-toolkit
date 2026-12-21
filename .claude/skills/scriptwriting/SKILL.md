@@ -16,14 +16,14 @@ Changed from upstream for this toolkit; these notes win over everything below th
 - **Story:** tell it as a real-life story with depth, not a fact list. For AI System Design episodes, use the series format from `series/system-design-of-ai.md` and map it onto ABT: "and" = how the normal flow works, "but" = where it breaks with LLMs, "therefore" = how to fix it.
 - **Format:** write in the toolkit template format (`templates/script-*.md`): spoken text plus `[B07 | mm:ss–mm:ss | HEAD|FULL|SPLIT]` beat tags (IDs `B01…` in order, checked by `tools/script_beats.py`) and cues per `brand.md` and `components/specs/layout-states.md`, not the A/V two-column format. Put `**Message:** <one sentence the viewer could repeat>` at the top of `script.md`.
 - **Ignore:** the TTS spoken layer, voice casting, localisation and the Spanish sections. I record in English with my own voice.
-- **Delivery marks:** every script uses `**power words**`, `/` and `//` (format: `templates/script-reel.md`); see Delivery below.
+- **Delivery marks:** preserve the author’s CAPS, `/` and `//` (format: `templates/script-reel.md`); see Delivery below.
 - **Keep as-is:** the three-track hook, the recognition ladder, re-hooks every 5–8 s, the AI-tells bans (including no em dashes in spoken lines or on-screen text), the swap test and the fact audit.
 
 ## Delivery (the "Pac-Man rule")
 
 The brain can only take in so many words in one breath. Mark the script so I say it that way.
 - **One idea per breath,** about ≤ 12 words a sentence. Split a run-on into 2–3 sentences.
-- **1–2 power words a sentence,** marked `**word**`. Never filler, never more than 2.
+- Keep the author’s CAPS power words. Never add emphasis. See `pipeline/subtitles.md`.
 - **Vary the rhythm:** a longer line, then a 2–3 word punch. Ask the question before the answer (this beats the question-then-answer ban for a real setup).
 - `/` is a short breath; `//` is the beat before a reveal or punchline. Pauses cost time: budget words with room for the `//` beats (`CLAUDE.md` → House numbers: pace and beat length). Over budget is allowed: the cut fits it (speed-up to the cap, then line cuts; `pipeline/take-selection.md`).
 - Check: `vt-python tools/teleprompter.py projects/<name>` gives the word count, the time with beats and any warnings; read it aloud from `work/teleprompter.txt`.

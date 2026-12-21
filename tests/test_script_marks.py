@@ -160,15 +160,29 @@ class CaptionsTest(unittest.TestCase):
         for text in (words, re.sub(r"\d\d:\d\d:\d\d,\d{3} --> \d\d:\d\d:\d\d,\d{3}", "", srt)):
             self.assertNotRegex(text, r"\*\*|(?<!\S)//?(?!\S)")
 
-    def test_only_the_marked_occurrence_is_highlighted_and_config_ones_are_not_doubled(self):
-        timeline, _, log = self.build(SCRIPT, sm.caption_text(SCRIPT), {"highlights": ["resend", "sayonara"]})
+    def test_only_caps_on_heard_occurrences_can_highlight(self):
+        script = SCRIPT.replace("**resend**", "RESEND").replace("**too many**", "TOO MANY")
+        timeline, _, _ = self.build(script, sm.caption_text(script), {"highlights": ["resend", "sayonara"]})
         lit = [(w["b"], w["w"]) for w in timeline["words"] if w["hl"]]
-        self.assertEqual(lit, [("B01", "resend"), ("B01", "too"), ("B01", "many"), ("B03", "H3"),
-                               ("B03", "Earth"), ("B03", "Earth"), ("B04", "sayonara!")])
-        self.assertIn("5 added, 1 already highlighted", log)
+        self.assertEqual(lit, [("B01", "resend"), ("B01", "too"), ("B01", "many")])
+
+    def test_missing_and_replaced_tokens_are_listed_without_inventing_timing(self):
+        script = SCRIPT.replace("Click **resend**", "Click AGAIN LATER")
+        timeline, _, _ = self.build(script, sm.caption_text(script))
+        self.assertFalse(any(w["hl"] for w in timeline["words"]))
+        self.assertEqual([(m["word"], m["skip"]) for m in timeline["emphasis"]],
+                         [("again", "unmatched"), ("later", "unmatched")])
+
+    def test_caps_without_slashes_keep_occurrence_and_ordinary_case(self):
+        script = '[B03 | SPLIT] "H3 covers the whole Earth. Uber likes it. EARTH is round."'
+        timeline, _, _ = self.build(script, sm.caption_text(script))
+        earth = [w for w in timeline["words"] if w["w"].lower() == "earth"]
+        self.assertEqual([w["hl"] for w in earth], [False, True])
+        self.assertEqual(earth[1]["w"], "Earth")
 
     def test_a_warn_word_stays_a_warn_word(self):
-        timeline, _, _ = self.build(SCRIPT, sm.caption_text(SCRIPT), {"warn": ["too many"]})
+        script = SCRIPT.replace("**too many**", "TOO MANY")
+        timeline, _, _ = self.build(script, sm.caption_text(script), {"warn": ["too many"]})
         self.assertEqual([w["hl"] for w in timeline["words"] if w["warn"]], [False, False])
 
     def test_the_series_tag_shows_as_a_number(self):

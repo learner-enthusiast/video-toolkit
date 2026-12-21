@@ -275,6 +275,20 @@ class EnglishNumberTest(unittest.TestCase):
 
 
 class EnginePipelineTest(unittest.TestCase):
+    def test_hindi_caps_use_cut_alignment_and_report_dropped_words(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Project(td, '[B01 | HEAD] "chalo / AAJ // Postgres sikhenge. KAL"', heard("चलो आज Postgres सीखेंगे"))
+            p.run()
+            write_json(p.out("edl.json"), {"segments": [[0, 5]]})
+            write_json(p.out("config", "build_timeline.json"), {})
+            os.makedirs(p.out("remotion", "public", "data"))
+            py("captions/build_timeline.py", "transcript/words_aligned.json", "1.0", cwd=p.work)
+            tl = read_json(p.out("remotion", "public", "data", "timeline.json"))
+            self.assertEqual([(w["w"], w["s"], w["e"]) for w in tl["words"] if w["hl"]], [("aaj", 15, 24)])
+            self.assertEqual(tl["emphasis"][1]["skip"], "unmatched")
+            self.assertNotIn("/", p.captions())
+
+
     def test_build_timeline_and_srt_keep_the_english_formats(self):
         with tempfile.TemporaryDirectory() as td:
             p = Project(td, SCRIPT, heard("चलो आज Postgres सीखेंगे तीन सौ रुपये है"))

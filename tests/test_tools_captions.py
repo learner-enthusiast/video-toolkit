@@ -46,9 +46,9 @@ class BuildTimelineTest(unittest.TestCase):
         self.assertEqual((tl["words"][0]["raw"], tl["words"][0]["s"]), ("Namoshkar!", 15))
         self.assertNotIn("REPLACE", out)      # "namaskar" matched the script's word, not a substitution
 
-    def test_highlight_scopes(self):
+    def test_config_cannot_invent_highlights_without_a_script(self):
         tl, _ = self.build({"highlights": ["one [image]", "run@first"]})
-        self.assertEqual([w["raw"] for w in tl["words"] if w["hl"]], ["Run", "image."])
+        self.assertEqual([w["raw"] for w in tl["words"] if w["hl"]], [])
 
     def test_word_fix_and_literal_marker(self):
         tl, _ = self.build({"word_fix": {"docker": "Docker", "image": "Image"},

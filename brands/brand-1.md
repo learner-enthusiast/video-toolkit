@@ -29,8 +29,9 @@ Editorial, clean, "notebook" feel. Theme: `components/code/themes/brand1.ts`. Sh
 - Black text on a white block.
 
 **Captions**
+- Use the default 1.2× spring in `pipeline/subtitles.md`. Set brand overrides in `captionPop`.
 - One or two words at a time, Inter Black, near-black on the off-white background. White in dark style.
-- The current word may sit on the orange block for emphasis words only, not every word.
+- CAPS emphasis uses the orange block with white text.
 - Burned in, in every state. 9:16 HEAD: lower third on an off-white block, never over the face. 9:16 SPLIT: on the off-white strip between the grid card and the docked talking head. 9:16 FULL: a band low on the graphic, never over its key element. All 9:16 captions: inside the safe zone, hidden during the hook (`pipeline/hook.md`).
 - 16:9: bottom center inside the safe margin, at most 2 lines.
 

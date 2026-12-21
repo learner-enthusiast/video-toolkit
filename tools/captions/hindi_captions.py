@@ -130,7 +130,8 @@ def plan(script_text: str, heard: list[dict], dictionary: dict, glossary: dict, 
             time = heard[h_unit.indexes[0]]["s"]
             for k in s_unit.indexes:
                 captions.append({"beat": script[k][0], "text": ht.apply_glossary(script[k][1], glossary),
-                                 "kind": "script", "heard_at": time})
+                                 "kind": "script", "heard_at": time, "script_index": k,
+                                 "confident": sim >= settings.get("check_below", 0.75)})
             counts["matched"] += len(s_unit.indexes)
             said = " ".join(heard[k]["text"] for k in h_unit.indexes)
             if sim < settings.get("check_below", 0.75):
@@ -386,6 +387,9 @@ def main(argv=None) -> int:
     if len(aligned) != len(captions):
         sys.exit(f"aligner returned {len(aligned)} times for {len(captions)} words")
     words = timed(captions, aligned)
+    # Preserve the exact matched occurrence. Ad-libs and gap-filled MMS times cannot earn a pop.
+    report["script_indices"] = [c.get("script_index") if c.get("confident") and a is not None else None
+                                for c, a in zip(captions, aligned)]
     place_adlibs(captions, p["flags"], [beat for beat, _ in ht.script_beats(script_text)], words,
                  args.wav)
     for beat in dict.fromkeys(c["beat"] for c in captions):
