@@ -183,14 +183,16 @@ export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
   visual: React.ReactNode | ((rect: Box, ctx: HookVisualContext) => React.ReactNode);
   /** a graphic above the headline (a big logo), centred, `h` px high; it may sit above the text safe zone */
   lead?: {h: number; node: React.ReactNode};
-}> = ({visual, lead, ...head}) => {
+  /** the card (default: the SPLIT card); a taller one when the visual itself holds my face */
+  card?: Box;
+}> = ({visual, lead, card = CARD, ...head}) => {
   const f = useCurrentFrame();
-  const inner = {x: CARD.x + 36, w: CARD.w - 72};
+  const inner = {x: card.x + 36, w: card.w - 72};
   const fit = useHookFit([head, head.swap], inner.w, undefined, head.maxLines);
   if (!fit || f >= head.end) return null;
   // the card starts under the top bar; the headline starts at the safe zone. A swap never moves the visual.
-  const y0 = lead ? CARD.y + 16 : SAFE.y0;
-  const space = {x: CARD.x, y: y0, w: CARD.w, h: CARD.y + CARD.h - y0};
+  const y0 = lead ? card.y + 16 : SAFE.y0;
+  const space = {x: card.x, y: y0, w: card.w, h: card.y + card.h - y0};
   const items = [...(lead ? [{h: lead.h}] : []), {h: Math.max(...fit.map((b) => b.h))}, {}];
   const rects = column(space, items, {padX: 36, padBottom: lead ? 24 : 36});
   const [top, rest] = rects.slice(-2);
@@ -200,11 +202,11 @@ export const HookStack: React.FC<Omit<HookHeadlineProps, 'rect' | 'fit'> & {
     <AbsoluteFill>
       {RED ? (
         <>
-          <div style={{position: 'absolute', left: 0, top: 0, width: '100%', height: CARD.y + CARD.h, background: C.punchBg, opacity: 1 - leave}} />
-          <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h}} />
+          <div style={{position: 'absolute', left: 0, top: 0, width: '100%', height: card.y + card.h, background: C.punchBg, opacity: 1 - leave}} />
+          <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: card.x, top: card.y, width: card.w, height: card.h}} />
         </>
       ) : (
-        <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, boxSizing: 'border-box', border: BORDER, borderRadius: R, boxShadow: SHADOW, ...gridBg()}} />
+        <div {...fillBox('chrome', 'card')} style={{position: 'absolute', left: card.x, top: card.y, width: card.w, height: card.h, boxSizing: 'border-box', border: BORDER, borderRadius: R, boxShadow: SHADOW, ...gridBg()}} />
       )}
       <div {...(leave === 0 ? fillBox('chrome', 'visual', {parent: 'card', slot: true}) : {})} style={{position: 'absolute', left: rest.x, top: rest.y, width: rest.w, height: rest.h, opacity: 1 - leave}}>
         <BoxContext.Provider value={{box, from: box, p: 1}}>{typeof visual === 'function' ? visual(rest, {dark: RED}) : visual}</BoxContext.Provider>
