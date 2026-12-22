@@ -58,3 +58,4 @@ Tool paths are root-relative; run from the twin's `work/` unless shown.
 - `work/remotion/src` is a link: an edit there changes the English code. A hook accent missing from the Hindi headline fails the stills: don't edit `hook.tsx`; flag it.
 - A beat with inner "quotes" is read as only the quoted text: give `hindi_captions.py --script` a copy without them.
 - Chunked Whisper doubles edge words: drop the copy before captioning. Re-probe each `dropped` script line in English before accepting it.
+- Re-running twin setup refreshes `cues.json`; run `map_cues.py` afterwards and verify mapped frames before rendering.
