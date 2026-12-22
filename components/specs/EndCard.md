@@ -2,7 +2,7 @@
 code: components/code/EndCard/EndCard.tsx
 props: "at, end, title, tagline, links, top, compact, scrimH, dimTo, wrap"
 variants: "wrap (link pills side by side, for a short band)"
-last_used: system-design-of-ai/data-03-ingestion-20
+last_used: system-design-of-ai/data-04-hybrid-search-21
 ---
 # EndCard
 

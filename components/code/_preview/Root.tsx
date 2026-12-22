@@ -91,7 +91,25 @@ const Stage: React.FC<{children: React.ReactNode}> = ({children}) => (
 );
 const At: React.FC<{x: number; y: number; children: React.ReactNode}> = ({x, y, children}) => <div style={{position: 'absolute', left: x, top: y}}>{children}</div>;
 
+import {SearchField} from '../VectorSpaceMiss/VectorSpaceMiss';
+import {EmbeddingIntake} from '../EmbeddingMap/EmbeddingMap';
+import {RankRows} from '../RankedList/RankedList';
+import {FusionMath} from '../FusionMath/FusionMath';
+import {SearchPanel, SearchRow} from '../SearchPanel/SearchPanel';
+import {WordWeights} from '../WordWeights/WordWeights';
+import {ThreadLanes} from '../ThreadLanes/ThreadLanes';
+import {SearchBranches} from '../SearchBranches/SearchBranches';
+
 const previews: Record<string, React.FC> = {
+  VectorSpaceMiss: () => <Stage><At x={110} y={115}><SearchField w={860} h={850} query="Find the latest API" destinations={['v1','v2']} at={0} land={30} wrongLabel close /></At></Stage>,
+  EmbeddingMap: () => <Stage><At x={110} y={190}><EmbeddingIntake w={860} h={650} items={[{text:'Find similar',at:0},{text:'Search by meaning',at:5}]} modelAt={0} /></At></Stage>,
+  RankedList: () => <Stage><At x={140} y={235}><RankRows w={800} h={550} title="Search results" items={[{id:'a',label:'Guide A',rank:1,score:'0.82'},{id:'b',label:'Guide B',rank:2,score:'0.78'}]} winner="b" winAt={30}/></At></Stage>,
+  FusionMath: () => <Stage><At x={110} y={105}><FusionMath w={860} h={870} title="Rank fusion" formula="Σ 1 / (60 + rank)" cards={[{label:'Guide A',rank:'1 + 3',denominator:'1/61 + 1/63',total:'0.0323'},{label:'Guide B',rank:'2 + 1',denominator:'1/62 + 1/61',total:'0.0325'}]} source="Example · rank fusion" formulaAt={0} denominatorAt={5} sumAt={10} winsAt={30} /></At></Stage>,
+  SearchPanel: () => <Stage><At x={110} y={190}><SearchPanel w={860} h={650} title="Search results"><SearchRow at={0}>Guide A</SearchRow><SearchRow at={5}>Guide B</SearchRow><SearchRow at={10} good>Guide C</SearchRow></SearchPanel></At></Stage>,
+  WordWeights: () => <Stage><At x={110} y={115}><WordWeights w={860} h={850} title="Exact matches" words={['find','the','latest','API','v2']} focus={4} result="1 · API v2" at={0} rare={10} top={35} /></At></Stage>,
+  ThreadLanes: () => <Stage><At x={110} y={180}><ThreadLanes w={860} h={700} title="Exclusive lock" labels={['Thread 1','Thread 2','Thread 3','Thread 4']} activeLabel="LOCK" waitingLabel="WAIT" at={0}/></At></Stage>,
+  SearchBranches: () => <Stage><At x={110} y={90}><SearchBranches w={860} h={900} multi title="Query variants" query="Find the latest API" entries={['API version','Release notes','Latest API']} results={['Guide A','Guide B','Guide B']} mergeLabel="Rank fusion" payoff="Guide B" at={0} search={5} merge={25} hit={40} miss={35}/></At></Stage>,
+
   HexScramble: () => <Stage><At x={80} y={300}><HexScramble text="Hey, lunch today?" at={200} size={52} /></At><At x={80} y={440}><HexScramble text="Hey, lunch today?" at={53} size={52} /></At><At x={80} y={580}><HexScramble text="Hey, lunch today?" at={-100} size={52} /></At></Stage>,
   PhoneStrip: () => <Stage><At x={0} y={300}><PhoneStrip at={-100} calls={[{label: 'call 1', at: -100, hangAt: -60}, {label: 'call 2', at: -100}]} slot={{at: -100, label: 'kill switch', fillAt: -50, fillLabel: 'ac.abort()'}} /></At></Stage>,
   CallTimeline: () => <Stage><At x={36} y={240}><CallTimeline at={-200} seconds={40} leaveAt={2} tokRate={50} stopAt={40} run={{start: -190, leave: -170, end: -60}} money={{perTok: 0.0047, prefix: '₹'}} tag="example" foot="example · prices vary by model" verdict={{at: -50, text: 'read: 100 · paid: 2,000', tone: 'dim'}} /></At></Stage>,
