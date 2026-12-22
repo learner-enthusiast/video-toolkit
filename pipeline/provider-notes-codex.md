@@ -18,6 +18,7 @@ You are running on **Codex**, not Claude Code (`pipeline/provider-failover.md`).
 - You write inside the toolkit only. `raw/` is refused by a hook; so are scene writes before the storyboard approval.
 - `rm -rf` is refused: inside `work/` use `rm -r`. `git push`, `git reset --hard` and `sudo` are refused; commits and PRs are the driver's job.
 - GPU and Remotion run outside the sandbox only as `gpu-run <tool> …` and `npx remotion …`; never `gpu-run bash|python|vt-python -c`.
+- Submit each GPU or Remotion command in its own `exec_command` call, with no shell assignments, chaining, pipes or redirects. Compound commands can run sandboxed and hide the GPU. Batch independent calls with `Promise.allSettled`.
 - No approval prompts exist here: a refused command fails. Don't work around a refusal; say so in `log.md` and in your status line.
 
 ## Usage limit
