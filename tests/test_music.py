@@ -276,6 +276,17 @@ class BedTest(unittest.TestCase):
         self.assertLess(abs(bed[-1]), 1e-6)
         self.assertGreater(np.std(bed[-SR * 3:-SR * 2]), 0)           # still playing after my last word
 
+    def test_nonloopable_music_can_finish_during_the_closing_fade(self):
+        track = self.noise[:-SR // 5]
+        bed, report = music_bed.build(self.voice, self.spans, track, None, self.params)
+        self.assertTrue(report["passed"])
+        self.assertEqual(len(bed), len(self.voice))
+        self.assertEqual(report["silent_tail_s"], 0.2)
+        self.assertLess(abs(bed[len(track) - 1]), 1e-6)
+        self.assertFalse(np.any(bed[len(track):]))
+        with self.assertRaisesRegex(SystemExit, "not loopable"):
+            music_bed.build(self.voice, self.spans, self.noise[:-3 * SR], None, self.params)
+
 
 def fake_whisper(voice, mix=None, controls=None, mix_again=None):
     """Whisper stub: what it "hears" depends on which WAV it is given. Times shift with the audio."""
@@ -352,6 +363,17 @@ class ClarityTest(unittest.TestCase):
             whisper.write_text(json.dumps({"segments": [{"words": [{"start": 0, "end": 1, "word": " hi"}]}]}))
             inspect.write_text(json.dumps({"words": [[0, 1, "hi"]]}))
             self.assertEqual(clarity.words(str(whisper)), clarity.words(str(inspect)))
+
+    def test_hindi_dictionary_matches_cross_script_words_at_their_times(self):
+        roman = clarity.hindi_spellings()
+        voice = [[0, 0.4, "episode"], [2, 2.4, "यूज़"], [4, 4.4, "इट"]]
+        mix = [[0, 0.4, "एपिसोड"], [2, 2.4, "use"], [4, 4.4, "it"]]
+        self.assertEqual(clarity.missing_words(voice, mix, roman=roman), [])
+        self.assertEqual(clarity.missing_words(voice, mix[:2], roman=roman),
+                         [{"at_s": 4, "word": "इट"}])
+        mix[2] = [6, 6.4, "it"]
+        self.assertEqual(clarity.missing_words(voice, mix, roman=roman),
+                         [{"at_s": 4, "word": "इट"}])
         self.assertIn("--vad_filter", clarity.FLAGS)
         self.assertIn("vad_filter=True", (ROOT / "tools" / "video_inspect" / "video_inspect.py").read_text())
 

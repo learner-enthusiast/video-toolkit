@@ -156,20 +156,45 @@ def local_limit(voice: np.ndarray, bed: np.ndarray, spans: list, params: dict, s
     return bed, {"rounds": rounds, "max_dip_db": round(float(total.max()), 2)}
 
 
+def apply_ducks(bed: np.ndarray, ducks: list, ease_s: float = 0.3, sr: int = SR) -> np.ndarray:
+    """Extra music dips at hand-picked spans: `ducks` = [[start_s, end_s, depth_db], ...] (a video's own
+    `work/config/music_ducks.json`), eased in and out. Only the music moves; the voice is never touched."""
+    if not ducks:
+        return bed
+    fps = 100
+    dip = np.zeros(int(np.ceil(len(bed) / sr * fps)) + 1)
+    for start, end, depth in ducks:
+        a, b = max(0, int(start * fps)), int(end * fps) + 1
+        dip[a:b] = np.maximum(dip[a:b], float(depth))
+    k = np.hanning(int(ease_s * fps) | 1)
+    dip = np.maximum(dip, np.convolve(dip, k / k.sum(), mode="same"))   # never shallower than asked
+    return bed * 10 ** (-np.interp(np.arange(len(bed)) / sr, np.arange(len(dip)) / fps, dip) / 20)
+
+
 def build(voice: np.ndarray, spans: list, track: np.ndarray, loop, params: dict, *, edges: bool = True,
           sr: int = SR) -> tuple[np.ndarray, dict]:
     """(music stem, report). The voice is only read. `edges` adds the fade in and out (off for excerpts)."""
-    bed, seams = fit(track, len(voice), loop, params["loop_crossfade_s"], sr)
+    last_word_end = max((e for _, e in spans), default=0.0)
+    length = len(voice)
+    # A non-loopable track may end during the silent closing fade. Finish the
+    # fade on the available audio and leave the remaining end card silent.
+    if (edges and not loop and len(track) < length
+            and len(track) > int(last_word_end * sr)
+            and length - len(track) < int(params["fade_out_s"] * sr)):
+        length = len(track)
+    bed, seams = fit(track, length, loop, params["loop_crossfade_s"], sr)
     bed = speech_pocket(bed, params["eq"], sr)
-    bed = bed * 10 ** (duck_gain_db(voice, params, sr) / 20)
+    bed = bed * 10 ** (duck_gain_db(voice, params, sr)[:length] / 20)
     if edges:
-        bed = bed * fades(len(voice), params, max((e for _, e in spans), default=0.0), sr)
+        bed = bed * fades(length, params, last_word_end, sr)
+    bed = np.pad(bed, (0, len(voice) - length))
     if not np.any(bed):
         raise SystemExit("the music is silent")
     # set the level against the voice: the median gap while I speak is the House-numbers target
     gain_db = lw.gap(voice, bed, spans, params, sr)["median_db"] - params["gap_target_db"]
     # dips for the soft windows, measured at that level (the dip keeps the bed's own shape elsewhere)
     scaled, limit = local_limit(voice, bed * 10 ** (gain_db / 20), spans, params, sr)
+    scaled = apply_ducks(scaled, params.get("local_ducks") or [], params.get("local_ease_s", 0.3), sr)
     bed = scaled * 10 ** (-gain_db / 20)
     rounds = 0
     while True:
@@ -181,6 +206,7 @@ def build(voice: np.ndarray, spans: list, track: np.ndarray, loop, params: dict,
     return bed * 10 ** (gain_db / 20), {
         "gain_db": round(gain_db, 2), "local_limit": limit, "gap": measured, "auto_level_rounds": rounds,
         "passed": measured["worst_db"] >= params["gap_fail_db"], "loops_at_s": seams,
+        "silent_tail_s": round((len(voice) - length) / sr, 3),
     }
 
 
@@ -231,6 +257,9 @@ def main(argv=None) -> int:
         raise SystemExit("the voice stem must be 48 kHz mono")
     spans = word_spans(args.timeline, args.ranges if args.which == "trailer" else None)
     params = settings(twin_params(args.project))
+    if os.path.isfile("config/music_ducks.json"):                     # this video's own local dips
+        with open("config/music_ducks.json", encoding="utf-8") as f:
+            params["local_ducks"] = json.load(f)
     bed, report = build(voice, spans, analyze.decode(path), library.loop_points(row), params)
     os.makedirs("audio/stems", exist_ok=True)
     os.makedirs("config", exist_ok=True)
