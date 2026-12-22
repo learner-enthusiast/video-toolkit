@@ -61,6 +61,12 @@ STRUCTURAL = re.compile(r"twin gate refused|gate\.py\b.*refus|driver change|outs
 H1_STAGES = ("prep", "cut", "hindi-h1")
 
 
+def is_twin(project: str) -> bool:
+    """A Hindi twin reuses the English storyboard and motion tests: it never stops for them."""
+    from tools.twin import common
+    return bool(common.read_state(project).get("twin_of"))
+
+
 def twin_problems(project: str, stage: str) -> list[str]:
     """What tools/twin/gate.py refuses for a Hindi twin project before `stage` (H1 stages skip the final approval).
     A project that is not a twin has no preflight."""
@@ -1336,7 +1342,7 @@ class Pilot:
 
     def builds_too_early(self, project: str, stage: str, status: str, arg: str) -> bool:
         """Compose yielded something that comes after the build, with no storyboard approval in log.md."""
-        if stage != "compose" or self.storyboard_approved(project):
+        if stage != "compose" or is_twin(project) or self.storyboard_approved(project):
             return False
         return (status == "STAGE_DONE" or (status == "GATE" and arg.split()[:1] == ["motion"])
                 or (status == "WAIT_BATCH" and self.renders(project, arg)))
@@ -1349,12 +1355,12 @@ class Pilot:
         """Compose yielded `WAIT_BATCH <b> --then-next` before GATE motion was approved. --then-next ends the stage, so
         Deliver would start with no render. Case data-05-reranking-filtering-22 (2026-12-21): the stills + motion-test
         batch was yielded this way, Deliver ran A/V sync on a missing video, and Hindi H1 started on an undelivered English."""
-        return (stage == "compose" and status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
-                and not self.motion_approved(project))
+        return (stage == "compose" and not is_twin(project) and status == "WAIT_BATCH"
+                and "--then-next" in arg.split()[1:] and not self.motion_approved(project))
 
     def storyboard_gate(self, ap: dict, project: str, stage: str, paths: list[str]) -> tuple[str, str]:
         """No auto-OK: only my reply approves. Returns like gate(); a comment is a revision run, then asked again."""
-        if stage in TWIN_STAGES:
+        if stage in TWIN_STAGES or is_twin(project):
             return "continue", "The Hindi twin has no storyboard gate (it reuses the English storyboard). Continue."
         path = self.resolve(project, paths[0] if paths else "storyboard.md")
         if not os.path.isfile(path):
@@ -1554,6 +1560,8 @@ class Pilot:
                 return "done", ""
             return "fix", (f"The user's change note on the rough cut (script match: {line[0]}):\n{reply}\n"
                            "Apply it, re-render the rough cut, and yield GATE rough_cut again.")
+        if kind == "motion" and is_twin(project):
+            return "continue", "A Hindi twin reuses the English motion tests: no gate. Continue the stage: the full render."
         if kind == "motion":
             clips = [rel(self.resolve(project, p)) for p in paths]
             self.notify(f"COMMENT NEEDED · {self.where(stage)} · motion tests ({os.path.basename(project)})",

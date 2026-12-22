@@ -80,3 +80,29 @@ class NotWaived(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TwinSkipsEnglishGates(unittest.TestCase):
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.addCleanup(self.td.cleanup)
+        self.proj = os.path.join(self.td.name, "demo-hi")
+        os.makedirs(os.path.join(self.proj, "work"))
+        with open(os.path.join(self.proj, "log.md"), "w", encoding="utf-8") as f:
+            f.write("# demo log\n")
+        state = pst.default_state(self.proj)
+        state["twin_of"] = "demo"
+        pst.save_state(self.proj, state)
+        self.pilot = ap.Pilot(self.proj, None, dry=False)
+
+    def test_is_twin(self):
+        self.assertTrue(ap.is_twin(self.proj))
+
+    def test_no_early_yield_refusals_for_a_twin(self):
+        self.assertFalse(self.pilot.then_next_too_early(self.proj, "compose", "WAIT_BATCH", "jobs/r.batch --then-next"))
+        self.assertFalse(self.pilot.builds_too_early(self.proj, "compose", "STAGE_DONE", ""))
+
+    def test_storyboard_and_motion_gates_continue_for_a_twin(self):
+        self.assertEqual(self.pilot.storyboard_gate({}, self.proj, "compose", [])[0], "continue")
+        with mock.patch.object(self.pilot, "wait_reply", side_effect=AssertionError("must not wait")):
+            self.assertEqual(self.pilot.gate({}, self.proj, "compose", "motion a b c")[0], "continue")
