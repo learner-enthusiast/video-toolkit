@@ -16,7 +16,7 @@ MINE = ("fix the hook in projects/demo", "<pasted_content id=\"1\">\nrecord only
 
 
 def assistant(ts, mid, n):
-    return {"type": "assistant", "timestamp": ts, "message": {"id": mid, "model": "claude-sonnet-5-5", "usage": {
+    return {"type": "assistant", "timestamp": ts, "message": {"id": mid, "model": "claude-sonnet-5-6", "usage": {
         "input_tokens": n, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 1}}}
 
 

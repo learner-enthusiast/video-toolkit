@@ -14,7 +14,7 @@ SID = "s1"
 
 def line(ts, mid, cache_read, side=False):
     return json.dumps({"type": "assistant", "timestamp": ts, "isSidechain": side, "message": {
-        "id": mid, "model": "claude-sonnet-5-5", "usage": {"input_tokens": 1, "cache_creation_input_tokens": 0,
+        "id": mid, "model": "claude-sonnet-5-6", "usage": {"input_tokens": 1, "cache_creation_input_tokens": 0,
                                                            "cache_read_input_tokens": cache_read, "output_tokens": 1}}}) + "\n"
 
 

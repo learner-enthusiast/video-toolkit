@@ -16,8 +16,8 @@ See baseline § "Largest inefficiencies": repeated session context, per-project 
 
 | Role | ID | Effort default |
 |---|---|---|
-| Production | `claude-sonnet-5-5` | medium |
-| Creative / final visual QA | `claude-opus-5-5` | high |
+| Production | `claude-sonnet-5-6` | medium |
+| Creative / final visual QA | `claude-opus-5-6` | high |
 | Worker | `claude-haiku-5-5` | low |
 | Escalation (optional) | `claude-fable-5-2[1m]` | high |
 

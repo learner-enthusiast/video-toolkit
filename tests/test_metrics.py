@@ -9,7 +9,7 @@ from tests.tool_fixtures import REPO, read_json, run, tool, write, write_json
 from tools import cache_events, pricing, routing_config, vt_log
 from tools.hooks import projlog, transcript_ckpt as tck
 
-SONNET, OPUS = "claude-sonnet-5-5", "claude-opus-5-5"
+SONNET, OPUS = "claude-sonnet-5-6", "claude-opus-5-6"
 
 
 def usage(i=0, cw=0, cr=0, o=0):
@@ -45,7 +45,7 @@ class PricingTest(unittest.TestCase):
         cfg = routing_config.load_config()
         self.assertEqual(pricing.weighted_cost({"mystery-1": usage(5)}, cfg), (None, ["mystery-1"]))
         self.assertEqual(pricing.weighted_cost({"<synthetic>": usage()}, cfg), (0.0, []))
-        self.assertEqual(pricing.tier_for("claude-sonnet-5-5[1m]", cfg), "production")
+        self.assertEqual(pricing.tier_for("claude-sonnet-5-6[1m]", cfg), "production")
 
     def test_config_without_prices_is_rejected(self):
         cfg = routing_config.load_config()

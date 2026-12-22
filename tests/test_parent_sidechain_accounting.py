@@ -6,7 +6,7 @@ import unittest
 from tools.hooks import transcript_ckpt as tck
 
 
-def _line(ts, mid, inp, sidechain=False, model="claude-sonnet-5-5"):
+def _line(ts, mid, inp, sidechain=False, model="claude-sonnet-5-6"):
     return (
         json.dumps(
             {
@@ -90,7 +90,7 @@ class ParentSidechainAccountingTest(unittest.TestCase):
             main, side, _, sm, _, nm, ns, _ = tck.scan_parent_transcript(path, since, seen, incremental=False)
             self.assertEqual(main["input"], 0)
             self.assertEqual(side["input"], 15)
-            self.assertEqual(sm["claude-sonnet-5-5"]["input"], 15)
+            self.assertEqual(sm["claude-sonnet-5-6"]["input"], 15)
         finally:
             os.remove(path)
 

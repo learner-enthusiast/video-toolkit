@@ -20,7 +20,7 @@ def _assistant(ts, mid, inp, sidechain=False):
         "isSidechain": sidechain,
         "message": {
             "id": mid,
-            "model": "claude-sonnet-5-5",
+            "model": "claude-sonnet-5-6",
             "usage": {
                 "input_tokens": inp,
                 "cache_creation_input_tokens": 0,

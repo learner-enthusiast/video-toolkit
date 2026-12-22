@@ -43,7 +43,7 @@ class RoutingConfigTest(unittest.TestCase):
 
     def test_wrong_agent_model_is_rejected(self):
         codes = self.claude_errors(lambda d: self.rewrite(
-            os.path.join(d, "agents", "vision-qa.md"), "model: claude-opus-5-5", "model: haiku"))
+            os.path.join(d, "agents", "vision-qa.md"), "model: claude-opus-5-6", "model: haiku"))
         self.assertEqual(codes, {"AGENT_MODEL"})
 
     def test_missing_and_unrouted_agents_are_rejected(self):
@@ -60,7 +60,7 @@ class RoutingConfigTest(unittest.TestCase):
 
     def test_wrong_session_model_is_rejected(self):
         codes = self.claude_errors(lambda d: self.rewrite(
-            os.path.join(d, "settings.json"), "claude-sonnet-5-5", "claude-opus-5-5"))
+            os.path.join(d, "settings.json"), "claude-sonnet-5-6", "claude-opus-5-6"))
         self.assertEqual(codes, {"SETTINGS_MODEL"})
 
 

@@ -46,7 +46,7 @@ class ProjlogUsageTest(unittest.TestCase):
                         "timestamp": "2026-01-01T12:00:00Z",
                         "message": {
                             "id": "msg-2",
-                            "model": "claude-sonnet-5-5",
+                            "model": "claude-sonnet-5-6",
                             "usage": {
                                 "input_tokens": 5,
                                 "cache_creation_input_tokens": 0,
@@ -62,7 +62,7 @@ class ProjlogUsageTest(unittest.TestCase):
         try:
             _, _, n, models = projlog.usage_since([path], "2026-01-01T11:00:00Z", main_only=True)
             self.assertEqual(n, 1)
-            self.assertEqual(models["claude-sonnet-5-5"]["input"], 5)
+            self.assertEqual(models["claude-sonnet-5-6"]["input"], 5)
         finally:
             os.remove(path)
 
