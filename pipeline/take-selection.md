@@ -21,6 +21,7 @@
 **Tools** (run from `work/`; paths relative to the toolkit root; settings in `work/config/`, `pipeline/job-results.md`)
 - `vt-python tools/cut/build_cfg.py --config config/build_cfg.json` writes `config/build_edl.json` from the CTC source decode: sentence/beat onsets, pauses, `//` beats from `../script.md` (`mark_gap`; one with under `mark_min` s of silence is listed: top it up with `render_cut.py --topup`), `pins`, `insert_after`, `end`/`last_out` from `bye_end`.
 - `vt-python tools/cut/build_edl.py config/build_edl.json`, then `tools/cut/nudge_edges.py` (loud edges) and `tools/cut/render_cut.py <K>` (voice and preview filter scripts, `holds.json`; short `//` beats: `--topup <source times> --tone a:b`).
+- A clip that must play on after the words: `render_cut.py --extend <source time>:<seconds at 1x> --tone a:b` (each piece ≤ the tone; list a time twice for more).
 - After rendering them, `vt-python tools/cut/check_cut.py`: cut picture, voice and EDL + holds must be the same length, else fix before Compose.
 
 **Report at the rough-cut gate** (in the handoff)
