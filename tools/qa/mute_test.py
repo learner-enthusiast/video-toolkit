@@ -179,7 +179,10 @@ def contrast_of(path: str, box: list[float]) -> float:
     """WCAG-style ratio between the light and dark ends of the pixels in a text box."""
     from PIL import Image
     with Image.open(path) as im:
-        crop = im.convert("RGB").crop(tuple(int(v) for v in pixels(box)))
+        # OCR boxes are normalised to the input image, including half-size motion drafts.
+        x0, y0, x1, y1 = box
+        crop = im.convert("RGB").crop((int(x0 * im.width), int(y0 * im.height),
+                                      int(x1 * im.width), int(y1 * im.height)))
         data = list(crop.getdata())
 
     def channel(c):

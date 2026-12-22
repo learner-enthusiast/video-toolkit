@@ -175,13 +175,34 @@ def measured_end(out_len, ref_len, hold_from=None):
     return end if hold_from is None else min(end, max(int(hold_from), out_len - 10 * FPS))
 
 
+def hold_windows(ref_path):
+    """Output-frame windows of the frozen hold frames render_cut.py inserts (work/holds.json next to the
+    rough cut's out/). The head is a still there, so a lip-sync lag read inside one is ambiguous."""
+    path = os.path.join(os.path.dirname(os.path.abspath(ref_path)), "..", "work", "holds.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        k = float(data.get("speed") or 1)
+        wins, added = [], 0
+        for at, n in data.get("holds_1x_frames", []):
+            start = (at + added) / k
+            wins.append((start - 1, start + n / k + 1))
+            added += n
+        return wins
+    except (OSError, ValueError, TypeError):
+        return []
+
+
 def measure(video, ref_path, ranges=None, speed=1.0, step=2.0, min_contrast=1.06, hold_from=None):
     out, out_env = frames(video), audio(video)
+    holds = [] if ranges else hold_windows(ref_path)
     ref, ref_env = as_delivered(frames(ref_path), audio(ref_path), ranges, speed)
     pic, points = Picture(ref), []
     end = measured_end(len(out), len(ref), hold_from)
     every = max(1, min(int(step * FPS), end // 6 or 1))
     for f in range(every // 2, end, every):
+        if any(a <= f <= b for a, b in holds):
+            continue
         p = pic.lag(out[f], f)
         if p is None or p[1] < min_contrast:
             continue
