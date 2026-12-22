@@ -55,8 +55,8 @@ Claude Code **2.1.331** on this machine. Subscription: `claude_pro` (individual)
 
 | Tier | Alias / ID | Notes |
 |---|---|---|
-| Production default | `claude-sonnet-5-5` | Primary implementation; also `claude-sonnet-5-5[1m]` for long context |
-| Creative / QA authority | `claude-opus-5-5` | Vision subagent, creative checkpoints |
+| Production default | `claude-sonnet-5-6` | Primary implementation; also `claude-sonnet-5-6[1m]` for long context |
+| Creative / QA authority | `claude-opus-5-6` | Vision subagent, creative checkpoints |
 | Bounded worker | `claude-haiku-5-5` | Delegation chain terminal, heavy-job runner |
 | Optional escalation | `claude-fable-5-2[1m]` | Offered in UI; not routine production |
 | CLI | `--model <id>`, `--effort <level>` | `per_turn_effort: true` in client cache |

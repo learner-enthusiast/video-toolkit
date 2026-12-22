@@ -15,7 +15,7 @@ class VtLogTest(unittest.TestCase):
             "**Stage:** compose\n"
             "**Tokens:** input 10 · cache write 0 · cache read 0 · output 2 "
             "(main session; subagents: input 5 · cache write 0 · cache read 0 · output 1); "
-            "models main: claude-sonnet-5-5 in 10 cw 0 cr 0 out 2 | "
+            "models main: claude-sonnet-5-6 in 10 cw 0 cr 0 out 2 | "
             "sub: claude-haiku-5-5 in 5 cw 0 cr 0 out 1\n"
         )
         with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
@@ -25,7 +25,7 @@ class VtLogTest(unittest.TestCase):
             summary = vt_log.summarize(vt_log.parse_token_lines(path))
             self.assertEqual(summary["by_stage"]["main"]["compose"]["input"], 10)
             self.assertEqual(summary["by_stage"]["subagents"]["compose"]["input"], 5)
-            self.assertEqual(summary["by_model"]["main"]["claude-sonnet-5-5"]["output"], 2)
+            self.assertEqual(summary["by_model"]["main"]["claude-sonnet-5-6"]["output"], 2)
             self.assertEqual(summary["by_model"]["subagents"]["claude-haiku-5-5"]["output"], 1)
         finally:
             os.remove(path)
@@ -34,14 +34,14 @@ class VtLogTest(unittest.TestCase):
         body = (
             "**Tokens:** input 3 · cache write 0 · cache read 0 · output 1 "
             "(main session; subagents: none); "
-            "models: claude-sonnet-5-5 in 3 cw 0 cr 0 out 1\n"
+            "models: claude-sonnet-5-6 in 3 cw 0 cr 0 out 1\n"
         )
         with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
             f.write(body)
             path = f.name
         try:
             summary = vt_log.summarize(vt_log.parse_token_lines(path))
-            self.assertEqual(summary["by_model"]["main"]["claude-sonnet-5-5"]["input"], 3)
+            self.assertEqual(summary["by_model"]["main"]["claude-sonnet-5-6"]["input"], 3)
             self.assertEqual(summary["entries"], 1)
         finally:
             os.remove(path)
@@ -69,7 +69,7 @@ class VtLogTest(unittest.TestCase):
     def test_compare_model_mismatch(self):
         base = (
             "**Stage:** prep\n**Tokens:** input 10 · cache write 0 · cache read 0 · output 1 "
-            "(main session; subagents: none); models main: claude-sonnet-5-5 in 10 cw 0 cr 0 out 1\n"
+            "(main session; subagents: none); models main: claude-sonnet-5-6 in 10 cw 0 cr 0 out 1\n"
         )
         cand = (
             "**Stage:** prep\n**Tokens:** input 8 · cache write 0 · cache read 0 · output 1 "
