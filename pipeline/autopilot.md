@@ -55,3 +55,6 @@ Length (`pipeline/take-selection.md`), the listening gate (`pipeline/voice-clean
 ## Gotchas
 - Without `--detach` or tmux, closing the terminal stops the driver; re-run resumes.
 - A re-queued batch always runs again unless it finished with exit 0 and its file is unchanged; a finished run's exit code is never replayed.
+- `--then-next` ends the stage: Compose may yield it only for the final render, after `GATE motion` (the driver refuses it earlier). A missing `out/<name>_9x16.mp4` is never waived: Deliver re-runs.
+- A Hindi twin gate refusal (`tools/twin/gate.py`) or a repair that needs a driver/toolkit change stops the run: checked before each twin stage, never repaired or waived. Fix it, re-run.
+- Copied `render_chain.json` keeps the source episode's output name: set it to this project before the batch, or A/V sync looks for the wrong file. Check the 4-8 s motion clip lengths when writing `motion.json`, not in the batch's last job.

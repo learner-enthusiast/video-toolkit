@@ -54,6 +54,22 @@ JOB_LANE = re.compile(r"^(gpu|enc|cpu|net)(,\S*)?$")
 HEARTBEAT = 60             # seconds of silence before a "still running" line
 REPAIR_MAX = 2             # repair runs per failure point (same stage and step)
 REPAIR = re.compile(r"\b(REPAIRED|GIVE_UP)\b[ \t:]*(.*)$")
+# A gate or driver refusal is structural: a repair run cannot fix it and a waiver only hides it (case
+# data-05-reranking-filtering-22-hi, 2026-12-22: the Hindi twin ran before English was final; its runs were repaired,
+# then waived after 3 minutes). Stop the run with the gate's own words instead.
+STRUCTURAL = re.compile(r"twin gate refused|gate\.py\b.*refus|driver change|outside (?:the |its )?(?:permitted )?scope", re.I)
+H1_STAGES = ("prep", "cut", "hindi-h1")
+
+
+def twin_problems(project: str, stage: str) -> list[str]:
+    """What tools/twin/gate.py refuses for a Hindi twin project before `stage` (H1 stages skip the final approval).
+    A project that is not a twin has no preflight."""
+    from tools.twin import common, gate
+    if not common.read_state(project).get("twin_of"):
+        return []
+    return gate.problems(project, h1=stage in H1_STAGES)
+
+
 NO_REPAIR = re.compile(r"voice[- ]?(?:clean\w*|gate)|cleaning gate|listening gate|re-?record", re.I)
 GLOBAL_DIRS = ("tools/", "components/", "pipeline/", "templates/", "config/", ".claude/skills/", ".claude/agents/")
 FORBIDDEN = re.compile(r"(^|/)raw/|^tools/autopilot\.py$|^tools/usage_\w+\.py$|^\.claude/settings[^/]*\.json$|^tools/hooks/|^\.claude/hooks/"
@@ -1325,6 +1341,17 @@ class Pilot:
         return (status == "STAGE_DONE" or (status == "GATE" and arg.split()[:1] == ["motion"])
                 or (status == "WAIT_BATCH" and self.renders(project, arg)))
 
+    @staticmethod
+    def motion_approved(project: str) -> bool:
+        return pst.authoritative_approvals(project)["approvals"]["stills"]["approved"]
+
+    def then_next_too_early(self, project: str, stage: str, status: str, arg: str) -> bool:
+        """Compose yielded `WAIT_BATCH <b> --then-next` before GATE motion was approved. --then-next ends the stage, so
+        Deliver would start with no render. Case data-05-reranking-filtering-22 (2026-12-21): the stills + motion-test
+        batch was yielded this way, Deliver ran A/V sync on a missing video, and Hindi H1 started on an undelivered English."""
+        return (stage == "compose" and status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
+                and not self.motion_approved(project))
+
     def storyboard_gate(self, ap: dict, project: str, stage: str, paths: list[str]) -> tuple[str, str]:
         """No auto-OK: only my reply approves. Returns like gate(); a comment is a revision run, then asked again."""
         if stage in TWIN_STAGES:
@@ -1394,10 +1421,19 @@ class Pilot:
             found = re.findall(r"^\*\*Final QA:\*\*\s*(pass|fail)", f.read(), re.M)
         return bool(found) and found[-1] == "fail"
 
+    @staticmethod
+    def repair_gave_up_structurally(ap: dict, stage: str) -> bool:
+        """The latest repair of this stage gave up because the fix is outside its scope (a driver or toolkit change)."""
+        mine = [r for r in ap.get("repairs", []) if r.get("stage") == stage]
+        return bool(mine) and not mine[-1].get("ok") and bool(STRUCTURAL.search(str(mine[-1].get("line", ""))))
+
     def blocked(self, ap: dict, project: str, stage: str, step: str, reason: str, accept: bool = False) -> int | None:
         """A failure that needs the user: wait GATE_WAIT for a comment, so it never stops a run by itself.
         Silence or 'ok' waives it: a failed check (accept) marks the stage done, anything else re-runs the stage,
         WAIVE_MAX times before the stage is skipped. 'stop' returns the exit code; any other reply is a fix run."""
+        if STRUCTURAL.search(reason) or self.repair_gave_up_structurally(ap, stage):
+            self.flag(project, f"{SHORT[stage]} · {step} failed and cannot be waived: {one_line(reason, 300)}")
+            return self.fail(ap, stage, reason)
         if self.applying and self.applying["stage"] == stage:
             self.comment_report(ap, f"NOT finished: {step} failed")
         self.notify(f"COMMENT NEEDED · {self.where(stage)} · {step} failed",
@@ -1693,7 +1729,7 @@ class Pilot:
 
     def repair(self, ap: dict, project: str, stage: str, step: str, reason: str, logs: list[str] = ()) -> bool:
         """The smoke alarm: one Sonnet run to fix a failure. True when the failed step should be re-run."""
-        if self.dry or NO_REPAIR.search(reason):
+        if self.dry or NO_REPAIR.search(reason) or STRUCTURAL.search(reason):
             return False
         ap["session"] = None   # never resume across a repair run
         key = f"{stage}:{step}"
@@ -1825,6 +1861,11 @@ class Pilot:
                 self.summary(ap, "Finished")
                 return 0
             project, stage = step
+            refused = twin_problems(project, stage)
+            if refused:
+                why = "Hindi twin gate refused: " + "; ".join(refused)
+                self.flag(project, f"{SHORT[stage]} · {why} · run stopped before any stage run; fix it, then re-run the command")
+                return self.fail(ap, stage, why)
             if stage == "hindi-h2":
                 why = self.final_gate(ap, stage)
                 if why == "":
@@ -1931,6 +1972,18 @@ class Pilot:
                                  "GATE storyboard work/storyboard.md."}
                 self.save(ap)
                 continue
+            if self.then_next_too_early(project, stage, status, arg):
+                n = ap["early_yields"] = ap.get("early_yields", 0) + 1
+                self.say(stage, "✖ --then-next refused: GATE motion is not approved yet", "retry")
+                if n > EARLY_MAX:
+                    return self.fail(ap, stage, "Compose keeps yielding --then-next before the motion gate")
+                ap["pending"] = {"stage": stage, "kind": "fix", "arg":
+                                 "`WAIT_BATCH --then-next` is only for the final render batch, after GATE motion is "
+                                 "approved. Yield the stills/motion-test batch as plain `WAIT_BATCH <batch>` (no flag), "
+                                 "then `GATE motion <clips>`, then write the final render batch and yield it with "
+                                 "--then-next."}
+                self.save(ap)
+                continue
             then_next = status == "WAIT_BATCH" and "--then-next" in arg.split()[1:]
             if self.applying and self.applying["stage"] == stage and (status in ("GATE", "STAGE_DONE") or then_next):
                 self.comment_report(ap, "fix run finished, asking you to check it" if status == "GATE"
@@ -1959,6 +2012,25 @@ class Pilot:
                         problems.append(f"{rel(project)} recorded Final QA: fail (see its log.md)")
                     if problems:
                         step_name = " + ".join(x for x, hit in (("A/V sync", bad), ("final QA", qa)) if hit)
+                        # A missing main render is never waivable. Case data-05-reranking-filtering-22 (2026-12-21):
+                        # a silent waiver of "missing out/<name>_9x16.mp4" marked Deliver done with no video, then the
+                        # Hindi twin gate (tools/twin/gate.py --h1) refused and the run died on H1. Re-run Deliver up
+                        # to WAIVE_MAX times, then stop the run at this stage. Other failures still go to blocked().
+                        if any("missing" in b for b in bad):
+                            n = ap.setdefault("missing_render", {}).get(stage, 0) + 1
+                            ap["missing_render"][stage] = n
+                            reason = " | ".join(problems)
+                            self.flag(project, f"{SHORT[stage]} · main render missing, not waived (try {n}/{WAIVE_MAX}): "
+                                               f"{one_line(reason, 300)}")
+                            if n > WAIVE_MAX:
+                                return self.fail(ap, stage, f"main render still missing after {WAIVE_MAX} re-runs: {reason}")
+                            ap["pending"] = {"stage": stage, "kind": "continue", "arg":
+                                             f"The main video is missing: {reason}. Find why it was never rendered "
+                                             "(e.g. a failed motion test or render batch), fix that, render it, then "
+                                             "re-run QA and record the Final QA result. Do not yield STAGE_DONE without it."}
+                            self.save(ap)
+                            stalls = 0
+                            continue
                         rc = self.blocked(ap, project, stage, step_name, " | ".join(problems), accept=True)
                         if rc is not None:
                             return rc
