@@ -96,7 +96,7 @@ class RenderCutAndNudgeTest(unittest.TestCase):
 
     def test_extend_holds_picture_and_voice_and_survives_a_rerun(self):
         with tempfile.TemporaryDirectory() as td:
-            speech_wav(os.path.join(td, "v.wav"), [(0.2, 0.7), (1.2, 1.8)], 4.0)
+            speech_wav(os.path.join(td, "v.wav"), [(0.2, 0.7), (1.2, 1.8)], 4.0, sr=48000)
             write_json(os.path.join(td, "edl.json"), {"segments": [[0, 2]]})
             out = py("cut/render_cut.py", "1", "--wav", "v.wav", "--extend", "1.1:0.5,1.1:0.5", "--tone", "2.5:3.5", cwd=td).stdout
             again = py("cut/render_cut.py", "1", "--wav", "v.wav", cwd=td).stdout
