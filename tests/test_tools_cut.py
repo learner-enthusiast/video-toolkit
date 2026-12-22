@@ -94,6 +94,20 @@ class RenderCutAndNudgeTest(unittest.TestCase):
         self.assertIn("atempo=1.25", voice)
         self.assertIn("setpts=PTS/1.25,fps=30", preview)
 
+    def test_extend_holds_picture_and_voice_and_survives_a_rerun(self):
+        with tempfile.TemporaryDirectory() as td:
+            speech_wav(os.path.join(td, "v.wav"), [(0.2, 0.7), (1.2, 1.8)], 4.0, sr=48000)
+            write_json(os.path.join(td, "edl.json"), {"segments": [[0, 2]]})
+            out = py("cut/render_cut.py", "1", "--wav", "v.wav", "--extend", "1.1:0.5,1.1:0.5", "--tone", "2.5:3.5", cwd=td).stdout
+            again = py("cut/render_cut.py", "1", "--wav", "v.wav", cwd=td).stdout
+            holds = read_json(os.path.join(td, "holds.json"))["holds_1x_frames"]
+            with open(os.path.join(td, "scripts", "voice1x.fg")) as f:
+                voice = f.read()
+        self.assertIn("cut_frames 90", out)
+        self.assertIn("cut_frames 90", again)
+        self.assertEqual([n for _, n in holds], [15, 15])
+        self.assertEqual(voice.count("afade=t=in"), 2)
+
     def test_nudge_moves_a_loud_edge_to_quiet(self):
         with tempfile.TemporaryDirectory() as td:
             speech_wav(os.path.join(td, "a.wav"), [(1.0, 2.0)], 3.0)

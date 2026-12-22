@@ -248,6 +248,9 @@ def inventory(project: str) -> dict:
     files = sorted(f for f in os.listdir(raw) if f.lower().endswith(MEDIA)) if os.path.isdir(raw) else []
     hi = [f for f in files if HINDI_NAME.search(os.path.splitext(f)[0])]
     en = [f for f in files if f not in hi]
+    named = [f for f in en if os.path.splitext(f)[0].lower() == "english"]
+    if len(en) > 1 and len(named) == 1:   # english.mp4 beside supplied clips: the clips are not recordings
+        en = named
     if len(en) != 1:
         raise need_claude("inventory", f"expected one English recording in raw/, found {len(en)}: {', '.join(en) or 'none'}")
     if len(hi) > 1:
