@@ -367,3 +367,20 @@ CI lacks the downloaded ink strokes, so the first `RoughPaper` push failed the s
 
 ## Codex sandbox could not start (2026-12-18)
 - First live probe of the failover: hooks fired and the run exited 0, but `ls` failed with `bwrap: setting up uid map: Permission denied` (Ubuntu 24.04 restricts user namespaces). Fixed with the `bwrap-userns-restrict` AppArmor profile; setup step in `pipeline/provider-failover.md`.
+
+## Hybrid search ep 21 mute test (2026-12-18)
+- Compose's 540×960 motion clip failed headline contrast because normalised OCR boxes were converted to 1080×1920 pixel coordinates before sampling the smaller still. The contrast crop now uses actual image dimensions, with the same 3:1 threshold. Re-evaluation of the saved OCR and stills passed all checks.
+
+## Hybrid search ep 21 frozen frame sync (2026-12-18)
+- Deliver's lone 15 s sync failure was traced by pixel registration to a declared hold at source frame 1038 that displayed frame 1039. Applying the moving-segment playback lead to the hold caused the mismatch. Selecting the exact frozen source frame restored the 38-point final sync pass.
+
+## Hybrid search ep 21 Hindi cue freshness (2026-12-18)
+- Re-running twin setup refreshed the copied `cues.json` after mapping. The render freshness check rejected it. Re-mapping regenerated identical frames for all 78 cues and the same B08 flag; the freshness check passed.
+
+- Hybrid search #21 Hindi H2: voice-over-music gap/master passed but Whisper produced 22–25 s collapsed segments in the mix control and a 22 s segment in voice baseline. Added an explicit 10 s bounded ASR retry using the same model, overlap and controls across every pass. Preserve the initial failure report and retain the word-loss criteria.
+- Hybrid search #21 Hindi H2 bounded retry: the main differences were mixed Latin/Devanagari spellings. The 50 ms control also cancelled itself when windows advanced with the shifted audio. Apply perturbations per window and use one generic writing-system prompt on all Hindi passes. The corrected check remains pending.
+- Hybrid search #21 Hindi H2 corrected control run: the final three flags were episode/एपिसोड, यूज़/use, इट/it. Exact learned dictionary equivalents in the same timing window clear recognition spelling differences without dropping the repeat-pass checks. Saved transcript replay passed; fresh voice QA queued.
+
+## Reranking ep 22 autopilot (2026-12-21)
+- Compose yielded its stills + motion-test batch with `--then-next`, so the driver marked Compose done, ran Deliver (A/V sync on a missing video, waived) and started Hindi H1 on an undelivered English video; the twin gate refused twice. Fix: `tools/autopilot.py` refuses `--then-next` before the motion gate and never waives a missing render. Also: `render_chain.json` copied from ep 21 V2 kept its output name; the motion clip "filter" was 13.8 s (limit 8 s).
+- Standalone Hindi twin run (ep 22-hi, 2026-12-22): it started before English was final; the gate refused, repairs gave up ("driver change outside scope"), then the refusal was waived after 3 min and Compose went on. Now `twin_problems()` runs before each twin stage and `STRUCTURAL` failures stop the run (tests/test_autopilot_twin_gate.py).
