@@ -16,3 +16,7 @@
 **Gotchas**
 - Rows have a fixed height, so positions come from the index, never measured layout.
 - ≤ 5 rows at phone width; labels ≤ 22 chars.
+
+## Hosted variation
+
+Ranked rows with score hiding, omitted rank, winner reorder. Props: RankRows: w,h,title,items {id,label,rank,score,at}[],omittedAt,omittedRank,hideScoresAt,winner,winAt. The host world carries the exit.

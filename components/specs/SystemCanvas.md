@@ -3,7 +3,7 @@ code: components/code/worlds/SystemCanvas/SystemCanvas.tsx
 props: "data (SystemData), shots, layout, frames, overview, hud; bg (WorldStage); LayoutKey cut"
 preview: components/code/worlds/SystemCanvas/preview.png
 variants: "hosted nodes (content), queues, counters, records, latency timers, node opacity, backdrop node"
-last_used: system-design-of-ai/data-03-ingestion-20
+last_used: system-design-of-ai/data-04-hybrid-search-21
 ---
 # SystemCanvas
 

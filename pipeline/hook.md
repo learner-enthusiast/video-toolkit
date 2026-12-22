@@ -64,3 +64,4 @@ The social JSON reminds me to set the YouTube Shorts thumbnail frame by hand (`p
 - A hook visual must be settled at frame 0: key its entrance (fades, bar grows) before frame 0, or the frame-0 still shows an empty slot (Brand 4 proof).
 - `mute_test.py` OCR can read "AI" as "Al" and fail "headline readable": confirm in `qa/mute/ocr.json` and the stills before changing the headline.
 - `config/hook.json` takes only the step 1 keys and `timeline`: keep composition props (accent word) in `hook.tsx`, or `mute_test.py` exits on the unknown key.
+- Contrast crops use the rendered still's dimensions (motion drafts are half-size); safe-zone checks use the canonical 1080×1920 coordinates.

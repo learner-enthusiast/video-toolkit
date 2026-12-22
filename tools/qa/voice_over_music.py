@@ -85,7 +85,7 @@ def check_gap(work: str, which: str, row: dict) -> dict:
 
 
 def check_clarity(project: str, work: str, which: str, deliverable: str, language: str,
-                  mix_transcript: str | None) -> dict:
+                  mix_transcript: str | None, window_s: float | None = None) -> dict:
     out = os.path.join(work, "transcript", "clarity", which)
     heard = None
     if mix_transcript:
@@ -98,7 +98,7 @@ def check_clarity(project: str, work: str, which: str, deliverable: str, languag
     timeline = os.path.join(work, "remotion", "public", "data", "timeline.json")
     said = caption_reference.load(timeline, os.path.join(work, "audio", "trailer_ranges.json")
                                   if which == "trailer" else None) if os.path.isfile(timeline) else None
-    return clarity.check(project, os.path.join(work, "audio", f"voice_{which}.wav"), wav, out, language, heard, said)
+    return clarity.check(project, os.path.join(work, "audio", f"voice_{which}.wav"), wav, out, language, heard, said, window_s)
 
 
 def summary_line(which: str, report: dict) -> str:
@@ -121,7 +121,8 @@ def summary_line(which: str, report: dict) -> str:
     return " · ".join(parts)
 
 
-def run(project: str, deliverable: str, mix_transcript: str | None = None, work_dir: str = "work") -> dict:
+def run(project: str, deliverable: str, mix_transcript: str | None = None, work_dir: str = "work",
+        window_s: float | None = None) -> dict:
     work = os.path.join(project, work_dir)
     which = "trailer" if "_trailer" in os.path.basename(deliverable) else "main"
     state, err = pst.try_load_state(project)
@@ -136,7 +137,7 @@ def run(project: str, deliverable: str, mix_transcript: str | None = None, work_
         if os.path.isfile(os.path.join(work, "audio", "stems", f"{which}-music.wav")) and \
                 os.path.getmtime(deliverable) < os.path.getmtime(os.path.join(work, "audio", "stems", f"{which}-music.wav")):
             report["gap"].update(passed=False, problem="the deliverable is older than the music stem: re-mix and mux again")
-        report["clarity"] = check_clarity(project, work, which, deliverable, state.get("language", "en"), mix_transcript)
+        report["clarity"] = check_clarity(project, work, which, deliverable, state.get("language", "en"), mix_transcript, window_s)
     report["master"] = master(deliverable)
     report["passed"] = all(report[k]["passed"] for k in ("gap", "clarity", "master") if k in report)
     os.makedirs(os.path.join(work, "qa"), exist_ok=True)
@@ -154,8 +155,11 @@ def main(argv=None) -> int:
     ap.add_argument("deliverable")
     ap.add_argument("--mix-transcript", help="the video-inspect report.json of this exact render (no second Whisper pass)")
     ap.add_argument("--work", default="work", help="work folder inside the project (a re-compose uses work/v2)")
+    ap.add_argument("--clarity-window", type=float, choices=(10.0,), help="10-second independent ASR windows for timestamp collapse")
     args = ap.parse_args(argv)
-    report = run(args.project, args.deliverable, args.mix_transcript, args.work)
+    if args.clarity_window and args.mix_transcript:
+        ap.error("--clarity-window requires fresh, matching passes on voice and mix")
+    report = run(args.project, args.deliverable, args.mix_transcript, args.work, args.clarity_window)
     print(summary_line(report["which"], report))
     return 0 if report["passed"] else 1
 

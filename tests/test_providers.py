@@ -14,6 +14,7 @@ from tools import autopilot as ap  # noqa: E402
 from tools import limit_flag as lf  # noqa: E402
 from tools import limit_log as llog  # noqa: E402
 from tools import providers as pv  # noqa: E402
+from tools import codex_subagent as subagent  # noqa: E402
 
 TH = {"five_hour": 0.98, "seven_day": 0.99}
 FREE = {"five_hour": {"util": 0.2, "resets": None}, "seven_day": {"util": 0.3, "resets": None}}
@@ -39,6 +40,33 @@ def state(current="claude", **blocked):
     st["current"] = current
     st["blocked_until"].update(blocked)
     return st
+
+
+class Subagent(unittest.TestCase):
+    def test_nested_runtime_is_isolated_and_prompt_is_positional(self):
+        with tempfile.TemporaryDirectory() as parent:
+            for name in ("config.toml", "autopilot.config.toml", "auth.json"):
+                open(os.path.join(parent, name), "w").close()
+            os.mkdir(os.path.join(parent, "rules"))
+            children = []
+
+            def stream(cmd, root, env, on_tool, on_limits):
+                child = env["CODEX_HOME"]
+                children.append(child)
+                self.assertNotEqual(child, parent)
+                for name in ("config.toml", "autopilot.config.toml", "auth.json", "rules"):
+                    self.assertEqual(os.path.realpath(os.path.join(child, name)), os.path.join(parent, name))
+                self.assertEqual(cmd[-2], "--")
+                self.assertEqual(cmd[cmd.index("-s") + 1], "read-only")
+                with open(os.path.join(child, "installation_id"), "w") as f:
+                    f.write("test")
+                return 0, {"result": "OK"}, "", ""
+
+            with mock.patch.dict(os.environ, {"CODEX_HOME": parent}), mock.patch.object(subagent.cr, "stream", stream):
+                for images in ([], ["one.jpg"], ["one.jpg", "two.jpg"]):
+                    self.assertEqual(subagent.run_once("vision-qa", "test", None, "check", images)[0], 0)
+            self.assertFalse(os.path.exists(os.path.join(parent, "installation_id")))
+            self.assertTrue(all(not os.path.exists(child) for child in children))
 
 
 class Choose(unittest.TestCase):

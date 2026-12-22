@@ -133,7 +133,7 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | podman | `logos/podman.svg` | SVG | https://raw.githubusercontent.com/containers/podman/HEAD/logo/podman-logo-source.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
 | postgresql | `logos/postgresql.svg` | SVG | https://wiki.postgresql.org/images/a/a4/PostgreSQL_logo.3colors.svg | Trademark of owner (license not recorded) | 2026-10-28 | system-design-of-ai/11-max-tokens-and-truncation |
 | postgresql-simple | `logos/postgresql-simple.svg` | SVG | https://cdn.simpleicons.org/postgresql/4169E1 | CC0  | 2026-11-14 | — |
-| python | `logos/python.svg` | SVG | https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | — |
+| python | `logos/python.svg` | SVG | https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg | Repo asset; trademark of owner | 2026-11-06 (est.) | system-design-of-ai/data-04-hybrid-search-21 |
 | rabbitmq | `logos/rabbitmq.svg` | SVG | https://www.rabbitmq.com/img/rabbitmq-logo.svg | Trademark of owner (license not recorded) | 2026-10-31 | — |
 | ragas | `logos/ragas.png` | PNG | https://raw.githubusercontent.com/vibrantlabsai/ragas/main/docs/_static/imgs/logo.png | Repo asset; trademark of owner | 2026-11-05 | — |
 | react | `logos/react.svg` | SVG | https://cdn.simpleicons.org/react/61DAFB | CC0  | 2026-11-14 | — |

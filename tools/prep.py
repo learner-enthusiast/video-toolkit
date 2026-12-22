@@ -438,7 +438,8 @@ class Prep:
                 os.makedirs(os.path.join(rec["project"], "work", d), exist_ok=True)
             jid = f"0{len(jobs) + 1}-clean-{lang.lower()}"
             env = "env PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True "
-            cmd = (f"{env}../../../tools/jobs/gpu_or_cpu.sh gpu-run vt-python -P ../../../tools/clean_audio.py "
+            tk = os.path.relpath(ROOT, w)  # toolkit root from work/ (series projects sit one level deeper)
+            cmd = (f"{env}{tk}/tools/jobs/gpu_or_cpu.sh gpu-run vt-python -P {tk}/tools/clean_audio.py "
                    f"{rel_to_work(w, rec['raw'])} {rel_to_work(w, rec['wav'])} {' '.join(VOICE)} "
                    f"--report {rel_to_work(w, rec['report'])}")
             jobs.append(batch_line(jid, 3600, rel_to_work(w, rec["wav"]), "gpu" + (f",after={en_clean}" if en_clean else ""), cmd))
@@ -448,7 +449,7 @@ class Prep:
             brand = meta.get("brand")
             dark = brand and "dark" in read_text(self.p("brands", f"brand-{brand}.md")).splitlines()[0].lower()
             jobs.append(batch_line(f"0{len(jobs) + 1}-capture", 1800, "captures/manifest.json", "net",
-                                   "node ../../../tools/capture_sources.mjs .." + (" --color-scheme dark" if dark else "")
+                                   f"node {os.path.relpath(ROOT, w)}/tools/capture_sources.mjs .." + (" --color-scheme dark" if dark else "")
                                    + (" --force" if os.path.exists(os.path.join(w, "captures/manifest.json")) else "")))
         proxy = os.path.join(w, "clips/talking_30.mp4")
         if not newer(proxy, recs["EN"]["raw"]):
@@ -466,7 +467,8 @@ class Prep:
         vocab = ", ".join(names + ["Bye bye, sayonara!"])
         filler = "Umm, so, uh, so so, I mean, like, um" + (f", {names[0]}, uh, {names[-1]}." if names else ".")
         base = "--compute_type int8_float16 --word_timestamps True --best_of 1 --condition_on_previous_text False"
-        tool = "env PYTHONSAFEPATH=1 ../../../tools/jobs/gpu_or_cpu.sh gpu-run vt-python ../../../tools/captions/transcribe.py"
+        tk = os.path.relpath(ROOT, w)
+        tool = f"env PYTHONSAFEPATH=1 {tk}/tools/jobs/gpu_or_cpu.sh gpu-run vt-python {tk}/tools/captions/transcribe.py"
         en = recs["EN"]
         for tag, extra, prompt in (("A", "", vocab), ("B", " --vad_filter True", vocab), ("C", "", filler)):
             out = f"transcripts/recording-01/{tag}/recording-01.json"

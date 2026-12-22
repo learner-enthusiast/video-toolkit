@@ -49,6 +49,7 @@ Any Whisper pass here is post-production verification only and must consume a de
 - Speed-up chain is `setpts=PTS/k,fps=30` + `atempo=k` (offset 0, no trim). Also compare plate frames with their source frames; voice checks miss it.
 - Measure picture sync by motion energy (`tools/qa/qa_sync2.py`, 4–11 s uncut segments, ±8 lag), not jaw-open correlation.
 - `OffthreadVideo` + `playbackRate` can lag 1–2 frames: take the median over ≥ 8 segments with corr > 0.5 before and after any fix.
+- Apply playback lead only to moving segments. A declared freeze must show its exact source frame; an adjacent frame can fail picture sync throughout the hold.
 - `SYNC_SRC_FRAMES` is per plate: measure picture and voice first; only FULL-frame face windows (never SPLIT). 0 ±1 passes; don't re-render for half a frame.
 - A 5 s beat-sheet tile shows ~2.5 s after its stamp: read its caption before calling a scene late or empty.
 - Also render a still ~12 frames after every scene start: late base layouts pass end-of-scene stills.

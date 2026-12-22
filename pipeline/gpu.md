@@ -24,10 +24,11 @@
 
 **Checks** (all must pass before continuing)
 - `gpu-run nvidia-smi` shows the card and its VRAM.
-- `gpu-run python -c "import torch; print(torch.cuda.is_available())"` prints `True`.
+- `gpu-run vt-python tools/jobs/check_cuda.py` prints `True` and exits 0.
 - `ffmpeg -hide_banner -encoders | grep nvenc` lists `h264_nvenc`. If not, use `libx264 -preset veryfast -crf 20` and say so.
 
 **Gotchas**
+- Codex: submit each GPU probe as a standalone shell call. Compound commands can run sandboxed and report a missing NVIDIA driver even with a working card.
 - 4 GB card: Whisper large-v3 doesn't fit in float16; use `int8_float16` or `int8`.
 - MediaPipe face detection is CPU-only: expected, report it.
 - Driver 580 + headless shell: `--gl=angle` makes no WebGL context; unpinned `angle-egl` picks the AMD iGPU. Use `tools/jobs/gl_env.sh`.

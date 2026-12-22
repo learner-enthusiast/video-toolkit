@@ -17,3 +17,7 @@
 - Numbers and distances are illustrative; keep them plausible (similar rows for similar questions) and never call them measured.
 - The cluster must look tight next to the unrelated dot: ≥ 4× the cluster radius between them.
 - Labels on dots collide fast; give each dot one label side and check it in a still.
+
+## Hosted variation
+
+Input tokens converge toward the embedding model output; exact-token carry-over. Props: EmbeddingIntake: w,h,items {text,at}[],modelAt,precise,previous. The host world carries the exit.

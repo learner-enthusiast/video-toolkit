@@ -3,7 +3,7 @@ code: components/code/EvidenceCard/EvidenceCard.tsx
 preview: "none: it would put other sites' pages in the repo"
 props: "shot {src,imgW,imgH,rects,head?,dark?,keepText?,underline?}, source, date, logo, at, out, sweep [from,to], box, dim; sideMargin, chipSrc, fadeBottom"
 variants: "with/without a separate headline strip"
-last_used: system-design-of-ai/data-03-ingestion-20
+last_used: system-design-of-ai/data-04-hybrid-search-21
 ---
 # EvidenceCard
 

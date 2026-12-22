@@ -52,3 +52,6 @@ It writes `work/qa/voice_over_music_<which>.json` and one `**Music QA:**` log li
 - Raising the voice is never the fix for a failed gap; lower the bed or change the track.
 - A rebuilt voice stem or re-mix after the bed makes the stem stale: rerun `export_sfx.sh`, render the audio again, recheck.
 - A clarity FAIL on a number or unit ("km2." vs "square kilometers") can be Whisper spelling it two ways: read the mix transcripts, and check SFX over the word first.
+- If Whisper collapses long segments, retry with `--clarity-window 10` (fresh matching windows for all passes, no reused mix transcript).
+- In bounded ASR, shift each window's audio for the later control; shifting its boundaries cancels the control. Use the same writing-system prompt on every Hindi pass.
+- Hindi clarity recognizes exact existing Roman dictionary equivalents within the word timing window; keep both voice controls and the repeat mix pass.

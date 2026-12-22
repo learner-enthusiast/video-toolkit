@@ -18,7 +18,9 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT not in sys.path:
@@ -47,10 +49,21 @@ def run_once(agent: str, model: str, effort: str | None, task: str, images: list
         cmd += ["-c", f"model_reasoning_effort={effort}"]
     for img in images:
         cmd += ["-i", img]
-    cmd.append(prompt)
+    # --image accepts multiple values, so terminate options before the prompt.
+    cmd += ["--", prompt]
     env = dict(os.environ, VT_SUBAGENT=agent)
     env.pop("VT_LIMIT_FLAG", None)   # the limit flag is for the stage session, not this one
-    rc, data, stderr, other = cr.stream(cmd, ROOT, env, lambda *a: None, lambda w: None)
+    # Nested exec needs writable SQLite state, installation_id and PATH aliases.
+    # The stage sandbox mounts the user's Codex home read-only. Keep its existing
+    # configuration and credentials by reference, and isolate child runtime files.
+    parent_home = Path(env.get("CODEX_HOME") or Path.home() / ".codex")
+    with tempfile.TemporaryDirectory(prefix="vt-codex-subagent-") as child_home:
+        for name in ("config.toml", "autopilot.config.toml", "auth.json", "rules"):
+            source = parent_home / name
+            if source.exists():
+                (Path(child_home) / name).symlink_to(source.resolve())
+        env["CODEX_HOME"] = child_home
+        rc, data, stderr, other = cr.stream(cmd, ROOT, env, lambda *a: None, lambda w: None)
     return rc, data, other or stderr
 
 

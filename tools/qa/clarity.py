@@ -67,27 +67,79 @@ def heard_in(project: str, wav: str, out_dir: str, language: str, change: str | 
     return [[s - offset, e - offset, w] for s, e, w in found]
 
 
+def bounded_reader(window_s: float):
+    """Independent overlapping ASR windows prevent long-form timestamp collapse."""
+    import numpy as np
+    from faster_whisper import WhisperModel
+    from faster_whisper.audio import decode_audio
+
+    model = WhisperModel(MODEL, device=os.environ.get("VT_DEVICE", "cuda"), compute_type="int8")
+
+    def read(project, wav, out_dir, language, change=None):
+        audio = decode_audio(wav, sampling_rate=16000)
+        offset = LATER_S if change == "later" else 0.0
+        size = round(window_s * 16000)
+        overlap = 16000
+        found = []
+        for start in range(0, len(audio), size):
+            end = min(start + size, len(audio))
+            left = max(0, start - overlap)
+            right = min(len(audio), end + overlap)
+            chunk = audio[left:right]
+            if change == "quieter":
+                chunk = chunk * 10 ** (-0.5 / 20)
+            elif change == "later":
+                # Shift each independent ASR input. Shifting the window boundaries
+                # along with the audio would cancel the control after window one.
+                chunk = np.pad(chunk, (round(offset * 16000), 0))
+            prompt = ("हिंदी वाक्य देवनागरी में लिखें और English words in Latin script."
+                      if language == "hi" else None)
+            segments, _ = model.transcribe(chunk, language=language,
+                                           word_timestamps=True, vad_filter=True,
+                                           best_of=1, condition_on_previous_text=False,
+                                           initial_prompt=prompt)
+            for segment in segments:
+                for word in segment.words:
+                    s, e = word.start + left / 16000 - offset, word.end + left / 16000 - offset
+                    midpoint = (s + e) / 2
+                    if start / 16000 <= midpoint < end / 16000:
+                        found.append([s, e, word.word.strip()])
+        if not found:
+            raise SystemExit(f"clarity test: no word timestamps in {wav}")
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, f"bounded_{change or 'as-is'}.json"), "w", encoding="utf-8") as f:
+            json.dump({"words": found, "window_s": window_s}, f, ensure_ascii=False)
+        return found
+
+    return read
+
+
 def check(project: str, voice_wav: str, mix_wav: str, out_dir: str, language: str,
-          mix_words: list | None = None, said: list | None = None) -> dict:
+          mix_words: list | None = None, said: list | None = None,
+          window_s: float | None = None) -> dict:
     """`mix_words`: an existing transcript of the mix, used for its first pass. `said`: the caption words."""
     key = lambda w: (w["at_s"], w["word"])
-    base = heard_in(project, voice_wav, os.path.join(out_dir, "voice"), language)
+    if window_s and mix_words:
+        raise ValueError("bounded clarity requires matching ASR windows on every pass")
+    read = bounded_reader(window_s) if window_s else heard_in
+    roman = hindi_spellings() if language == "hi" else {}
+    base = read(project, voice_wav, os.path.join(out_dir, "voice"), language)
     unstable = set()
     for change in CONTROLS:
-        again = heard_in(project, voice_wav, os.path.join(out_dir, "voice"), language, change)
-        unstable.update(key(w) for w in missing_words(base, again))
-    first = mix_words or heard_in(project, mix_wav, os.path.join(out_dir, "mix"), language)
-    lost = [w for w in missing_words(base, first) if key(w) not in unstable]
+        again = read(project, voice_wav, os.path.join(out_dir, "voice"), language, change)
+        unstable.update(key(w) for w in missing_words(base, again, roman=roman))
+    first = mix_words or read(project, mix_wav, os.path.join(out_dir, "mix"), language)
+    lost = [w for w in missing_words(base, first, roman=roman) if key(w) not in unstable]
     as_said = []
     if lost:
-        again = heard_in(project, mix_wav, os.path.join(out_dir, "mix"), language, "later")
-        second = {key(w) for w in missing_words(base, again)}
+        again = read(project, mix_wav, os.path.join(out_dir, "mix"), language, "later")
+        second = {key(w) for w in missing_words(base, again, roman=roman)}
         lost = [w for w in lost if key(w) in second]
         as_said = [w for w in lost if heard_as_said(w, said or [], first + again)]
         lost = [w for w in lost if w not in as_said]
     total = sum(1 for w in base if token(w[2]))
     return {"passed": not lost, "voice_words": total, "testable_words": total - len(unstable), "missing": lost,
-            "heard_as_said": as_said}
+            "heard_as_said": as_said, "window_s": window_s}
 
 
 def heard_as_said(lost: dict, said: list, mix: list) -> bool:
@@ -131,8 +183,16 @@ def joined(first: str, second: str) -> set[str]:
     return forms
 
 
-def missing_words(voice: list, mix: list, slack_s: float = SLACK_S) -> list[dict]:
+def hindi_spellings() -> dict[str, str]:
+    """Existing caption dictionary spellings, without learning any new entries."""
+    with open(os.path.join(REPO, "languages", "hi", "romanization.json"), encoding="utf-8") as f:
+        return {letters(word): letters(entry["roman"]) for word, entry in json.load(f).items()}
+
+
+def missing_words(voice: list, mix: list, slack_s: float = SLACK_S,
+                  roman: dict[str, str] | None = None) -> list[dict]:
     """Words in the voice-only transcript that the mix transcript lost or changed."""
+    roman = roman or {}
     v = [(s, e, w, token(w), letters(w)) for s, e, w in voice if token(w)]
     m = [(s, token(w), letters(w)) for s, _, w in mix if token(w)]
     used = [False] * len(m)
@@ -154,6 +214,12 @@ def missing_words(voice: list, mix: list, slack_s: float = SLACK_S) -> list[dict
         start, _, shown, ours, raw = v[i]
         near = [j for j, found in enumerate(m) if not used[j] and abs(found[0] - start) <= slack_s]
         # one word heard as one, two of mine heard as one, or one of mine heard as two
+        # A learned Hindi spelling is equivalent to its exact Latin spelling at the same time.
+        cross_script = next((j for j in near if
+                             roman.get(raw) == m[j][2] or roman.get(m[j][2]) == raw), None)
+        if cross_script is not None:
+            used[cross_script] = True
+            continue
         for j in near:
             if SequenceMatcher(None, ours, m[j][1]).ratio() >= NEAR:
                 used[j] = True
