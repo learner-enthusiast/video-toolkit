@@ -42,7 +42,6 @@ What may and may not change: `CLAUDE.md` → Creative direction.
 - `npx tsc --noEmit` passes. Motion tests (`pipeline/motion.md`) pass before any full render.
 
 **Gotchas**
-- The take changes 1–2 frames before the word that starts a scene: at a hard cut, hold the old take until the scene starts, or one frame of the next take flashes.
 - Before rendering any still, read `pipeline/composition-stills.md`; new ones go there.
 - Code in a 972 px card is ≥ 28 px JetBrains Mono: wrap lines and drop trailing comments, don't shrink.
 - Lay out for the box, never scale a square into FULL; first FULL use adds a `⇕` tall layout (`components/README.md`).
