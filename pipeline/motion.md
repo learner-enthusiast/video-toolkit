@@ -35,6 +35,7 @@
 ## Gotchas
 - Strip tiles are quarter size: measure type size on a full-size still before calling it unreadable (floor 28 px).
 - A strip frame every 3 frames hides 1-frame flashes: also run `tools/motion/motion_strip.py --every 1` across any cut that looks suspect.
+- Keep the outgoing node visible until the incoming node is opaque; switching to a zero-opacity pop-in exposes a blank frame.
 - Test clips need the voice: `motion_test.sh` muxes `audio/voice.wav` (+ `sfx.wav`) slices into each clip; the render itself is silent.
 - In a shell loop over clips, every `ffmpeg` needs `-nostdin` (or `< /dev/null`): it ate the next clip's name from the loop's input.
 - Remotion's bundler doesn't follow a symlinked media file in `public/`: copy it (folder links such as `icons` work).
