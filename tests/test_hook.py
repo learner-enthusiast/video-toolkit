@@ -77,6 +77,19 @@ class HookCueParsingTest(unittest.TestCase):
 
 
 class MuteTestRulesTest(unittest.TestCase):
+    def test_contrast_uses_actual_draft_dimensions(self):
+        from PIL import Image, ImageDraw
+
+        with tempfile.TemporaryDirectory() as td:
+            for width, height in [(540, 960), (1080, 1920)]:
+                with self.subTest(width=width):
+                    image = Image.new("RGB", (width, height), "black")
+                    ImageDraw.Draw(image).rectangle((width // 4, height // 4, width // 2 - 1,
+                                                    height // 2 - 1), fill="white")
+                    path = Path(td, f"{width}.png")
+                    image.save(path)
+                    self.assertAlmostEqual(mt.contrast_of(str(path), [0.25, 0.25, 0.75, 0.5]), 21.0)
+
     def test_a_good_hook_passes(self):
         self.assertEqual(failed(run()), [])
 
