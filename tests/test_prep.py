@@ -171,6 +171,11 @@ class InventoryTest(unittest.TestCase):
             self.inv("take1.mp4", "take2.mp4")
         self.assertEqual(e.exception.code, prep.NEEDS_CLAUDE)
 
+    def test_named_recording_wins_over_supplied_clips(self):
+        self.assertTrue(self.inv("english.mp4", "upper.mp4", "lower.mp4")["en"].endswith("english.mp4"))
+        with self.assertRaises(prep.Stop):
+            self.inv("take1.mp4", "upper.mp4")
+
 
 class AutopilotHookTest(unittest.TestCase):
     def test_prep_py_output_reaches_the_driver(self):
