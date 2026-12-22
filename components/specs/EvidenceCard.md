@@ -1,9 +1,9 @@
 ---
 code: components/code/EvidenceCard/EvidenceCard.tsx
 preview: "none: it would put other sites' pages in the repo"
-props: "shot {src,imgW,imgH,rects,head?,dark?,keepText?,underline?}, source, date, logo, at, out, sweep [from,to], box, dim; sideMargin, chipSrc, fadeBottom"
+props: "shot {src,imgW,imgH,rects,head?,dark?,keepText?,underline?}, source, date, logo, at, out, sweep [from,to], box, dim; sideMargin, chipSrc, fadeBottom, closeTop, shrinkAt"
 variants: "with/without a separate headline strip"
-last_used: system-design-of-ai/data-04-hybrid-search-21
+last_used: claude-5.6
 ---
 # EvidenceCard
 
@@ -18,5 +18,7 @@ From `work/captures/` (`pipeline/web-capture.md`): copy the PNGs into `public/`;
 - `out - at` is 45–90 frames. `sweep` needs 14 frames before it (the zoom) and 22 after it (zoom back and exit).
 - Never alter, retype or reorder the page. `dark` for a page captured in dark mode. `underline` when the quoted text is printed in the accent's own hue (a fill would hide it).
 - `box` is screen px, clear of my face and the captions.
+- `closeTop` (image px, a gap between two text lines): the page holds one close framing from there, with no overview or zoom; size `box` to end in a gap too.
+- `shrinkAt` (frame): the page shrinks into its own source chip over 12 frames and the chip stays until `out`, with no exit.
 
 **QA:** each page is tagged `fillBox('capture', …, {file})` for the layout QA (`pipeline/fill-check.md`): on-screen scale and text size are checked against `work/captures.json`.
