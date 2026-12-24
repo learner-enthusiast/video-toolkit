@@ -27,6 +27,7 @@ Prompts follow `templates/editing-prompt.md`. These rules apply without being re
   3. Pace speed-up `k` from `tools/cut/pace.py` (floor 160 wpm, then length with the end card, never above the prompt's cap, default 1.3x), sync-safe (`pipeline/take-selection.md`, Length).
   4. Still over at the cap: cut whole lines, fewest first, until it fits, without stopping; flag each (`pipeline/take-selection.md`).
 - **Opener and hook.** House numbers; the first 4 s: `pipeline/hook.md` (storyboard, stills, captions, Mute test). Hook style: `/scriptwriting`. A series episode shows `SeriesTag` while the tag is spoken. If the strongest line is mid-recording, move it to the very start.
+- **Progress mascot.** `ProgressMascot` is on by default (`components/specs/ProgressMascot.md`); `**Mascot:** off` in the prompt or `script.md` → `REMOTION_MASCOT=off`.
 - **Fast pace.** The visual changes every 1.5–3 s. No beat holds still.
 - **Captions.** `components/specs/Captions.md` (reel mode): 1–3 words, ~80 px, placed per state. Text stays clear of the right ~15% and bottom ~20%.
 - **Ending.** The House numbers close (the recap pays off the hook); an `EndCard` ≤ 2 s may follow.

@@ -28,7 +28,7 @@ Names below are plain: each spec is `components/specs/<Name>.md`.
 - **Metaphors & analogies:** RoughPaper ✓ · LockKeys ✓ · StickFigure ✓ · HandDrawn · Buildings · DataPlanPhone · DeliveryTracker · DeskCabinet · FridgeMilk · KitchenChefs · LibraryAnalogy · ShippingContainer · SedanProp · IconMorph · HiddenThinking · PrepaidMeter · PhoneStrip ✓ · CircuitBreakerMCB ✓ · PhoneLine ✓ · TicketSlip ✓ · LaundryToGpu ✓ · TokenDictionary ✓ · KycCounter ✓
 - **Text & emphasis:** LottieClip · EvidenceCard ✓ · Headline ✓ · Highlight · Stamp ✓ · Badge · Tag ✓ · TagDrop · StickyNote · SourceChip ✓ · ZoomCard · Checklist ✓ · AnswerGrid · UrlAnatomy · PinnedQuestion · Captions ✓ · QuoteCard · CheckCard · TextMorph ◇ · DefinitionChip ✓ · HighlighterText ✓ · MaskRevealUp · LucideIcon ✓ · HazardTape ◇ · HandMark ◇
 - **People, avatars & chat:** UserIcon ✓ · TurnLanes ✓ · FaceAvatar · Avatar · ChatBubble ✓ · InterviewBubble · Bubble · LowerThird · PresenterSplit · ReelSplit · FaceTrackedCrop · AvatarRow
-- **Timing & progress:** Timeline · Timer · WindowTimeline · RaceTimeline · TableScan · DeliveryTracker · CountdownKey · CallTimeline ✓ · CalendarFlip ✓ · DeadlineLane ✓ · ExamSheet ✓ · TimerRing ✓
+- **Timing & progress:** ProgressMascot ◇ · Timeline · Timer · WindowTimeline · RaceTimeline · TableScan · DeliveryTracker · CountdownKey · CallTimeline ✓ · CalendarFlip ✓ · DeadlineLane ✓ · ExamSheet ✓ · TimerRing ✓
 - **Branding, logos & credits:** SeriesTag ✓ · IconRail · IconMorph · Thumbnail · PartBadge · UrlPill ✓ · CreditCTA
 - **Openers / hooks:** StageStack ✓ ⇕ · TypingIntro · OtpSpam ✓ ⇕ · Headline ✓ · PinnedQuestion
 - **Endings & CTAs:** EndCard ✓ · CreditCTA · CanvasZoomOut · AnswerGrid · VerdictBoard · Checklist ✓

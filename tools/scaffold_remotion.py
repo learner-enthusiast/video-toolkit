@@ -62,7 +62,7 @@ def safe_symlink(target: str, link: str) -> None:
 
 
 def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, maps: bool = False, work: str = "work",
-             code: bool = False, lottie: bool = False, stickman: bool = False) -> str:
+             code: bool = False, lottie: bool = False, stickman: bool = False, mascot: bool = True) -> str:
     if brand not in BRANDS:
         raise SystemExit(f"unknown brand {brand!r}: use 1, 2, 3 or 4")
     if stickman and not os.path.isdir(STICK_ENGINE):
@@ -105,7 +105,10 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
         pkg["dependencies"].update({"@remotion/lottie": rv, "lottie-web": LOTTIE_WEB_VERSION})
     write(os.path.join(remotion, "package.json"), json.dumps(pkg, indent=2) + "\n")
     # the video's brand (brand.md): change it only here
-    write(os.path.join(remotion, ".env"), f"REMOTION_BRAND={brand}\n")
+    # ProgressMascot is on by default in reels (components/specs/ProgressMascot.md)
+    reel = aspect == "9:16"
+    off = "REMOTION_MASCOT=off\n" if reel and not mascot else ""
+    write(os.path.join(remotion, ".env"), f"REMOTION_BRAND={brand}\n{off}")
     # concurrency: remotion_concurrency from config/machine.json (tools/jobs/machine_probe.py), else 3
     conc = 3
     try:
@@ -181,9 +184,7 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
             """
         ),
     )
-    write(
-        os.path.join(src, "Root.tsx"),
-        textwrap.dedent(
+    root = textwrap.dedent(
             """\
             import React from 'react';
             import {Composition} from 'remotion';
@@ -202,8 +203,19 @@ def scaffold(project: str, aspect: str, force: bool = False, brand: int = 1, map
               />
             );
             """
-        ),
-    )
+        )
+    if reel:
+        root = root.replace(
+            "import {FPS, HEIGHT, WIDTH} from './theme';\n",
+            "import {FPS, HEIGHT, WIDTH} from './theme';\n"
+            "import {withMascot} from './shared/ProgressMascot/ProgressMascot';\n",
+        ).replace(
+            "const Placeholder: React.FC = () => null;\n",
+            "const Placeholder: React.FC = () => null;\n"
+            "// Keep the wrapper on every 9:16 video composition (components/specs/ProgressMascot.md).\n"
+            "const Video = withMascot(Placeholder);\n",
+        ).replace("component={Placeholder}", "component={Video}")
+    write(os.path.join(src, "Root.tsx"), root)
     write(
         os.path.join(src, "index.ts"),
         "import { registerRoot } from 'remotion';\nimport { RemotionRoot } from './Root';\n\nregisterRoot(RemotionRoot);\n",
@@ -234,10 +246,11 @@ def main():
     ap.add_argument("--code", action="store_true", help="add codehike (CodeMorph or DataStructureCanvas)")
     ap.add_argument("--lottie", action="store_true", help="add @remotion/lottie (LottieClip)")
     ap.add_argument("--stickman", action="store_true", help="copy the stick engine to src/stickman (StickFigure)")
+    ap.add_argument("--no-mascot", action="store_true", help="switch the reel's ProgressMascot off")
     ap.add_argument("--work", default="work", help="work folder inside the project (a re-compose uses work/v2)")
     args = ap.parse_args()
     print(scaffold(args.project, args.aspect, args.force, args.brand, args.maps, args.work, args.code,
-                   args.lottie, args.stickman))
+                   args.lottie, args.stickman, not args.no_mascot))
 
 
 if __name__ == "__main__":

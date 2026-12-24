@@ -256,3 +256,4 @@ The only place to look up logos and icons. **Never Read this file whole:** look 
 | ibm | `logos/ibm.svg` | SVG | https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg | Trademark of owner (license not recorded) | 2026-12-17 | data-03-ingestion-20 |
 | docling | `logos/docling.svg` | SVG | https://raw.githubusercontent.com/docling-project/docling/main/docs/assets/logo.svg | Trademark of owner (official repo) | 2026-12-17 | data-03-ingestion-20 |
 | scan-eye | `ui/scan-eye.svg` | SVG | https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/scan-eye.svg | ISC (Lucide) | 2026-12-17 | data-03-ingestion-20 |
+| snail-rocket | `ui/snail-rocket.svg` | SVG | supplied by the user (file metadata: provided by Claude) | Own artwork, no third-party mark | 2026-12-24 | toolkit (ProgressMascot) |
