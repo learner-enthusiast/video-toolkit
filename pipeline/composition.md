@@ -25,6 +25,7 @@
 - Write the punch/ratchet map with `/add-zooms` from the word timestamps: ~108% framing hiding each jump cut, applied in the composition. No add-zooms Ken Burns; slow pushes: Remotion ease-in-out. Long-form HEAD: say crop or `PresenterSplit` (`components/specs/layout-states.md`) and why.
 - Use one geometry module for the three layout states (HEAD, FULL, SPLIT; `components/specs/layout-states.md`) on the 5% grid. A reel is 9:16 only: no 16:9, dual-aspect or landscape layout. Long-form (> 3:00): 16:9 TALK / SCREEN + BUBBLE map onto HEAD / SPLIT-style states. Components get rects, never invent positions.
 - One composition per deliverable (trailer only if asked), sharing the beats.
+- 9:16 compositions keep `withMascot` (`specs/ProgressMascot.md`).
 - Sound: follow `pipeline/sound.md`.
 
 ## Creative direction process
