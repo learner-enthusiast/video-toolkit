@@ -411,9 +411,13 @@ class Prep:
                 raise need_claude("inventory", f"a Hindi recording ({inv['hi']}) but no twin project and no Hindi script")
             recs["HI"] = recording(twin, inv["hi"])
         self.say("recordings: " + ", ".join(f"{k} {v['raw']}" for k, v in recs.items()))
-        pre = run([sys.executable, self.p("tools/voice_preflight.py")])
+        try:
+            pre = run(["vt-python", "-P", self.p("tools/voice_preflight.py")])
+        except OSError as exc:
+            raise failed("preflight", f"cannot launch vt-python: {exc}") from exc
         if pre.returncode != 0:
-            raise failed("preflight", "\n".join(l for l in pre.stdout.splitlines() if "FAIL" in l or "fix:" in l))
+            details = [l for l in pre.stdout.splitlines() if "FAIL" in l or "fix:" in l]
+            raise failed("preflight", "\n".join(details) or pre.stderr.strip() or f"exit {pre.returncode}")
         self.batch1(recs, meta)
         if self.dry:
             self.say("then: the voice gate's report checks, batch 2 (Whisper), voice-store, handoff")

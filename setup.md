@@ -106,11 +106,33 @@ Used by `pipeline/video-inspect.md`: local tools scan every frame and write a te
 sudo apt install ffmpeg python3-venv wamerican poppler-utils   # poppler: PDF sources (tools/capture_pdf.py)
 ```
 
-**2. Shared venv** (skip if `/setup` already made it; Ubuntu 24.04 blocks `pip install --user`)
+**2. Shared venv**
+
+Run these commands on the host for a new installation or to restore a missing shared environment. Prep uses the same launchers for every project.
 ```bash
 python3 -m venv ~/video-toolkit/venv && mkdir -p ~/bin
-printf '#!/bin/bash\nexec "$HOME/video-toolkit/venv/bin/python" "$@"\n' > ~/bin/vt-python && chmod +x ~/bin/vt-python
-~/video-toolkit/venv/bin/pip install torch faster-whisper mediapipe opencv-python-headless numpy
+# CUDA 12.6 build used by the toolkit's GTX 1650 host.
+~/video-toolkit/venv/bin/pip install --index-url https://download.pytorch.org/whl/cu126 'torch==2.14.1+cu126'
+~/video-toolkit/venv/bin/pip install mediapipe opencv-python-headless numpy scipy soundfile \
+  faster-whisper==1.2.1 ctranslate2==4.8.4 whisper-ctranslate2==0.5.8
+# Both launchers need the shared venv's NVIDIA libraries during GPU transcription.
+for tool in python whisper-ctranslate2; do
+  launcher=$tool
+  if [ "$tool" = python ]; then launcher=vt-python; fi
+  if [ ! -e "$HOME/bin/$launcher" ]; then
+    cat > "$HOME/bin/$launcher" <<EOF
+#!/bin/bash
+venv="\$HOME/video-toolkit/venv"
+for lib in "\$venv"/lib/python*/site-packages/nvidia/*/lib; do
+  export LD_LIBRARY_PATH="\$lib:\${LD_LIBRARY_PATH:-}"
+done
+exec "\$venv/bin/$tool" "\$@"
+EOF
+    chmod +x "$HOME/bin/$launcher"
+  fi
+done
+vt-python -P -c "import numpy, scipy, soundfile, faster_whisper"
+whisper-ctranslate2 --help >/dev/null
 # --no-deps: scenedetect's opencv-python clashes with opencv-python-headless
 ~/video-toolkit/venv/bin/pip install --no-deps scenedetect==0.7.2 && ~/video-toolkit/venv/bin/pip install click platformdirs tqdm
 printf '#!/bin/bash\nexec "$HOME/video-toolkit/venv/bin/scenedetect" "$@"\n' > ~/bin/scenedetect && chmod +x ~/bin/scenedetect

@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import autopilot as ap  # noqa: E402
@@ -39,6 +40,26 @@ class SetupTest(unittest.TestCase):
     def test_dry_run_creates_nothing(self):
         self.assertIn("out", ap.ensure_scaffold(self.proj, dry=True))
         self.assertFalse(os.path.isdir(os.path.join(self.proj, "out")))
+
+    def test_broken_shared_python_stops_before_running_or_waiving_prep(self):
+        with tempfile.TemporaryDirectory() as launchers:
+            wrapper = os.path.join(launchers, "vt-python")
+            write(wrapper, '#!/bin/sh\nexec /missing/shared/venv/bin/python "$@"\n')
+            os.chmod(wrapper, 0o755)
+            with mock.patch.dict(os.environ, PATH=launchers, AUTOPILOT_INHIBITED="1"), \
+                    mock.patch.object(ap, "running_drivers", return_value=[]), \
+                    mock.patch.object(ap.Pilot, "run") as run:
+                self.assertIn("/missing/shared/venv/bin/python", ap.prep_runtime_error())
+                self.assertEqual(ap.main([self.proj, "--providers", "codex"]), 1)
+                run.assert_not_called()
+
+    def test_missing_whisper_cli_is_detected_after_a_working_python_probe(self):
+        with tempfile.TemporaryDirectory() as launchers:
+            wrapper = os.path.join(launchers, "vt-python")
+            write(wrapper, "#!/bin/sh\nexit 0\n")
+            os.chmod(wrapper, 0o755)
+            with mock.patch.dict(os.environ, PATH=launchers):
+                self.assertIn("whisper-ctranslate2", ap.prep_runtime_error())
 
     def test_editing_prompt_comes_from_the_newest_saved_editing_prompt_unwrapped(self):
         prompts = os.path.join(self.proj, "work", "prompts")
