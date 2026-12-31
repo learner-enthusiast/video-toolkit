@@ -46,12 +46,20 @@ class SetupTest(unittest.TestCase):
             wrapper = os.path.join(launchers, "vt-python")
             write(wrapper, '#!/bin/sh\nexec /missing/shared/venv/bin/python "$@"\n')
             os.chmod(wrapper, 0o755)
-            with mock.patch.dict(os.environ, PATH=launchers, AUTOPILOT_INHIBITED="1"), \
+            with mock.patch.dict(os.environ, PATH=launchers, HOME=self.td.name, AUTOPILOT_INHIBITED="1"), \
                     mock.patch.object(ap, "running_drivers", return_value=[]), \
                     mock.patch.object(ap.Pilot, "run") as run:
                 self.assertIn("/missing/shared/venv/bin/python", ap.prep_runtime_error())
                 self.assertEqual(ap.main([self.proj, "--providers", "codex"]), 1)
                 run.assert_not_called()
+
+    def test_opted_in_host_repairs_then_rechecks_the_launchers(self):
+        write(os.path.join(self.td.name, "video-toolkit", "auto-repair-prep"), "")
+        with mock.patch.dict(os.environ, HOME=self.td.name), \
+                mock.patch.object(ap, "prep_runtime_error", side_effect=["missing torch", None]), \
+                mock.patch.object(ap.subprocess, "run", return_value=ap.subprocess.CompletedProcess([], 0)) as repair:
+            self.assertIsNone(ap.ensure_prep_runtime())
+            repair.assert_called_once_with(["bash", os.path.join(ap.ROOT, "tools", "setup_prep_runtime.sh")])
 
     def test_missing_whisper_cli_is_detected_after_a_working_python_probe(self):
         with tempfile.TemporaryDirectory() as launchers:

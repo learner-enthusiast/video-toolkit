@@ -108,31 +108,12 @@ sudo apt install ffmpeg python3-venv wamerican poppler-utils   # poppler: PDF so
 
 **2. Shared venv**
 
-Run these commands on the host for a new installation or to restore a missing shared environment. Prep uses the same launchers for every project.
+Run `bash tools/setup_prep_runtime.sh --enable-auto-repair` on the CUDA 12.6 host with `~/bin` on PATH. It installs the shared Python, CUDA-enabled PyTorch, voice libraries and Whisper CLI, then verifies the launchers. This enables host-side repair before future Prep runs. Remove `~/video-toolkit/auto-repair-prep` to disable it, or omit the flag for a one-time install.
+
+Install the remaining video inspection tools in the same environment:
+
 ```bash
-python3 -m venv ~/video-toolkit/venv && mkdir -p ~/bin
-# CUDA 12.6 build used by the toolkit's GTX 1650 host.
-~/video-toolkit/venv/bin/pip install --index-url https://download.pytorch.org/whl/cu126 'torch==2.14.1+cu126'
-~/video-toolkit/venv/bin/pip install mediapipe opencv-python-headless numpy scipy soundfile \
-  faster-whisper==1.2.1 ctranslate2==4.8.4 whisper-ctranslate2==0.5.8
-# Both launchers need the shared venv's NVIDIA libraries during GPU transcription.
-for tool in python whisper-ctranslate2; do
-  launcher=$tool
-  if [ "$tool" = python ]; then launcher=vt-python; fi
-  if [ ! -e "$HOME/bin/$launcher" ]; then
-    cat > "$HOME/bin/$launcher" <<EOF
-#!/bin/bash
-venv="\$HOME/video-toolkit/venv"
-for lib in "\$venv"/lib/python*/site-packages/nvidia/*/lib; do
-  export LD_LIBRARY_PATH="\$lib:\${LD_LIBRARY_PATH:-}"
-done
-exec "\$venv/bin/$tool" "\$@"
-EOF
-    chmod +x "$HOME/bin/$launcher"
-  fi
-done
-vt-python -P -c "import numpy, scipy, soundfile, faster_whisper"
-whisper-ctranslate2 --help >/dev/null
+~/video-toolkit/venv/bin/pip install mediapipe opencv-python-headless
 # --no-deps: scenedetect's opencv-python clashes with opencv-python-headless
 ~/video-toolkit/venv/bin/pip install --no-deps scenedetect==0.7.2 && ~/video-toolkit/venv/bin/pip install click platformdirs tqdm
 printf '#!/bin/bash\nexec "$HOME/video-toolkit/venv/bin/scenedetect" "$@"\n' > ~/bin/scenedetect && chmod +x ~/bin/scenedetect

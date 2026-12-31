@@ -2300,7 +2300,7 @@ def running_drivers(project: str) -> list[int]:
 
 def prep_runtime_error() -> str | None:
     """Probe the same launchers used by Prep, including wrappers with missing targets."""
-    for cmd in (["vt-python", "-P", "-c", "import numpy, scipy, soundfile, faster_whisper"],
+    for cmd in (["vt-python", "-P", "-c", "import numpy, scipy, soundfile, faster_whisper, torch"],
                 ["whisper-ctranslate2", "--help"]):
         try:
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
@@ -2310,6 +2310,17 @@ def prep_runtime_error() -> str | None:
             detail = (result.stderr or result.stdout).strip().splitlines()
             return f"{cmd[0]}: {detail[-1] if detail else f'exit {result.returncode}'}"
     return None
+
+
+def ensure_prep_runtime() -> str | None:
+    error = prep_runtime_error()
+    if error and os.path.isfile(os.path.expanduser("~/video-toolkit/auto-repair-prep")):
+        print(f"autopilot: restoring shared Prep runtime ({error})", flush=True)
+        result = subprocess.run(["bash", os.path.join(ROOT, "tools", "setup_prep_runtime.sh")])
+        if result.returncode:
+            return f"host repair exited {result.returncode} (initial check: {error})"
+        return prep_runtime_error()
+    return error
 
 
 def main(argv=None) -> int:
@@ -2376,7 +2387,7 @@ def main(argv=None) -> int:
     if not args.dry_run:
         step = pilot.next_step(pilot.load())
         if step and step[1] in ("prep", "hindi-h1"):
-            error = prep_runtime_error()
+            error = ensure_prep_runtime()
             if error:
                 print(f"autopilot: shared Prep runtime unavailable: {error}\n"
                       "Restore the host environment using setup.md (Shared venv), then rerun autopilot.",
