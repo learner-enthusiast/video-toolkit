@@ -106,11 +106,14 @@ Used by `pipeline/video-inspect.md`: local tools scan every frame and write a te
 sudo apt install ffmpeg python3-venv wamerican poppler-utils   # poppler: PDF sources (tools/capture_pdf.py)
 ```
 
-**2. Shared venv** (skip if `/setup` already made it; Ubuntu 24.04 blocks `pip install --user`)
+**2. Shared venv**
+
+Run `bash tools/setup_prep_runtime.sh --enable-auto-repair` on the CUDA 12.6 host with `~/bin` on PATH. It installs the shared Python, CUDA-enabled PyTorch, voice libraries and Whisper CLI, then verifies the launchers. This enables host-side repair before future Prep runs. Remove `~/video-toolkit/auto-repair-prep` to disable it, or omit the flag for a one-time install.
+
+Install the remaining video inspection tools in the same environment:
+
 ```bash
-python3 -m venv ~/video-toolkit/venv && mkdir -p ~/bin
-printf '#!/bin/bash\nexec "$HOME/video-toolkit/venv/bin/python" "$@"\n' > ~/bin/vt-python && chmod +x ~/bin/vt-python
-~/video-toolkit/venv/bin/pip install torch faster-whisper mediapipe opencv-python-headless numpy
+~/video-toolkit/venv/bin/pip install mediapipe opencv-python-headless
 # --no-deps: scenedetect's opencv-python clashes with opencv-python-headless
 ~/video-toolkit/venv/bin/pip install --no-deps scenedetect==0.7.2 && ~/video-toolkit/venv/bin/pip install click platformdirs tqdm
 printf '#!/bin/bash\nexec "$HOME/video-toolkit/venv/bin/scenedetect" "$@"\n' > ~/bin/scenedetect && chmod +x ~/bin/scenedetect
