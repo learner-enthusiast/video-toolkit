@@ -56,6 +56,20 @@ def wait_until(epoch: float, sleep=time.sleep) -> None:
         sleep(min(60, left))   # short naps: a suspended machine re-reads the clock when it wakes
 
 
+def offline_work(root: str, note: str, transcript: str, armed_at: float) -> None:
+    """Before the wait: the current project's work that needs no AI (pipeline/offline-work.md)."""
+    if skip_reason(note, transcript, root, armed_at) or not ul.config(root).get("offline_work", True):
+        return
+    try:
+        with open(os.path.join(root, ".current-project"), encoding="utf-8") as f:
+            project = f.read().strip()
+    except OSError:
+        return
+    if project and os.path.isdir(os.path.join(root, project)):
+        print(f"usage_resume: offline work for {project}", flush=True)
+        subprocess.run([sys.executable, os.path.join(root, "tools", "autopilot.py"), project, "--offline"], cwd=root)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--note", required=True)
@@ -67,6 +81,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     cfg = ul.config(args.root)
     armed_at = time.time()
+    if not args.dry_run:
+        offline_work(args.root, args.note, args.transcript, armed_at)
     for attempt in range(1, cfg["resume_attempts"] + 1):
         wait_until(armed_at + ul.wait_seconds(args.at or None, cfg["resume_grace_s"], armed_at)
                    if attempt == 1 else time.time() + ul.wait_seconds(None, 0))

@@ -34,7 +34,8 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from tools import autopilot_ui as ui  # noqa: E402
 from tools import project_state as pst  # noqa: E402
-from tools import usage_limit as ul  # noqa: E402
+from tools import offline_work as off  # noqa: E402
+import usage_limit as ul  # noqa: E402
 from tools import codex_runner as cr  # noqa: E402
 from tools import limit_flag as lf  # noqa: E402
 from tools import limit_log as llog  # noqa: E402
@@ -378,6 +379,8 @@ class Pilot:
         self.pstate["current"] = self.provider
         self.flagged: dict | None = None     # the threshold crossed during the current run (limit flag raised)
         self.extra_repairs: list[dict] = []  # safety-stop re-runs, moved into ap["repairs"] by record_run
+        self.ap: dict | None = None          # the run's saved state, for work done while waiting
+        self.offline_notes: list[str] = []   # what was done at a usage limit, told to the next run
 
     # ---------- state (in the English project's project-state.json) ----------
 
@@ -924,8 +927,65 @@ class Pilot:
         self.notify(f"autopilot: {what}",
                     f"{os.path.basename(self.project)}: waiting for {provider}, resumes by itself at {at}")
         self.set_waiting(f"{what}, {provider} resumes at {at}")
+        end = time.time() + seconds
+        if self.ulcfg.get("offline_work", True):
+            try:
+                self.offline_work(end)
+            except Exception as exc:   # extra work must never end the wait, or the run
+                self.say(self.stage or "prep", f"offline work stopped: {exc}", "retry")
+            seconds = max(0, end - time.time())
         ui.sleep(seconds, f"usage limit · {provider} at {at} · in", self.ui)
         self.set_waiting(None)
+
+    def offline_work(self, end: float | None = None) -> None:
+        """Do what needs no AI (pipeline/offline-work.md): unrun batches here, then Prep of waiting projects. Nothing
+        new starts after `end`."""
+        if self.dry:
+            return
+        ap = self.ap if self.ap is not None else self.load()
+        stage = self.stage or "prep"
+        late = lambda: end is not None and time.time() >= end
+        since = self.stage_t0 if self.stage else time.time() - 36 * 3600
+        for project in (self.project, twin_of(self.project)):
+            if not os.path.isdir(os.path.join(project, "work", "jobs")):
+                continue
+            ready, held = off.ready_batches(project, ap["batches"], since)
+            for why in held:
+                self.say(stage, f"offline: left for the AI · {why}", "quiet")
+            for path in ready:
+                if late():
+                    return
+                self.say(stage, f"offline: running {rel(path)} while waiting", "run")
+                before = ap["batches"].get(path)
+                self.batch(ap, project, stage, path, False)
+                if ap["batches"][path].get("rc") == 0:
+                    ap["batches"][path]["offline"] = True
+                    self.offline_notes.append(f"ran {rel(path)}: finished, do not redo it")
+                else:   # not counted as one of its two tries: the AI has not seen it yet
+                    ap["batches"].pop(path)
+                    if before:
+                        ap["batches"][path] = before
+                    self.offline_notes.append(f"ran {rel(path)}: FAILED, read its job logs")
+                self.save(ap)
+        waiting = [p for p in off.unprepped(ROOT) if not running_drivers(p)]
+        if waiting and ensure_prep_runtime():
+            self.say(stage, "offline: Prep runtime not ready, waiting projects skipped", "retry")
+            return
+        for project in waiting:
+            if late():
+                return
+            self.say(stage, f"offline: Prep of {rel(project)} (no AI)", "run")
+            ensure_scaffold(project)
+            other = Pilot(project, None, False, providers=self.mode)
+            state = other.load()
+            rc, _ = other.prep_py(project)
+            if rc == 0:   # a failed or half Prep stays unrecorded: its own run redoes what is missing
+                state["prep_py"] = 0
+                state["done"].append("prep")
+                with project_log_lock(project):   # not other.save(): its run still asks which provider to use
+                    st = pst.load_state(project)
+                    st["autopilot"] = state
+                    pst.save_state(project, st)
 
     def pick_provider(self, stage: str) -> bool:
         """Before a run: block the current provider if it is at its threshold, then choose (stay · switch after a
@@ -972,6 +1032,10 @@ class Pilot:
             fresh_prompt = f"{fresh_prompt}\n\n{only}" if fresh_prompt else None
         crashes, safety_retried, model_override = 0, False, None
         while True:
+            if self.offline_notes:
+                prompt += ("\n\nWhile you were at the usage limit the driver did this without AI:\n- "
+                           + "\n- ".join(self.offline_notes))
+                self.offline_notes = []
             model, effort = (sonnet(self.provider), None) if repair else model_for(stage, self.provider)
             model = model_override or model
             self.run_info = {"mode": "resumed" if resume else "fresh", "model": model, "provider": self.provider}
@@ -1197,7 +1261,8 @@ class Pilot:
         number = rec.get("num") or max((r.get("num", 0) for r in ap["batches"].values()), default=0) + 1
         self.batch_no[path] = number
         name = f"batch {number} {rel(path)}"
-        if rec.get("sha") == sha and rec.get("rc") == 0:
+        stale = rec.get("offline") and off.changed_after(project, datetime.fromisoformat(rec["finished"]).timestamp())
+        if rec.get("sha") == sha and rec.get("rc") == 0 and not stale:
             self.log(stage, f"{name} already done")
         else:
             same = rec.get("sha") == sha
@@ -1845,6 +1910,7 @@ class Pilot:
         ap = self.load()
         if self.dry:
             return self.dry_run(ap)
+        self.ap = ap
         os.makedirs(self.dir, exist_ok=True)
         self.ui.animate = sys.stdout.isatty()
         self.batch_no = {p: r["num"] for p, r in ap["batches"].items() if r.get("num")}
@@ -2329,6 +2395,8 @@ def main(argv=None) -> int:
     ap.add_argument("project")
     ap.add_argument("--prompt", help="the editing prompt (default: <project>/editing-prompt.md)")
     ap.add_argument("--dry-run", action="store_true", help="print the planned steps; run nothing")
+    ap.add_argument("--offline", action="store_true",
+                    help="only do what needs no AI (unrun batches, Prep of waiting projects), then exit")
     ap.add_argument("--status", action="store_true", help="show the running autopilot's progress (read-only)")
     ap.add_argument("--watch", action="store_true", help="with --status: redraw every second until Ctrl-C")
     ap.add_argument("--detach", action="store_true",
@@ -2361,7 +2429,7 @@ def main(argv=None) -> int:
         sys.exit(f"autopilot: --start {args.start} does not fit a {mode}-only run (pass --providers both)")
     if args.start and not mode:
         args.providers = "both"
-    elif not mode and not args.dry_run and sys.stdin.isatty():
+    elif not mode and not args.dry_run and not args.offline and sys.stdin.isatty():
         args.providers, args.start = ask_providers()
         argv = [*argv, "--providers", args.providers, *(["--start", args.start] if args.start else [])]
     if args.detach and not args.dry_run:
@@ -2384,6 +2452,9 @@ def main(argv=None) -> int:
         if not os.environ.get("TMUX") and os.isatty(1):
             print("Tip: add --detach (or run inside tmux), so closing the terminal doesn't stop it.")
     pilot = Pilot(project, prompt if os.path.isfile(prompt) else None, args.dry_run, args.providers, args.start)
+    if args.offline:
+        pilot.offline_work()
+        return 0
     if not args.dry_run:
         step = pilot.next_step(pilot.load())
         if step and step[1] in ("prep", "hindi-h1"):

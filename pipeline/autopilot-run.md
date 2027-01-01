@@ -8,6 +8,7 @@ For `pipeline/autopilot.md` → Run it.
 - **Resume:** run the same command again. State lives under `autopilot` in the English `project-state.json` (stages done, batches with their file hash and exit code, the pending step, auto-decisions); a finished stage or batch never runs twice.
 - **Near a limit (98 % / 99 %):** the driver writes a short resume note and waits for the reset before the next run (`pipeline/usage-resume.md`).
 - **Usage limits:** any limit message ("You've hit your 5-hour limit · resets 1:50am", weekly, usage) on a stage or repair run is never a failure: the driver logs it, sends a notification, sleeps until the printed reset (just passed: 3 min; none printed: 30 min) and resumes the same step.
+- **While waiting** it does the work that needs no AI (`pipeline/offline-work.md`). By hand: `tools/autopilot.py projects/<name> --offline`.
 - **Setup:** `raw/` + `log.md` is enough: the driver adds missing `/new-video` pieces (never overwrites) and, with no `editing-prompt.md`, saves the newest `work/prompts/` prompt that names the project (≥ 400 chars, unwrapped) as it.
 - `--dry-run`: plan only.
 - **Live progress** (0 tokens, read from the stream): a line per tool call and batch job start/end, a banner around each stage, and `still running` after 60 s of silence.
